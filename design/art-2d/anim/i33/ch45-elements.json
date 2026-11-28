@@ -1,0 +1,57 @@
+{
+  "island": "i33",
+  "elements": [
+    {
+      "element": "frozen-falls-lip",
+      "kind": "waterfall",
+      "crop": { "x": 152, "y": 440, "width": 352, "height": 198 },
+      "mask": [
+        [[236, 442], [262, 442], [260, 474], [304, 482], [340, 474], [382, 500], [396, 530], [380, 560], [372, 600], [368, 638], [294, 638], [292, 600], [296, 560], [310, 530], [296, 506], [268, 494], [246, 478], [234, 460]]
+      ],
+      "featherPx": 6,
+      "depth": 0,
+      "motion": "Where the turquoise meltwater river slides over the lip of the frozen falls, thin pale-white and green-teal streaks glide down and right along the painted current and pour smoothly downward through the green curtain below the lip. Keep the foam soft and blended into the existing brush strokes with no flat white bands, curls or mist. Hold the white ice crust, the hanging icicles on both sides and the snow shelves completely still.",
+      "retryOf": null,
+      "why": "The open river lip is the only liquid part of the frozen falls on the west edge and the most visible water on the island."
+    },
+    {
+      "element": "falls-plunge-spray",
+      "kind": "waterfall",
+      "crop": { "x": 48, "y": 636, "width": 384, "height": 216 },
+      "mask": [
+        [[226, 642], [352, 642], [356, 760], [342, 846], [96, 846], [90, 800], [120, 770], [160, 745], [200, 735], [222, 700]]
+      ],
+      "featherPx": 7,
+      "depth": 0,
+      "motion": "Fine white threads stream steadily down the green-and-turquoise falls into the dark blue plunge pool, and the soft white spray at its foot breathes outward a little across the water and thins again. Keep the spray low and translucent with no mist rising in front of the ice. Hold the blue icicle grotto on the left, the ice boulders at the pool edge and the frozen icicle columns on the right completely still.",
+      "retryOf": null,
+      "why": "Same element type as the shipped i03 lower-falls-and-spray: the tall fall and its plunge pool read clearly at the bottom-left corner."
+    },
+    {
+      "element": "mill-water-wheel",
+      "kind": "mill",
+      "crop": { "x": 152, "y": 26, "width": 352, "height": 198 },
+      "mask": [
+        [[405, 126], [403, 139], [399, 152], [392, 164], [382, 174], [369, 183], [356, 189], [341, 193], [325, 194], [309, 193], [294, 189], [281, 183], [268, 174], [258, 164], [251, 152], [247, 139], [245, 126], [247, 113], [251, 100], [258, 88], [268, 78], [281, 69], [294, 63], [309, 59], [325, 58], [341, 59], [356, 63], [369, 69], [382, 78], [392, 88], [399, 100], [403, 113]]
+      ],
+      "featherPx": 4,
+      "depth": 2,
+      "motion": "The large wooden water wheel of the snowy mill turns slowly clockwise about its iron hub, advancing by exactly one spoke spacing over the eight seconds so the spokes and paddles land back in their opening pose. The wheel keeps its round outline, spoke count and frosted rim as it turns. Hold the mill house, the timber frame and posts, the snowy roofs, the icicles and the snowbank completely still.",
+      "retryOf": null,
+      "why": "The mill wheel is the island's landmark; a one-spoke turn is a rigid rotation like the shipped windmill sails, and the wheel fills a large clear area off the road."
+    },
+    {
+      "element": "aqueduct-meltwater",
+      "kind": "water",
+      "crop": { "x": 446, "y": 0, "width": 384, "height": 216 },
+      "mask": [
+        [[500, 85], [640, 78], [800, 70], [800, 83], [640, 92], [500, 98]]
+      ],
+      "featherPx": 3,
+      "depth": 0,
+      "motion": "Along the top of the stone aqueduct, the narrow turquoise meltwater channel flows steadily left toward the mill: a few slim pale highlights glide leftward along the painted current and fade as the next ones follow. Keep the water level and the channel width unchanged, with no white bands, spray or overflow. Hold the stone parapet, the arches, the hanging icicles and the wooden flume sheds completely still.",
+      "retryOf": null,
+      "why": "Feeds the mill wheel visually, so the two animate as one system; a narrow channel like the shipped i03 eastern-ice-channel."
+    }
+  ]
+}

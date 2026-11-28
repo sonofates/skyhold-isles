@@ -1,0 +1,36 @@
+{
+  "id": "i33-falls-plunge-spray",
+  "element": "falls-plunge-spray",
+  "source": "public/art2d/map-i33-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 48,
+    "y": 636,
+    "width": 384,
+    "height": 216
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    144,
+    1908,
+    1296,
+    2556
+  ],
+  "startPxPerLayoutPx": 3.3333333333333335,
+  "startPxPerSourcePx": 1.1111111111111112,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    140,
+    20,
+    1027,
+    701
+  ],
+  "featherInwardStartPx": 23
+}

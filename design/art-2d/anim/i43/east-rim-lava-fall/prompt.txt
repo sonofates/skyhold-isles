@@ -1,0 +1,5 @@
+Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.
+
+On the eastern rim, the thin bright lava stream runs right along the stone ledge, drops down the short fall into the glowing pool below and spills on through the gap: its existing yellow and orange highlights slide steadily downstream a few pixels and are replaced by the next ones. Keep the stream at its painted width and brightness, with no flames, sparks, smoke or new spills. Hold the riveted bronze post, the grey stone blocks and the dark floor completely still.
+
+Match the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.

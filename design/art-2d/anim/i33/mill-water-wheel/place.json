@@ -1,0 +1,36 @@
+{
+  "id": "i33-mill-water-wheel",
+  "element": "mill-water-wheel",
+  "source": "public/art2d/map-i33-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 152,
+    "y": 26,
+    "width": 352,
+    "height": 198
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    456,
+    78,
+    1512,
+    672
+  ],
+  "startPxPerLayoutPx": 3.6363636363636362,
+  "startPxPerSourcePx": 1.2121212121212122,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    338,
+    116,
+    921,
+    611
+  ],
+  "featherInwardStartPx": 15
+}

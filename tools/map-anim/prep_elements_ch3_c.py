@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Prepare Chapter 3 ambient map-animation folders, contact sheets, and index for i17-i24.
+"""Prepare ambient map-animation folders, contact sheets, and index for a set of islands.
 
-Reads design/art-2d/anim/<island>/ch3-elements.json, validates geometry and exclusion zones
+Written for Chapter 3 (i17-i24); the defaults still reproduce that run. Later chapters pass
+their own spec name, contact-sheet directory, index and label, e.g. the ch4/ch5 pilot:
+
+  python3 tools/map-anim/prep_elements_ch3_c.py i33 i43 --spec-name ch45-elements.json \
+      --shots-dir docs/anim-shots/ch45-prep --index design/art-2d/anim/index-ch45.json --label ch45 \
+      --upload-dir design/art-2d/anim/pilot-ch45-upload
+
+Reads design/art-2d/anim/<island>/<spec-name>, validates geometry and exclusion zones
 (road/bridge clearance, plot disks, path centerlines, gates/castle), writes:
   - design/art-2d/anim/<island>/<element>/{start.png, mask.png, place.json, prompt.txt}
-  - docs/anim-shots/ch3-prep/<island>.webp
-  - docs/anim-shots/ch3-prep/<island>-starts.webp
-  - design/art-2d/anim/index-ch3-c.json
+  - <shots-dir>/<island>.webp
+  - <shots-dir>/<island>-starts.webp
+  - <index> (default design/art-2d/anim/index-ch3-c.json)
+
+Islands without a shipped src/data/mapAnim/<island>.json are treated as having no elements yet.
 
 Pure Pillow + NumPy (no OpenCV required).
 """
@@ -15,6 +24,7 @@ import argparse
 import json
 import math
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -312,8 +322,10 @@ def validate_element(
     return errors
 
 
-def draw_contact_sheets(island: str, level: dict, map_anim: dict, processed: list[dict], out_dir: Path):
-    """Render docs/anim-shots/ch3-prep/<island>.webp (~1400 px wide) and <island>-starts.webp."""
+def draw_contact_sheets(
+    island: str, level: dict, map_anim: dict, processed: list[dict], out_dir: Path, label: str = "ch3"
+):
+    """Render <out_dir>/<island>.webp (~1400 px wide) and <island>-starts.webp."""
     out_dir.mkdir(parents=True, exist_ok=True)
     base = Image.open(ROOT / f"public/art2d/map-{island}-layered@1x.webp").convert("RGBA")
     if base.size != (LAYOUT_W, LAYOUT_H):
@@ -390,7 +402,7 @@ def draw_contact_sheets(island: str, level: dict, map_anim: dict, processed: lis
     sd = ImageDraw.Draw(sheet)
     banner = (
         f"{island.upper()}  |  existing: {len(map_anim.get('elements', []))} ({before_pct:.1f}%) [cyan]  |  "
-        f"new ch3: {len(processed)} (+{new_area/total_px*100:.1f}%) [green mask / yellow crop]  |  "
+        f"new {label}: {len(processed)} (+{new_area/total_px*100:.1f}%) [green mask / yellow crop]  |  "
         f"planned total: {after_pct:.1f}%"
     )
     sd.text((10, 7), banner, fill=(240, 248, 255))
@@ -483,8 +495,14 @@ def run_self_check(samples: list[tuple[str, str]]):
     print("Self-check PASSED (max pixel diff = 0, place.json field-for-field identical).")
 
 
-def process_island(island: str, write_outputs: bool = True):
-    spec_path = ROOT / f"design/art-2d/anim/{island}/ch3-elements.json"
+def process_island(
+    island: str,
+    write_outputs: bool = True,
+    spec_name: str = "ch3-elements.json",
+    shots_dir: Path = ROOT / "docs/anim-shots/ch3-prep",
+    label: str = "ch3",
+):
+    spec_path = ROOT / f"design/art-2d/anim/{island}/{spec_name}"
     if not spec_path.exists():
         raise FileNotFoundError(f"Missing spec file: {spec_path}")
     spec = json.loads(spec_path.read_text())
@@ -492,7 +510,8 @@ def process_island(island: str, write_outputs: bool = True):
         raise ValueError(f"{spec_path}: spec island {spec.get('island')!r} != {island!r}")
 
     level = json.loads((ROOT / f"src/data/levels2d/{island}.json").read_text())
-    map_anim = json.loads((ROOT / f"src/data/mapAnim/{island}.json").read_text())
+    map_anim_path = ROOT / f"src/data/mapAnim/{island}.json"
+    map_anim = json.loads(map_anim_path.read_text()) if map_anim_path.exists() else {"elements": []}
     clearance_arr = np.asarray(animation_clearance(island))
     reserved = load_committed_element_names(island)
     src_img = Image.open(ROOT / f"public/art2d/map-{island}-layered@3x.webp")
@@ -549,9 +568,7 @@ def process_island(island: str, write_outputs: bool = True):
             print(f"  - {e}", file=sys.stderr)
         sys.exit(2)
 
-    before_pct, after_pct = draw_contact_sheets(
-        island, level, map_anim, processed, ROOT / "docs/anim-shots/ch3-prep"
-    )
+    before_pct, after_pct = draw_contact_sheets(island, level, map_anim, processed, shots_dir, label)
     print(
         f"{island}: {len(processed)} new elements OK | coverage {before_pct:.2f}% -> {after_pct:.2f}%"
     )
@@ -568,7 +585,28 @@ def main():
         default=ROOT / "design/art-2d/anim/index-ch3-c.json",
         help="Path to write/update index JSON",
     )
+    parser.add_argument(
+        "--spec-name",
+        default="ch3-elements.json",
+        help="Spec file name inside design/art-2d/anim/<island>/ (default ch3-elements.json)",
+    )
+    parser.add_argument(
+        "--shots-dir",
+        type=Path,
+        default=ROOT / "docs/anim-shots/ch3-prep",
+        help="Directory for <island>.webp and <island>-starts.webp contact sheets",
+    )
+    parser.add_argument("--label", default="ch3", help="Chapter label shown in the contact-sheet banner")
+    parser.add_argument(
+        "--upload-dir",
+        type=Path,
+        default=None,
+        help="Optional folder for <island>-<element>.png start copies plus prompts.md (all index entries)",
+    )
     args = parser.parse_args()
+    args.index = args.index.resolve()
+    args.shots_dir = args.shots_dir.resolve()
+    args.upload_dir = args.upload_dir.resolve() if args.upload_dir else None
 
     if args.self_check:
         run_self_check([("i17", "east-cliff-vapour"), ("i18", "amethyst-geode"), ("i20", "masthead-streamers")])
@@ -578,10 +616,12 @@ def main():
 
     all_entries = []
     for isl in args.islands:
-        entries, _, _ = process_island(isl, write_outputs=True)
+        entries, _, _ = process_island(
+            isl, write_outputs=True, spec_name=args.spec_name, shots_dir=args.shots_dir, label=args.label
+        )
         all_entries.extend(entries)
 
-    # Merge deterministically with any existing entries for other islands in index-ch3-c.json
+    # Merge deterministically with any existing entries for other islands in the index
     existing = []
     if args.index.exists():
         existing = json.loads(args.index.read_text())
@@ -590,6 +630,27 @@ def main():
     merged.sort(key=lambda r: (r["island"], r["element"]))
     args.index.write_text(json.dumps(merged, indent=2) + "\n")
     print(f"Wrote {len(merged)} total entries to {args.index.relative_to(ROOT)}")
+
+    if args.upload_dir:
+        write_upload_pack(merged, args.upload_dir)
+
+
+def write_upload_pack(entries: list[dict], out_dir: Path):
+    """Copy each start frame to <out_dir>/<island>-<element>.png and list the prompts in index order."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# Flow upload pack",
+        "",
+        "Upload each start image with the prompt below it. Order matches the index.",
+        "",
+    ]
+    for row in entries:
+        name = f"{row['island']}-{row['element']}"
+        shutil.copyfile(ROOT / row["start"], out_dir / f"{name}.png")
+        prompt = (ROOT / f"design/art-2d/anim/{row['island']}/{row['element']}/prompt.txt").read_text().strip()
+        lines += [f"## {name}", "", f"Start image: `{name}.png`", "", "```text", prompt, "```", ""]
+    (out_dir / "prompts.md").write_text("\n".join(lines))
+    print(f"Wrote {len(entries)} start images and prompts.md to {out_dir.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

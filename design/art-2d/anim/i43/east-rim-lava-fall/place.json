@@ -1,0 +1,36 @@
+{
+  "id": "i43-east-rim-lava-fall",
+  "element": "east-rim-lava-fall",
+  "source": "public/art2d/map-i43-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 1550,
+    "y": 160,
+    "width": 288,
+    "height": 162
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    4650,
+    480,
+    5514,
+    966
+  ],
+  "startPxPerLayoutPx": 4.444444444444445,
+  "startPxPerSourcePx": 1.4814814814814814,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    213,
+    106,
+    845,
+    703
+  ],
+  "featherInwardStartPx": 18
+}

@@ -1,0 +1,36 @@
+{
+  "id": "i33-aqueduct-meltwater",
+  "element": "aqueduct-meltwater",
+  "source": "public/art2d/map-i33-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 446,
+    "y": 0,
+    "width": 384,
+    "height": 216
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    1338,
+    0,
+    2490,
+    648
+  ],
+  "startPxPerLayoutPx": 3.3333333333333335,
+  "startPxPerSourcePx": 1.1111111111111112,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    180,
+    233,
+    1181,
+    327
+  ],
+  "featherInwardStartPx": 10
+}

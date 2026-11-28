@@ -1,0 +1,44 @@
+{
+  "island": "i43",
+  "elements": [
+    {
+      "element": "west-forge-pour",
+      "kind": "lava",
+      "crop": { "x": 0, "y": 232, "width": 384, "height": 216 },
+      "mask": [
+        [[116, 266], [136, 254], [160, 254], [172, 270], [176, 326], [188, 338], [196, 380], [222, 398], [224, 436], [176, 438], [168, 392], [150, 344], [112, 338]]
+      ],
+      "featherPx": 5,
+      "depth": 1,
+      "motion": "Inside the arched, iron-banded forge furnace on the west rim, the golden-orange molten glow behind the opening shimmers softly in place, and the bright molten metal spilling over the sill slides steadily down the stone chute into the small basin below, its existing yellow highlights creeping downward a few pixels at a time. Keep every flame and drip inside the painted opening and chute with no sparks, smoke, flares or light spilling onto the stonework. Hold the riveted bronze arch, stone blocks and dark floor completely still.",
+      "retryOf": null,
+      "why": "A forge mouth like the shipped i18 kiln furnaces, plus a short molten pour, on the west rim beside the entrance side of the map."
+    },
+    {
+      "element": "east-rim-lava-fall",
+      "kind": "lava",
+      "crop": { "x": 1550, "y": 160, "width": 288, "height": 162 },
+      "mask": [
+        [[1600, 184], [1640, 196], [1670, 210], [1692, 222], [1694, 262], [1736, 272], [1740, 300], [1722, 318], [1700, 318], [1688, 300], [1664, 296], [1662, 262], [1672, 226], [1640, 212], [1598, 196]]
+      ],
+      "featherPx": 4,
+      "depth": 1,
+      "motion": "On the eastern rim, the thin bright lava stream runs right along the stone ledge, drops down the short fall into the glowing pool below and spills on through the gap: its existing yellow and orange highlights slide steadily downstream a few pixels and are replaced by the next ones. Keep the stream at its painted width and brightness, with no flames, sparks, smoke or new spills. Hold the riveted bronze post, the grey stone blocks and the dark floor completely still.",
+      "retryOf": null,
+      "why": "The clearest single lava fall on the rim; ledge, drop and pool read at game scale and sit far from the road."
+    },
+    {
+      "element": "northwest-arcade-lava",
+      "kind": "lava",
+      "crop": { "x": 200, "y": 30, "width": 320, "height": 180 },
+      "mask": [
+        [[336, 62], [446, 62], [446, 86], [420, 98], [350, 104], [310, 112], [326, 140], [356, 160], [350, 178], [300, 180], [284, 140], [276, 112], [292, 96], [336, 88]]
+      ],
+      "featherPx": 5,
+      "depth": 1,
+      "motion": "Under the row of small riveted forge arches on the northwest rim, the molten glow inside the openings shimmers gently in place and the lava that runs out of them creeps steadily left along the channel and down the stepped stone blocks, its existing yellow highlights sliding a few pixels downstream. Keep the lava at its painted width and brightness with no flames, sparks, smoke or new spills over the stones. Hold the arches, rivets, stone blocks and dark floor completely still.",
+      "retryOf": null,
+      "why": "Forge fires and a lava channel in one crop on the north rim, the part of the ring nearest the entrance gate."
+    }
+  ]
+}

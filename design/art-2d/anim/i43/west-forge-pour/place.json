@@ -1,0 +1,36 @@
+{
+  "id": "i43-west-forge-pour",
+  "element": "west-forge-pour",
+  "source": "public/art2d/map-i43-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 0,
+    "y": 232,
+    "width": 384,
+    "height": 216
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    0,
+    696,
+    1152,
+    1344
+  ],
+  "startPxPerLayoutPx": 3.3333333333333335,
+  "startPxPerSourcePx": 1.1111111111111112,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    373,
+    73,
+    747,
+    687
+  ],
+  "featherInwardStartPx": 17
+}

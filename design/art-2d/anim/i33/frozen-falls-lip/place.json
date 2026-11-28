@@ -1,0 +1,36 @@
+{
+  "id": "i33-frozen-falls-lip",
+  "element": "frozen-falls-lip",
+  "source": "public/art2d/map-i33-layered@3x.webp",
+  "layoutSizePx": [
+    1846,
+    852
+  ],
+  "startSizePx": [
+    1280,
+    720
+  ],
+  "cropLayoutPx": {
+    "x": 152,
+    "y": 440,
+    "width": 352,
+    "height": 198
+  },
+  "sourcePxPerLayoutPx": 3,
+  "sourceCropPxLTRB": [
+    456,
+    1320,
+    1512,
+    1914
+  ],
+  "startPxPerLayoutPx": 3.6363636363636362,
+  "startPxPerSourcePx": 1.2121212121212122,
+  "resample": "Lanczos",
+  "maskBBoxStartPxLTRB": [
+    298,
+    7,
+    888,
+    720
+  ],
+  "featherInwardStartPx": 22
+}

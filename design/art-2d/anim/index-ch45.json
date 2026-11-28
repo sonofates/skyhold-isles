@@ -1,0 +1,51 @@
+[
+  {
+    "id": "i33-aqueduct-meltwater",
+    "island": "i33",
+    "element": "aqueduct-meltwater",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nAlong the top of the stone aqueduct, the narrow turquoise meltwater channel flows steadily left toward the mill: a few slim pale highlights glide leftward along the painted current and fade as the next ones follow. Keep the water level and the channel width unchanged, with no white bands, spray or overflow. Hold the stone parapet, the arches, the hanging icicles and the wooden flume sheds completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i33/aqueduct-meltwater/start.png"
+  },
+  {
+    "id": "i33-falls-plunge-spray",
+    "island": "i33",
+    "element": "falls-plunge-spray",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nFine white threads stream steadily down the green-and-turquoise falls into the dark blue plunge pool, and the soft white spray at its foot breathes outward a little across the water and thins again. Keep the spray low and translucent with no mist rising in front of the ice. Hold the blue icicle grotto on the left, the ice boulders at the pool edge and the frozen icicle columns on the right completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i33/falls-plunge-spray/start.png"
+  },
+  {
+    "id": "i33-frozen-falls-lip",
+    "island": "i33",
+    "element": "frozen-falls-lip",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nWhere the turquoise meltwater river slides over the lip of the frozen falls, thin pale-white and green-teal streaks glide down and right along the painted current and pour smoothly downward through the green curtain below the lip. Keep the foam soft and blended into the existing brush strokes with no flat white bands, curls or mist. Hold the white ice crust, the hanging icicles on both sides and the snow shelves completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i33/frozen-falls-lip/start.png"
+  },
+  {
+    "id": "i33-mill-water-wheel",
+    "island": "i33",
+    "element": "mill-water-wheel",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nThe large wooden water wheel of the snowy mill turns slowly clockwise about its iron hub, advancing by exactly one spoke spacing over the eight seconds so the spokes and paddles land back in their opening pose. The wheel keeps its round outline, spoke count and frosted rim as it turns. Hold the mill house, the timber frame and posts, the snowy roofs, the icicles and the snowbank completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i33/mill-water-wheel/start.png"
+  },
+  {
+    "id": "i43-east-rim-lava-fall",
+    "island": "i43",
+    "element": "east-rim-lava-fall",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nOn the eastern rim, the thin bright lava stream runs right along the stone ledge, drops down the short fall into the glowing pool below and spills on through the gap: its existing yellow and orange highlights slide steadily downstream a few pixels and are replaced by the next ones. Keep the stream at its painted width and brightness, with no flames, sparks, smoke or new spills. Hold the riveted bronze post, the grey stone blocks and the dark floor completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i43/east-rim-lava-fall/start.png"
+  },
+  {
+    "id": "i43-northwest-arcade-lava",
+    "island": "i43",
+    "element": "northwest-arcade-lava",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nUnder the row of small riveted forge arches on the northwest rim, the molten glow inside the openings shimmers gently in place and the lava that runs out of them creeps steadily left along the channel and down the stepped stone blocks, its existing yellow highlights sliding a few pixels downstream. Keep the lava at its painted width and brightness with no flames, sparks, smoke or new spills over the stones. Hold the arches, rivets, stone blocks and dark floor completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i43/northwest-arcade-lava/start.png"
+  },
+  {
+    "id": "i43-west-forge-pour",
+    "island": "i43",
+    "element": "west-forge-pour",
+    "prompt": "Create an 8-second seamless loop from the supplied start frame. Lock the camera to this exact crop and perspective for the entire shot. No pan, tilt, shake or zoom. Keep the hand-painted storybook game art, brushwork, palette and daylight unchanged. Only the element described below moves; every other part of the picture stays perfectly still, and the motion fades out smoothly at its edges. The last frame matches the first frame exactly.\n\nInside the arched, iron-banded forge furnace on the west rim, the golden-orange molten glow behind the opening shimmers softly in place, and the bright molten metal spilling over the sill slides steadily down the stone chute into the small basin below, its existing yellow highlights creeping downward a few pixels at a time. Keep every flame and drip inside the painted opening and chute with no sparks, smoke, flares or light spilling onto the stonework. Hold the riveted bronze arch, stone blocks and dark floor completely still.\n\nMatch the opening pose, light and brush marks at the eight-second seam. Carry the rhythm smoothly through the join.",
+    "start": "design/art-2d/anim/i43/west-forge-pour/start.png"
+  }
+]
