@@ -194,8 +194,8 @@ html.pu-phone .pu-pause-menu .pu-plank {
 
 html.pu-phone .pu-sheet.pu-confirm {
   width: fit-content;
-  min-width: min(100%, 340px);
-  max-width: min(100%, 460px, 92vw);
+  min-width: min(100%, calc(340 * var(--ux)));
+  max-width: min(100%, calc(460 * var(--ux)), 92vw);
 }
 
 html.pu-phone .pu-confirm .pu-sheet-title {

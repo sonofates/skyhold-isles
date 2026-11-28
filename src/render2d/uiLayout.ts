@@ -8,6 +8,7 @@ import { t } from '../i18n/index.ts';
 import type { TowerType } from '../core/types.ts';
 import { getTowerTierStats, TOWER_DEFS, type TowerTierStats } from '../data/towers.ts';
 import type { Level2DGate } from '../data/levels2d/gates.ts';
+import { screenGrowth } from './uiGrowth.ts';
 
 export interface Insets {
   readonly top: number;
@@ -30,10 +31,31 @@ export interface Pt {
   y: number;
 }
 
-/** UI scale for a viewport: 1 at ~1400x760, clamped so phones and 4K stay readable. */
+/** Big-screen growth (uiGrowth.ts): 1 at or below 1080p, ~2 at 3840x2160. */
+export { GROW_PER_H, GROW_PER_W, screenGrowth } from './uiGrowth.ts';
+
+/** `--s` design numbers (paintedUi.css): floor, share of width / height, and the 1080p cap (css px). */
+export const KIT_UNIT_MIN = 8.5;
+export const KIT_UNIT_VW = 0.0095;
+export const KIT_UNIT_VH = 0.0185;
+export const KIT_UNIT_CAP = 17;
+
+/**
+ * The painted-UI unit `--s` (paintedUi.css) at a screen size and interface size `k`: 0.95 vw /
+ * 1.85 vh times `k`, never under 8.5 px (phone touch sizes), capped at 17 px × `k` × big-screen growth.
+ * The one JS formula for it — hudDock `uiUnit`, laneMarks2d `kitUnit` and the HUD keep-out use this.
+ */
+export function kitUnitAt(w: number, h: number, k: number = userScale): number {
+  return Math.max(KIT_UNIT_MIN, Math.min(KIT_UNIT_VW * w * k, KIT_UNIT_VH * h * k, KIT_UNIT_CAP * k * screenGrowth(w, h)));
+}
+
+/** HUD scale cap at 1080p (uiScale hits it just past 1920x1080); grows with `screenGrowth` above. */
+export const UI_SCALE_CAP = 1.4;
+
+/** UI scale for a viewport: 1 at ~1400x760, capped at 1.4 up to 1080p and growing with the screen above. */
 export function uiScale(w: number, h: number): number {
   // The interface size scales the layout but never below the 0.5 floor (phone touch minimums).
-  return Math.max(0.5, Math.min(1.4 * userScale, Math.min(w / 1400, h / 760) * userScale));
+  return Math.max(0.5, Math.min(UI_SCALE_CAP * userScale * screenGrowth(w, h), Math.min(w / 1400, h / 760) * userScale));
 }
 
 /** Wave-start camera ease: duration (s) and peak zoom. */
@@ -467,7 +489,7 @@ export function hudButtonsLayout(w: number, h: number, insets: Insets): HudButto
 export function hudButtonsKeepOut(w: number, h: number, insets: Insets): Rect {
   const hb = hudButtonsLayout(w, h, insets);
   const codexR = Math.max(22, hb.r * 0.86);
-  const s = Math.max(8.5, Math.min(0.0095 * w * userScale, 0.0185 * h * userScale, 17 * userScale));
+  const s = kitUnitAt(w, h);
   const capH = Math.max(11, s * 1.05) * 1.25;
   const capHalfW = Math.max(codexR, Math.max(11, s * 1.05) * 2.4);
   const x = hb.settingsX - capHalfW - 2;
@@ -588,7 +610,9 @@ export function endLayout(
   const buttonR = Math.max(24, Math.min(pw * 0.062, inner * 0.13));
   const btnY = top + inner * 0.75;
   const buttons = [-1, 0, 1].map((k) => ({ x: px + pw / 2 + k * buttonR * 3.3, y: btnY }));
-  const fontBody = Math.round(Math.max(14, Math.min(26, inner * 0.085)));
+  // Font caps are 1080p sizes; bigger screens grow them (screenGrowth: 1 at or below 1080p).
+  const g = screenGrowth(w, h);
+  const fontBody = Math.round(Math.max(14, Math.min(26 * g, inner * 0.085)));
   return {
     panel: { x: px, y: py, w: pw, h: ph },
     stars,
@@ -597,7 +621,7 @@ export function endLayout(
     buttonR,
     title: { x: px + pw / 2, y: py + ph * frame.ribbonMid },
     summary: { x: px + pw / 2, y: top + inner * 0.445 },
-    fontTitle: Math.round(Math.max(22, Math.min(54, ph * 0.085))),
+    fontTitle: Math.round(Math.max(22, Math.min(54 * g, ph * 0.085))),
     fontBody,
   };
 }

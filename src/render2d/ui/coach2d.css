@@ -1,6 +1,6 @@
 /* First-play coach (coach2d.ts): a parchment tip under the top HUD row + a bobbing gold arrow. */
 .pu-coach {
-  --tip-corner: clamp(11px, calc(var(--s) * 1.08), 18px);
+  --tip-corner: clamp(11px, calc(var(--s) * 1.08), calc(18 * var(--ux)));
   position: fixed;
   z-index: 29;
   left: 50%;
@@ -84,7 +84,8 @@
   display: block;
   flex: none;
   margin: 0 0 0 auto;
-  min-height: 28px;
+  /* 28 px at 1080p, growing above it (--ux, paintedUi.css). */
+  min-height: calc(28 * var(--ux));
   padding: 0 0.5em;
   font-size: max(13px, calc(var(--s) * 0.92));
   font-weight: 600;
@@ -143,7 +144,7 @@
 
 @media (max-height: 560px) {
   .pu-coach {
-    width: min(300px, 44vw);
+    width: min(calc(300 * var(--ux)), 44vw);
     top: 6px;
   }
   .pu-coach-text {
@@ -153,7 +154,7 @@
 
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-coach {
-  width: min(390px, 56vw);
+  width: min(calc(390 * var(--ux)), 56vw);
   top: max(6px, var(--safe-t));
   padding: 6px 12px;
 }
@@ -184,7 +185,7 @@ html.pu-phone .pu-coach-skip {
 
 @media (max-width: 740px) {
   html.pu-phone .pu-coach {
-    width: min(280px, 44vw);
+    width: min(calc(280 * var(--ux)), 44vw);
     left: 40%;
   }
 }

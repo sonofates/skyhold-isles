@@ -1,6 +1,6 @@
 /* Foe info card (enemyCard2d.ts): the kit's gold-framed parchment, in the dock's info slot. */
 .pu-foe-card {
-  --tip-corner: clamp(11px, calc(var(--s) * 0.98), 17px);
+  --tip-corner: clamp(11px, calc(var(--s) * 0.98), calc(17 * var(--ux)));
   position: fixed;
   left: 0;
   top: 0;
@@ -239,7 +239,7 @@
 /* Phones: the essentials only. */
 @media (max-height: 560px) {
   .pu-foe-card {
-    width: min(250px, 60vw);
+    width: min(calc(250 * var(--ux)), 60vw);
   }
   .pu-foe-desc {
     display: none;
@@ -248,7 +248,7 @@
 
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-foe-card {
-  width: min(310px, 46vw);
+  width: min(calc(310 * var(--ux)), 46vw);
   font-size: var(--ui-font-body);
   padding: 8px 12px;
 }

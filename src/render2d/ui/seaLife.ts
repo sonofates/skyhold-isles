@@ -44,6 +44,7 @@ import {
 } from './seaMotion.ts';
 import { cloudPuffs, drawGull, drawGullShadow, drawRipple, drawWhaleTail, frameRect, loadSeaSprites, paintCloud, seaTextureUrl, type SeaSprite, type SeaSprites } from './seaSprites.ts';
 import { SeaWater, type WaterFrame } from './seaWater.ts';
+import { windowGrowth } from '../uiGrowth.ts';
 import type { QualityTier } from '../renderResolution.ts';
 
 declare global {
@@ -311,7 +312,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     const { field } = cloudField();
     const painted = sprites.cloud?.length ?? 0;
     for (let i = 0; i < n; i++) {
-      const w = Math.min(380, Math.max(96, viewH * (0.2 + rand() * 0.1)));
+      const w = Math.min(380 * windowGrowth(), Math.max(96, viewH * (0.2 + rand() * 0.1)));
       clouds.push({
         sx: ((i + 0.15 + rand() * 0.7) / n) * field,
         y: topBand + (0.12 + rand() * 0.66) * Math.max(1, viewH - topBand),
@@ -326,7 +327,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
 
   const cloudField = (): { field: number; maxW: number } => {
     const vw = scroll.clientWidth || window.innerWidth;
-    const maxW = Math.min(380, Math.max(96, viewH * 0.3)) + (L?.nodeD ?? 0);
+    const maxW = Math.min(380 * windowGrowth(), Math.max(96, viewH * 0.3)) + (L?.nodeD ?? 0);
     return { field: vw + maxW * 2, maxW };
   };
 
@@ -373,7 +374,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     // gulls
     gullTimer -= dt;
     if (cfg.gulls && gullTimer <= 0 && flights.length < 3) {
-      const span = Math.max(14, Math.min(34, d * 0.2));
+      const span = Math.max(14, Math.min(34 * windowGrowth(), d * 0.2));
       const f = gullFlight(rand, v, span);
       flights.push({ ...f, span, seed: rand() * 10 });
       st.gulls++;
@@ -390,7 +391,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     // whale
     whaleTimer -= dt;
     if (cfg.whale && !whale && whaleTimer <= 0) {
-      const size = Math.max(26, Math.min(70, d * 0.42));
+      const size = Math.max(26, Math.min(70 * windowGrowth(), d * 0.42));
       let p: Pt | null = null;
       for (let k = 0; k < 4 && !p; k++) {
         p = whaleSpot(rand, v, nodesPt, d * 1.25, Math.max(size, d * 0.45));

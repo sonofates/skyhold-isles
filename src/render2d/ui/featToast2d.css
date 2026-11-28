@@ -118,7 +118,7 @@ html.pu-phone .pu-feat-toasts {
 }
 
 html.pu-phone .pu-feat-toast {
-  width: min(250px, 34vw);
+  width: min(calc(250 * var(--ux)), 34vw);
   padding: 6px 10px;
   gap: var(--ui-gap);
 }

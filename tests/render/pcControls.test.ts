@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getSfxVolume, resetMusicPrefsCache, setSfxVolume, SFX_PREFS_KEY } from '../../src/audio/musicPrefs.ts';
 import { isSteamOverlayHotkey, shouldPauseOnBlur, type BlurPauseInput } from '../../src/render2d/pausePolicy.ts';
 import { ABILITY_KEYS } from '../../src/render2d/ui/abilities2d.ts';
-import { autoUiScale, FPS_CAPS, GRAPHICS_KEY, loadGraphics, parseGraphics, saveGraphics } from '../../src/render2d/ui/graphicsSettings.ts';
+import { DEFAULT_UI_SCALE, FPS_CAPS, GRAPHICS_KEY, loadGraphics, parseGraphics, saveGraphics } from '../../src/render2d/ui/graphicsSettings.ts';
 import { HERO_KEYS } from '../../src/render2d/ui/heroKeys.ts';
 import {
   actionForKey,
@@ -141,14 +141,9 @@ describe('PC settings persistence', () => {
     expect(parseGraphics({ fpsCap: 120 }).fpsCap).toBe(120);
   });
 
-  it('the PC build starts with a larger interface on screens taller than 1080p', () => {
-    expect(autoUiScale(720)).toBe(1);
-    expect(autoUiScale(1080)).toBe(1);
-    expect(autoUiScale(1200)).toBe(1.1);
-    expect(autoUiScale(1440)).toBe(1.3);
-    expect(autoUiScale(2160)).toBe(1.3);
-    expect(autoUiScale(NaN)).toBe(1);
-    // Outside the shell (no window.skyholdDesktop) the default stays 100 %.
+  it('fresh settings start at 100 % interface size (the UI grows with big screens by itself)', () => {
+    // The old 1440p+ PC default (130 %) only made up for the 1080p cap; see tests/render/ui4kScale.test.ts.
+    expect(DEFAULT_UI_SCALE).toBe(1);
     expect(loadGraphics().uiScale).toBe(1);
   });
 

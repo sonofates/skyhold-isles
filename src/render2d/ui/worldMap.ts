@@ -56,6 +56,7 @@ import { cardsDue, chapterStates, firstIsland, parseCardsSeen, type CardsSeen, t
 import { showChapterDone, showChapterTitle } from './chapterCards.ts';
 import { storyBeats } from './storyBeats.ts';
 import './worldChapters.css';
+import { windowGrowth } from '../uiGrowth.ts';
 
 declare global {
   interface Window {
@@ -97,9 +98,11 @@ const ROUTE_ANCHOR = '/art2d/ui/route-anchor.webp';
  * they are never drawn wider than 28 css px.
  */
 function routeSvg(L: WorldMapLayout, frontier: number): string {
-  const dashW = Math.round(Math.max(14, Math.min(28, L.nodeD * 0.13)));
+  // 28 px at 1080p; bigger screens grow it with the medallions (uiGrowth.ts).
+  const cap = 28 * windowGrowth();
+  const dashW = Math.round(Math.max(14, Math.min(cap, L.nodeD * 0.13)));
   const dashH = dashW / 2;
-  const anchorD = Math.round(Math.max(18, Math.min(28, L.nodeD * 0.16)));
+  const anchorD = Math.round(Math.max(18, Math.min(cap, L.nodeD * 0.16)));
   const marks = routeMarks(L.nodes, dashW * 1.45, L.nodeD * 0.5, anchorD * 0.7);
   const deg = (a: number): string => ((a * 180) / Math.PI).toFixed(1);
   const piece = (m: RouteMark, href: string, w: number, h: number, turn: boolean): string =>

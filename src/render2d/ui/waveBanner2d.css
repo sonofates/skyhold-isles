@@ -11,13 +11,13 @@
 }
 
 .pu-wave-callout-head {
-  font-size: clamp(30px, calc(var(--s) * 4.2), 68px);
+  font-size: clamp(30px, calc(var(--s) * 4.2), calc(68 * var(--ux)));
   letter-spacing: 0.02em;
 }
 
 .pu-wave-callout-sub {
   margin-top: calc(var(--s) * 0.2);
-  font-size: clamp(18px, calc(var(--s) * 2), 32px);
+  font-size: clamp(18px, calc(var(--s) * 2), calc(32 * var(--ux)));
   color: #ffe6a8;
 }
 

@@ -4,7 +4,7 @@
  * `border-width` matches the thinner straight wood rails (~30 px), maximizing readable inner room.
  */
 .pu-wave-card {
-  --tip-corner: clamp(11px, calc(var(--s) * 0.96), 17px);
+  --tip-corner: clamp(11px, calc(var(--s) * 0.96), calc(17 * var(--ux)));
   position: fixed;
   z-index: 24;
   display: flex;
@@ -85,8 +85,8 @@
 .pu-wave-face {
   display: grid;
   place-items: center;
-  width: clamp(28px, calc(var(--s) * 2.05), 34px);
-  height: clamp(28px, calc(var(--s) * 2.05), 34px);
+  width: clamp(28px, calc(var(--s) * 2.05), calc(34 * var(--ux)));
+  height: clamp(28px, calc(var(--s) * 2.05), calc(34 * var(--ux)));
   border-radius: 50%;
   overflow: hidden;
   background: radial-gradient(circle at 50% 35%, #e9f2d0, #9fbf7a 80%);
@@ -124,15 +124,15 @@
   position: absolute;
   left: -3px;
   bottom: -3px;
-  --mark: clamp(13px, calc(var(--s) * 1.05), 18px);
+  --mark: clamp(13px, calc(var(--s) * 1.05), calc(18 * var(--ux)));
 }
 
 .pu-wave-elite {
   position: absolute;
   left: -3px;
   top: -3px;
-  width: clamp(13px, calc(var(--s) * 1.0), 17px);
-  height: clamp(13px, calc(var(--s) * 1.0), 17px);
+  width: clamp(13px, calc(var(--s) * 1.0), calc(17 * var(--ux)));
+  height: clamp(13px, calc(var(--s) * 1.0), calc(17 * var(--ux)));
 }
 
 .pu-wave-elite > img {
@@ -218,8 +218,8 @@
 }
 
 .pu-wave-card.many .pu-wave-face {
-  width: clamp(24px, calc(var(--s) * 1.7), 28px);
-  height: clamp(24px, calc(var(--s) * 1.7), 28px);
+  width: clamp(24px, calc(var(--s) * 1.7), calc(28 * var(--ux)));
+  height: clamp(24px, calc(var(--s) * 1.7), calc(28 * var(--ux)));
 }
 
 .pu-wave-card.many .pu-wave-count {

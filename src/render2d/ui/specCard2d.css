@@ -252,7 +252,7 @@
 
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-spec {
-  width: min(100%, 820px, 92vw);
+  width: min(100%, calc(820 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }

@@ -52,7 +52,7 @@
 
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-credits {
-  width: min(100%, 580px, 92vw);
+  width: min(100%, calc(580 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }

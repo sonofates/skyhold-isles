@@ -57,28 +57,18 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-export function defaultGraphics(reduced = prefersReducedMotion(), uiScale = shellDefaultUiScale()): GraphicsSettings {
+export function defaultGraphics(reduced = prefersReducedMotion(), uiScale = DEFAULT_UI_SCALE): GraphicsSettings {
   // Unlimited (= the display's refresh rate) is what the game always did, so it stays the default.
   return { renderScale: null, effects: 'normal', fpsCap: 0, showFps: false, reducedMotion: reduced, uiScale };
 }
 
 /**
- * Default interface size for a screen `screenH` CSS px tall: the painted UI is sized for 1080p (its
- * unit stops growing there), so taller PC screens start larger — 1200p → 110 %, 1440p and up → 130 %
- * — and keep the same share of the screen. Players change it in Settings → General.
+ * Interface size for fresh settings: 100 % on every screen and platform. The painted UI now grows
+ * with the screen above 1080p by itself (uiLayout.ts `screenGrowth`, CSS `--ux`), so a 1440p / 4K PC
+ * no longer starts at 130 % — that default only made up for the old 1080p cap and would now scale
+ * twice. A value the player saved (Settings → General) is still loaded as is (`parseGraphics`).
  */
-export function autoUiScale(screenH: number): number {
-  return Number.isFinite(screenH) && screenH > 1080 ? clampUiScale(Math.floor((screenH / 1080) * 20) / 20) : 1;
-}
-
-/** The PC build (Electron shell) picks the default from the display; the browser / phones keep 100 %. */
-function shellDefaultUiScale(): number {
-  try {
-    return typeof window !== 'undefined' && window.skyholdDesktop && typeof screen !== 'undefined' ? autoUiScale(screen.height) : 1;
-  } catch {
-    return 1;
-  }
-}
+export const DEFAULT_UI_SCALE = 1;
 
 /** Clamps / repairs a stored object (anything unknown → the default). */
 export function parseGraphics(raw: unknown, defaults: GraphicsSettings = defaultGraphics()): GraphicsSettings {
