@@ -84,7 +84,8 @@
   display: block;
   flex: none;
   margin: 0 0 0 auto;
-  min-height: 28px;
+  /* 28 px at 1080p, growing above it (--ux, paintedUi.css). */
+  min-height: calc(28 * var(--ux));
   padding: 0 0.5em;
   font-size: max(13px, calc(var(--s) * 0.92));
   font-weight: 600;

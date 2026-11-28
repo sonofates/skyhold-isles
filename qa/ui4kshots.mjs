@@ -152,6 +152,12 @@ for (const size of SIZES) {
         ctx = o.ctx;
         await o.page.waitForTimeout(800);
         await capture(o.page, size, screen);
+      } else if (screen === 'workshop' || screen === 'logbook' || screen === 'daily') {
+        // Extra menus (not in the default list): any open sheet.
+        const o = await open(size, `screen=${screen}`, () => !!document.querySelector('.pu-sheet'));
+        ctx = o.ctx;
+        await o.page.waitForTimeout(800);
+        await capture(o.page, size, screen);
       } else if (screen === 'settings') {
         const o = await open(size, 'screen=settings', () => !!document.querySelector('[data-testid="settings2d"]'));
         ctx = o.ctx;

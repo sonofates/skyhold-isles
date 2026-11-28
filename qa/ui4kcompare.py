@@ -21,7 +21,7 @@ RAW = args.get('raw', '/tmp/ui4k-qa')
 B = os.path.join(RAW, args.get('before', 'before'))
 A = os.path.join(RAW, args.get('after', 'after'))
 OUT = args.get('out', 'docs/ui4k-shots')
-SCREENS = ['title', 'map', 'brief', 'battle', 'pause', 'settings', 'end']
+SCREENS = (args.get('screens') or 'title,map,brief,battle,pause,settings,end').split(',')
 SIZES = ['1366x768', '1920x1080', '2560x1440', '3840x2160', '932x430']
 os.makedirs(OUT, exist_ok=True)
 
