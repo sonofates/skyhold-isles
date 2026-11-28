@@ -1,0 +1,110 @@
+[
+  {
+    "island": "i25",
+    "size": "1920x1080",
+    "wave": 1,
+    "ambient": {
+      "island": "i25",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 6.75,
+      "activeParticles": 25,
+      "particleCap": 48,
+      "crackSegments": 0,
+      "flames": 0,
+      "glows": 9,
+      "zones": 11
+    }
+  },
+  {
+    "island": "i25",
+    "size": "932x430",
+    "wave": 1,
+    "ambient": {
+      "island": "i25",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 7.85,
+      "activeParticles": 31,
+      "particleCap": 48,
+      "crackSegments": 0,
+      "flames": 0,
+      "glows": 9,
+      "zones": 11
+    }
+  },
+  {
+    "island": "i26",
+    "size": "1920x1080",
+    "wave": 1,
+    "ambient": {
+      "island": "i26",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 8.25,
+      "activeParticles": 34,
+      "particleCap": 56,
+      "crackSegments": 0,
+      "flames": 1,
+      "glows": 15,
+      "zones": 10
+    }
+  },
+  {
+    "island": "i26",
+    "size": "932x430",
+    "wave": 1,
+    "ambient": {
+      "island": "i26",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 8.25,
+      "activeParticles": 33,
+      "particleCap": 56,
+      "crackSegments": 0,
+      "flames": 1,
+      "glows": 15,
+      "zones": 10
+    }
+  },
+  {
+    "island": "i27",
+    "size": "1920x1080",
+    "wave": 1,
+    "ambient": {
+      "island": "i27",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 6.65,
+      "activeParticles": 34,
+      "particleCap": 50,
+      "crackSegments": 0,
+      "flames": 0,
+      "glows": 2,
+      "zones": 11
+    }
+  },
+  {
+    "island": "i27",
+    "size": "932x430",
+    "wave": 1,
+    "ambient": {
+      "island": "i27",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "time": 7.083,
+      "activeParticles": 31,
+      "particleCap": 50,
+      "crackSegments": 0,
+      "flames": 0,
+      "glows": 2,
+      "zones": 11
+    }
+  }
+]
