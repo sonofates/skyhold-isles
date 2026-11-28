@@ -267,7 +267,7 @@
 
 .pu-ab-tip,
 .pu-ab-hint {
-  --tip-corner: clamp(12px, calc(var(--s) * 1.12), 18px);
+  --tip-corner: clamp(12px, calc(var(--s) * 1.12), calc(18 * var(--ux)));
   background: #feebc4;
   background-clip: padding-box;
   border-style: solid;
@@ -287,7 +287,7 @@
      reaches up to it and used to slide under the buttons. Transient and click-through. */
   z-index: 31;
   width: max-content;
-  max-width: min(390px, 72vw);
+  max-width: min(calc(390 * var(--ux)), 72vw);
   padding: max(7px, calc(var(--s) * 0.5)) max(11px, calc(var(--s) * 0.82));
   font-size: max(14px, calc(var(--s) * 1.0));
   line-height: 1.32;
@@ -334,7 +334,7 @@
   position: fixed;
   z-index: 26;
   width: max-content;
-  max-width: min(460px, 80vw);
+  max-width: min(calc(460 * var(--ux)), 80vw);
   padding: max(6px, calc(var(--s) * 0.4)) max(12px, calc(var(--s) * 0.85));
   text-align: center;
   font-size: max(14.5px, calc(var(--s) * 1.2));

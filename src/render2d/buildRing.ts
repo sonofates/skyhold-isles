@@ -18,6 +18,7 @@ import {
   placeTooltip,
   ringRadius,
   roleLine,
+  screenGrowth,
   statRows,
   statRowsFor,
   towerRingAngles,
@@ -261,6 +262,7 @@ class RingTooltip {
   private content: TipContent | null = null;
   private lastU = 1;
   private lastPhone = false;
+  private lastGrow = 1;
   w = 220;
   h = 140;
 
@@ -298,16 +300,20 @@ class RingTooltip {
     void Promise.all([paintedUiTexture(art, 'pip-empty'), paintedUiTexture(art, 'pip-filled')]).then(([empty, filled]) => {
       if (!empty || !filled) return;
       this.pipTex = { empty, filled };
-      if (this.content) this.set(this.content, this.lastU, this.lastPhone);
+      if (this.content) this.set(this.content, this.lastU, this.lastPhone, this.lastGrow);
     });
   }
 
-  /** Lays the content out for scale `u`; sets w / h. */
-  set(c: TipContent, u: number, phone = false): void {
+  /**
+   * Lays the content out for scale `u`; sets w / h. The 1.35 size cap is a 1080p size: `grow`
+   * (uiLayout.ts `screenGrowth`, 1 at or below 1080p) lifts it on bigger screens.
+   */
+  set(c: TipContent, u: number, phone = false, grow = 1): void {
     this.content = c;
     this.lastU = u;
     this.lastPhone = phone;
-    const k = Math.max(phone ? 0.92 : 0.62, Math.min(1.35, u));
+    this.lastGrow = grow;
+    const k = Math.max(phone ? 0.92 : 0.62, Math.min(1.35 * grow, u));
     const W = Math.round(236 * k);
     const pad = Math.round(W * 0.085);
     const fTitle = Math.round(Math.max(phone ? 16 : 15, 21 * k));
@@ -1058,7 +1064,7 @@ export class BuildRing {
   }
 
   private placeTip(c: TipContent): void {
-    this.tooltip.set(c, this.u, !this.desktop);
+    this.tooltip.set(c, this.u, !this.desktop, screenGrowth(this.screenW, this.screenH));
     const p = placeTooltip(this.box, this.tooltip.w, this.tooltip.h, this.screenW, this.screenH, this.insets, 10, 6, this.avoid);
     this.tooltip.root.position.set(p.x, p.y);
     this.tooltip.root.visible = true;

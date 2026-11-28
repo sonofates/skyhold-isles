@@ -12,7 +12,7 @@
  * view: the view is panned to clear them, the tray may slide along the bottom and the horn may
  * stand left of the banner (`hornAlt`). The info card stays in its corner.
  */
-import { HUD_MIN_TOUCH, hudButtonsKeepOut, plaqueLayout, uiScale, userUiScale, type Insets, type PlaqueLayout, type PlaqueSlots, type Rect } from './uiLayout.ts';
+import { HUD_MIN_TOUCH, hudButtonsKeepOut, kitUnitAt, plaqueLayout, screenGrowth, uiScale, type Insets, type PlaqueLayout, type PlaqueSlots, type Rect } from './uiLayout.ts';
 
 /**
  * The hero + ability tray at button size `d` (hero skills and abilities are `d` wide): the hero's
@@ -117,8 +117,7 @@ export function dockHornR(u: number): number {
 
 /** The painted-UI unit `--s` (paintedUi.css) at a screen size. */
 export function uiUnit(w: number, h: number): number {
-  const k = userUiScale();
-  return Math.max(8.5, Math.min(0.0095 * w * k, 0.0185 * h * k, 17 * k));
+  return kitUnitAt(w, h);
 }
 
 /** Corner pieces are this much smaller than the old bands (compact HUD over a full-bleed map). */
@@ -186,9 +185,11 @@ export function hudDock(w: number, h: number, insets: Insets, o: HudDockOptions)
   // (w < 640) keep their compact slots. The map's default view keeps it clear (fullBleed.ts).
   const stop = Math.min(w / 2 - s * 15 - gap, buttons.x - gap);
   const desktopInfo = h > 560 && w >= 640;
-  const minDesktopW = desktopInfo ? Math.min(216, Math.round(w * 0.27)) : 0;
-  const minDesktopH = desktopInfo ? Math.min(100, Math.round(h * 0.17)) : 0;
-  const iw = Math.min(stop - leftX, Math.max(Math.min(110, stop - leftX), minDesktopW, Math.min(s * 17, w * 0.21)));
+  // 1080p floors; above 1080p they grow with the screen (screenGrowth is 1 at or below 1080p).
+  const g = screenGrowth(w, h);
+  const minDesktopW = desktopInfo ? Math.min(216 * g, Math.round(w * 0.27)) : 0;
+  const minDesktopH = desktopInfo ? Math.min(100 * g, Math.round(h * 0.17)) : 0;
+  const iw = Math.min(stop - leftX, Math.max(Math.min(110 * g, stop - leftX), minDesktopW, Math.min(s * 17, w * 0.21)));
   const ih = Math.max(s * 7.5, 64, minDesktopH);
   const info: Rect = { x: leftX, y: top, w: iw, h: ih };
   const infoRange: [number, number] = [leftX, leftX];

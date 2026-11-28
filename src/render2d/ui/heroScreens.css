@@ -984,7 +984,7 @@ html.pu-phone .pu-hero-chip-tree-icon {
 
 /* Hero select: content-sized centered card with roster bar + 2-col art & info + pinned actions */
 html.pu-phone .pu-hero-sel {
-  width: min(100%, 720px, 92vw);
+  width: min(100%, calc(720 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }
@@ -1026,7 +1026,7 @@ html.pu-phone .pu-hero-tab .pu-hero-face {
 }
 
 html.pu-phone .pu-hero-art {
-  height: clamp(118px, 32dvh, 148px);
+  height: clamp(118px, 32dvh, calc(148 * var(--ux)));
 }
 
 html.pu-phone .pu-hero-info {
@@ -1071,7 +1071,7 @@ html.pu-phone .pu-hero-actions {
 
 /* Hero skill tree: capped full-height scrollable tree with trimmed padding */
 html.pu-phone .pu-hero-tree {
-  width: min(100%, 850px, 92vw);
+  width: min(100%, calc(850 * var(--ux)), 92vw);
   height: min(100%, 92dvh);
 }
 

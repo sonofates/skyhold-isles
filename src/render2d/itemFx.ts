@@ -5,6 +5,7 @@ import { ITEMS, type ItemId } from '../data/market.ts';
 import { fxPrefsNow } from './fxLayer.ts';
 import type { Game2D } from './game2d.ts';
 import type { QualityTier } from './renderResolution.ts';
+import { screenGrowth } from './uiLayout.ts';
 
 /**
  * Painted FX of the Market's belt items (docs/market.md "Renderer events"), driven by the sim's
@@ -544,7 +545,9 @@ export class ItemFx {
   }
 
   private fly(tex: Texture, from: { x: number; y: number }, to: { x: number; y: number }, n: number, glow: number): void {
-    const size = Math.max(22, Math.min(34, this.game.app.screen.height * 0.035));
+    const { width: sw, height: sh } = this.game.app.screen;
+    // 34 px is the 1080p cap; bigger screens grow it (screenGrowth is 1 at or below 1080p).
+    const size = Math.max(22, Math.min(34 * screenGrowth(sw, sh), sh * 0.035));
     if (n === 0) {
       // Reduced motion: one soft glow and a still icon at the counter, fading.
       const d = this.decal(tex, this.screen);

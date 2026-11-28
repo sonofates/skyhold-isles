@@ -7,7 +7,7 @@
  */
 import './laneMarks2d.css';
 import { t } from '../../i18n/index.ts';
-import { userUiScale, type Rect } from '../uiLayout.ts';
+import { kitUnitAt, type Rect } from '../uiLayout.ts';
 import { el, glyph } from './dom.ts';
 
 export { pathLength, pointAlong, primaryWaveEntrance, SHARED_ENTRANCE_DIST, waveEntranceCounts, waveLaneCounts, type EntranceCount } from '../lanePath.ts';
@@ -32,8 +32,7 @@ export function shouldShowEntranceMarks(g: EntranceMarksGate): boolean {
 
 /** The painted kit's unit (`--s` in paintedUi.css) at this viewport, css px. */
 export function kitUnit(w: number, h: number): number {
-  const k = userUiScale();
-  return Math.max(8.5, Math.min(0.0095 * w * k, 0.0185 * h * k, 17 * k));
+  return kitUnitAt(w, h);
 }
 
 /** Screen box of a mark whose chevron points at (x, y): the pill (incl. min 12 px font + 2 px outline) and chevron above it, with the bob. */

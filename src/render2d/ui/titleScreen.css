@@ -201,7 +201,7 @@
 
 .pu-title-name {
   margin: 0;
-  font-size: clamp(40px, min(8.6vw, 15vh), 150px);
+  font-size: clamp(40px, min(8.6vw, 15vh), calc(150 * var(--ux)));
   line-height: 0.95;
   white-space: nowrap;
   text-align: center;
@@ -277,7 +277,7 @@
   padding: calc(1em + 4px) 3em;
   line-height: 1;
   background: url('/art2d/ui-banner.webp') center / 100% 100% no-repeat;
-  font-size: clamp(13px, min(1.9vw, 3.2vh), 30px);
+  font-size: clamp(13px, min(1.9vw, 3.2vh), calc(30 * var(--ux)));
   white-space: nowrap;
   filter: drop-shadow(0 3px 2px rgba(30, 16, 4, 0.4));
 }
@@ -371,7 +371,7 @@
 }
 
 .pu-title-tap {
-  font-size: clamp(18px, min(2.6vw, 4.2vh), 38px);
+  font-size: clamp(18px, min(2.6vw, 4.2vh), calc(38 * var(--ux)));
   padding: 0.4em 1em;
   animation: pu-title-pulse 2s ease-in-out infinite;
 }

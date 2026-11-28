@@ -1,7 +1,7 @@
 /* New-foe toast (newFoes2d.ts): docked in the HUD dock's info slot (dockCard.ts sets left / top /
    width / scale), sharing the kit's 56 px sliced tooltip.webp parchment frame. */
 .pu-newfoe {
-  --tip-corner: clamp(11px, calc(var(--s) * 0.98), 17px);
+  --tip-corner: clamp(11px, calc(var(--s) * 0.98), calc(17 * var(--ux)));
   position: fixed;
   z-index: 29;
   left: 0;
@@ -54,8 +54,8 @@
 
 .pu-newfoe-face {
   flex: none;
-  width: clamp(34px, calc(var(--s) * 2.9), 48px);
-  height: clamp(34px, calc(var(--s) * 2.9), 48px);
+  width: clamp(34px, calc(var(--s) * 2.9), calc(48 * var(--ux)));
+  height: clamp(34px, calc(var(--s) * 2.9), calc(48 * var(--ux)));
   border-radius: 50%;
   overflow: hidden;
   display: grid;
@@ -144,7 +144,7 @@
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-newfoe {
   --tip-corner: 12px;
-  width: min(320px, 48vw);
+  width: min(calc(320 * var(--ux)), 48vw);
   padding: 7px 12px;
 }
 

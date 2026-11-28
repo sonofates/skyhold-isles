@@ -7,6 +7,15 @@
  * `--s` is the UI unit: ~15 px on desktop, 8.5 px on a landscape phone.
  */
 
+:root {
+  /* `--ux` = one 1080p pixel: exactly 1px up to 1920x1080 (and on any screen narrower than 1920 or
+     shorter than 1080), growing with the tighter side above — 1.33px at 2560x1440, ~2px at
+     3840x2160. Size caps of the UI are written as `N * var(--ux)` so a 4K screen shows the 1080p
+     layout at 2x. Mirrors uiLayout.ts `screenGrowth` (factors 1/1920, 1/1080 rounded down; kept in
+     sync by tests/render/ui4kScale.test.ts). */
+  --ux: max(1px, min(0.052083vw, 0.092592vh));
+}
+
 .pu,
 .pu * {
   box-sizing: border-box;
@@ -14,8 +23,9 @@
 
 .pu {
   /* `--ui-scale` = Settings → General → Interface size (main2d.ts sets it on <html>); never below
-     the 8.5 px floor (phone touch sizes), the cap grows with it. */
-  --s: clamp(8.5px, calc(min(0.95vw, 1.85vh) * var(--ui-scale, 1)), calc(17px * var(--ui-scale, 1)));
+     the 8.5 px floor (phone touch sizes), the cap grows with it and with the screen above 1080p
+     (`--ux`). Mirrors uiLayout.ts `kitUnitAt`. */
+  --s: clamp(8.5px, calc(min(0.95vw, 1.85vh) * var(--ui-scale, 1)), calc(17 * var(--ux) * var(--ui-scale, 1)));
   --ink: #4a2a12;
   --ink-soft: #7a5532;
   --cream: #fff4dc;
@@ -1412,15 +1422,15 @@
 }
 
 .pu-panel:only-child .pu-portrait {
-  width: clamp(44px, calc(var(--s) * 7), 96px);
-  height: clamp(44px, calc(var(--s) * 7), 96px);
+  width: clamp(44px, calc(var(--s) * 7), calc(96 * var(--ux)));
+  height: clamp(44px, calc(var(--s) * 7), calc(96 * var(--ux)));
 }
 
 /* Narrator portrait: the painted round frame, beside the speaker's name. */
 .pu-portrait {
   flex: none;
-  width: clamp(36px, calc(var(--s) * 4.6), 72px);
-  height: clamp(36px, calc(var(--s) * 4.6), 72px);
+  width: clamp(36px, calc(var(--s) * 4.6), calc(72 * var(--ux)));
+  height: clamp(36px, calc(var(--s) * 4.6), calc(72 * var(--ux)));
   margin-top: calc(var(--s) * -0.2);
   object-fit: contain;
   filter: drop-shadow(0 2px 1px rgba(30, 16, 4, 0.4));
@@ -2900,7 +2910,7 @@ html.pu-phone .pu-brief {
 }
 
 html.pu-phone .pu-brief.has-modes {
-  width: min(100%, 840px, 92vw);
+  width: min(100%, calc(840 * var(--ux)), 92vw);
 }
 
 html.pu-phone .pu-brief .pu-sheet-body {
@@ -3061,13 +3071,13 @@ html.pu-phone .pu-story {
   --side: calc(var(--k) * 90);
   --bottom: calc(var(--k) * 65);
   --title-y: calc(var(--k) * -82);
-  width: min(100%, 810px, 92vw);
+  width: min(100%, calc(810 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }
 
 html.pu-phone .pu-story:has(.pu-panel:only-child) {
-  width: min(100%, 700px, 92vw);
+  width: min(100%, calc(700 * var(--ux)), 92vw);
 }
 
 html.pu-phone .pu-story .pu-sheet-body {
@@ -3100,7 +3110,7 @@ html.pu-phone .pu-panel.pu-card {
 }
 
 html.pu-phone .pu-vignette {
-  height: clamp(66px, calc(100dvh - 305px), 124px);
+  height: clamp(66px, calc(100dvh - 305px), calc(124 * var(--ux)));
 }
 
 html.pu-phone .pu-panel:only-child {
@@ -3109,7 +3119,7 @@ html.pu-phone .pu-panel:only-child {
 }
 
 html.pu-phone .pu-panel:only-child .pu-vignette {
-  height: clamp(120px, calc(100dvh - 210px), 200px);
+  height: clamp(120px, calc(100dvh - 210px), calc(200 * var(--ux)));
   max-width: 54%;
 }
 
@@ -3147,7 +3157,7 @@ html.pu-phone .pu-story-actions {
 
 /* ---- workshop (long grid: capped full-height with trimmed padding) ---- */
 html.pu-phone [data-testid='workshop2d'] .pu-sheet {
-  width: min(100%, 840px, 92vw);
+  width: min(100%, calc(840 * var(--ux)), 92vw);
   height: min(100%, 92dvh);
 }
 
@@ -3188,7 +3198,7 @@ html.pu-phone .pu-ws-row {
 
 /* ---- logbook (long list: capped full-height with trimmed padding) ---- */
 html.pu-phone [data-testid='logbook2d'] .pu-sheet {
-  width: min(100%, 820px, 92vw);
+  width: min(100%, calc(820 * var(--ux)), 92vw);
   height: min(100%, 92dvh);
 }
 
@@ -3278,7 +3288,7 @@ html.pu-phone .pu-feat-new {
 /* ---- daily (content-sized, centered, no empty parchment chasm) ---- */
 html.pu-phone [data-testid='daily2d'] .pu-sheet {
   width: fit-content;
-  max-width: min(100%, 740px, 92vw);
+  max-width: min(100%, calc(740 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }
@@ -3354,7 +3364,7 @@ html.pu-phone .pu-rule .pu-round {
 
 /* ---- settings (content-sized height so short tabs stay compact; long tabs scroll at 92dvh) ---- */
 html.pu-phone .pu-settings.tabbed {
-  width: min(100%, 660px, 92vw);
+  width: min(100%, calc(660 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }
@@ -3379,7 +3389,7 @@ html.pu-phone .pu-set-row small {
 }
 
 html.pu-phone .pu-settings .pu-slider {
-  width: clamp(135px, 26vw, 210px);
+  width: clamp(135px, 26vw, calc(210 * var(--ux)));
 }
 
 html.pu-phone .pu-tabs.pu-lang,
@@ -3426,7 +3436,7 @@ html.pu-phone .pu-codex-btn .pu-round-label {
 }
 
 html.pu-phone .pu-codex {
-  width: min(100%, 840px, 92vw);
+  width: min(100%, calc(840 * var(--ux)), 92vw);
   height: min(100%, 92dvh);
 }
 
@@ -3526,8 +3536,8 @@ html.pu-phone .pu-cx-cost {
 /* ---- store (content-sized, centered) ---- */
 html.pu-phone .pu-store {
   width: fit-content;
-  min-width: min(100%, 380px);
-  max-width: min(100%, 760px, 92vw);
+  min-width: min(100%, calc(380 * var(--ux)));
+  max-width: min(100%, calc(760 * var(--ux)), 92vw);
   height: auto;
   max-height: min(100%, 92dvh);
 }
