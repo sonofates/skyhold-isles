@@ -1,6 +1,6 @@
 # Chapters 4–5 living-map pilot
 
-Frostveil (i33) gains one loop in the aqueduct. All three takes for The First Forge (i43) stayed static. The pilot yielded **1 of 7 takes (14%)** and added **300,251 runtime bytes**. The build and offline asset checks passed. Desktop and phone browser QA is pending.
+Frostveil (i33) gains one loop in the aqueduct. All three takes for The First Forge (i43) stayed static. The pilot yielded **1 of 7 takes (14%)** and added **300,251 runtime bytes**. The build and offline asset checks passed. Desktop and phone browser QA passed on 2026-11-28; see Browser QA below.
 
 ## Take review
 
@@ -41,7 +41,7 @@ The existing island-table glob picked up i33. In the production build, the battl
 | Vitest | `npx vitest run --maxWorkers=3` passed with 2,189 tests passed and 19 skipped. |
 | Production build | `npm run build` passed with 1,352 modules transformed. Vite reported its large-chunk advisory. |
 
-**Browser QA is open.** The production preview wrapper exited before it could run the capture script. Vite reported `listen EPERM` on loopback, and Chromium independently exited on an IPC `shutdown` permission error. The saved sheets are offline composites. Live HUD sequences, browser pixel checks, frame times, pause/resume and Low/Reduced-motion request counts at 2000 × 991 DPR 1 and 844 × 390 DPR 2 remain unverified.
+**Browser QA was open at packing time (since closed, see [Browser QA](#browser-qa)).** The production preview wrapper exited before it could run the capture script. Vite reported `listen EPERM` on loopback, and Chromium independently exited on an IPC `shutdown` permission error. The saved sheets are offline composites. Live HUD sequences, browser pixel checks, frame times, pause/resume and Low/Reduced-motion request counts at 2000 × 991 DPR 1 and 844 × 390 DPR 2 remain unverified.
 
 The chapter 1 capture command for the animated island is below. It uses a single Chromium for both viewports, Low entry and the unobscured full-map view. For i43, the live check is that enabling motion on High produces zero Omni requests at both viewport sizes.
 
@@ -53,6 +53,47 @@ npm run build
 BASE=http://127.0.0.1:4478 ISLAND=i33 OUT=docs/anim-shots/ch45/i33 \
   python -B qa/withPreview.py --port=4478 node qa/mapAnimShots.mjs
 ```
+
+## Browser QA
+
+Run on 2026-11-28 on hermes against the production build of 6fbda88c (`npm run build`, Vite preview on port 4478 via `qa/withPreview.py`). One headless Chromium 159.0.8154.6 (SwiftShader) per script, viewports run one after another. No runtime or descriptor change was needed.
+
+```sh
+npm run build
+BASE=http://127.0.0.1:4478 ISLAND=i33 OUT=docs/anim-shots/ch45/i33 \
+  python3 -B qa/withPreview.py --port=4478 node qa/mapAnimShots.mjs
+python3 -B qa/withPreview.py --port=4478 node qa/mapAnimNone.mjs --island=i43
+```
+
+**i33 passed every assertion in `qa/mapAnimShots.mjs` and `review_captures.py`, with no console or page errors.**
+
+| Check | 2000 × 991 DPR 1 (High, 1.5× map) | 844 × 390 DPR 2 (High, 1× map) | Full map (Medium, HUD hidden) |
+| --- | --- | --- | --- |
+| Pixels changing by more than 3/255 inside the element at 4 s | 3,916 | 1,215 (1,326 on the repeat) | 2,634 |
+| Largest change outside the mask | 0 | 0 | 0 |
+| Final frame vs frame zero (`wrapMax`) | 0 | 0 | 0 |
+| Media requested | `mask.webp`, `loops.mp4` | `mask-1x.webp`, `loops-1x.mp4` | `mask-1x.webp`, `loops-1x.mp4` |
+| Pause (Space) holds the video time for 550 ms, resume restarts it | Yes | Yes | n/a |
+
+Frame zero and the final frame are pixel-identical in all three views, so the loop opens and closes on the painting. [Pixel checks](anim-shots/ch45/i33/pixel-checks.json) · [Measurements](anim-shots/ch45/i33/measurements.json) · [Close-ups](anim-shots/ch45/i33/closeups/aqueduct-meltwater.webp) · live sequences [desktop](anim-shots/ch45/i33/desktop.webp) and [phone](anim-shots/ch45/i33/phone.webp)
+
+**Zero Omni requests on the static paths.** Entering with Reduced motion on (desktop and phone, High) made 0 requests under `/art2d/ambient/` before motion was enabled. Entering on Low quality with motion allowed (844 × 390 DPR 1) also made 0. Turning Reduced motion back on removed the video element on both viewports.
+
+**Frame time is not worse than ch3.** No chapter 3 island ships a single tile; i09 has the fewest (two), so it is the comparison. Both islands ran on the same build in the same session, interleaved i33 → i09 → i33 → i09. Mean frame time while the loop plays, in milliseconds (headless SwiftShader numbers, only good for comparison):
+
+| Viewport | i33 run 1 | i33 run 2 | i09 run 1 | i09 run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop, animated (p95) | 83.8 (100) | 82.0 (100) | 97.9 (116.6) | 98.9 (116.7) |
+| Phone, animated (p95) | 52.0 (116.8) | 53.9 (133.3) | 67.0 (150) | 67.0 (133.4) |
+| Desktop, static | 48.2 | 46.7 | 60.8 | 60.0 |
+| Phone, static | 26.0 | 28.5 | 38.2 | 37.9 |
+
+**i43 loads a battle with no Omni media.** With Reduced motion off and quality High, 2000 × 991 DPR 1 and 844 × 390 DPR 2 each ran 4 s into the battle. Each made 0 `/art2d/ambient/` requests, created no `<video>` and logged no errors (`qa/mapAnimNone.mjs`, new).
+
+Notes, nothing changed:
+
+- On the phone at the default view, the canvas-drawn wave-call horn ("Start!") covers the middle of the aqueduct strip. Movement still shows on both sides of it (see the phone row of the close-up). Whether the horn stays over the strip after the first wave was not checked.
+- The i09 reference run's own `review_captures.py` check fails on the phone. Since the cover zoom, both i09 elements sit fully off-screen at 844 × 390 (CSS rects x −160…−19 and y −97…−54), so `movingPixels > 0` cannot hold there. The fault is in that check for off-screen elements, not in the runtime. i09's browser measurements were written before the failing step and are the ones used above.
 
 ## Recommendation for the other 19 islands
 

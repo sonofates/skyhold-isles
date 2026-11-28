@@ -1,0 +1,23 @@
+[
+  {
+    "view": "desktop",
+    "element": "aqueduct-meltwater",
+    "wrapMax": 0,
+    "outsideMax": 0,
+    "movingPixels": 3916
+  },
+  {
+    "view": "phone",
+    "element": "aqueduct-meltwater",
+    "wrapMax": 0,
+    "outsideMax": 0,
+    "movingPixels": 1215
+  },
+  {
+    "view": "full-map",
+    "element": "aqueduct-meltwater",
+    "wrapMax": 0,
+    "outsideMax": 0,
+    "movingPixels": 2634
+  }
+]

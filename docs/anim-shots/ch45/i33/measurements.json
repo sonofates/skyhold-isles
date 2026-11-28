@@ -1,0 +1,184 @@
+{
+  "browser": "159.0.8154.6",
+  "sequenceTimes": [
+    0,
+    1.5,
+    3,
+    4.5,
+    6,
+    7.958333333333333
+  ],
+  "cases": [
+    {
+      "name": "desktop",
+      "width": 2000,
+      "height": 991,
+      "dpr": 1,
+      "quality": "high",
+      "map": 1.5,
+      "fit": {
+        "scale": 1.2213028169014084,
+        "offsetX": -127.87315140845067,
+        "offsetY": -24.774999999999977,
+        "bandLeft": 0,
+        "bandRight": 0,
+        "bandTop": 0,
+        "bandBottom": 0,
+        "shrink": 1.05,
+        "coverage": 1,
+        "clear": true,
+        "clearButInfo": true
+      },
+      "render": {
+        "resolution": 1,
+        "canvasPx": [
+          2000,
+          991
+        ],
+        "resolutionScale": 1,
+        "desktop": true
+      },
+      "initialAmbientRequests": 0,
+      "staticBefore": {
+        "wraps": 0,
+        "frames": 63,
+        "meanMs": 48.15,
+        "p50Ms": 50,
+        "p95Ms": 66.7
+      },
+      "animated": {
+        "wraps": 0,
+        "frames": 37,
+        "meanMs": 83.78,
+        "p50Ms": 83.3,
+        "p95Ms": 100
+      },
+      "gamePause": "held and resumed",
+      "files": [
+        "mask.webp",
+        "loops.mp4"
+      ]
+    },
+    {
+      "name": "phone",
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "quality": "high",
+      "map": 1,
+      "fit": {
+        "scale": 0.4754929577464789,
+        "offsetX": -19.49521126760561,
+        "offsetY": -4.46929577464789,
+        "bandLeft": 0,
+        "bandRight": 0,
+        "bandTop": 0,
+        "bandBottom": 0,
+        "shrink": 1.0387692307692307,
+        "coverage": 1,
+        "clear": true,
+        "clearButInfo": true
+      },
+      "render": {
+        "resolution": 2,
+        "canvasPx": [
+          1688,
+          780
+        ],
+        "resolutionScale": 1,
+        "desktop": false
+      },
+      "initialAmbientRequests": 0,
+      "staticBefore": {
+        "wraps": 0,
+        "frames": 116,
+        "meanMs": 26.01,
+        "p50Ms": 16.7,
+        "p95Ms": 50.1
+      },
+      "animated": {
+        "wraps": 0,
+        "frames": 58,
+        "meanMs": 52.01,
+        "p50Ms": 33.4,
+        "p95Ms": 116.8
+      },
+      "gamePause": "held and resumed",
+      "files": [
+        "mask-1x.webp",
+        "loops-1x.mp4"
+      ]
+    },
+    {
+      "name": "low",
+      "width": 844,
+      "height": 390,
+      "dpr": 1,
+      "quality": "low",
+      "map": 1,
+      "fit": {
+        "scale": 0.4753521126760563,
+        "offsetX": -19.489436619718276,
+        "offsetY": -4.410211267605632,
+        "bandLeft": 0,
+        "bandRight": 0,
+        "bandTop": 0,
+        "bandBottom": 0,
+        "shrink": 1.0384615384615383,
+        "coverage": 1,
+        "clear": false,
+        "clearButInfo": false
+      },
+      "render": {
+        "resolution": 0.8,
+        "canvasPx": [
+          675,
+          312
+        ],
+        "resolutionScale": 1,
+        "desktop": false
+      },
+      "initialAmbientRequests": 0
+    },
+    {
+      "name": "full-map",
+      "width": 1846,
+      "height": 852,
+      "dpr": 1,
+      "quality": "med",
+      "map": 1,
+      "fit": {
+        "scale": 1.0497839777782856,
+        "offsetX": -46.665397297906225,
+        "offsetY": -21.295617834930965,
+        "bandLeft": 0,
+        "bandRight": 0,
+        "bandTop": 0,
+        "bandBottom": 0,
+        "shrink": 1.05,
+        "coverage": 1,
+        "clear": true,
+        "clearButInfo": true
+      },
+      "render": {
+        "resolution": 0.8172376433668324,
+        "canvasPx": [
+          1508,
+          696
+        ],
+        "resolutionScale": 1,
+        "desktop": true
+      },
+      "initialAmbientRequests": 0,
+      "captureFit": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "files": [
+        "mask-1x.webp",
+        "loops-1x.mp4"
+      ]
+    }
+  ]
+}
