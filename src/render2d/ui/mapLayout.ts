@@ -2,6 +2,7 @@
  * Pure layout math for the world map (no DOM): where the island nodes sit along the sea route, how
  * big they are, and how wide the scrollable sea is. css px; respects safe-area insets.
  */
+import { screenGrowth } from '../uiGrowth.ts';
 import type { Insets, Pt } from '../uiLayout.ts';
 
 export interface WorldMapLayout {
@@ -28,8 +29,9 @@ export function worldMapLayout(n: number, w: number, h: number, insets: Insets, 
   const top = insets.top + topBar;
   const bottom = h - insets.bottom - Math.max(10, h * 0.03);
   const band = Math.max(60, bottom - top);
-  // Node size: room above for stars (0.3 D) and below for the name plank (0.45 D).
-  const nodeD = Math.round(Math.max(76, Math.min(204, band / 1.9, w * 0.16)));
+  // Node size: room above for stars (0.3 D) and below for the name plank (0.45 D). 204 px is the
+  // 1080p cap; bigger screens grow it (screenGrowth is 1 at or below 1080p).
+  const nodeD = Math.round(Math.max(76, Math.min(204 * screenGrowth(w, h), band / 1.9, w * 0.16)));
   const spacing = nodeD * 1.62;
   const marginX = Math.max(insets.left, insets.right) + nodeD * 0.85;
   const span = Math.max(0, n - 1) * spacing;

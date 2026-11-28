@@ -5,7 +5,7 @@ import { ITEMS, type ItemId } from '../data/market.ts';
 import { fxPrefsNow } from './fxLayer.ts';
 import type { Game2D } from './game2d.ts';
 import type { QualityTier } from './renderResolution.ts';
-import { screenGrowth } from './uiLayout.ts';
+import { screenGrowth } from './uiGrowth.ts';
 
 /**
  * Painted FX of the Market's belt items (docs/market.md "Renderer events"), driven by the sim's

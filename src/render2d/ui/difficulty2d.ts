@@ -8,6 +8,7 @@ import { DEFAULT_DIFFICULTY, DIFFICULTIES, parseDifficulty, type DifficultyId } 
 import { t, type MsgKey } from '../../i18n/index.ts';
 import { DIFFICULTY_EMBLEMS } from './difficultyEmblems.ts';
 import './difficulty2d.css';
+import { windowGrowth } from '../uiGrowth.ts';
 
 export { DIFFICULTY_EMBLEMS };
 
@@ -89,7 +90,8 @@ export function difficultyBadgeSpot(banner: { readonly x: number; readonly y: nu
   readonly top: number;
   readonly fontSize: number;
 } {
-  const fontSize = Math.round(Math.max(10.5, Math.min(16, banner.h * 0.18)));
+  // 16 px at 1080p; bigger screens grow it with the banner (uiGrowth.ts).
+  const fontSize = Math.round(Math.max(10.5, Math.min(16 * windowGrowth(), banner.h * 0.18)));
   return {
     left: banner.x + banner.w / 2,
     top: banner.y + Math.max(banner.h * 0.15, fontSize * 0.78 + 1),

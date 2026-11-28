@@ -31,7 +31,7 @@ and hardens the shell. No island / level / chapter data, enemies, balance or sto
 - `src/platform/desktopShell.ts` (new): renderer wrapper (`isDesktopShell`, `quitGame`, `setPresence`, window mode, vsync).
 - `src/render2d/ui/keyBindings.ts` (new), `abilities2d.ts` / `heroKeys.ts` (live getters), `abilityBar2d.ts`, `heroHud2d.ts`, `itemBelt2d.ts`, `marketModel.ts` (`itemKeys()`), `padCursor.ts`, `padBadges.ts` (`keyName`), `game2d.ts` (bound actions, right-click cancel, blur / overlay pause).
 - `src/render2d/pausePolicy.ts` (new), `src/render2d/ui/gameMenu2d.ts` (new: map Esc menu + `confirmQuit`), `runControls2d.ts` (Quit plank), `titleScreen.ts` (Quit plank), `worldMap.ts` (Esc menu, presence), `main2d.ts` (Quit wiring, presence).
-- `src/render2d/ui/metaScreens.ts` (Settings rows), `graphicsSettings.ts` (FPS caps, `autoUiScale`), `paintedUi.css` (rebind caps), `src/audio/musicPrefs.ts` + `soundManager.ts` (SFX bus), `src/render2d/renderResolution.ts` (`isDesktopClient` true in the shell), `src/i18n/en.ts` + `tr.ts` (21 new keys, 2 reworded).
+- `src/render2d/ui/metaScreens.ts` (Settings rows), `graphicsSettings.ts` (FPS caps; the 1440p+ `autoUiScale` default was removed by the 4K UI work, docs/handoff-ui4k.md), `paintedUi.css` (rebind caps), `src/audio/musicPrefs.ts` + `soundManager.ts` (SFX bus), `src/render2d/renderResolution.ts` (`isDesktopClient` true in the shell), `src/i18n/en.ts` + `tr.ts` (21 new keys, 2 reworded).
 - `src/platform/achievements.ts`, `desktop/achievements.json` (regenerated), `scripts/exportAchievements.ts` + `npm run steam:achievements`; `npm run desktop:smoke` (existing `scripts/qaDesktopSmoke.ts`).
 - Tests: `tests/render/pcControls.test.ts`, `tests/platform/desktopShell.test.ts` (new); `steamAdapter.test.ts` (count 58 → 63), `n2Ui.test.ts` (pad X now sends the bound `N`).
 - QA: `qa/pcshots.mjs`, shots in `docs/pc-shots/`.
@@ -74,6 +74,6 @@ Store, "full adventure" ribbons, crystal packs and Restore purchases are all beh
 - **Live Steam client test** (not possible here): overlay over WebGL, Shift+Tab pause, achievement toasts, cloud sync across two PCs, rich presence line. steamworks.js 0.4 has no overlay callback; a newer steamworks.js (or a native addon) would make overlay pause exact instead of the Shift+Tab heuristic (fails if the player rebinds the Steam overlay key).
 - Rich presence uses the plain `status` key; a localized `steam_display` token file would be needed for the friends-list line.
 - Brand / bundle id (`com.skyholdisles.game`, "Skyhold Isles") untouched — owner-gated.
-- The DOM board unit (`--s`) still stops growing at 1080p; the PC build compensates with the 1440p+ default UI scale (130 % = the cap of the existing slider). A 4K screen therefore shows boards at 1440p proportions; raising the cap would touch the JS HUD mirrors (`hudDock.ts`, `uiLayout.ts`) and their QA, so it was left.
+- ~~The DOM board unit (`--s`) still stops growing at 1080p~~ — done on branch `hermes/sky-ui4k`: the UI keeps growing above 1080p (4K = 1080p at 2x) and fresh settings start at 100 % everywhere; see docs/handoff-ui4k.md.
 - Replay viewer keys (Space / 1 / 2 / 4 / Esc), menu navigation and the pad cursor keys stay fixed (not rebindable).
 - Exclusive fullscreen does not exist in Electron: "Fullscreen" is borderless fullscreen (alt-tab friendly), which is what most players want.

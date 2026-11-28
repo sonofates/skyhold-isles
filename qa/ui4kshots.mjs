@@ -58,6 +58,25 @@ async function open(size, query, ready) {
   return { ctx, page };
 }
 
+/**
+ * CSS animations frozen like Playwright's `animations: 'disabled'` (finite ones finished, endless
+ * ones parked at 0) so two runs measure the same geometry.
+ */
+const freezeCss = (page) =>
+  page.evaluate(async () => {
+    for (const a of document.getAnimations()) {
+      try {
+        if (a.effect?.getComputedTiming?.().iterations === Infinity) {
+          a.pause();
+          a.currentTime = 0;
+        } else a.finish();
+      } catch {
+        /* a cancelled animation */
+      }
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+
 /** Every visible DOM box (document order), its font size, and the UI units. */
 const fingerprint = (page) =>
   page.evaluate(() => {
@@ -73,11 +92,12 @@ const fingerprint = (page) =>
       if (e.tagName === 'CANVAS' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') continue;
       const r = e.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
+      if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const cs = getComputedStyle(e);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue;
+      const text = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
       const id = e.dataset?.testid ? `#${e.dataset.testid}` : '';
       const cls = typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '';
-      boxes.push({ n: `${e.tagName.toLowerCase()}${id}${cls}`, x: Math.round(r.x * 100) / 100, y: Math.round(r.y * 100) / 100, w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, f: parseFloat(cs.fontSize) });
+      boxes.push({ n: `${e.tagName.toLowerCase()}${id}${cls}`, x: Math.round(r.x * 100) / 100, y: Math.round(r.y * 100) / 100, w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, f: text ? parseFloat(cs.fontSize) : 0 });
     }
     let hud = null;
     try {
@@ -92,6 +112,7 @@ const fingerprint = (page) =>
 async function capture(page, size, screen) {
   const base = `${RAW}/${screen}-${size.key}`;
   await page.mouse.move(1, 1);
+  await freezeCss(page);
   const fp = await fingerprint(page);
   writeFileSync(`${base}.json`, JSON.stringify(fp));
   await page.screenshot({ path: `${base}.png`, timeout: 180000 });

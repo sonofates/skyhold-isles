@@ -4,6 +4,7 @@
  * same every visit. To be replaced by a painted sea chart (docs/p3-art-needs.md).
  */
 import { t } from '../../i18n/index.ts';
+import { screenGrowth } from '../uiGrowth.ts';
 
 function rng(seed: number): () => number {
   let s = seed >>> 0 || 1;
@@ -85,7 +86,9 @@ export function paintSea(canvas: HTMLCanvasElement, w: number, h: number, dpr: n
   g.fillStyle = vg;
   g.fillRect(0, 0, w, h);
 
-  compassRose(g, w - Math.min(110, h * 0.2), h - Math.min(100, h * 0.19), Math.min(70, h * 0.13));
+  // 1080p caps; bigger screens grow them (uiGrowth.ts, 1 at or below 1080p).
+  const grow = screenGrowth(w, h);
+  compassRose(g, w - Math.min(110 * grow, h * 0.2), h - Math.min(100 * grow, h * 0.19), Math.min(70 * grow, h * 0.13));
 }
 
 function compassRose(g: CanvasRenderingContext2D, cx: number, cy: number, R: number): void {

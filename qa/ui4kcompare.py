@@ -39,11 +39,16 @@ def layout_same(fb, fa):
     if fb['hud'] != fa['hud']:
         return False, 'Pixi HUD layout differs'
     bb, ba = fb['boxes'], fa['boxes']
-    if len(bb) != len(ba):
-        return False, f'{len(bb)} -> {len(ba)} boxes'
-    for x, y in zip(bb, ba):
-        if x != y:
-            return False, f"{x['n']}: {x} -> {y}"
+    if [b['n'] for b in bb] != [b['n'] for b in ba]:
+        nb, na = [b['n'] for b in bb], [b['n'] for b in ba]
+        gone = [n for n in dict.fromkeys(nb) if nb.count(n) > na.count(n)]
+        new = [n for n in dict.fromkeys(na) if na.count(n) > nb.count(n)]
+        return False, f'{len(bb)} -> {len(ba)} boxes; fewer {gone[:4]} more {new[:4]}'
+    diff = [(x, y) for x, y in zip(bb, ba) if x != y]
+    if diff:
+        worst = max(max(abs(x[p] - y[p]) for p in ('x', 'y', 'w', 'h')) for x, y in diff)
+        names = list(dict.fromkeys(x['n'] for x, _ in diff))
+        return False, f"{len(diff)}/{len(bb)} boxes moved (max {worst:.2f}px): {', '.join(names[:5])}"
     return True, f'{len(bb)} boxes'
 
 
@@ -84,18 +89,29 @@ def proportion(screen, size, k):
     fr, fa = load(A, f'{screen}-1920x1080.json'), load(A, f'{screen}-{size}.json')
     if fr is None or fa is None:
         return None
-    br, ba = fr['boxes'], fa['boxes']
-    if [b['n'] for b in br] != [b['n'] for b in ba]:
-        return f'DOM differs ({len(br)} vs {len(ba)} boxes)'
+    # Match boxes by name + occurrence; names whose count differs between the sizes (map labels,
+    # chapter dots that depend on the screen) are skipped.
+    def groups(boxes):
+        g = {}
+        for b in boxes:
+            g.setdefault(b['n'], []).append(b)
+        return g
+    gr, ga = groups(fr['boxes']), groups(fa['boxes'])
+    pairs, skipped = [], 0
+    for n, lst in gr.items():
+        if len(ga.get(n, [])) == len(lst):
+            pairs += list(zip(lst, ga[n]))
+        else:
+            skipped += len(lst)
     bad = []
-    for r, a in zip(br, ba):
+    for r, a in pairs:
         for p in ('w', 'h'):
             want = r[p] * k
             if abs(a[p] - want) > max(3, 0.04 * want):
                 bad.append(f"{a['n']}.{p} {a[p]:.0f} (want {want:.0f})")
         if r['f'] and abs(a['f'] - r['f'] * k) > max(1, 0.06 * r['f'] * k):
             bad.append(f"{a['n']} font {a['f']:.1f} (want {r['f'] * k:.1f})")
-    s = f"--s {fa['units']['s']:.2f} = {fa['units']['s'] / fr['units']['s']:.3f}x; {len(ba)} boxes, {len(bad)} off"
+    s = f"--s {fa['units']['s']:.2f} = {fa['units']['s'] / fr['units']['s']:.3f}x; {len(pairs)} boxes matched ({skipped} skipped), {len(bad)} off"
     if bad:
         s += ': ' + '; '.join(list(dict.fromkeys(bad))[:6])
     return s

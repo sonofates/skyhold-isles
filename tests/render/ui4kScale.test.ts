@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hudDock, uiUnit, type HudDock } from '../../src/render2d/hudDock.ts';
 import { kitUnit } from '../../src/render2d/ui/laneMarks2d.ts';
 import { DEFAULT_UI_SCALE, defaultGraphics, parseGraphics } from '../../src/render2d/ui/graphicsSettings.ts';
+import { worldMapLayout } from '../../src/render2d/ui/mapLayout.ts';
+import { screenGrowth as growthOfEntry } from '../../src/render2d/uiGrowth.ts';
 import {
   END_FRAME,
   endLayout,
@@ -62,6 +64,10 @@ afterEach(() => {
 });
 
 describe('screenGrowth', () => {
+  it('uiLayout re-exports the import-free uiGrowth.ts one', () => {
+    expect(screenGrowth).toBe(growthOfEntry);
+  });
+
   it('is exactly 1 at or below 1080p, grows with the tighter side above', () => {
     for (const [w, h] of SMALL) expect(screenGrowth(w, h)).toBe(1);
     expect(screenGrowth(2560, 1440)).toBeCloseTo(4 / 3, 4);
@@ -174,6 +180,21 @@ describe('4K HUD = 1080p HUD at 2x', () => {
       expect(e.buttonR).toBeCloseTo(re.buttonR * k, 2);
     });
   }
+});
+
+describe('world map medallions', () => {
+  const oldNodeD = (n: number, w: number, h: number, topBar: number): number => {
+    const band = Math.max(60, h - Math.max(10, h * 0.03) - topBar);
+    return Math.round(Math.max(76, Math.min(204, band / 1.9, w * 0.16)));
+  };
+  it('unchanged at or below 1080p, 2x at 3840x2160', () => {
+    for (const [w, h] of SMALL) expect(worldMapLayout(9, w, h, NO_INSETS, 80).nodeD).toBe(oldNodeD(9, w, h, 80));
+    const ref = worldMapLayout(9, 1920, 1080, NO_INSETS, 80);
+    const big = worldMapLayout(9, 3840, 2160, NO_INSETS, 160);
+    expect(ref.nodeD).toBe(204);
+    expect(Math.abs(big.nodeD - ref.nodeD * 2)).toBeLessThanOrEqual(1);
+    expect(Math.abs(big.worldW - ref.worldW * 2)).toBeLessThanOrEqual(4);
+  });
 });
 
 describe('default interface size', () => {
