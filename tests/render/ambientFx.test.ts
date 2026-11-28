@@ -35,6 +35,9 @@ const TARGET_LOW_LIFE_ISLANDS = [
   'i15',
   'i23',
   'i24',
+  'i25',
+  'i26',
+  'i27',
   'l1c',
 ] as const;
 
@@ -114,7 +117,7 @@ describe('ambientFx pure helpers', () => {
 });
 
 describe('ambientFx island anchor configs', () => {
-  it('covers i16 and all 11 other low-element islands with valid layout-px anchors', () => {
+  it('covers i16 and all 14 other low-element islands with valid layout-px anchors', () => {
     expect(listAmbientFxConfigs().length).toBeGreaterThanOrEqual(TARGET_LOW_LIFE_ISLANDS.length);
 
     for (const id of TARGET_LOW_LIFE_ISLANDS) {

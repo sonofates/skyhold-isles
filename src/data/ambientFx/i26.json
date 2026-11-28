@@ -1,0 +1,156 @@
+{
+  "island": "i26",
+  "maxParticles": 56,
+  "flames": [
+    {
+      "id": "headframe-forge",
+      "x": 490,
+      "y": 694,
+      "size": 20,
+      "glowRadius": 52,
+      "color": "#ff7a1e",
+      "intensity": 0.9,
+      "sparks": 0.6,
+      "phase": 0.7
+    }
+  ],
+  "glows": [
+    { "id": "kiln-window-west", "x": 299, "y": 140, "rx": 12, "ry": 12, "color": "#ffa040", "minAlpha": 0.14, "maxAlpha": 0.34, "speed": 1.7, "phase": 0.2 },
+    { "id": "kiln-window-east", "x": 358, "y": 124, "rx": 12, "ry": 12, "color": "#ffa040", "minAlpha": 0.14, "maxAlpha": 0.34, "speed": 1.9, "phase": 1.6 },
+    { "id": "forge-window-1", "x": 557, "y": 666, "rx": 10, "ry": 11, "color": "#ffa040", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 2.1, "phase": 2.4 },
+    { "id": "forge-window-2", "x": 590, "y": 666, "rx": 10, "ry": 11, "color": "#ffa040", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 1.8, "phase": 0.9 },
+    { "id": "lava-northwest-rim", "x": 55, "y": 16, "rx": 60, "ry": 18, "color": "#ff5a1a", "minAlpha": 0.1, "maxAlpha": 0.26, "speed": 0.9, "phase": 0.4 },
+    { "id": "lava-west-seam", "x": 12, "y": 450, "rx": 20, "ry": 80, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 1.0, "phase": 1.2 },
+    { "id": "lava-west-ledge", "x": 80, "y": 700, "rx": 95, "ry": 38, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.32, "speed": 0.95, "phase": 2.0 },
+    { "id": "lava-southwest-chasm", "x": 170, "y": 780, "rx": 34, "ry": 56, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 1.1, "phase": 2.9 },
+    { "id": "lava-east-upper", "x": 1765, "y": 110, "rx": 60, "ry": 70, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.32, "speed": 0.9, "phase": 0.8 },
+    { "id": "lava-east-mid", "x": 1822, "y": 230, "rx": 26, "ry": 70, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 1.05, "phase": 1.9 },
+    { "id": "lava-east-lower", "x": 1812, "y": 650, "rx": 38, "ry": 70, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.32, "speed": 0.95, "phase": 3.3 },
+    { "id": "lava-southeast", "x": 1735, "y": 825, "rx": 70, "ry": 26, "color": "#ff5a1a", "minAlpha": 0.12, "maxAlpha": 0.3, "speed": 1.0, "phase": 0.1 },
+    { "id": "lava-south-rim", "x": 1585, "y": 785, "rx": 26, "ry": 22, "color": "#ff5a1a", "minAlpha": 0.1, "maxAlpha": 0.26, "speed": 1.2, "phase": 2.5 },
+    { "id": "sluice-crystals-upper", "x": 1718, "y": 345, "rx": 36, "ry": 24, "color": "#7fe0ff", "minAlpha": 0.1, "maxAlpha": 0.26, "speed": 1.3, "phase": 1.0 },
+    { "id": "sluice-crystals-lower", "x": 1620, "y": 420, "rx": 30, "ry": 20, "color": "#7fe0ff", "minAlpha": 0.1, "maxAlpha": 0.24, "speed": 1.4, "phase": 2.2 }
+  ],
+  "zones": [
+    {
+      "id": "kiln-chimney-smoke-west",
+      "kind": "smoke",
+      "rect": [282, 32, 8, 6],
+      "rate": 1.3,
+      "color": "#7d746f",
+      "color2": "#a39a92",
+      "size": 22,
+      "drift": [14, -18],
+      "life": 3.6,
+      "alpha": 0.26
+    },
+    {
+      "id": "kiln-chimney-smoke-east",
+      "kind": "smoke",
+      "rect": [337, 30, 8, 6],
+      "rate": 1.3,
+      "color": "#7d746f",
+      "color2": "#a39a92",
+      "size": 22,
+      "drift": [14, -18],
+      "life": 3.6,
+      "alpha": 0.26
+    },
+    {
+      "id": "canyon-embers-west",
+      "kind": "ember",
+      "rect": [0, 600, 190, 250],
+      "rate": 1.4,
+      "color": "#ff7a24",
+      "color2": "#ffc85a",
+      "size": 7,
+      "drift": [8, -30],
+      "life": 2.2,
+      "alpha": 0.88
+    },
+    {
+      "id": "canyon-embers-east",
+      "kind": "ember",
+      "rect": [1700, 40, 146, 300],
+      "rate": 1.2,
+      "color": "#ff7a24",
+      "color2": "#ffc85a",
+      "size": 7,
+      "drift": [6, -30],
+      "life": 2.2,
+      "alpha": 0.88
+    },
+    {
+      "id": "canyon-embers-southeast",
+      "kind": "ember",
+      "rect": [1690, 600, 156, 252],
+      "rate": 1.2,
+      "color": "#ff7a24",
+      "color2": "#ffc85a",
+      "size": 7,
+      "drift": [6, -30],
+      "life": 2.2,
+      "alpha": 0.88
+    },
+    {
+      "id": "canyon-haze-west",
+      "kind": "mist",
+      "rect": [0, 620, 200, 230],
+      "rate": 0.8,
+      "color": "#8c6c70",
+      "color2": "#6e5560",
+      "size": 90,
+      "drift": [8, -10],
+      "life": 5.4,
+      "alpha": 0.16
+    },
+    {
+      "id": "canyon-haze-east",
+      "kind": "mist",
+      "rect": [1690, 60, 156, 780],
+      "rate": 1.0,
+      "color": "#8c6c70",
+      "color2": "#6e5560",
+      "size": 90,
+      "drift": [6, -10],
+      "life": 5.4,
+      "alpha": 0.16
+    },
+    {
+      "id": "sluice-sparkles",
+      "kind": "sparkle",
+      "rect": [1660, 365, 110, 30],
+      "rate": 1.4,
+      "color": "#c8f4ff",
+      "color2": "#ffffff",
+      "size": 10,
+      "drift": [-6, 3],
+      "life": 1.3,
+      "alpha": 0.72
+    },
+    {
+      "id": "sluice-falls-sparkles",
+      "kind": "sparkle",
+      "rect": [1612, 462, 28, 40],
+      "rate": 1.0,
+      "color": "#c8f4ff",
+      "color2": "#ffffff",
+      "size": 9,
+      "drift": [0, 18],
+      "life": 1.1,
+      "alpha": 0.74
+    },
+    {
+      "id": "sluice-falls-ripples",
+      "kind": "ripple",
+      "rect": [1575, 495, 60, 22],
+      "rate": 0.8,
+      "color": "#d6f4ff",
+      "color2": "#ffffff",
+      "size": 24,
+      "drift": [-3, 0],
+      "life": 1.8,
+      "alpha": 0.28
+    }
+  ]
+}
