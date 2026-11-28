@@ -1,0 +1,142 @@
+{
+  "island": "i27",
+  "maxParticles": 50,
+  "glows": [
+    { "id": "waterwheel-spray-glint", "x": 1542, "y": 292, "rx": 30, "ry": 14, "color": "#e8fbff", "minAlpha": 0.06, "maxAlpha": 0.18, "speed": 2.2, "phase": 0.6 },
+    { "id": "orchard-sunlight", "x": 860, "y": 60, "rx": 260, "ry": 60, "color": "#fff1bd", "minAlpha": 0.04, "maxAlpha": 0.12, "speed": 0.7, "phase": 1.3 }
+  ],
+  "zones": [
+    {
+      "id": "orchard-leaves",
+      "kind": "petal",
+      "rect": [600, 5, 520, 90],
+      "rate": 1.3,
+      "color": "#a8c84a",
+      "color2": "#e8a83a",
+      "size": 11,
+      "drift": [20, 9],
+      "life": 4.8,
+      "alpha": 0.72
+    },
+    {
+      "id": "orchard-pollen",
+      "kind": "firefly",
+      "rect": [560, 10, 600, 110],
+      "rate": 0.9,
+      "color": "#ffeb96",
+      "color2": "#ffffff",
+      "size": 8,
+      "drift": [14, -4],
+      "life": 4.4,
+      "alpha": 0.58
+    },
+    {
+      "id": "waterwheel-droplets",
+      "kind": "sparkle",
+      "rect": [1515, 262, 55, 34],
+      "rate": 1.4,
+      "color": "#dff8ff",
+      "color2": "#ffffff",
+      "size": 9,
+      "drift": [2, 14],
+      "life": 1.0,
+      "alpha": 0.75
+    },
+    {
+      "id": "mill-pier-ripples",
+      "kind": "ripple",
+      "rect": [1600, 350, 190, 80],
+      "rate": 0.9,
+      "color": "#d6f4ff",
+      "color2": "#ffffff",
+      "size": 30,
+      "drift": [-3, 0],
+      "life": 2.4,
+      "alpha": 0.26
+    },
+    {
+      "id": "west-pilings-ripples",
+      "kind": "ripple",
+      "rect": [5, 140, 55, 140],
+      "rate": 0.6,
+      "color": "#d6f4ff",
+      "color2": "#ffffff",
+      "size": 28,
+      "drift": [-3, 0],
+      "life": 2.3,
+      "alpha": 0.26
+    },
+    {
+      "id": "west-dock-ripples",
+      "kind": "ripple",
+      "rect": [15, 480, 140, 40],
+      "rate": 0.6,
+      "color": "#d6f4ff",
+      "color2": "#ffffff",
+      "size": 28,
+      "drift": [-3, 0],
+      "life": 2.3,
+      "alpha": 0.26
+    },
+    {
+      "id": "south-shore-glints",
+      "kind": "sparkle",
+      "rect": [0, 795, 1846, 55],
+      "rate": 1.6,
+      "color": "#fff6d6",
+      "color2": "#ffffff",
+      "size": 11,
+      "drift": [-4, 0],
+      "life": 1.3,
+      "alpha": 0.62
+    },
+    {
+      "id": "shore-wildflower-petals-southwest",
+      "kind": "petal",
+      "rect": [250, 700, 130, 60],
+      "rate": 0.6,
+      "color": "#f7b6d2",
+      "color2": "#ffe0ec",
+      "size": 9,
+      "drift": [20, 4],
+      "life": 4.4,
+      "alpha": 0.72
+    },
+    {
+      "id": "shore-wildflower-petals-east",
+      "kind": "petal",
+      "rect": [1590, 590, 170, 110],
+      "rate": 0.7,
+      "color": "#f7b6d2",
+      "color2": "#ffe0ec",
+      "size": 9,
+      "drift": [20, 4],
+      "life": 4.4,
+      "alpha": 0.72
+    },
+    {
+      "id": "drying-wool-fluff",
+      "kind": "petal",
+      "rect": [1640, 190, 180, 100],
+      "rate": 0.5,
+      "color": "#fffaf0",
+      "color2": "#f2ead8",
+      "size": 7,
+      "drift": [18, -6],
+      "life": 4.2,
+      "alpha": 0.66
+    },
+    {
+      "id": "west-meadow-pollen",
+      "kind": "firefly",
+      "rect": [20, 300, 150, 380],
+      "rate": 0.8,
+      "color": "#ffeb96",
+      "color2": "#ffffff",
+      "size": 8,
+      "drift": [12, -5],
+      "life": 4.2,
+      "alpha": 0.58
+    }
+  ]
+}
