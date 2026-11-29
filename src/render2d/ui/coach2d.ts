@@ -71,7 +71,8 @@ export function coachText(step: CoachStep, o: CoachObs, touch: boolean): { n: nu
     case 'pick':
       return { n: 1, title: 'coach.pickTitle', text: touch ? 'coach.pick' : 'coach.pickMouse' };
     case 'wave':
-      return { n: 2, title: 'coach.waveTitle', text: 'coach.wave' };
+      // The map pans: tip 2 says so (audit #14), while the player waits to call the first wave.
+      return { n: 2, title: 'coach.waveTitle', text: touch ? 'coach.wave' : 'coach.waveMouse' };
     case 'upgrade':
       return o.gold >= o.cheapestUpgrade ? { n: 3, title: 'coach.upgradeTitle', text: touch ? 'coach.upgrade' : 'coach.upgradeMouse' } : { n: 3, title: 'coach.goldTitle', text: 'coach.gold' };
     case 'hero':
@@ -142,7 +143,7 @@ export function coachCardSpot(
 
 export interface Coach2D {
   /** Every frame. `target` = screen point to point at (null = no arrow); `hidden` = a sheet / end panel / story is up. */
-  update(o: CoachObs, target: { x: number; y: number; dir?: 'down' | 'left' | 'right' } | null, hidden: boolean): void;
+  update(o: CoachObs, target: { x: number; y: number; dir?: 'down' | 'left' | 'right' | 'up' } | null, hidden: boolean): void;
   readonly step: CoachStep;
   debug(): { step: CoachStep; shown: boolean; arrow: { x: number; y: number } | null };
 }

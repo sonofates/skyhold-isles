@@ -1140,9 +1140,14 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         return { x: r.left + r.width / 2, y: r.top };
       };
       const step = coach.step;
-      let target: { x: number; y: number } | null = null;
+      let target: { x: number; y: number; dir?: 'down' | 'left' | 'right' | 'up' } | null = null;
       if (step === 'build' && coachPlot >= 0) target = game.plotScreen(coachPlot);
-      else if (step === 'wave') target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
+      else if (step === 'pick') {
+        // "The Archer is a good start": the arrow marks the Archer token in the ring (audit #11),
+        // from outside the ring (above a top token, below a bottom one).
+        const tk = game.buildTokenScreen('archer');
+        if (tk) target = tk.below ? { x: tk.x, y: tk.y + tk.r, dir: 'up' } : { x: tk.x, y: tk.y - tk.r };
+      } else if (step === 'wave') target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
       else if (step === 'upgrade' && w.towers[0] && !game.ringOpen) {
         const p = game.plotScreen(w.towers[0].col);
         target = { x: p.x, y: p.y - 40 };
@@ -1150,7 +1155,9 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         // The hero's head (its HP bar; scales with the map: phones draw the hero smaller). The
         // arrow's tip already floats a little above its target.
         target = game.heroHeadScreen();
-      } else if (step === 'meteor') target = rectTop('[data-testid="ab2d-meteor"]');
+      } else if (step === 'meteor' && !abilities?.aiming) target = rectTop('[data-testid="ab2d-meteor"]');
+      // (While the meteor is being aimed the arrow goes: the button is pressed and the aim hint sits
+      // right there — audit #12.)
       // Hidden under the pause menu too (the card and its arrow cluttered it on phones).
       coach.update(obs, target, game.end.visible || storyOpen || anySheetOpen() || game.replaying || game.stepper.paused);
     }

@@ -138,6 +138,13 @@
   rotate: -90deg;
 }
 
+/* Pointing up (at a build-ring token below the ring's centre): the arrow sits under it. */
+.pu-coach-arrow[data-dir='up']::before {
+  top: calc(var(--s) * 1.2);
+  bottom: auto;
+  rotate: 180deg;
+}
+
 .pu-reduce-motion .pu-coach-arrow::before {
   animation: none;
 }

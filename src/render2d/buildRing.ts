@@ -1146,6 +1146,16 @@ export class BuildRing {
     this.shadow.scale.set(this.shadowBase * (0.55 + 0.45 * a));
   }
 
+  /** The open build ring's token for `type` (settled centre and radius), null if it has none. */
+  buildToken(type: TowerType): { x: number; y: number; r: number; below: boolean } | null {
+    if (!this.isOpen || this.mode !== 'build') return null;
+    for (let i = 0; i < this.count; i++) {
+      const tk = this.tokens[i];
+      if (tk.action?.kind === 'build' && tk.action.type === type) return { x: tk.tx, y: tk.ty, r: this.tokenR, below: tk.ty > this.originY };
+    }
+    return null;
+  }
+
   /** Screen positions of the open tokens (QA hooks): final (settled) positions. */
   tokenPositions(): { x: number; y: number; enabled: boolean }[] {
     const out: { x: number; y: number; enabled: boolean }[] = [];

@@ -485,6 +485,11 @@ export class Game2D {
     return this.ring.isOpen && this.ring.mode === 'build';
   }
 
+  /** The open build ring's token for a tower type (screen centre + radius), for the coach arrow. */
+  buildTokenScreen(type: TowerType): { x: number; y: number; r: number; below: boolean } | null {
+    return this.ring.buildToken(type);
+  }
+
   /** Sim ticks run so far this run. */
   get tickCount(): number {
     return this.ticks;
