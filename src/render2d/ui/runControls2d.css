@@ -200,7 +200,8 @@ html.pu-phone .pu-sheet.pu-confirm {
 }
 
 html.pu-phone .pu-confirm .pu-sheet-title {
-  font-size: var(--ui-font-title);
+  /* As every phone sheet title (paintedUi.css): fits the ribbon's band with a margin (audit #25). */
+  font-size: min(calc(var(--ui-font-title) - 3px), calc(var(--k) * 67));
 }
 
 html.pu-phone .pu-confirm .pu-confirm-text {

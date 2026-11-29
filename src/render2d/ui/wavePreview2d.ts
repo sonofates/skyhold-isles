@@ -120,7 +120,12 @@ export function mountWaveCard(
     for (const c of list) {
       const name = enemyName(c.type);
       const label = t('wave.chip', { n: c.count, name });
-      const b = el('button', `pu-wave-chip${c.boss ? ' boss' : ''}${c.flying ? ' flying' : ''}`, { type: 'button', 'aria-label': label, title: label, 'data-enemy': c.type });
+      // The card lets taps through to the map (CSS `pointer-events: none`), so without an `onChip`
+      // a chip is a labelled picture, not a button: no dead focus stop or undersized tap target (audit #10).
+      const cls = `pu-wave-chip${c.boss ? ' boss' : ''}${c.flying ? ' flying' : ''}`;
+      const b = onChip
+        ? el('button', cls, { type: 'button', 'aria-label': label, title: label, 'data-enemy': c.type })
+        : el('span', cls, { role: 'img', 'aria-label': label, 'data-enemy': c.type });
       const url = enemyUrl(c.type);
       const face = el('span', 'pu-wave-face');
       if (url) face.append(img(url));
