@@ -50,14 +50,14 @@ describe('audit: kill-gold modifiers on mid-wave spawns', () => {
     expect(doubled.parent).toBe(base.parent * 2);
   });
 
-  it.fails('splitter hatchlings pay killGoldMul× their base reward (Hard / Bounty / Thin Purse)', () => {
+  it('splitter hatchlings pay killGoldMul× their base reward (Hard / Bounty / Thin Purse)', () => {
     const base = killAndCollectChildren('splitter', 1);
     const doubled = killAndCollectChildren('splitter', 2);
     expect(base.children.length).toBe(2);
     expect(doubled.children).toEqual(base.children.map((r) => r * 2));
   });
 
-  it.fails('Cloud Hauler raiders pay killGoldMul× their base reward', () => {
+  it('Cloud Hauler raiders pay killGoldMul× their base reward', () => {
     const base = killAndCollectChildren('carrier', 1);
     const doubled = killAndCollectChildren('carrier', 2);
     expect(base.children.length).toBeGreaterThan(0);

@@ -17,6 +17,11 @@ const VEIL_RANGE_CUT = (() => {
 
 /** Seconds between Beacon aura pulse effects. */
 export const BEACON_PULSE_INTERVAL = 2.6;
+/**
+ * Reload slack: float subtraction of 1/60 leaves ~1e-16 on exact multiples (a 0.5/s mortar would
+ * otherwise reload in 121 ticks instead of 120).
+ */
+const RELOAD_EPS = 1e-9;
 
 const _chainCandidates: number[] = [];
 const _volleyCandidates: number[] = [];
@@ -230,11 +235,9 @@ export class CombatSystem {
           tower.auraRate +
           (tower.heroRateBonus ?? 0) +
           ((tower.overhaulTimer ?? 0) > 0 ? (tower.overhaulRateBonus ?? 0) : 0);
-        tower.cooldownTimer = Math.max(
-          0,
-          tower.cooldownTimer -
-            dt * rateMult * supportRate * (this.towerRateMul[tower.type] ?? 1) * (1 - (tower.frostSlow ?? 0)),
-        );
+        // No clamp at 0: the part of the tick past the reload carries into the next shot.
+        tower.cooldownTimer -=
+          dt * rateMult * supportRate * (this.towerRateMul[tower.type] ?? 1) * (1 - (tower.frostSlow ?? 0));
       }
 
       const target = acquireTarget(tower, stats, this.enemyPool, this.spatialHash);
@@ -249,8 +252,10 @@ export class CombatSystem {
           tower.yaw += Math.sign(diff) * maxStep;
         }
 
-        if (tower.cooldownTimer <= 0) {
-          tower.cooldownTimer = 1 / stats.fireRate;
+        if (tower.cooldownTimer <= RELOAD_EPS) {
+          // Carry the remainder so shots land at the tooltip rate instead of rounding each interval
+          // up to whole ticks (at most one shot per tick).
+          tower.cooldownTimer = Math.max(0, tower.cooldownTimer + 1 / stats.fireRate);
           tower.recoil = 1;
           const def = TOWER_DEFS[tower.type];
 
@@ -281,6 +286,8 @@ export class CombatSystem {
           if (this.resetGen !== gen) return;
         }
       } else {
+        // Idle: a reload that ran out while nothing was in range does not bank a head start.
+        if (tower.cooldownTimer < 0) tower.cooldownTimer = 0;
         // Gentle idle scan sweep
         tower.yaw += dt * 0.35;
       }

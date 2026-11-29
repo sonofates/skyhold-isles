@@ -18,7 +18,7 @@ function world(): SimWorld {
 }
 
 describe('audit: stunned foes keep using movement abilities', () => {
-  it.fails('a stunned Blinker does not teleport while the stun lasts', () => {
+  it('a stunned Blinker does not teleport while the stun lasts', () => {
     const w = world();
     const b = w.enemySystem.spawnEnemy('blinker')!;
     w.fixedTick(1 / 60);
@@ -30,7 +30,7 @@ describe('audit: stunned foes keep using movement abilities', () => {
     expect(b.dist).toBe(before);
   });
 
-  it.fails('a stunned Burrower does not dive underground while the stun lasts', () => {
+  it('a stunned Burrower does not dive underground while the stun lasts', () => {
     const w = world();
     const e = w.enemySystem.spawnEnemy('burrower')!;
     e.dist = 3; // well clear of the goal margin

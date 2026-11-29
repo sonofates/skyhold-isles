@@ -38,6 +38,17 @@ export interface RunModifiers {
   readonly heroRespawnMul: number;
 }
 
+/**
+ * Gold a run starts with on an island whose purse is `baseGold` (Workshop Sky Treasury, Thin Purse,
+ * difficulty): SimWorld and the briefing both read it from here.
+ */
+export function runStartingGold(baseGold: number, mods: Pick<RunModifiers, 'startGoldMul' | 'startGoldBonus'>): number {
+  const raw =
+    Math.round(baseGold * (Number.isFinite(mods.startGoldMul) ? mods.startGoldMul : 1)) +
+    (Number.isFinite(mods.startGoldBonus) ? Math.round(mods.startGoldBonus) : 0);
+  return Number.isFinite(raw) ? Math.max(0, Math.min(10_000_000, raw)) : 0;
+}
+
 export const NEUTRAL_RUN_MODIFIERS: RunModifiers = Object.freeze({
   startGoldBonus: 0,
   startGoldMul: 1,

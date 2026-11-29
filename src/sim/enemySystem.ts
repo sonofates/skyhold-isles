@@ -183,6 +183,18 @@ export class EnemySystem {
    */
   speedMul = 1;
   armorBonus = 0;
+  /**
+   * Kill-gold multiplier for units spawned now (endless reward decay × run `killGoldMul` × endless
+   * mutator gold), read live by SimWorld. Every spawn — wave queue and mid-wave children alike —
+   * prices its bounty through {@link scaleReward}. 1 = classic.
+   */
+  rewardMulFn: () => number = () => 1;
+
+  /** Bounty a freshly spawned unit pays: base × the run / wave gold multipliers, at least 1. */
+  scaleReward(base: number): number {
+    const mul = this.rewardMulFn();
+    return Math.max(1, Math.round(base * (Number.isFinite(mul) ? mul : 1)));
+  }
 
   spawnEnemy(type: EnemyType, hpScale = 1, elite = false, lane = 0, groupHpScale = 1): EnemyEntity | null {
     const def = ENEMY_DEFS[type];
@@ -256,7 +268,7 @@ export class EnemySystem {
         Math.max(0, landDist - k * 0.45),
         hp,
         gruntDef.speed,
-        2,
+        this.scaleReward(2),
         gruntDef.livesCost,
         0.86,
         false,
@@ -284,7 +296,7 @@ export class EnemySystem {
   private spawnSplitChild(parent: EnemyEntity, dist: number): EnemyEntity | null {
     const maxHp = Math.max(18, Math.round(parent.maxHp * 0.34));
     const speed = parent.speed * 1.45;
-    return this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, 1, 1, 0.72, true);
+    return this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, this.scaleReward(1), 1, 0.72, true);
   }
 
   private initEnemyAt(
@@ -629,7 +641,8 @@ export class EnemySystem {
       }
 
       if (e.frozenTimer > 0) e.frozenTimer = Math.max(0, e.frozenTimer - dt);
-      if (e.type === 'burrower' && e.frozenTimer <= 0) {
+      // Frost Lantern freeze and a stun (Shield Bash) both hold the dive / blink clock.
+      if (e.type === 'burrower' && e.frozenTimer <= 0 && e.stunTimer <= 0) {
         this.updateBurrow(e, dt);
       }
 
@@ -660,7 +673,7 @@ export class EnemySystem {
       e.dist += effectiveSpeed * dt;
       e.walkPhase += effectiveSpeed * dt * 3.4;
 
-      if (e.type === 'blinker' && e.frozenTimer <= 0) {
+      if (e.type === 'blinker' && e.frozenTimer <= 0 && e.stunTimer <= 0) {
         this.updateBlink(e, dt);
       }
 
@@ -693,7 +706,9 @@ export class EnemySystem {
     // Dusk Hound deaths this tick enrage the pack mates around them (uses the new spatial hash).
     if (_packDeathCount > 0) this.applyPackEnrage();
 
-    // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash)
+    // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash).
+    // A stun holds every timed ability (heal / ward pulse, jamming, hex, veil, refrain); boss HP-phase
+    // triggers (escorts, Stormwall, mites, Glacier freeze) still fire because they are HP-based.
     const activeCount = this.pool.getActiveCount();
     for (let i = 0; i < activeCount; i++) {
       const idx = this.pool.getActiveIndex(i);
@@ -823,7 +838,7 @@ export class EnemySystem {
           Math.max(0, boss.dist - 0.9 - k * 0.32),
           miteHp,
           miteDef.speed,
-          1,
+          this.scaleReward(1),
           miteDef.livesCost,
           1,
           false,
@@ -852,7 +867,7 @@ export class EnemySystem {
       }
     }
 
-    if (boss.bossPhase === 2 && towers && towers.length > 0) {
+    if (boss.bossPhase === 2 && towers && towers.length > 0 && boss.stunTimer <= 0) {
       boss.abilityTimer -= dt;
       if (boss.abilityTimer <= 0) {
         const jamRadius = def.jamRadius ?? 7.6;
@@ -950,7 +965,7 @@ export class EnemySystem {
         Math.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP),
         hp,
         beetle.speed,
-        GLACIER_SUMMON_REWARD,
+        this.scaleReward(GLACIER_SUMMON_REWARD),
         beetle.livesCost,
         1,
         false,
@@ -1164,7 +1179,7 @@ export class EnemySystem {
         Math.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP),
         houndHp,
         hound.speed,
-        SOVEREIGN_SUMMON_REWARD,
+        this.scaleReward(SOVEREIGN_SUMMON_REWARD),
         hound.livesCost,
         1,
         false,
@@ -1327,6 +1342,7 @@ export class EnemySystem {
   /** Aegis Warden: periodically tops up a shield on nearby allies (never itself or other wardens). */
   private updateWardenPulse(warden: EnemyEntity, dt: number): void {
     const def = ENEMY_DEFS.warden;
+    if (warden.stunTimer > 0) return;
     warden.abilityTimer -= dt;
     if (warden.abilityTimer > 0) return;
     warden.abilityTimer += def.wardInterval ?? 4;
@@ -1364,6 +1380,7 @@ export class EnemySystem {
     const radius = def.healRadius ?? 3.8;
     const healAmount = def.healAmount ?? 22;
 
+    if (healer.stunTimer > 0) return;
     healer.healTimer -= dt;
     if (healer.healTimer <= 0) {
       healer.healTimer += interval;
@@ -1410,7 +1427,7 @@ export class EnemySystem {
           Math.max(0, boss.dist - offsets[k]),
           escortMaxHp,
           runnerDef.speed,
-          2,
+          this.scaleReward(2),
           runnerDef.livesCost,
           1,
           false,
@@ -1430,7 +1447,7 @@ export class EnemySystem {
       }
     }
 
-    if (towers && towers.length > 0) {
+    if (towers && towers.length > 0 && boss.stunTimer <= 0) {
       boss.bossPulseTimer -= dt;
       if (boss.bossPulseTimer <= 0) {
         const stunnedTowerIds = this.applyBossPulse(boss, towers, BOSS_PULSE_RADIUS);
