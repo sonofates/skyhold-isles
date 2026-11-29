@@ -263,8 +263,9 @@ describe('ending art and copy', () => {
     expect(blocks.some((b) => b.text === t('ending.rollCrew'))).toBe(false);
     expect(blocks.some((b) => b.text === t('credits.team'))).toBe(true);
     for (const b of blocks) expect(`${b.text} ${b.sub ?? ''}`).not.toContain(t('ending.rollTbd'));
-    // The 3D mode is not reachable from the 2D game: its libraries are not credited here.
-    expect(blocks.some((b) => (b.sub ?? '').includes('three.js'))).toBe(false);
+    // The classic 3D mode still ships in dist/ (index.html, reachable at /index.html on the web), so
+    // its libraries keep their licence line (audit #27: kept).
+    expect(blocks.some((b) => (b.sub ?? '').includes('three.js'))).toBe(true);
     // A name dropped in shows its row (and the crew head); empty ones stay out.
     const some = rollBlocks([{ role: 'ending.roleArt', who: 'A. Painter' }, { role: 'ending.roleCode', who: null }]);
     expect(some.filter((b) => b.kind === 'role')).toEqual([{ kind: 'role', text: t('ending.roleArt'), sub: 'A. Painter' }]);
