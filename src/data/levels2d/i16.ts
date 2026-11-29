@@ -7,7 +7,7 @@ const sanctum = campaignIsland(LEVEL_16, layout, {
   waves: replaceWaveEnemy(LEVEL_16, 'Gatecrash', 'brute', 'kilnback'),
   formations: {
     'Crown of Ash': { flyer: { count: 16 }, blinker: { count: 12 } },
-    'Heart of the Sanctum': { flyer: { count: 26, hpScale: 0.55 }, brute: { count: 9 }, golem: { count: 4 } },
+    'Heart of the Sanctum': { flyer: { count: 26, hpScale: 0.55 }, brute: { count: 9, hpScale: 0.9 }, golem: { count: 4 } },
   },
   startingGold: 360,
   enemyHpScale: 2.28,
