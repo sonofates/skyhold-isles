@@ -74,8 +74,20 @@ Shifts are direct (same with the old chain's entry kit), not chain-amplified.
    in docs/audit-logic.md.
 4. #2 mid-wave gold, #5 Easy XP, #6 endless quit: kept.
 
+## Done
+- [x] decisions 1–3 in src/sim (commit "fix(sim): keep the quantized reload…"); stunHoldsAbilities.test.ts
+  rewritten (defer + U1 unchanged), audit fire-rate repro back to it.fails, new
+  tests/sim/effectiveFireRate.test.ts; helpers `effectiveFireRate` / `effectiveRateGainRange` in
+  src/data/towers.ts (NOT yet used by the UI).
+- [x] qaBot l1c: the invariant in qa/bot/invariants.ts expected uncapped Easy XP → uses starsAwarded.
+
+## State after the sim commit (gold #2 + xp #5 + defer #3 on, carry + U1 off)
+- vitest 6 files: chapterEnemies (12 lines: i26, i19, i28, i30, i31 drop+frost, i34 weak, i43), teslaChains.
+- sim:difficulty FAIL: Frostveil curve (i24 12, i28 14, i29 9, i30 4, i31 12, i32 7, i33 6 lives left);
+  Eclipse climb (i37..i45 left 8,7,6,7,5,4,8,3,2 → i40 and i43 too high); 3★ share (23×2★, 10×3★);
+  Hard 1–2★ & loses lives on every win (18/19); Hard i24 W 6/22 (want ≤5 left).
+
 ## Next
-- implement decisions 1–3 in src/sim; update stunHoldsAbilities.test.ts + audit fire-rate test.
-- honest fire-rate display (tooltip/spec/codex).
-- qaBot l1c failure (caused by #5 Easy XP) — inspect.
-- sim:difficulty per state; then tune i15/i19/i26/i28/i30/i31/i43 + teslaChains (i19 Hard).
+- full sim:balance on this state → complete list.
+- honest fire-rate display (codex tier line, spec card, Overcharge/Beacon text, 3D panel/radial/codex).
+- tune islands; then full gate.
