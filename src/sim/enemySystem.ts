@@ -641,8 +641,9 @@ export class EnemySystem {
       }
 
       if (e.frozenTimer > 0) e.frozenTimer = Math.max(0, e.frozenTimer - dt);
-      // Frost Lantern freeze and a stun (Shield Bash) both hold the dive / blink clock.
-      if (e.type === 'burrower' && e.frozenTimer <= 0 && e.stunTimer <= 0) {
+      // A Frost Lantern freeze holds the dive / blink clock; a stun (Shield Bash) only blocks the jump or
+      // dive itself, which then waits for the stun to end (updateBurrow / updateBlink).
+      if (e.type === 'burrower' && e.frozenTimer <= 0) {
         this.updateBurrow(e, dt);
       }
 
@@ -673,7 +674,7 @@ export class EnemySystem {
       e.dist += effectiveSpeed * dt;
       e.walkPhase += effectiveSpeed * dt * 3.4;
 
-      if (e.type === 'blinker' && e.frozenTimer <= 0 && e.stunTimer <= 0) {
+      if (e.type === 'blinker' && e.frozenTimer <= 0) {
         this.updateBlink(e, dt);
       }
 
@@ -707,8 +708,8 @@ export class EnemySystem {
     if (_packDeathCount > 0) this.applyPackEnrage();
 
     // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash).
-    // A stun holds every timed ability (heal / ward pulse, jamming, hex, veil, refrain); boss HP-phase
-    // triggers (escorts, Stormwall, mites, Glacier freeze) still fire because they are HP-based.
+    // Hex, veil and refrain hold or break while stunned; heal / ward pulses and boss jams keep their clocks
+    // (design call, docs/audit-logic.md U1).
     const activeCount = this.pool.getActiveCount();
     for (let i = 0; i < activeCount; i++) {
       const idx = this.pool.getActiveIndex(i);
@@ -867,7 +868,7 @@ export class EnemySystem {
       }
     }
 
-    if (boss.bossPhase === 2 && towers && towers.length > 0 && boss.stunTimer <= 0) {
+    if (boss.bossPhase === 2 && towers && towers.length > 0) {
       boss.abilityTimer -= dt;
       if (boss.abilityTimer <= 0) {
         const jamRadius = def.jamRadius ?? 7.6;
@@ -1287,6 +1288,11 @@ export class EnemySystem {
     // Never reach the sanctuary underground (e.g. a dive started while slowed, then the slow ended).
     const forceSurface = e.burrowed && e.dist >= surfaceLimit;
     if (e.abilityTimer > 0 && !forceSurface) return;
+    // A stunned foe can't start a dive: it waits, charged, and dives the moment the stun ends.
+    if (!e.burrowed && e.stunTimer > 0) {
+      e.abilityTimer = 0;
+      return;
+    }
     if (!e.burrowed) {
       // Only dive if the whole dive (at full underground speed) ends before the surface limit.
       const diveSec = def.burrowDiveSec ?? 1.6;
@@ -1317,6 +1323,11 @@ export class EnemySystem {
     const def = ENEMY_DEFS.blinker;
     e.abilityTimer -= dt * (1 - e.slowRatio);
     if (e.abilityTimer > 0) return;
+    // A stunned Blinker can't jump: the charge waits and fires the moment the stun ends.
+    if (e.stunTimer > 0) {
+      e.abilityTimer = 0;
+      return;
+    }
     e.abilityTimer += def.blinkInterval ?? 3.4;
     const target = Math.min(e.totalDist - BLINK_GOAL_MARGIN, e.dist + (def.blinkDistance ?? 4.5));
     if (target <= e.dist + 0.25) return;
@@ -1342,7 +1353,6 @@ export class EnemySystem {
   /** Aegis Warden: periodically tops up a shield on nearby allies (never itself or other wardens). */
   private updateWardenPulse(warden: EnemyEntity, dt: number): void {
     const def = ENEMY_DEFS.warden;
-    if (warden.stunTimer > 0) return;
     warden.abilityTimer -= dt;
     if (warden.abilityTimer > 0) return;
     warden.abilityTimer += def.wardInterval ?? 4;
@@ -1380,7 +1390,6 @@ export class EnemySystem {
     const radius = def.healRadius ?? 3.8;
     const healAmount = def.healAmount ?? 22;
 
-    if (healer.stunTimer > 0) return;
     healer.healTimer -= dt;
     if (healer.healTimer <= 0) {
       healer.healTimer += interval;
@@ -1447,7 +1456,7 @@ export class EnemySystem {
       }
     }
 
-    if (towers && towers.length > 0 && boss.stunTimer <= 0) {
+    if (towers && towers.length > 0) {
       boss.bossPulseTimer -= dt;
       if (boss.bossPulseTimer <= 0) {
         const stunnedTowerIds = this.applyBossPulse(boss, towers, BOSS_PULSE_RADIUS);

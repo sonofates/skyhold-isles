@@ -1,8 +1,12 @@
 /**
- * A stun (Bran's Shield Bash) holds every timed foe ability, not just movement: the healer's heal
- * pulse, the Aegis Warden's ward pulse and the Dreadnought / Tempest tower jams wait until the stun
- * ends. Boss HP-phase triggers (Dreadnought escorts at 50 %) still fire while stunned, and bosses
- * keep taking half the stun duration.
+ * A stun (Bran's Shield Bash, Stone Petals, chain stuns) blocks the Blinker's jump and the Burrower's
+ * dive for as long as it lasts (audit #3). The charge keeps building, so a jump or dive that came due
+ * during the stun happens the moment the stun ends.
+ *
+ * Heal / ward pulses and the Dreadnought / Tempest tower jams keep their clocks while stunned: that is
+ * a design call (docs/audit-logic.md U1). Holding them moved the campaign windows a lot (the boss jam
+ * alone took Lanternseed i12 from 9 lives lost to 0), so it stays as it was. Boss HP-phase triggers
+ * still fire while stunned, and bosses take half the stun duration.
  */
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
@@ -30,28 +34,41 @@ function ticks(w: SimWorld, seconds: number): void {
   for (let i = 0; i < Math.round(seconds / DT); i++) w.fixedTick(DT);
 }
 
-describe('stun holds timed foe abilities', () => {
-  it('a stunned healer does not heal until the stun ends', () => {
-    for (const stunned of [false, true]) {
-      const { w } = setup();
-      const healer = spawnStill(w, 'healer');
-      const ally = spawnStill(w, 'grunt');
-      ally.maxHp = 1000;
-      ally.hp = 100;
-      w.fixedTick(DT);
-      healer.healTimer = 0.05;
-      if (stunned) w.enemySystem.applyStun(healer, 3);
-      ticks(w, 1);
-      if (stunned) {
-        expect(healer.stunTimer).toBeGreaterThan(0);
-        expect(ally.hp).toBe(100);
-      } else {
-        expect(ally.hp).toBeGreaterThan(100);
-      }
-    }
+describe('stun blocks movement abilities', () => {
+  it('a stunned Blinker jumps only once the stun ends', () => {
+    const { w } = setup();
+    const b = spawnStill(w, 'blinker');
+    b.dist = 3;
+    w.fixedTick(DT);
+    b.abilityTimer = 0.05; // due right now
+    w.enemySystem.applyStun(b, 1);
+    const before = b.dist;
+    ticks(w, 0.9);
+    expect(b.stunTimer).toBeGreaterThan(0);
+    expect(b.dist).toBe(before);
+    ticks(w, 0.2);
+    expect(b.stunTimer).toBe(0);
+    expect(b.dist).toBeGreaterThan(before + 4);
   });
 
-  it('the heal clock resumes after the stun', () => {
+  it('a stunned Burrower dives only once the stun ends', () => {
+    const { w } = setup();
+    const e = spawnStill(w, 'burrower');
+    e.dist = 3;
+    w.fixedTick(DT);
+    e.abilityTimer = 0.05;
+    w.enemySystem.applyStun(e, 1);
+    ticks(w, 0.9);
+    expect(e.stunTimer).toBeGreaterThan(0);
+    expect(e.burrowed).toBe(false);
+    ticks(w, 0.2);
+    expect(e.stunTimer).toBe(0);
+    expect(e.burrowed).toBe(true);
+  });
+});
+
+describe('stun leaves pulse and jam clocks running (U1 design call)', () => {
+  it('a stunned healer still heals', () => {
     const { w } = setup();
     const healer = spawnStill(w, 'healer');
     const ally = spawnStill(w, 'grunt');
@@ -59,30 +76,16 @@ describe('stun holds timed foe abilities', () => {
     ally.hp = 100;
     w.fixedTick(DT);
     healer.healTimer = 0.05;
-    w.enemySystem.applyStun(healer, 0.5);
-    ticks(w, 0.75);
-    expect(healer.stunTimer).toBe(0);
+    w.enemySystem.applyStun(healer, 3);
+    ticks(w, 1);
+    expect(healer.stunTimer).toBeGreaterThan(0);
     expect(ally.hp).toBeGreaterThan(100);
   });
 
-  it('a stunned Aegis Warden does not ward its allies', () => {
-    for (const stunned of [false, true]) {
-      const { w } = setup();
-      const warden = spawnStill(w, 'warden');
-      const ally = spawnStill(w, 'grunt');
-      w.fixedTick(DT);
-      warden.abilityTimer = 0.05;
-      ally.shield = 0;
-      if (stunned) w.enemySystem.applyStun(warden, 3);
-      ticks(w, 1);
-      expect(ally.shield > 0).toBe(!stunned);
-    }
-  });
-
-  function jamSetup(type: 'boss' | 'tempest'): { w: SimWorld; boss: EnemyEntity; jams: () => number } {
+  it('a stunned Dreadnought still jams towers on its clock', () => {
     const { w, events } = setup();
     const tower = w.placeTower(4, 3, 'archer')!;
-    const boss = spawnStill(w, type);
+    const boss = spawnStill(w, 'boss');
     w.fixedTick(DT);
     tower.x = boss.x + 1;
     tower.z = boss.z;
@@ -90,31 +93,12 @@ describe('stun holds timed foe abilities', () => {
     events.on('bossPulse', () => {
       jams++;
     });
-    if (type === 'tempest') {
-      boss.bossPhase = 2; // enraged: thunderclaps on its ability clock
-      boss.abilityTimer = 0.05;
-    } else {
-      boss.bossPulseTimer = 0.05;
-    }
-    return { w, boss, jams: () => jams };
-  }
-
-  for (const type of ['boss', 'tempest'] as const) {
-    it(`a stunned ${type === 'boss' ? 'Dreadnought' : 'Tempest Colossus'} does not jam towers`, () => {
-      const control = jamSetup(type);
-      ticks(control.w, 0.5);
-      expect(control.jams()).toBe(1);
-
-      const held = jamSetup(type);
-      held.w.enemySystem.applyStun(held.boss, 4); // bosses take half: 2 s
-      expect(held.boss.stunTimer).toBeCloseTo(2, 6);
-      ticks(held.w, 1.5);
-      expect(held.jams()).toBe(0);
-      ticks(held.w, 1);
-      expect(held.boss.stunTimer).toBe(0);
-      expect(held.jams()).toBe(1);
-    });
-  }
+    boss.bossPulseTimer = 0.05;
+    w.enemySystem.applyStun(boss, 4); // bosses take half: 2 s
+    expect(boss.stunTimer).toBeCloseTo(2, 6);
+    ticks(w, 0.5);
+    expect(jams).toBe(1);
+  });
 
   it('boss HP-phase triggers still fire while stunned (Dreadnought escorts)', () => {
     const { w } = setup();
