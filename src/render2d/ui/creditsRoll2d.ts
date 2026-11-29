@@ -5,8 +5,10 @@
  * guard, so the tap that closed the story card does not skip it too). With reduced motion it does
  * not move: the column scrolls by hand and the same inputs close it.
  *
- * Names: the roles are listed with no names yet. Studio, brand and person names are the owner's
- * call (owner-gated), so every `who` below is null and reads "Names to come" until filled in.
+ * Names: studio, brand and person names are the owner's call (owner-gated), so every `who` below
+ * is null for now. A role without a name is left out of the roll (players never see a
+ * placeholder); with no named role at all the crew block is skipped and the studio line of the
+ * credits ("Made by") stands for the team. Fill a `who` in and its row appears.
  */
 import { t, type MsgKey } from '../../i18n/index.ts';
 import { creditSections } from './credits2d.ts';
@@ -15,7 +17,7 @@ import './ending2d.css';
 
 export interface RollRole {
   readonly role: MsgKey;
-  /** The credited name(s); null = not decided yet (shown as "Names to come"). */
+  /** The credited name(s); null = not decided yet (the row is left out of the roll). */
   readonly who: string | null;
 }
 
@@ -39,12 +41,13 @@ export interface RollBlock {
 }
 
 /** Everything the roll shows, top to bottom (pure apart from the dictionary). */
-export function rollBlocks(): RollBlock[] {
-  const out: RollBlock[] = [
-    { kind: 'game', text: t('map.title'), sub: t('ending.rollTagline') },
-    { kind: 'head', text: t('ending.rollCrew') },
-  ];
-  for (const r of ROLL_ROLES) out.push({ kind: 'role', text: t(r.role), sub: r.who ?? t('ending.rollTbd') });
+export function rollBlocks(roles: readonly RollRole[] = ROLL_ROLES): RollBlock[] {
+  const out: RollBlock[] = [{ kind: 'game', text: t('map.title'), sub: t('ending.rollTagline') }];
+  const named = roles.filter((r) => r.who !== null && r.who.trim() !== '');
+  if (named.length > 0) {
+    out.push({ kind: 'head', text: t('ending.rollCrew') });
+    for (const r of named) out.push({ kind: 'role', text: t(r.role), sub: r.who ?? '' });
+  }
   for (const s of creditSections()) {
     out.push({ kind: 'head', text: s.title });
     for (const l of s.lines) out.push(l.name ? { kind: 'line', text: l.text, sub: l.name } : { kind: 'line', text: l.text });

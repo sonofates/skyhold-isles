@@ -54,7 +54,9 @@ import { gateKeepOutsPx, hudButtonsKeepOut } from './uiLayout.ts';
 import { uiUnit } from './hudDock.ts';
 import { hudCheck } from './hudCheck.ts';
 import { auditCanvasTexts } from './qaText.ts';
-import { anySheetOpen } from './ui/dom.ts';
+import { anySheetOpen, closeTopSheet } from './ui/dom.ts';
+import { installBackGuard } from './ui/backGuard.ts';
+import { getPlatform } from '../platform/platform.ts';
 import { isDesktopShell, setPresence } from '../platform/desktopShell.ts';
 import { mountFpsCounter } from './ui/fpsCounter.ts';
 import { islandMapUrl } from './ui/islandArt.ts';
@@ -745,10 +747,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       if (asking) return false;
       asking = true;
       const endless = run.runConfig.endless;
+      // A belt item spent this run is not given back by a restart (or by leaving): say so.
+      const items = game.commandsDone('item') > 0 ? ` ${t('confirm.itemsUsed')}` : '';
       const ok = await confirmBoard(
         kind === 'restart'
-          ? { title: t('confirm.restartTitle'), body: t('confirm.restartBody'), yes: t('confirm.restartYes'), no: t('confirm.cancel'), testid: 'confirm-restart' }
-          : { title: t('confirm.leaveTitle'), body: t(endless ? 'confirm.leaveBodyEndless' : 'confirm.leaveBody'), yes: t('confirm.leaveYes'), no: t('confirm.cancel'), testid: 'confirm-leave' },
+          ? { title: t('confirm.restartTitle'), body: t('confirm.restartBody') + items, yes: t('confirm.restartYes'), no: t('confirm.cancel'), testid: 'confirm-restart' }
+          : { title: t('confirm.leaveTitle'), body: t(endless ? 'confirm.leaveBodyEndless' : 'confirm.leaveBody') + items, yes: t('confirm.leaveYes'), no: t('confirm.cancel'), testid: 'confirm-leave' },
       );
       asking = false;
       return ok;
@@ -782,6 +786,29 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           }
         : {}),
     });
+    // Browser Back / swipe-back / Android Back (audit #1): the open board closes first (the leave
+    // confirm included: a second Back answers "Keep playing"); in a replay, Back leaves the replay;
+    // after the end board, Back is the World Map; mid-run it asks like the World Map plank, the run
+    // paused while the board is up. QA / debug scenes keep plain browser navigation.
+    const onBack = (): void => {
+      if (closeTopSheet() || storyOpen) return;
+      if (game.replaying && !game.end.visible) {
+        game.exitReplay();
+        return;
+      }
+      if (game.end.visible || game.world.outcome !== 'ongoing') {
+        hooks.onMenu?.();
+        return;
+      }
+      if (asking) return;
+      const wasPaused = game.stepper.paused;
+      game.stepper.paused = true;
+      void ask('leave').then((ok) => {
+        if (ok) hooks.onMenu?.();
+        else game.stepper.paused = wasPaused;
+      });
+    };
+    if (plainPlay || q.get('backguard') === '1') installBackGuard(onBack, { onBackButton: (cb) => getPlatform().onBackButton?.(cb) ?? (() => undefined) });
     replayBar = mountReplayBar(
       {
         togglePause: () => {
@@ -900,7 +927,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     waveCard = hud.mountWaveCard((type) => codexEnemyUrl(art, type), (type) => !seenRef.has(type));
     syncHudDom = (): void => {
       const overlay = storyOpen || anySheetOpen() || game.end.visible;
-      diffBadge?.update(game.dock.banner, !overlay);
+      diffBadge?.update(game.dock.banner, !overlay, () => game.hud.rects().waveText);
       if (!waveCard) return;
       const w = game.world;
       const ws = w.waveSystem;

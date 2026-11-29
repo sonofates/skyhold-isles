@@ -134,6 +134,38 @@ export function titleBannerWidth(textW: number, fontPx: number, screenW: number)
   return want <= max ? { width: Math.ceil(want), scale: 1 } : { width: Math.floor(max), scale: Math.max(0.72, max / want) };
 }
 
+/** How far (px) the top bar's right group — its captions included — runs past the screen's right edge. */
+function topbarOverflow(row: HTMLElement, screenW: number, insetR: number): number {
+  let edge = 0;
+  for (const e of Array.from(row.querySelectorAll<HTMLElement>(':scope > *, :scope > * > .pu-round-label'))) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 0) edge = Math.max(edge, r.right);
+  }
+  return edge - (screenW - Math.max(2, insetR));
+}
+
+/**
+ * A narrow phone at a large interface size (667x375 at 130 %): the top bar's buttons must all stay on
+ * screen. First the captions go (each button keeps its painted icon, tooltip and label for screen
+ * readers), then the whole group scales down a little.
+ */
+function fitTopbar(row: HTMLElement, banner: HTMLElement, text: HTMLElement, screenW: number, insetR: number): void {
+  row.classList.remove('tight');
+  row.style.removeProperty('zoom');
+  spaceCaptions(row);
+  fitTitleBanner(banner, text, screenW, row);
+  if (topbarOverflow(row, screenW, insetR) <= 0) return;
+  row.classList.add('tight');
+  spaceCaptions(row);
+  fitTitleBanner(banner, text, screenW, row);
+  const over = topbarOverflow(row, screenW, insetR);
+  if (over <= 0) return;
+  const w = row.getBoundingClientRect().width;
+  if (w <= 0) return;
+  row.style.setProperty('zoom', String(Math.max(0.7, (w - over) / w).toFixed(3)));
+  fitTitleBanner(banner, text, screenW, row);
+}
+
 function fitTitleBanner(banner: HTMLElement, text: HTMLElement, screenW: number, right?: HTMLElement): void {
   text.style.fontSize = '';
   const fs = parseFloat(getComputedStyle(banner).fontSize) || 16;
@@ -160,6 +192,8 @@ export function captionMargins(labels: readonly (readonly [number, number])[], m
 function spaceCaptions(row: HTMLElement): void {
   const btns = Array.from(row.children).filter((c): c is HTMLElement => c instanceof HTMLElement && !!c.querySelector(':scope > .pu-round-label'));
   for (const b of btns) b.style.marginLeft = '';
+  // Captions hidden (a tight top bar): no room to make between them.
+  if (row.classList.contains('tight')) return;
   const boxes = btns.map((b) => {
     const r = b.querySelector(':scope > .pu-round-label')?.getBoundingClientRect();
     return [r?.left ?? 0, r?.right ?? 0] as const;
@@ -264,7 +298,7 @@ function chapterAria(c: ChapterState): string {
   const name = t(c.chapter.nameKey);
   if (c.chapter.status === 'soon') return t('chapter.tabSoonAria', { n: c.chapter.n, name });
   if (!c.opened && c.chapter.n > 1) return t('chapter.tabLockedAria', { n: c.chapter.n, name });
-  return t('chapter.tabAria', { n: c.chapter.n, name, done: c.cleared, total: c.total, stars: c.stars, max: c.maxStars });
+  return t('chapter.tabAria', { n: c.chapter.n, name, done: c.cleared, total: c.total, stars: c.pageStars, max: c.pageMaxStars });
 }
 
 /** A chapter page that shows the fog (with the unlock hint, or "coming soon") instead of its route. */
@@ -536,13 +570,14 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   const refreshTopbar = (): void => {
     const stars = totalCampaignStars(progress);
     tallyBox.replaceChildren(img(KIT.star), el('b', '', {}, String(stars)), el('small', '', {}, `/ ${levels.length * 3}`));
-    wsBtn.querySelector('.pu-badge')?.remove();
+    wsBtn.querySelector('.pu-dot')?.remove();
     const available = starWallet(progress).available;
     const affordable = WORKSHOP_UPGRADES.filter((d) => {
       const c = nextRankCost(progress.workshop, d.id);
       return c !== null && c <= available;
     }).length;
-    if (affordable > 0) wsBtn.append(el('span', 'pu-badge', { 'aria-label': t('map.affordable', { n: affordable }) }, String(affordable)));
+    // A dot, not a number: a count beside the star tally read like a star count (it counts upgrades).
+    if (affordable > 0) wsBtn.append(el('span', 'pu-dot', { role: 'img', 'data-testid': 'map2d-workshop-dot', 'aria-label': t('map.affordable', { n: affordable }) }));
     heroBtn.refresh(ctx);
     const crystals = readMarket2D().crystals;
     mkCount.replaceChildren(img('/art2d/market/skyCrystal.webp', '', 'pu-crystal-ico'), String(crystals));
@@ -573,9 +608,8 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     lastW = w;
     lastH = h;
     lastK = k;
-    spaceCaptions(right);
-    fitTitleBanner(banner, bannerText, w, right);
     const insets = readSafeInsets();
+    fitTopbar(right, banner, bannerText, w, insets.right);
     const bar = topbar.getBoundingClientRect();
     // The chapter bar keeps the bottom of the sea: the route lies above it.
     const chTop = chBar.getBoundingClientRect().top;
@@ -611,7 +645,7 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     const veiled = pageVeiled(c);
     chLabel.replaceChildren(
       el('span', '', {}, chapterCount(c)),
-      ...(c.chapter.status === 'soon' ? [] : [el('span', 'pu-ch-stars', {}, img(KIT.star), `${c.stars}/${c.maxStars}`)]),
+      ...(c.chapter.status === 'soon' ? [] : [el('span', 'pu-ch-stars', {}, img(KIT.star), `${c.pageStars}/${c.pageMaxStars}`)]),
     );
     chLabel.classList.toggle('veiled', veiled);
     chTabs.replaceChildren(
@@ -692,10 +726,46 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   chPrev.addEventListener('click', () => showPage(page - 1));
   chNext.addEventListener('click', () => showPage(page + 1));
 
+  /**
+   * An edge arrow keeps off the islands' medals and name planks at that edge: from its home height
+   * (54 %) it steps up or down, within the band between the top bar and the chapter bar, to the
+   * nearest free spot (none free: it stays home).
+   */
+  const placePanArrow = (btn: HTMLElement): void => {
+    btn.style.top = '';
+    if (btn.hidden) return;
+    const a = btn.getBoundingClientRect();
+    if (a.height <= 0) return;
+    const busy: DOMRect[] = [];
+    for (const n of nodes) {
+      const nr = n.getBoundingClientRect();
+      if (nr.right < a.left - 4 || nr.left > a.right + 4) {
+        const pr = n.querySelector('.pu-node-name')?.getBoundingClientRect();
+        if (!pr || pr.right < a.left - 4 || pr.left > a.right + 4) continue;
+      }
+      busy.push(nr);
+      const plank = n.querySelector('.pu-node-name');
+      if (plank) busy.push(plank.getBoundingClientRect());
+    }
+    const free = (top: number): boolean => busy.every((b) => b.width <= 0 || b.bottom + 3 <= top || b.top - 3 >= top + a.height || b.right <= a.left || b.left >= a.right);
+    if (free(a.top)) return;
+    const lo = Math.max(topbar.getBoundingClientRect().bottom, banner.getBoundingClientRect().bottom) + 4;
+    const hi = (chBar.getBoundingClientRect().top || window.innerHeight) - a.height - 4;
+    for (let d = 6; d < window.innerHeight; d += 6) {
+      for (const top of [a.top + d, a.top - d]) {
+        if (top < lo || top > hi || !free(top)) continue;
+        btn.style.top = `${(top + a.height / 2).toFixed(1)}px`;
+        return;
+      }
+      if (a.top + d > hi && a.top - d < lo) return;
+    }
+  };
   const updatePan = (): void => {
     const max = scroll.scrollWidth - scroll.clientWidth;
     panL.hidden = max <= 2 || scroll.scrollLeft <= 2;
     panR.hidden = max <= 2 || scroll.scrollLeft >= max - 2;
+    placePanArrow(panL);
+    placePanArrow(panR);
   };
   const panBy = (dir: -1 | 1): void => {
     const step = Math.max(layout ? layout.nodeD * 1.62 : 200, scroll.clientWidth * 0.6);

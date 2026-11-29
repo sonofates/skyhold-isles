@@ -48,7 +48,8 @@
   padding-bottom: calc(var(--s) * 0.4);
 }
 
-.pu-confirm .pu-confirm-yes {
+/* The safe answer (Keep playing / Keep my progress) is the green one; the destructive one is plain. */
+.pu-confirm .pu-confirm-no {
   border-image-source: url('/art2d/ui/button-go.webp');
 }
 

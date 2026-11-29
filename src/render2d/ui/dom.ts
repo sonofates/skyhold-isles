@@ -118,6 +118,19 @@ export interface Sheet {
 }
 
 let openSheets = 0;
+/** Open sheets, oldest first (Back closes the top one: `closeTopSheet`). */
+const sheetStack: { close(): void; modal: boolean }[] = [];
+
+/**
+ * Back (browser / Android) while a board is up: closes the top sheet like Escape would. A modal
+ * board (story book, credits roll) keeps Back to itself. False when no sheet is open.
+ */
+export function closeTopSheet(): boolean {
+  const top = sheetStack[sheetStack.length - 1];
+  if (!top) return false;
+  if (!top.modal) top.close();
+  return true;
+}
 
 /**
  * A ribbon board over a dimmed backdrop, with the title lettered on the ribbon and a round close
@@ -138,6 +151,8 @@ export function openSheet(
     if (closed) return;
     closed = true;
     openSheets--;
+    const at = sheetStack.indexOf(entry);
+    if (at >= 0) sheetStack.splice(at, 1);
     window.removeEventListener('keydown', onKey);
     // Fade + shrink out (it stops owning keys / pointer at once: `closing` is skipped by navFocus).
     if (document.documentElement.classList.contains('pu-reduce-motion')) overlay.remove();
@@ -165,6 +180,8 @@ export function openSheet(
   window.addEventListener('keydown', onKey);
   document.body.append(overlay);
   openSheets++;
+  const entry = { close, modal: !!opts.modal };
+  sheetStack.push(entry);
   watchScrollEdges(body);
   return { overlay, sheet, body, close };
 }

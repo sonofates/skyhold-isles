@@ -42,7 +42,9 @@ export function nextIslandOpen(levelId: string, wonNow: boolean): LevelDef | und
   if (!next) return undefined;
   const here = chapterOf(levelId);
   const there = chapterOf(next.id);
-  if (here && there && here.id !== there.id) return undefined;
+  // A chapter boundary goes through the World Map (its chapter cards). The Prologue is drawn on
+  // Chapter 1's page, so its win leads straight on to the first island like any other.
+  if (here && there && here.id !== there.id && !(here.id === 'prologue' && there.n === 1)) return undefined;
   return wonNow || isUnlocked2D(loadProgress2D(), next.id) ? next : undefined;
 }
 

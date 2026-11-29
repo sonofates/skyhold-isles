@@ -24,6 +24,12 @@ export interface ChapterState {
   readonly total: number;
   readonly stars: number;
   readonly maxStars: number;
+  /**
+   * Stars of every island drawn on the chapter's page (Chapter 1's page also holds the Prologue):
+   * what the map's chapter bar shows, so the bars add up to the header's campaign tally.
+   */
+  readonly pageStars: number;
+  readonly pageMaxStars: number;
   /** The frontier island (where the ship is) is on this chapter's page. */
   readonly frontier: boolean;
 }
@@ -44,6 +50,8 @@ export function chapterStates(states: readonly IslandState[]): ChapterState[] {
       total: own.length,
       stars: own.reduce((a, s) => a + s.stars, 0),
       maxStars: own.length * 3,
+      pageStars: page.indexes.reduce((a, i) => a + (states[i]?.stars ?? 0), 0),
+      pageMaxStars: page.indexes.filter((i) => !!states[i]).length * 3,
       frontier: page.indexes.some((i) => states[i]?.frontier),
     };
   });

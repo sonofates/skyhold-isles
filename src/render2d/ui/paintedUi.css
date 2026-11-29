@@ -925,6 +925,13 @@
   gap: calc(var(--s) * 0.9);
 }
 
+/* No room for every button with its caption (worldMap.ts fitTopbar): the captions and the tally's
+   "/ max" go, the painted icons stay (tooltips and screen-reader labels keep the names). */
+.pu-topbar-right.tight .pu-round-label,
+.pu-topbar-right.tight .pu-tally small {
+  display: none;
+}
+
 .pu-tally {
   --ph: calc(var(--s) * 4.2);
   display: inline-flex;
@@ -971,6 +978,10 @@
   width: calc(var(--s) * 4.4);
   height: calc(var(--s) * 4.4);
   animation: pu-pan-nudge 2.2s ease-in-out 3;
+}
+
+.pu-round.pu-map-pan[style*='top'] {
+  transition: top 0.18s ease-out;
 }
 
 .pu-round.pu-map-pan.left {

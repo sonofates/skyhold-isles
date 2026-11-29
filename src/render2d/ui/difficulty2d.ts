@@ -75,8 +75,12 @@ export function difficultySeal(id: DifficultyId, cls = ''): HTMLSpanElement {
 }
 
 export interface DifficultyBadge2D {
-  /** Pins the badge over the wave banner (`banner` = its screen rect; null or `shown` false hides it). */
-  update(banner: { x: number; y: number; w: number; h: number } | null, shown: boolean): void;
+  /**
+   * Pins the badge over the wave banner (`banner` = its screen rect; null or `shown` false hides it).
+   * `lettering` (read only when the banner moves): the "Wave n/N" box on the cloth — the pill keeps
+   * above it, shrinking when the rope band is too short (phones at a large interface size).
+   */
+  update(banner: { x: number; y: number; w: number; h: number } | null, shown: boolean, lettering?: () => { y: number } | null): void;
   debug(): { text: string; shown: boolean; x: number; y: number; w: number; h: number };
 }
 
@@ -100,6 +104,26 @@ export function difficultyBadgeSpot(banner: { readonly x: number; readonly y: nu
 }
 
 /**
+ * Keeps the pill (height `h`, centred at the spot) clear of the "Wave n/N" lettering whose top is at
+ * `letterTop`: null when it already is; else the centre that puts its bottom 1 px over the lettering,
+ * shrunk (`scale` < 1) when the band between the banner's top and the lettering is shorter than the
+ * pill (it never rises above the banner's rope, its HUD dock slot). Pure, tested.
+ */
+export function difficultyBadgeFit(
+  banner: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+  letterTop: number,
+  h: number,
+): { readonly top: number; readonly scale: number } | null {
+  const spot = difficultyBadgeSpot(banner);
+  const bottom = letterTop - 1;
+  if (spot.top + h / 2 <= bottom || h <= 0) return null;
+  const room = Math.max(1, bottom - banner.y);
+  const scale = Math.min(1, room / h);
+  const ph = h * scale;
+  return { top: Math.max(banner.y + ph / 2, bottom - ph / 2), scale };
+}
+
+/**
  * In-run badge: the difficulty seal and name on a small parchment pill hung on the wave banner's rope
  * (bottom-right HUD corner, inside the banner's dock slot so it never covers the playfield).
  * Pointer-transparent; only touches the DOM when its spot moves.
@@ -117,7 +141,7 @@ export function mountDifficultyBadge(id: DifficultyId): DifficultyBadge2D {
   document.body.append(root);
   let key = '';
   return {
-    update(banner, shown) {
+    update(banner, shown, lettering) {
       const k = shown && banner ? `${Math.round(banner.x)},${Math.round(banner.y)},${Math.round(banner.w)},${Math.round(banner.h)}` : '';
       if (k === key) return;
       key = k;
@@ -129,7 +153,16 @@ export function mountDifficultyBadge(id: DifficultyId): DifficultyBadge2D {
       root.style.display = '';
       root.style.left = `${spot.left}px`;
       root.style.top = `${spot.top}px`;
+      root.style.fontSize = '';
       root.style.setProperty('--fs', `${spot.fontSize}px`);
+      // The pill's real size (the phone kit's caption font can be bigger than the spot's).
+      const text = lettering?.();
+      if (!text) return;
+      const h = root.getBoundingClientRect().height;
+      const fit = difficultyBadgeFit(banner, text.y, h);
+      if (!fit) return;
+      root.style.top = `${fit.top}px`;
+      if (fit.scale < 1) root.style.fontSize = `${(parseFloat(getComputedStyle(root).fontSize) * fit.scale).toFixed(2)}px`;
     },
     debug() {
       const r = root.getBoundingClientRect();

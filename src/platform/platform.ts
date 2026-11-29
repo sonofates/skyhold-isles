@@ -11,6 +11,8 @@
  *  - `cloudSave.read/write(slot, json)`: Steam Remote Storage when `isSteam`, `localStorage` fallback otherwise
  *  - `triggerHaptic(feedback)`: native Capacitor Haptics when `isMobile`, false otherwise
  *  - `onPause(cb)` / `onResume(cb)`: native app background / foreground lifecycle hooks
+ *  - `onBackButton(cb)`: the Android hardware / gesture Back (Capacitor App `backButton`); while a
+ *    listener is registered, Capacitor's default (history back / exit) is off
  *
  * Pure simulation layers (`src/sim`, `src/data`, `src/core`) must never import this module.
  */
@@ -45,6 +47,8 @@ export interface MobileBridge {
    * Calls `listener(false)` when paused/backgrounded and `listener(true)` when resumed/foregrounded.
    */
   onAppStateChange(listener: (isActive: boolean) => void): () => void;
+  /** Subscribes to the Android Back button (`App.addListener('backButton')`); absent = not supported. */
+  onBackButton?(listener: () => void): () => void;
 }
 
 export interface PlatformAchievements {
@@ -83,6 +87,11 @@ export interface PlatformAdapter {
   onPause(listener: () => void): () => void;
   /** Registers a callback invoked when the mobile app returns to the foreground; returns an unsubscribe function. */
   onResume(listener: () => void): () => void;
+  /**
+   * Native Android Back (Capacitor): replaces the default history-back / exit while registered.
+   * Returns an unsubscribe function; a no-op (and the browser's own Back) everywhere else.
+   */
+  onBackButton?(listener: () => void): () => void;
 }
 
 export interface CloudStorageLike {
@@ -183,6 +192,31 @@ function detectMobileBridge(): MobileBridge | undefined {
           .then(({ App }) =>
             App.addListener('appStateChange', (state) => {
               if (!disposed) listener(Boolean(state.isActive));
+            }),
+          )
+          .then((handle) => {
+            if (disposed) {
+              void handle.remove().catch(() => undefined);
+            } else {
+              removeHandle = () => handle.remove();
+            }
+          })
+          .catch(() => undefined);
+        return () => {
+          disposed = true;
+          if (removeHandle) {
+            void removeHandle().catch(() => undefined);
+            removeHandle = null;
+          }
+        };
+      },
+      onBackButton(listener: () => void): () => void {
+        let disposed = false;
+        let removeHandle: (() => Promise<void>) | null = null;
+        void import('@capacitor/app')
+          .then(({ App }) =>
+            App.addListener('backButton', () => {
+              if (!disposed) listener();
             }),
           )
           .then((handle) => {
@@ -313,6 +347,21 @@ export function createPlatformAdapter(options: CreatePlatformOptions = {}): Plat
     };
   };
 
+  const onBackButton = (listener: () => void): (() => void) => {
+    if (!mobileActive || !mobileBridge?.onBackButton) return () => undefined;
+    try {
+      return mobileBridge.onBackButton(() => {
+        try {
+          listener();
+        } catch {
+          // a listener error must never break the native Back bridge
+        }
+      });
+    } catch {
+      return () => undefined;
+    }
+  };
+
   if (!steamActive || !bridge) {
     return {
       isSteam: false,
@@ -343,6 +392,7 @@ export function createPlatformAdapter(options: CreatePlatformOptions = {}): Plat
       },
       onPause,
       onResume,
+      onBackButton,
     };
   }
 
@@ -462,6 +512,7 @@ export function createPlatformAdapter(options: CreatePlatformOptions = {}): Plat
     },
     onPause,
     onResume,
+    onBackButton,
   };
 }
 

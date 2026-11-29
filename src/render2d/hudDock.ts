@@ -77,6 +77,8 @@ export interface HudDockOptions {
   readonly items?: number;
   /** `pouch` forces the one-button item group (fullBleed.ts picks it where the row would cover more). */
   readonly itemMode?: 'row' | 'pouch';
+  /** A touch screen (tablets too): hero, ability and item buttons are never under 44 px. */
+  readonly touch?: boolean;
 }
 
 export interface HornSpot {
@@ -150,8 +152,9 @@ export function hudDock(w: number, h: number, insets: Insets, o: HudDockOptions)
   const hornAlt: HornSpot = { horn: { x: ax, y: ay, r }, hornBox: box(ax, ay) };
   // Tray: one row between the plaque and the banner, centred on the screen when it can be.
   // Phone viewports enforce >= 44 px touch targets and >= 8 px item gaps (Apple HIG) while desktop keeps its exact sizing.
-  const phoneDock = h <= 560 || w < 640;
-  const compactItems = gap <= 10;
+  // Touch tablets (iPad 1024x768) are not phone-sized but get the same 44 px floor.
+  const phoneDock = h <= 560 || w < 640 || o.touch === true;
+  const compactItems = gap <= 10 || o.touch === true;
   const minD = phoneDock ? 44 : 40;
   const minItemD = compactItems ? 44 : 40;
   const minItemGap = compactItems ? 8 : 4;

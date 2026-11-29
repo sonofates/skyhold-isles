@@ -387,5 +387,13 @@ html.pu-phone .pu-wave-chip .pu-wave-new {
 }
 
 html.pu-phone .pu-wave-chips {
-  gap: 6px;
+  gap: 10px 6px;
+}
+
+/* Touch: each foe chip opens its card; the hit area reaches 44 px tall around the slim pill (the
+   row gap keeps two rows' areas from more than touching). */
+html.pu-phone .pu-wave-chip::before {
+  content: '';
+  position: absolute;
+  inset: -9px -3px;
 }

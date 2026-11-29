@@ -95,10 +95,11 @@
   transition: transform 0.15s;
 }
 
+/* The hit area: at least 44 px square around the painted disc (the tabs' gap keeps them apart). */
 .pu-ch-tab::before {
   content: '';
   position: absolute;
-  inset: -8px -4px;
+  inset: min(-8px, calc((var(--tab) - 44px) / 2)) min(-4px, calc((var(--tab) - 44px) / 2));
 }
 
 .pu-ch-tab.on {
@@ -234,7 +235,8 @@ html.pu-phone .pu-ch-label {
 }
 
 html.pu-phone .pu-ch-tabs {
-  gap: 8px;
+  /* 28 px discs, 44 px hit areas: 16 px apart so neighbouring hit areas meet but never overlap. */
+  gap: 16px;
 }
 
 html.pu-phone .pu-ch-tab {

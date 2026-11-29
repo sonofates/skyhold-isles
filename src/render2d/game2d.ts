@@ -298,6 +298,8 @@ export class Game2D {
   private liveRuns = 0;
   /** The end board of that run (restored when the replay ends or is left). */
   private lastEnd: ReturnType<EndPanel['snapshot']> = null;
+  /** The finished live run's world: a replay left early puts it back under its board (HUD, field). */
+  private liveEndWorld: SimWorld | null = null;
   /** Did the last replay reproduce its run exactly (null = not finished)? */
   replayMatched: boolean | null = null;
   private readonly onFixedTick = (fixedDt: number): void => {
@@ -526,6 +528,24 @@ export class Game2D {
   exitReplay(): void {
     if (!this.replayCursor) return;
     this.stepper.simActive = false;
+    // Left before its end: the replay's world is part-way (or at tick 0). The board is the live run's,
+    // so the HUD and the field under it go back to that run's final state.
+    const live = this.liveEndWorld;
+    if (live && live !== this.world) {
+      this.world = live;
+      this.enemies.reset();
+      this.fx.clear();
+      this.damageNumbers.clear();
+      this.goldPops.clear();
+      this.soldiers.reset();
+      this.melee.reset();
+      this.heroes.reset();
+      this.boltActive = 0;
+      this.inspected = null;
+      this.inspectRing.visible = false;
+      this.hudGoldDirty = true;
+      this.syncHud(0, true);
+    }
     this.showEnd();
   }
 
@@ -560,8 +580,9 @@ export class Game2D {
     this.replayCursor = replay ? new ReplayCursor(replay) : null;
     this.recorder = replay ? null : new RunRecorder(this.level.id);
     this.replayMatched = null;
-    // Entering / leaving a replay starts at 1× (a live retry keeps the player's speed).
-    if (wasReplay !== !!replay) this.stepper.speed = 1;
+    // Every run starts at 1×: a retry, and entering / leaving a replay.
+    this.stepper.speed = 1;
+    if (!replay) this.liveEndWorld = null;
     this.unbindHaptics?.();
     this.unbindAudio?.();
     this.refreshSettings();
@@ -1075,7 +1096,7 @@ export class Game2D {
     this.ring.insets = this.insets;
     const lay = this.level.layout2d!;
     const shapes = (this.playShapes ??= hardShapes(lay));
-    const dockOpts = { ...this.hud.dockOptions(!!this.hooks.hero), items: this.itemSlots };
+    const dockOpts = { ...this.hud.dockOptions(!!this.hooks.hero), items: this.itemSlots, touch: isTouchDevice() };
     this.phoneCamera = isPhoneCamera(this.quality.isDesktop, w, h);
     this.map.allowMirroredEdges = !this.phoneCamera;
     let placed;
@@ -1223,6 +1244,7 @@ export class Game2D {
           this.lastReplay = this.recorder.finish(world, this.ticks);
           this.replayHero = this.liveHero;
         }
+        this.liveEndWorld = world;
         this.endShown = true;
         this.closeRing();
         const won = world.outcome === 'won';

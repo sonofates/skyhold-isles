@@ -20,7 +20,11 @@ export interface ConfirmOptions {
   readonly testid: string;
 }
 
-/** A small parchment board with a question and two planks. Resolves true on yes. */
+/**
+ * A small parchment board with a question and two planks. Resolves true on yes. Every confirm here
+ * guards a step that throws something away (restart, leave, start over, quit), so the safe answer
+ * (`no`: "Keep playing") is the green main plank and has focus; `yes` is the plain one.
+ */
 export function confirmBoard(o: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
     let answer = false;
@@ -28,6 +32,7 @@ export function confirmBoard(o: ConfirmOptions): Promise<boolean> {
     const yes = plank(o.yes, { kind: 'small', testid: `${o.testid}-yes` });
     yes.classList.add('pu-confirm-yes');
     const no = plank(o.no, { kind: 'small', testid: `${o.testid}-no` });
+    no.classList.add('pu-confirm-no');
     yes.addEventListener('click', () => {
       answer = true;
       sheet.close();

@@ -246,7 +246,21 @@ function layoutChecks(touch) {
       continue;
     }
     if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.push({ kind: 'button-cut', at: n, detail: `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} vp ${W}x${H}` });
-    if (touch && !e.disabled && (r.width < 44 || r.height < 44)) out.push({ kind: 'tap<44', at: n, detail: `${Math.round(r.width)}x${Math.round(r.height)}` });
+    if (touch && !e.disabled && (r.width < 44 || r.height < 44)) {
+      // A transparent ::before / ::after with negative insets widens the hit area past the painted shape.
+      let hw = r.width;
+      let hh = r.height;
+      for (const pseudo of ['::before', '::after']) {
+        const ps = getComputedStyle(e, pseudo);
+        if (ps.content === 'none' || ps.position !== 'absolute' || ps.pointerEvents === 'none') continue;
+        const px = (v) => (v === 'auto' ? NaN : parseFloat(v));
+        const w = r.width - px(ps.left) - px(ps.right);
+        const h = r.height - px(ps.top) - px(ps.bottom);
+        if (Number.isFinite(w)) hw = Math.max(hw, w);
+        if (Number.isFinite(h)) hh = Math.max(hh, h);
+      }
+      if (hw < 44 - 0.5 || hh < 44 - 0.5) out.push({ kind: 'tap<44', at: n, detail: `${Math.round(r.width)}x${Math.round(r.height)}${hw !== r.width || hh !== r.height ? ` (hit ${Math.round(hw)}x${Math.round(hh)})` : ''}` });
+    }
     const cx = Math.min(W - 1, Math.max(0, r.x + r.width / 2));
     const cy = Math.min(H - 1, Math.max(0, r.y + r.height / 2));
     const hit = document.elementFromPoint(cx, cy);

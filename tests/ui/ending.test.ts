@@ -252,15 +252,23 @@ describe('ending art and copy', () => {
     for (const k of Object.keys(EN).filter((k) => k.startsWith('ending.'))) expect((TR as Record<string, string>)[k], k).toBeTruthy();
   });
 
-  it('the credits roll: title first, every role still unnamed (owner-gated), thanks last', () => {
+  it('the credits roll: title first, unnamed roles left out (owner-gated), thanks last', () => {
     setLocale('en');
     const blocks = rollBlocks();
     expect(blocks[0]).toMatchObject({ kind: 'game', text: t('map.title') });
     expect(blocks[blocks.length - 1]).toMatchObject({ kind: 'thanks', text: 'Thank you for playing!' });
     expect(ROLL_ROLES.every((r) => r.who === null)).toBe(true);
-    const roles = blocks.filter((b) => b.kind === 'role');
-    expect(roles).toHaveLength(ROLL_ROLES.length);
-    for (const r of roles) expect(r.sub).toBe(t('ending.rollTbd'));
+    // No names yet: no crew block, no placeholder text anywhere; the studio line stands for the team.
+    expect(blocks.filter((b) => b.kind === 'role')).toHaveLength(0);
+    expect(blocks.some((b) => b.text === t('ending.rollCrew'))).toBe(false);
+    expect(blocks.some((b) => b.text === t('credits.team'))).toBe(true);
+    for (const b of blocks) expect(`${b.text} ${b.sub ?? ''}`).not.toContain(t('ending.rollTbd'));
+    // The 3D mode is not reachable from the 2D game: its libraries are not credited here.
+    expect(blocks.some((b) => (b.sub ?? '').includes('three.js'))).toBe(false);
+    // A name dropped in shows its row (and the crew head); empty ones stay out.
+    const some = rollBlocks([{ role: 'ending.roleArt', who: 'A. Painter' }, { role: 'ending.roleCode', who: null }]);
+    expect(some.filter((b) => b.kind === 'role')).toEqual([{ kind: 'role', text: t('ending.roleArt'), sub: 'A. Painter' }]);
+    expect(some[1]).toMatchObject({ kind: 'head', text: t('ending.rollCrew') });
     // The roll starts under the window and ends with the thanks line centred.
     expect(rollOffset(0, 400, 2000, 40)).toBe(400);
     expect(rollOffset(1, 400, 2000, 40)).toBe(200 + 20 - 2000);

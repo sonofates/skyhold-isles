@@ -216,7 +216,8 @@ describe('unlock chain', () => {
   it('Next Isle stops at a chapter boundary (the World Map shows the chapter cards)', () => {
     expect(nextIsland2D('i09')?.id).toBe('i10');
     expect(nextIslandOpen('i09', true)).toBeUndefined();
-    expect(nextIslandOpen('l1c', true)).toBeUndefined();
+    // The Prologue sits on Chapter 1's page: its win offers Next Isle (i01).
+    expect(nextIslandOpen('l1c', true)?.id).toBe('i01');
     expect(nextIslandOpen('i16', true)).toBeUndefined();
     expect(nextIsland2D('i24')?.id).toBe('i28');
     expect(nextIslandOpen('i24', true)).toBeUndefined();

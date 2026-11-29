@@ -552,6 +552,14 @@
   animation: none;
 }
 
+/* A tight top bar (no captions): the "New" ribbon hangs under the button, off the crystal count. */
+.pu-topbar-right.tight .pu-market-new {
+  top: auto;
+  bottom: -0.9em;
+  left: 50%;
+  translate: -50% 0;
+}
+
 /* --- briefing belt (marketBelt.ts): the loadout row's three slots ------------------------------ */
 
 .pu-beltchip {

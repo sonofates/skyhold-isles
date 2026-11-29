@@ -20,7 +20,7 @@ import type { RunConfig } from '../../src/game/runConfig.ts';
 import { setLocale } from '../../src/i18n/index.ts';
 import { decodeSaveCode, encodeSaveCode, mergeProgress } from '../../src/platform/saveCode.ts';
 import { createDefaultProgress, migrateProgress } from '../../src/platform/storage.ts';
-import { difficultyBadgeSpot, difficultyRuleText } from '../../src/render2d/ui/difficulty2d.ts';
+import { difficultyBadgeFit, difficultyBadgeSpot, difficultyRuleText } from '../../src/render2d/ui/difficulty2d.ts';
 import { endNoteFor } from '../../src/render2d/ui/modeBits.ts';
 import { buildRunHref2D, composeRunModifiers2D, resolveQueryRun2D } from '../../src/render2d/ui/modes2d.ts';
 import { applyRunResult2D, islandStates, remapProgress } from '../../src/render2d/ui/progress2d.ts';
@@ -341,5 +341,19 @@ describe('selector wording', () => {
       expect(spot.fontSize).toBeGreaterThanOrEqual(11);
       expect(spot.fontSize).toBeLessThanOrEqual(16);
     }
+  });
+
+  it('keeps the pill off the "Wave n/N" lettering (667x375 at 130 %: shrinks into the rope band)', () => {
+    // Audit #4: banner 150x44.5 at y 321.8, lettering top 337.7, the phone pill 28.5 px tall.
+    const banner = { x: 508.3, y: 321.8, w: 150, h: 44.5 };
+    const fit = difficultyBadgeFit(banner, 337.7, 28.5)!;
+    expect(fit).not.toBeNull();
+    const ph = 28.5 * fit.scale;
+    expect(fit.top + ph / 2).toBeLessThanOrEqual(337.7 - 1 + 1e-9);
+    expect(fit.top - ph / 2).toBeGreaterThanOrEqual(banner.y - 1e-9);
+    expect(fit.scale).toBeLessThan(1);
+    // Desktop: already clear, nothing changes.
+    const big = { x: 1086, y: 653.5, w: 181, h: 53.7 };
+    expect(difficultyBadgeFit(big, big.y + big.h * 0.45, 18)).toBeNull();
   });
 });

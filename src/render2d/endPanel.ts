@@ -317,7 +317,10 @@ export class EndPanel {
     if (s.won) {
       setText(this.line1, `${s.lives}/${s.startLives}`);
       setText(this.line2, String(s.gold));
-      setText(this.caption, s.stars === 3 ? t('end.flawless') : s.stars === 2 ? t('end.well') : t('end.holds'));
+      // "Flawless" only for a win without a life lost; three stars with losses gets its own line.
+      // (lives a belt item gave back still count as lost, as for the stars).
+      const lost = s.starRule ? s.starRule.lost : Math.max(0, s.startLives - s.lives);
+      setText(this.caption, s.stars === 3 ? (lost === 0 ? t('end.flawless') : t('end.threeStars')) : s.stars === 2 ? t('end.well') : t('end.holds'));
       const r = s.starRule;
       setText(this.rule, r ? t('end.starRule', { n: r.lost, a: r.three, b: r.two }) : '');
     } else {
