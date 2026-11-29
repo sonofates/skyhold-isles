@@ -180,6 +180,12 @@
   animation: pu-fade 0.22s ease-out;
 }
 
+/* A board put back as it was (Settings after a language reload): no fade-in. */
+.pu-overlay.pu-instant:not(.closing),
+.pu-overlay.pu-instant:not(.closing) > .pu-sheet {
+  animation: none;
+}
+
 @keyframes pu-fade {
   from {
     opacity: 0;

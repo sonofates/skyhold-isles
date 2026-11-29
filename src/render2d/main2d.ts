@@ -48,6 +48,8 @@ import { dismissBoot } from './ui/transition2d.ts';
  *   ?hero=<id>|none   run with that hero (or none); &herolevel=1..20 forces its level (QA)
  *   &herosel=1        QA: start with the hero selected (move mode)
  */
+let settingsReopened = false;
+
 /** The title screen in front of the world map (titleScreen.ts); the map mounts on Continue / New game. */
 async function runTitleScreen(q: URLSearchParams, title: typeof import('./ui/titleScreen.ts')): Promise<void> {
   dismissBoot();
@@ -57,9 +59,14 @@ async function runTitleScreen(q: URLSearchParams, title: typeof import('./ui/tit
       await mountWorldMap(q);
     },
     openSettings: (onClose) => {
-      void import('./ui/metaScreens.ts').then(({ openSettings }) =>
-        openSettings({ levels: LEVELS_2D, onChange: () => undefined, onClose, reloadTo: '?title=1&titleopen=settings' }),
-      );
+      // Back from a language switch: the board was already up before the reload, so it comes back
+      // as it was (no fade-in over the title's loading bar, audit #17).
+      const back = q.get('titleopen') === 'settings' && !settingsReopened;
+      settingsReopened = true;
+      void import('./ui/metaScreens.ts').then(({ openSettings }) => {
+        const sheet = openSettings({ levels: LEVELS_2D, onChange: () => undefined, onClose, reloadTo: '?title=1&titleopen=settings' });
+        if (back) sheet.overlay.classList.add('pu-instant');
+      });
     },
     openCredits: (onClose) => {
       void import('./ui/credits2d.ts').then(({ openCredits }) => openCredits(onClose));
@@ -78,7 +85,29 @@ async function runTitleScreen(q: URLSearchParams, title: typeof import('./ui/tit
   });
   setPresence('menu');
   window.__title = screen;
+  stripTitleParams();
   await done;
+}
+
+/**
+ * The title's one-shot params (`?title=1&titleopen=settings`, left by a language switch made on the
+ * title) are read once: drop them from the address so a refresh on the map does not reopen the
+ * title and its Settings (audit #17). `runTitle` already holds its own copy of the query.
+ */
+function stripTitleParams(): void {
+  const url = new URL(location.href);
+  let changed = false;
+  for (const k of ['title', 'titleopen', 'titlemenu']) {
+    if (!url.searchParams.has(k)) continue;
+    url.searchParams.delete(k);
+    changed = true;
+  }
+  if (!changed) return;
+  try {
+    history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    // a sandboxed frame: the params stay, as before
+  }
 }
 
 async function main(): Promise<void> {
