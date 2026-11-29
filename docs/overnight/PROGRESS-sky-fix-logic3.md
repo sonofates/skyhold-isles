@@ -30,8 +30,20 @@ which gate check, make everything green with the smallest change, update docs/au
 → carry: beaconOverlap×2, cloudbreak×3, level2d l1c windows. stun: chapterEnemies (ch2), teslaChains
 (i19 Hard Live Wire). xp: qaBot l1c slice. gold: no vitest effect.
 
-## Per-fix effect — sims
-(pending)
+Stun fix split (with carry+xp reverted): `stunbb` = blink/burrow hold (#3), `stunboss` = Dreadnought/
+Tempest jam hold (U1), `stunpulse` = healer/warden pulse hold (U1).
+| only this stun part active | chapterEnemies | teslaChains |
+|---|---|---|
+| stunbb | 21 misses | FAIL |
+| stunboss | pass | pass |
+| stunpulse | 10 misses | pass |
+
+## Per-fix effect — sims (sim:balance ≈ 250–280 s)
+| revert set | sim:balance |
+|---|---|
+| none (base) | FAIL ~70+ lines (L4..L16 legacy, l1c, i03–i45) — the brief's "only i44 + L8" was wrong |
+| carry | FAIL 36 lines: ch1 i04–i14 (no blinkers there → pulse part), ch2 i18–i43 |
+| carry+stun | PASS |
 
 ## Decisions
 (pending)
