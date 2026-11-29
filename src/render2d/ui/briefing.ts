@@ -23,7 +23,7 @@ import { STAR_RULES } from '../../data/stars.ts';
 import { challengeDesc, challengeName, difficultyName, islandName, islandSubtitle } from '../../i18n/data.ts';
 import { lower, t } from '../../i18n/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
-import { el, gemUrl, glyph, img, KIT, medal, openSheet, plank, sealBadge, starsRow, type Sheet } from './dom.ts';
+import { el, gemUrl, glyph, img, KIT, medal, openSheet, plank, sealBadge, starsRow, watchScrollEdges, type Sheet } from './dom.ts';
 import { endlessRecordText, tierColour } from './modeBits.ts';
 import type { AvailableChallenge2D } from './modes2d.ts';
 import { ruleSeal } from './metaScreens.ts';
@@ -280,7 +280,14 @@ export function showBriefing(
   // The run's loadout (hero + belt) closes the island's column on open isles.
   if (st.unlocked && (hero || belt)) info.append(el('div', 'pu-loadout', { 'data-testid': 'brief2d-loadout' }, hero ?? null, belt?.el ?? null));
   const left = el('div', 'pu-brief-main', {}, thumbBox, info);
-  sheet.body.append(el('div', 'pu-brief-body', {}, left, modesBox), el('div', 'pu-brief-actions', {}, diffBox, play));
+  const body = el('div', 'pu-brief-body', {}, left, modesBox);
+  // Small phones scroll this part (records, loadout, modes): its cut edge fades and a painted
+  // chevron under it (shown only while more lies below) scrolls on (audit #7).
+  const more = el('button', 'pu-round pu-brief-more', { type: 'button', 'aria-label': t('brief.more'), title: t('brief.more'), 'data-testid': 'brief2d-more', tabindex: '-1' });
+  more.append(glyph('next'));
+  more.addEventListener('click', () => body.scrollBy({ top: Math.max(40, body.clientHeight * 0.8), behavior: 'smooth' }));
+  sheet.body.append(body, el('div', 'pu-brief-actions', {}, more, diffBox, play));
+  watchScrollEdges(body);
   requestAnimationFrame(() => play.focus({ preventScroll: true }));
   return sheet;
 }

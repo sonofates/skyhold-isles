@@ -214,6 +214,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'brief.replay': 'Tekrar oyna',
   'brief.setSail': 'Yelken aç',
   'brief.campaign': 'Sefer',
+  'brief.more': 'Devamını göster',
   'brief.nChallenges': '{n} meydan okuma',
   'brief.locked': 'Kilitli',
   'brief.winFirst': 'Önce {name} adasını kazan',

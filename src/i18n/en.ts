@@ -206,6 +206,7 @@ export const EN = {
   'brief.replay': 'Replay',
   'brief.setSail': 'Set sail',
   'brief.campaign': 'Campaign',
+  'brief.more': 'Show more',
   'brief.nChallenges': { one: '{n} challenge', other: '{n} challenges' },
   'brief.locked': 'Locked',
   'brief.winFirst': 'Win {name} first',
