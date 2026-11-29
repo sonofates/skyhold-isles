@@ -97,6 +97,9 @@ describe('the four chapter enemies are fully registered', () => {
     const withDeath = Object.entries(M.enemies).filter(([, a]) => a.death).map(([k]) => k).sort();
     // Chapters four and five declare their clips ahead of the art (tinted fallback while pending,
     // see tests/sim/chapterFourEnemies.test.ts and tests/sim/chapterFiveEnemies.test.ts).
-    expect(withDeath).toEqual([...CHAPTER_ENEMY_TYPES, ...CHAPTER4_ENEMY_TYPES, ...CHAPTER5_ENEMY_TYPES].sort());
+    // The 15 chapter-1/2 foes have Omni death clips too (tests/render/omniDeaths.test.ts).
+    const chapterOneTwo = ['raider', 'runner', 'brute', 'kite', 'healer', 'splitter', 'warden', 'burrower', 'carrier',
+      'blinker', 'golem', 'mite', 'hexer', 'tempest', 'boss'];
+    expect(withDeath).toEqual([...CHAPTER_ENEMY_TYPES, ...CHAPTER4_ENEMY_TYPES, ...CHAPTER5_ENEMY_TYPES, ...chapterOneTwo].sort());
   });
 });

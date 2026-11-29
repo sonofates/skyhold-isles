@@ -1,9 +1,9 @@
 """Docs images for the death clips of the 15 chapter-1/2 foes (after qa/omnideaths.mjs), like
 qa/omniunitgif.py:
-- docs/omni-death-shots/death.gif: the 15 death clips at 12 fps and 1.6x game scale over a map crop
+- docs/omni-death-shots/death.gif: the 15 death clips at 12 fps and 0.6x game scale over a map crop
   from a zoo shot (flyers descend to the ground while the clip plays, as in EnemyLayer.advanceDeaths;
   the flight height is approximate), then the 0.2 s fade;
-- docs/omni-death-shots/death-contact.jpg: every frame of each clip at game scale on the same ground;
+- docs/omni-death-shots/death-contact.jpg: every frame of each clip at 0.6x game scale on the same ground;
 - docs/omni-death-shots/ingame-death-frames.jpg: in-game crop frames of each kill (headless
   SwiftShader screenshots are slow, so a few per clip, labelled with ms after the hit).
 usage: python3 qa/omnideathgif.py [/tmp/omnideath-qa]
@@ -21,9 +21,9 @@ FOES = [('grunt', 'raider'), ('runner', 'runner'), ('brute', 'brute'), ('flyer',
         ('splitter', 'splitter'), ('warden', 'warden'), ('burrower', 'burrower'), ('carrier', 'carrier'), ('blinker', 'blinker'),
         ('golem', 'golem'), ('mite', 'mite'), ('hexer', 'hexer'), ('tempest', 'tempest'), ('boss', 'boss')]
 FLYERS = {'kite', 'carrier'}
-GAME_PPU = 30  # on-screen px per world unit at 1280x800
-PX_PER_UNIT = GAME_PPU * 1.6  # drawn 1.6x so the GIF reads
-FLY_LIFT = 1.1  # approx. flight height above the shadow, world units
+GAME_PPU = 50  # on-screen px per world unit in the 1280x800 zoo (the 1.2-unit runner is ~60 px)
+PX_PER_UNIT = GAME_PPU * 0.6  # docs images at 0.6x game scale (keeps the GIF small)
+FLY_LIFT = 2.4  # approx. flight height above the shadow in the zoo, world units
 
 
 def cells(jpath):
@@ -40,8 +40,8 @@ def scale_of(art, ppu):
 
 
 zoo = Image.open(sorted(OUT.glob('zoo-*-1280x800.jpg'))[0]).convert('RGBA')
-TW, TH = 230, 190
-bg = zoo.crop((470, 560, 470 + TW, 560 + TH))
+TW, TH = 160, 130
+bg = zoo.crop((10, 420, 10 + TW, 420 + TH))  # road + grass, clear of towers and the HUD
 tiles = []
 for type_, art in FOES:
     dj, dc = cells(ANIM / f'{art}-death.json')
@@ -66,14 +66,14 @@ for k in range(n):
         tile.alpha_composite(c, (round(TW / 2 - ax * s), round(TH - 14 - ay * s - lift)))
         fr.alpha_composite(tile, ((i % COLS) * TW, (i // COLS) * TH))
         d.text(((i % COLS) * TW + 4, (i // COLS) * TH + 3), art, fill=(255, 255, 230, 255))
-    frames.append(fr.convert('RGB').convert('P', palette=Image.ADAPTIVE, colors=255))
+    frames.append(fr.convert('RGB').convert('P', palette=Image.ADAPTIVE, colors=128))
 frames[0].save(OUT / 'death.gif', save_all=True, append_images=frames[1:], duration=83, loop=0)
 print('gif', len(frames), 'frames', frames[0].size)
 
-# 2) contact: every frame of each clip at game scale (1x), one row per foe, src frame labels
+# 2) contact: every frame of each clip at 0.6x game scale (1x), one row per foe, src frame labels
 rows = []
 for art, dc, _, (ax, ay) in tiles:
-    s = scale_of(art, GAME_PPU)
+    s = scale_of(art, PX_PER_UNIT)
     dj = json.loads((ANIM / f'{art}-death.json').read_text())
     cs = [c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS) for c in dc]
     cw = max(c.width for c in cs) + 4
