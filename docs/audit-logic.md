@@ -62,6 +62,7 @@ Each item below comes from code reading only, with no repro. The location given 
 | U12 | Stale comment | `src/render2d/ui/abilities2d.ts:5-10` | The comment says `canUseAbilities()` refuses on plot maps. It no longer does, so the fallback branch is dead (harmless). | Fixed (8150490f). |
 | U13 | Save-code trust | `saveCode.ts` | The checksum has no secret, so a hand-made code can unlock Steam achievements. Design point. | Open. |
 | U14 | Multi-PC reset | merge rules | A reset on one PC is undone by another PC's older cloud save, because merges keep the best of both. | Open. |
+| U15 | Workshop fire-rate ranks | `src/data/workshop.ts:92-113` (Fletcher / Powder Kegs / Storm Coils, ×1.01 / ×1.02) | Found in fix round 2. With the whole-tick reload kept (#4), a +1 % or +2 % speed-up often saves no tick. Measured with `effectiveFireRate`: Fletcher rank 2 gives archer II, archer III and Swallow **0 %**, and archer I +2.8 %. Rank 1 gives every archer tier 0 %, frost I 0 % and tesla II/III 0 %. The other towers get 0.6–3.2 %. So "+2 % fire rate" is true on average but not per tower. | Open (design call). Changing the multipliers moves the Workshop-max balance check. An honest text could be "up to +3 %". |
 
 ## Checked and fine (coverage)
 

@@ -98,7 +98,16 @@ rimebeetles 5→6 + Trestle Sings splitters 7→6; i31 Under Strain rimebeetles 
 Main reedpipers 4→5; i09 Royal Convoy healers spawnInterval 1.05→0.95 (formations); i24 Wick Catches elite
 splitters hpScale 1→1.1. Normal chain now equals the pre-fix chain except ±1 lost on i19/i20/i26/i29/i30.
 
+## Round 2 (23:32 UTC)
+- docs/audit-logic.md Status column + "Fix round 2" section committed (c2f8381a).
+- FULL GATE GREEN on c2f8381a: tsc, lint, vitest 179 files / 2348 pass + 2 expected fail (maxWorkers=2, 99 s),
+  sim:balance PASS (62 levels), sim:difficulty all PASS (Hard i24 W 2/22 1★), sim:items --workers=2 all PASS,
+  sim:heroes runs to the end (informational report, no gate lines).
+- Honest fire-rate display was already done in e752588e / 29d510b0 (2D spec+codex, 3D panel/radial/codex,
+  Overcharge 60–66 %, Beacon range).
+- New open item U15 in audit-logic.md: Workshop +1 %/+2 % fire-rate ranks often save no tick under the
+  quantized reload (Fletcher r2 → archer II/III/Swallow 0 %). Logged as a design call, not changed
+  (would move the Workshop-max check). Probe: `.tune/wsrate.ts`.
+
 ## Next
-- sim:items --workers=2, sim:heroes, full vitest (maxWorkers=2), tsc, lint.
-- honest fire-rate display (codex tier line, spec card, Overcharge/Beacon text, 3D panel/radial/codex).
-- docs/audit-logic.md Status column + "Balance changes" section.
+- Nothing required left. Optional: review the e752588e UI diff once more; otherwise BACKLOG DONE.
