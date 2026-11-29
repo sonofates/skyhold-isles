@@ -85,7 +85,7 @@ export const I24 = {
     { name: 'The Wick Catches', clearBonus: 45, groups: [
       { ...group('golem', 6, 1.21), elite: true },
       group('warden', 4, 1.22, 0.5),
-      { ...group('splitter', 8, 0.79, 1.3, 2), elite: true },
+      { ...group('splitter', 8, 0.79, 1.3, 2), elite: true, hpScale: 1.1 },
       group('bellrunner', 13, 0.43, 4.5, 1),
     ] },
     { name: 'One Turn of the Lens', clearBonus: 48, groups: [
