@@ -32,7 +32,7 @@ export const I43 = {
       group('duskhound', 5, 0.38), group('duskhound', 5, 0.39, 5), group('reedpiper', 2, 1.4, 3),
     ] },
     { name: 'Under the Tongs', clearBonus: 33, groups: [
-      group('splitter', 6, 0.84), group('burrower', 5, 0.81, 3),
+      group('splitter', 6, 0.76), group('burrower', 5, 0.81, 3),
     ] },
     { name: 'Drawing Out', clearBonus: 35, groups: [
       group('sledguard', 5, 1.38), group('veilcaster', 3, 1.42, 2), group('grunt', 8, 0.68, 5),
