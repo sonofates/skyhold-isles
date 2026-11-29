@@ -1,0 +1,28 @@
+// Fix check #1 (Back in battle) + #6 (safe answer is the green plank).
+const out = {};
+await S.open({ w: 1280, h: 800, lang: 'en', save: S.mk('i31'), url: null });
+await S.page.goto(`${S.BASE}/2d.html?lang=en`);
+await S.page.waitForSelector('[data-testid="worldmap2d"]', { timeout: 60000 });
+await S.sleep(800);
+await S.page.goto(`${S.BASE}/2d.html?level=i02&lang=en`);
+await S.battle();
+await S.page.evaluate(() => window.__p0.startWave?.() ?? window.__p0.callWave?.());
+await S.page.keyboard.press('n');
+await S.sleep(1500);
+const st = () => S.page.evaluate(() => ({ url: location.search, paused: window.__p0?.state?.().paused ?? null, wave: window.__p0?.state?.().wave ?? null, confirm: !!document.querySelector('[data-testid="confirm-leave"]:not(.closing)'), hist: history.length }));
+out.before = await st();
+await S.page.goBack({ waitUntil: 'commit', timeout: 5000 }).catch((e) => (out.backErr = String(e).slice(0, 120)));
+await S.sleep(1200);
+out.afterBack = await st();
+await S.shot('f01-back-confirm-1280');
+out.planks = await S.page.evaluate(() => [...document.querySelectorAll('[data-testid="confirm-leave"] .pu-plank')].map((b) => `${b.dataset.testid} ${getComputedStyle(b).borderImageSource.split('/').pop()}`));
+await S.page.goBack({ waitUntil: 'commit', timeout: 5000 }).catch(() => undefined);
+await S.sleep(1200);
+out.afterBack2 = await st();
+await S.page.goBack({ waitUntil: 'commit', timeout: 5000 }).catch(() => undefined);
+await S.sleep(1000);
+await S.page.click('[data-testid="confirm-leave-yes"]', { force: true }).catch((e) => (out.yesErr = String(e).slice(0, 100)));
+await S.page.waitForSelector('[data-testid="worldmap2d"]', { timeout: 60000 }).catch(() => undefined);
+await S.sleep(800);
+out.afterLeave = await S.page.evaluate(() => ({ url: location.search, map: !!document.querySelector('[data-testid="worldmap2d"]') }));
+return out;

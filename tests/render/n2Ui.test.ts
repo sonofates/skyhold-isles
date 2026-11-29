@@ -12,7 +12,7 @@ import { clampUiScale, defaultGraphics, parseGraphics } from '../../src/render2d
 import { setUserUiScale, uiScale, WAVE_EASE_SEC, WAVE_EASE_ZOOM, waveEaseZoom } from '../../src/render2d/uiLayout.ts';
 import { uiUnit } from '../../src/render2d/hudDock.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
-import { primaryEndAction } from '../../src/render2d/endPanel.ts';
+import { primaryEndAction, winCaptionKey } from '../../src/render2d/endPanel.ts';
 import { LOAD_TIPS, pickLoadTip } from '../../src/render2d/ui/transition2d.ts';
 import { captionMargins, newStarsFrom, unveilIndex } from '../../src/render2d/ui/worldMap.ts';
 import { featToastPlan, FEAT_TOAST_MAX, showNewFeats } from '../../src/render2d/ui/featToast2d.ts';
@@ -277,6 +277,11 @@ describe('end board', () => {
   it('the glowing medallion is Next isle after a win, Retry after a defeat', () => {
     expect(primaryEndAction(true)).toBe('next');
     expect(primaryEndAction(false)).toBe('retry');
+    // Audit #13: "Flawless" only without a life lost; three stars with losses has its own caption.
+    expect(winCaptionKey(3, 0)).toBe('end.flawless');
+    expect(winCaptionKey(3, 2)).toBe('end.threeStars');
+    expect(winCaptionKey(2, 0)).toBe('end.well');
+    expect(winCaptionKey(1, 9)).toBe('end.holds');
   });
 });
 

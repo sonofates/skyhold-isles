@@ -99,6 +99,12 @@ function diffSealTexture(id: DifficultyId): Promise<Texture | null> {
  * its Graphics glyph; so does any button whose painting has not loaded (or failed to).
  */
 /** The end board's main action (drawn on the glowing medallion). */
+/** The win board's caption: "Flawless" only when no life was lost (audit #13). Pure, tested. */
+export function winCaptionKey(stars: number, livesLost: number): MsgKey {
+  if (stars >= 3) return livesLost <= 0 ? 'end.flawless' : 'end.threeStars';
+  return stars === 2 ? 'end.well' : 'end.holds';
+}
+
 export function primaryEndAction(won: boolean): EndAction {
   return won ? 'next' : 'retry';
 }
@@ -320,7 +326,7 @@ export class EndPanel {
       // "Flawless" only for a win without a life lost; three stars with losses gets its own line.
       // (lives a belt item gave back still count as lost, as for the stars).
       const lost = s.starRule ? s.starRule.lost : Math.max(0, s.startLives - s.lives);
-      setText(this.caption, s.stars === 3 ? (lost === 0 ? t('end.flawless') : t('end.threeStars')) : s.stars === 2 ? t('end.well') : t('end.holds'));
+      setText(this.caption, t(winCaptionKey(s.stars, lost)));
       const r = s.starRule;
       setText(this.rule, r ? t('end.starRule', { n: r.lost, a: r.three, b: r.two }) : '');
     } else {
