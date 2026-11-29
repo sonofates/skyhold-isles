@@ -48,7 +48,7 @@ describe.skipIf(!WindowCtor)('title menu vs. Steam Cloud hydration (DOM)', () =>
     vi.unstubAllGlobals();
   });
 
-  it.fails('offers Continue once the cloud save has been pulled in', async () => {
+  it('offers Continue once the cloud save has been pulled in', async () => {
     const { createPlatformAdapter, setPlatformAdapter } = await import('../../src/platform/platform.ts');
     const { createDefaultProgress } = await import('../../src/platform/storage.ts');
     const { LEVELS_2D } = await import('../../src/data/levels2d/index.ts');

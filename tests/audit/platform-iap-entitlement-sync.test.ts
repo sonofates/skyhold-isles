@@ -21,7 +21,7 @@ function memStorage(): { getItem(k: string): string | null; setItem(k: string, v
 }
 
 describe('native IAP entitlement sync', () => {
-  it.fails('a full_unlock already active in CustomerInfo is owned after the store is opened', async () => {
+  it('a full_unlock already active in CustomerInfo is owned after the store is opened', async () => {
     const storage = memStorage();
     const platform = {
       ...createPlatformAdapter({ bridge: null, mobile: null, storage }),

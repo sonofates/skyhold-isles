@@ -17,7 +17,7 @@ import { getLocale, t } from '../../i18n/index.ts';
 import { hasAnyProgress, isTouchDevice } from '../../platform/storage.ts';
 import { el, img, plank } from './dom.ts';
 import { fetchMapsManifest } from './islandArt.ts';
-import { loadProgress2D, resetProgress2D } from './progress2d.ts';
+import { loadProgress2D, onProgress2DCloudHydrated, resetProgress2D } from './progress2d.ts';
 import './titleScreen.css';
 
 export const TITLE_SEEN_KEY = 'skyhold2d_title_seen_v1';
@@ -232,10 +232,14 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
 
   const buttons: HTMLButtonElement[] = [];
   let menuAt = 0;
+  /** Whether the menu on screen was built for a save with progress (Continue + New game). */
+  let menuHadProgress = false;
   const leave = async (fresh: boolean): Promise<void> => {
     // The tap that opened the menu must not also press the plank that appeared under the finger.
     if (phase !== 'menu' || performance.now() - menuAt < 350) return;
-    if (fresh && progressSummary().any) {
+    // "Start over?" only from a menu that showed the progress. A "Play" menu whose save turned out
+    // to have progress (Steam Cloud landed after it was built) just continues that save.
+    if (fresh && menuHadProgress && progressSummary().any) {
       const ok = await h.confirmNewGame();
       if (!ok) {
         buttons[1]?.focus({ preventScroll: true });
@@ -244,6 +248,7 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
       resetProgress2D();
     }
     phase = 'leaving';
+    unhydrate();
     markTitleSeen();
     root.classList.add('busy');
     await h.openMap();
@@ -261,6 +266,7 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
 
   const buildMenu = (): void => {
     const sum = progressSummary();
+    menuHadProgress = sum.any;
     buttons.length = 0;
     menu.replaceChildren();
     if (sum.any) {
@@ -304,6 +310,18 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
     }
     menu.append(row);
   };
+
+  // Steam Cloud hydration lands after the first loadProgress2D() (often after the menu is up): a
+  // fresh PC must then see Continue, not Play. Keep focus on the same plank (the primary stays first).
+  const unhydrate = onProgress2DCloudHydrated(() => {
+    if (phase !== 'menu') return;
+    const active = document.activeElement as HTMLButtonElement | null;
+    const at = active ? buttons.indexOf(active) : -1;
+    const id = at > 0 ? active?.dataset.testid : undefined;
+    buildMenu();
+    if (at < 0) return;
+    (id ? buttons.find((b) => b.dataset.testid === id) : buttons[0])?.focus({ preventScroll: true });
+  });
 
   const showMenu = (): void => {
     if (phase !== 'tap') return;

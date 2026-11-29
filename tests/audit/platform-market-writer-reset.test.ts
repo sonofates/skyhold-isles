@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe('market writer survives Reset progress', () => {
-  it.fails('importing a pre-reset save code never lowers the crystal wallet', () => {
+  it('importing a pre-reset save code never lowers the crystal wallet', () => {
     const writer = marketWriter();
     // Before the reset: a long career, most crystals spent on Heartstones.
     const p = loadProgress2D();
@@ -50,11 +50,12 @@ describe('market writer survives Reset progress', () => {
     const preResetCrystals = readMarket2D().crystals;
 
     resetProgress2D();
-    expect(marketWriter()).toBe(writer); // same writer id after the reset
+    const freshWriter = marketWriter();
+    expect(freshWriter).not.toBe(writer); // the reset hands out a new writer id
 
     // After the reset: 300 fresh crystals, nothing spent.
     const q = loadProgress2D();
-    earnCrystals(q.market!, writer, 300);
+    earnCrystals(q.market!, freshWriter, 300);
     expect(saveProgress2D(q)).toBe(true);
     const beforeImport = readMarket2D().crystals;
     expect(beforeImport).toBeGreaterThan(preResetCrystals);

@@ -44,7 +44,7 @@ import { escOpensGameMenu, openGameMenu } from './gameMenu2d.ts';
 import { setPresence } from '../../platform/desktopShell.ts';
 import { unseenFeats } from './featSeen.ts';
 import { availableChallenges, buildRunHref2D, canPlayEndless } from './modes2d.ts';
-import { isCampaignComplete, islandStates, loadProgress2D, type IslandState } from './progress2d.ts';
+import { isCampaignComplete, islandStates, loadProgress2D, onProgress2DCloudHydrated, type IslandState } from './progress2d.ts';
 import { openCredits } from './credits2d.ts';
 import { navigateWithVeil } from './transition2d.ts';
 import { heroArtFiles } from './heroBits.ts';
@@ -416,8 +416,8 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     const id = st.level.id;
     const difficulty = loadDifficultyPref();
     const modes = st.unlocked
-      ? { challenges: availableChallenges(id, progress, levels), endless: canPlayEndless(id, progress, levels), initial, difficulty }
-      : { challenges: [], endless: false, difficulty };
+      ? { challenges: availableChallenges(id, progress, levels), endless: canPlayEndless(id, progress, levels), initial, difficulty, workshop: progress.workshop }
+      : { challenges: [], endless: false, difficulty, workshop: progress.workshop };
     showBriefing(
       st,
       i > 0 ? levels[i - 1] : null,
@@ -812,6 +812,15 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   page = Number.isInteger(qChapter) && qChapter >= 1 && qChapter <= pages.length ? qChapter - 1 : pageOfIsland(pages, frontierIdx);
   refresh();
   setPresence('map');
+  // Steam Cloud hydration lands after the first loadProgress2D() (fresh PC, title skipped): redraw
+  // the islands, stars and wallet from the pulled save instead of keeping the empty snapshot.
+  const unhydrate = onProgress2DCloudHydrated(() => {
+    if (!root.isConnected) {
+      unhydrate();
+      return;
+    }
+    ctx.onChange();
+  });
   window.__map = {
     layout: () => layout,
     islands: () =>
