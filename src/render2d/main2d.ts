@@ -12,6 +12,7 @@ import { applyPageGraphics, applyUiScale, bootLocale, GAME_PARAMS, showError } f
 import { isDesktopClient } from './renderResolution.ts';
 import { GRAPHICS_EVENT, loadGraphics } from './ui/graphicsSettings.ts';
 import { installNav } from './ui/navFocus.ts';
+import { installRotateCard } from './ui/rotateCard.ts';
 import { dismissBoot } from './ui/transition2d.ts';
 
 /**
@@ -121,6 +122,8 @@ async function main(): Promise<void> {
   window.addEventListener(GRAPHICS_EVENT, () => applyUiScale(loadGraphics().uiScale));
   const desktop = isDesktopClient(q);
   document.documentElement.classList.toggle('pu-phone', !desktop);
+  // Web phones held upright: the painted "Turn your phone" card (CSS shows it in portrait only).
+  installRotateCard();
   const gfx = loadGraphics();
   const engine = applyPageGraphics(gfx, loadSettings().quality, desktop);
   if (!GAME_PARAMS.some((k) => q.has(k))) {

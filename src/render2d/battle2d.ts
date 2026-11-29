@@ -56,6 +56,7 @@ import { hudCheck } from './hudCheck.ts';
 import { auditCanvasTexts } from './qaText.ts';
 import { anySheetOpen, closeTopSheet } from './ui/dom.ts';
 import { installBackGuard } from './ui/backGuard.ts';
+import { onRotateCard } from './ui/rotateCard.ts';
 import { getPlatform } from '../platform/platform.ts';
 import { isDesktopShell, setPresence } from '../platform/desktopShell.ts';
 import { mountFpsCounter } from './ui/fpsCounter.ts';
@@ -808,6 +809,11 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         else game.stepper.paused = wasPaused;
       });
     };
+    // A web phone turned upright: the "Turn your phone" card covers the run, which pauses under it
+    // (and stays paused, like after backgrounding, until the player resumes).
+    onRotateCard((shown) => {
+      if (shown) game.pauseForBackground();
+    });
     if (plainPlay || q.get('backguard') === '1') installBackGuard(onBack, { onBackButton: (cb) => getPlatform().onBackButton?.(cb) ?? (() => undefined) });
     replayBar = mountReplayBar(
       {

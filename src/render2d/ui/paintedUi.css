@@ -180,6 +180,66 @@
   animation: pu-fade 0.22s ease-out;
 }
 
+/* "Turn your phone" (rotateCard.ts): web phones held upright only; above every other layer. */
+.pu-rotate {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  html.pu-phone:not(.pu-native) .pu-rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: max(16px, var(--safe-t)) max(14px, var(--safe-r)) max(16px, var(--safe-b)) max(14px, var(--safe-l));
+    background: radial-gradient(ellipse at center, rgba(26, 16, 6, 0.78), rgba(26, 16, 6, 0.94));
+  }
+}
+
+.pu-rotate-card {
+  width: min(100%, 340px);
+  animation: none;
+}
+
+.pu-rotate-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px 4px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.pu-rotate-body p {
+  margin: 0;
+}
+
+.pu-round.pu-rotate-turn {
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  animation: pu-rotate-turn 2.4s ease-in-out infinite;
+}
+
+@keyframes pu-rotate-turn {
+  0%,
+  30% {
+    rotate: 0deg;
+  }
+
+  60%,
+  100% {
+    rotate: -90deg;
+  }
+}
+
+.pu-reduce-motion .pu-round.pu-rotate-turn {
+  animation: none;
+}
+
 /* A board under another one that replaces it for a moment (briefing under the belt picker): only the
    top board shows, over one dim backdrop. */
 .pu-overlay.pu-under {

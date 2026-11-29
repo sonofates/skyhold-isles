@@ -105,6 +105,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   // --- page / boot ---------------------------------------------------------------------------
   'page.title': 'Skyhold Adaları',
   'boot.loading': 'Yükleniyor…',
+  'rotate.title': 'Telefonunu çevir',
+  'rotate.body': 'Adalar yatay oynanır: devam etmek için telefonunu yan tut.',
   'boot.course': 'Rota: {name}',
   'boot.tipLabel': 'İpucu',
   'loadtip.1': 'Boruyu erken çal: her erken çağrı fazladan altın getirir.',

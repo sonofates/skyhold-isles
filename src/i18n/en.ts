@@ -98,6 +98,8 @@ export const EN = {
   // --- page / boot ---------------------------------------------------------------------------
   'page.title': 'Skyhold Isles',
   'boot.loading': 'Loading…',
+  'rotate.title': 'Turn your phone',
+  'rotate.body': 'The isles are played sideways: hold your phone in landscape to go on.',
   'boot.course': 'Course set for {name}',
   'boot.tipLabel': 'Tip',
   'loadtip.1': 'Blow the horn early: every early call pays bonus gold.',
