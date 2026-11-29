@@ -216,6 +216,16 @@ export interface EnemyArt {
    * played once in a separate sprite pool when the enemy is killed (EnemyLayer.playDeath).
    */
   readonly death?: string;
+  /**
+   * Particle FX fired while the death clip plays (moments the painted clip could not keep, e.g. a
+   * light flare that keyed pink), placed on the clip and carried with it (a flyer's descent).
+   */
+  readonly deathFx?: readonly DeathFx[];
+  /**
+   * Seconds over which the last walk frame fades out while death frame 0 fades in (EnemyLayer
+   * crossfade). Absent → DEFAULT_DEATH_BLEND; 0 = hard cut.
+   */
+  readonly deathBlend?: number;
   /** Used while neither the front sprite nor a full walk sheet exists yet (art still on its way). */
   readonly fallback?: EnemyFallback;
   readonly height: number;
@@ -224,6 +234,61 @@ export interface EnemyArt {
   readonly cheap: CheapWalkSpec;
   /** Shadow radius in world units. */
   readonly shadow: number;
+}
+
+/** Kinds of death FX: additive light, rising smoke, ground dust (FxLayer puffs / glows). */
+export type DeathFxKind = 'glow' | 'puff' | 'dust';
+export const DEATH_FX_KINDS: readonly DeathFxKind[] = ['glow', 'puff', 'dust'];
+/** Crossfade from the last walk frame into death frame 0 when the art sets no `deathBlend` (s). */
+export const DEFAULT_DEATH_BLEND = 0.12;
+
+/**
+ * One timed particle burst of a death clip (manifest `enemies.<art>.deathFx[]`).
+ * Position: `dx` / `dy` are fractions of the death frame (cell) width / height from the clip's feet
+ * anchor (+x = the way the walk "down" sheet faces, mirrored with the sprite; -y = up). `size` is
+ * the particle radius as a fraction of the frame height. All on the clip's own px scale.
+ */
+export interface DeathFx {
+  /** Seconds after the kill (clip time). */
+  readonly at: number;
+  readonly kind: DeathFxKind;
+  readonly dx: number;
+  readonly dy: number;
+  /** 0xRRGGBB. */
+  readonly tint: number;
+  /** Particles at full density (High quality); scaled down on lower tiers. */
+  readonly n: number;
+  readonly size: number;
+  /** Seconds each particle lives. */
+  readonly life: number;
+}
+
+function deathFxList(v: unknown, what: string): DeathFx[] {
+  if (!Array.isArray(v)) throw new ManifestError(`${what} must be an array`);
+  return v.map((raw, i) => {
+    const o = obj(raw, `${what}[${i}]`);
+    const w = `${what}[${i}]`;
+    const num = (k: string, lo: number, hi: number): number => {
+      const x = o[k];
+      if (typeof x !== 'number' || !Number.isFinite(x) || x < lo || x > hi) throw new ManifestError(`${w}.${k} must be a number in [${lo}, ${hi}]`);
+      return x;
+    };
+    if (!DEATH_FX_KINDS.includes(o.kind as DeathFxKind)) throw new ManifestError(`${w}.kind must be one of ${DEATH_FX_KINDS.join(', ')}`);
+    const t = tint(o.tint);
+    if (t === undefined) throw new ManifestError(`${w}.tint must be "#rrggbb"`);
+    const n = num('n', 1, 12);
+    if (!Number.isInteger(n)) throw new ManifestError(`${w}.n must be an integer`);
+    return {
+      at: num('at', 0, 5),
+      kind: o.kind as DeathFxKind,
+      dx: num('dx', -1, 1),
+      dy: num('dy', -1.5, 0.5),
+      tint: t,
+      n,
+      size: num('size', 0.01, 1),
+      life: num('life', 0.05, 3),
+    };
+  }).sort((a, b) => a.at - b.at);
 }
 
 export interface EnemyMapEntry {
@@ -418,6 +483,14 @@ export function parseManifest(raw: unknown): ArtManifest {
       ...(typeof e.mound === 'string' && e.mound ? { mound: e.mound } : {}),
       ...(typeof e.attack === 'string' && e.attack ? { attack: e.attack } : {}),
       ...(typeof e.death === 'string' && e.death ? { death: e.death } : {}),
+      ...(e.deathFx !== undefined ? { deathFx: deathFxList(e.deathFx, `enemies.${key}.deathFx`) } : {}),
+      ...(e.deathBlend !== undefined
+        ? (() => {
+            const b = e.deathBlend;
+            if (typeof b !== 'number' || !Number.isFinite(b) || b < 0 || b > 0.5) throw new ManifestError(`enemies.${key}.deathBlend must be a number in [0, 0.5]`);
+            return { deathBlend: b };
+          })()
+        : {}),
       ...(e.fallback && typeof e.fallback === 'object'
         ? (() => {
             const f = e.fallback as Json;

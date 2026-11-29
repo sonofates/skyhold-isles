@@ -16,9 +16,10 @@ import {
   type SpecialOut,
   type SpecialState,
 } from './enemySpecials.ts';
-import type { FxLayer } from './fxLayer.ts';
+import { deathBlendAlphas, deathFxCount } from './deathFx.ts';
+import { fxPrefsNow, type FxLayer, type Particle } from './fxLayer.ts';
 import { HEIGHT_TO_SCREEN, type WorldLayers } from './layers.ts';
-import { enemyArtFor } from './manifest.ts';
+import { DEFAULT_DEATH_BLEND, enemyArtFor, type DeathFx } from './manifest.ts';
 import { HIT_FLASH, type FighterState, type MeleeDirector } from './meleeDirector.ts';
 import { swingFrame } from './meleeAnim.ts';
 import type { MapView } from './mapView.ts';
@@ -51,11 +52,25 @@ export interface Walker extends SpecialState {
 type DeathClip = DeathSheetRuntime;
 interface DeathView {
   body: Sprite;
+  /** The enemy's last painted walk / attack frame, fading out while death frame 0 fades in. */
+  ghost: Sprite;
+  ghostAlpha: number;
   clip: DeathClip | null;
   elapsed: number;
   startY: number;
   groundY: number;
+  /** Crossfade seconds (0 = hard cut). */
+  blend: number;
+  /** The art's timed particle bursts, and the next one to fire. */
+  fx: readonly DeathFx[];
+  fxNext: number;
+  /** Particles fired by this clip; carried with the clip while it moves (a flyer's descent). */
+  readonly carried: { p: Particle; gen: number }[];
+  lastX: number;
+  lastY: number;
 }
+
+const NO_FX: readonly DeathFx[] = [];
 
 // A raider can be hit on the road from its spawn tick. Compress at the feet on contact.
 const RAIDER_TOUCHDOWN_SEC = 0.24;
@@ -116,8 +131,10 @@ export class EnemyLayer {
   private readonly views: (EnemyView | undefined)[] = [];
   private frameNo = 0;
   private readonly deaths: DeathView[] = [];
-  /** QA counters: painted death clips started, and frames drawn from the side walk sequence. */
+  /** QA counters: painted death clips started, death-clip FX bursts fired, crossfades started, and frames drawn from the side walk sequence. */
   deathsPlayed = 0;
+  deathFxBursts = 0;
+  deathBlends = 0;
   sideFrames = 0;
   private readonly layoutScratch = { px: 0, py: 0, cy: 0, heightPx: 0, shadowR: 0, uiScale: 1, pxPerUnit: 1, facing: 1 };
   private readonly art: LoadedArt;
@@ -125,6 +142,7 @@ export class EnemyLayer {
   private readonly layers: WorldLayers;
   private readonly tex: ProcTextures;
   private readonly hasGoalFront: boolean;
+  private readonly fx: FxLayer | null;
   readonly specials: EnemySpecials;
   /** Melee fight state (facing, swings, hit flash); null in scenes without soldiers. */
   private melee: MeleeDirector | null = null;
@@ -135,6 +153,7 @@ export class EnemyLayer {
     this.hasGoalFront = map.layout.gates?.some(g => g.role === 'goal' && g.front !== null) ?? false;
     this.layers = layers;
     this.tex = tex;
+    this.fx = fx;
     this.specials = new EnemySpecials(
       { overlays: layers.air, ground: layers.shadows, actors: layers.actors, bars: layers.bars },
       tex,
@@ -224,11 +243,16 @@ export class EnemyLayer {
     let d = this.deaths.find(view => !view.clip);
     if (!d) {
       if (this.deaths.length >= 32) return;
-      d = { body: new Sprite(), clip: null, elapsed: 0, startY: 0, groundY: 0 };
+      d = {
+        body: new Sprite(), ghost: new Sprite(), ghostAlpha: 1, clip: null, elapsed: 0, startY: 0, groundY: 0,
+        blend: 0, fx: NO_FX, fxNext: 0, carried: [], lastX: 0, lastY: 0,
+      };
+      d.ghost.visible = false;
       this.deaths.push(d);
     }
     const body = d.body;
-    (v.flying ? this.layers.air : this.layers.actors).addChild(body);
+    const parent = v.flying ? this.layers.air : this.layers.actors;
+    parent.addChild(body);
     body.texture = clip.frames[0];
     const anchor = clip.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
     body.anchor.set(anchor[0], anchor[1]);
@@ -243,23 +267,118 @@ export class EnemyLayer {
     this.deathsPlayed++;
     d.startY = body.y;
     d.groundY = v.flying ? v.shadow.y : body.y;
+    d.lastX = body.x;
+    d.lastY = body.y;
+    d.fx = art.spec.deathFx ?? NO_FX;
+    d.fxNext = 0;
+    d.carried.length = 0;
+    // Crossfade: the walk pose (e.g. the burrower's top-down crawl) fades out while the clip's first
+    // frame (its own camera) fades in, instead of a one-frame swap.
+    d.blend = art.spec.deathBlend ?? DEFAULT_DEATH_BLEND;
+    const g = d.ghost;
+    if (d.blend > 0 && v.body.texture !== Texture.EMPTY) {
+      parent.addChild(g);
+      g.texture = v.body.texture;
+      g.anchor.copyFrom(v.body.anchor);
+      g.scale.copyFrom(v.body.scale);
+      g.rotation = v.body.rotation;
+      g.position.copyFrom(body.position);
+      g.tint = v.tint;
+      g.zIndex = body.zIndex - 0.01;
+      d.ghostAlpha = v.body.alpha;
+      g.alpha = d.ghostAlpha;
+      g.visible = true;
+      body.alpha = 0;
+      this.deathBlends++;
+    } else {
+      d.blend = 0;
+      g.visible = false;
+    }
+    this.advanceDeath(d, 0);
   }
 
-  private advanceDeaths(dt: number): void {
-    for (const d of this.deaths) {
-      const clip = d.clip;
-      if (!clip) continue;
-      d.elapsed += dt;
-      const frames = d.elapsed * clip.fps;
-      d.body.texture = clip.frames[Math.min(clip.frames.length - 1, Math.floor(frames))];
-      const descent = Math.min(1, frames / clip.frames.length);
-      d.body.y = d.startY + (d.groundY - d.startY) * descent * descent;
-      const fade = Math.max(0, d.elapsed - clip.frames.length / clip.fps);
-      d.body.alpha = Math.max(0, 1 - fade / 0.20);
-      if (d.body.alpha === 0) {
-        d.body.visible = false;
-        d.clip = null;
+  /** Fires the clip's particle bursts that are due (clip time `d.elapsed`), placed on the clip. */
+  private fireDeathFx(d: DeathView): void {
+    const fx = this.fx;
+    while (d.fxNext < d.fx.length && d.fx[d.fxNext].at <= d.elapsed) {
+      const f = d.fx[d.fxNext++];
+      if (!fx) continue;
+      const n = deathFxCount(f, fx.tier, fx.density, fxPrefsNow().reduceFlashes);
+      if (n <= 0) continue;
+      this.deathFxBursts++;
+      const b = d.body;
+      const tw = b.texture.width;
+      const th = b.texture.height;
+      const sy = Math.abs(b.scale.y);
+      // dx follows the sprite's mirroring (scale.x < 0 when the foe walked left).
+      const x = b.x + f.dx * tw * b.scale.x;
+      const y = b.y + f.dy * th * sy;
+      const r = f.size * th * sy;
+      for (let i = 0; i < n; i++) {
+        const j = n > 1 ? fx.random() - 0.5 : 0;
+        const k = n > 1 ? fx.random() - 0.5 : 0;
+        let p: Particle | null;
+        if (f.kind === 'glow') {
+          p = fx.spawn('glow', x + j * r * 0.3, y + k * r * 0.3, r * (1 - 0.25 * i / n), 0, 0, f.life * (1 - 0.3 * i / n), f.tint);
+        } else if (f.kind === 'puff') {
+          // Smoke: rises slowly and drifts.
+          p = fx.spawn('puff', x + j * r * 0.8, y + k * r * 0.5, r * (0.85 + 0.3 * fx.random()), j * r * 1.4, -r * (0.7 + 0.5 * fx.random()), f.life * (0.85 + 0.3 * fx.random()), f.tint);
+        } else {
+          // Dust: rolls out along the ground from the impact, barely rises.
+          const side = n > 1 ? (i % 2 === 0 ? -1 : 1) : j < 0 ? -1 : 1;
+          p = fx.spawn('puff', x + side * r * (0.2 + 0.5 * Math.abs(j)), y - r * 0.15, r * (0.75 + 0.35 * fx.random()), side * r * (1.8 + fx.random()), -r * 0.35, f.life * (0.85 + 0.3 * fx.random()), f.tint);
+        }
+        if (p) {
+          p.simClock = true;
+          d.carried.push({ p, gen: p.gen });
+        }
       }
+    }
+  }
+
+  private advanceDeath(d: DeathView, dt: number): void {
+    const clip = d.clip!;
+    d.elapsed += dt;
+    const frames = d.elapsed * clip.fps;
+    d.body.texture = clip.frames[Math.min(clip.frames.length - 1, Math.floor(frames))];
+    const descent = Math.min(1, frames / clip.frames.length);
+    d.body.y = d.startY + (d.groundY - d.startY) * descent * descent;
+    const fade = Math.max(0, d.elapsed - clip.frames.length / clip.fps);
+    const mix = deathBlendAlphas(d.elapsed, d.blend);
+    d.body.alpha = Math.min(mix.death, Math.max(0, 1 - fade / 0.20));
+    const g = d.ghost;
+    if (g.visible) {
+      g.y = d.body.y;
+      g.alpha = d.ghostAlpha * mix.ghost;
+      if (mix.ghost <= 0) g.visible = false;
+    }
+    // Carry this clip's particles with it (flyers sink to their shadow while the clip plays).
+    const mx = d.body.x - d.lastX;
+    const my = d.body.y - d.lastY;
+    d.lastX = d.body.x;
+    d.lastY = d.body.y;
+    if (mx !== 0 || my !== 0) {
+      for (const c of d.carried) {
+        if (c.p.active && c.p.gen === c.gen) {
+          c.p.x += mx;
+          c.p.y += my;
+        }
+      }
+    }
+    this.fireDeathFx(d);
+    if (d.body.alpha === 0 && fade > 0) {
+      d.body.visible = false;
+      g.visible = false;
+      d.clip = null;
+      d.carried.length = 0;
+    }
+  }
+
+  /** Advances every playing death clip by `dt` sim seconds (0 while paused: clips, crossfades and their FX hold). */
+  private advanceDeaths(dt: number): void {
+    if (dt <= 0) return;
+    for (const d of this.deaths) {
+      if (d.clip) this.advanceDeath(d, dt);
     }
   }
 
@@ -267,7 +386,9 @@ export class EnemyLayer {
   reset(): void {
     for (const d of this.deaths) {
       d.body.visible = false;
+      d.ghost.visible = false;
       d.clip = null;
+      d.carried.length = 0;
     }
     for (let i = 0; i < this.views.length; i++) {
       const v = this.views[i];

@@ -1173,7 +1173,7 @@ export class Game2D {
     this.soldiers.sync(world.soldierSystem, alpha, simDt, dtSec, this.selectedTower, this.rallyTower);
     if (this.heroSel && (world.outcome !== 'ongoing' || !world.hero || world.hero.state === 'dead')) this.setHeroSelected(false);
     this.heroes.sync(world, alpha, simDt, dtSec);
-    this.fx.update(simDt > 0 ? simDt : dtSec * 0.25);
+    this.fx.update(simDt > 0 ? simDt : dtSec * 0.25, simDt);
     this.goldPops.update(simDt > 0 ? dtSec : 0);
     this.activeDamagePopups = this.hooks.endless ? 0 : this.damageNumbers.update(simDt > 0 ? dtSec : 0, cfg);
     if (!this.hooks.endless) {
@@ -2271,6 +2271,8 @@ export class Game2D {
         markers: this.towers.markers(),
         extras: this.enemies.specials.extrasCreated,
         deathClips: this.enemies.deathsPlayed,
+        deathFx: this.enemies.deathFxBursts,
+        deathBlends: this.enemies.deathBlends,
         sideFrames: this.enemies.sideFrames,
         frostPatches: this.frostPatches.drawn,
         eclipse: { timer: w.enemySystem.eclipseTimer, cut: w.enemySystem.eclipseCut, shade: this.eclipse.alpha, drawn: this.eclipse.debug() },

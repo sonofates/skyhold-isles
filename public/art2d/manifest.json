@@ -1310,7 +1310,29 @@
     "scale": 0.88
    },
    "attack": "anim/runner-attack.json",
-   "death": "anim/runner-death.json"
+   "death": "anim/runner-death.json",
+   "deathFx": [
+    {
+     "at": 0.92,
+     "kind": "dust",
+     "dx": 0.17,
+     "dy": 0.0,
+     "tint": "#d9c29a",
+     "n": 3,
+     "size": 0.06,
+     "life": 0.6
+    },
+    {
+     "at": 1.0,
+     "kind": "dust",
+     "dx": -0.22,
+     "dy": -0.02,
+     "tint": "#d9c29a",
+     "n": 2,
+     "size": 0.045,
+     "life": 0.5
+    }
+   ]
   },
   "healer": {
    "mode": "sheet",
@@ -1342,7 +1364,39 @@
     "scale": 1.08
    },
    "attack": "anim/healer-attack.json",
-   "death": "anim/healer-death.json"
+   "death": "anim/healer-death.json",
+   "deathFx": [
+    {
+     "at": 0.06,
+     "kind": "glow",
+     "dx": 0.235,
+     "dy": -0.54,
+     "tint": "#7dff6a",
+     "n": 1,
+     "size": 0.1,
+     "life": 0.3
+    },
+    {
+     "at": 0.15,
+     "kind": "glow",
+     "dx": 0.255,
+     "dy": -0.535,
+     "tint": "#7dff6a",
+     "n": 2,
+     "size": 0.2,
+     "life": 0.55
+    },
+    {
+     "at": 0.17,
+     "kind": "glow",
+     "dx": 0.255,
+     "dy": -0.535,
+     "tint": "#d8ffb0",
+     "n": 1,
+     "size": 0.08,
+     "life": 0.35
+    }
+   ]
   },
   "splitter": {
    "mode": "sheet",
@@ -1439,7 +1493,8 @@
     "scale": 0.92
    },
    "attack": "anim/burrower-attack.json",
-   "death": "anim/burrower-death.json"
+   "death": "anim/burrower-death.json",
+   "deathBlend": 0.18
   },
   "carrier": {
    "mode": "sheet",
@@ -1470,7 +1525,29 @@
     "tint": "#ffd9a0",
     "scale": 1.45
    },
-   "death": "anim/carrier-death.json"
+   "death": "anim/carrier-death.json",
+   "deathFx": [
+    {
+     "at": 0.08,
+     "kind": "puff",
+     "dx": -0.17,
+     "dy": -0.64,
+     "tint": "#ece6dc",
+     "n": 2,
+     "size": 0.07,
+     "life": 0.9
+    },
+    {
+     "at": 0.22,
+     "kind": "puff",
+     "dx": -0.2,
+     "dy": -0.62,
+     "tint": "#d9d4cc",
+     "n": 2,
+     "size": 0.06,
+     "life": 0.8
+    }
+   ]
   },
   "blinker": {
    "mode": "sheet",

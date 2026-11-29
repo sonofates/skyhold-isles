@@ -25,6 +25,10 @@ export interface Particle {
   vr: number;
   gy: number;
   active: boolean;
+  /** Bumped on every spawn: a holder of a Particle can tell its own burst from a reuse of the slot. */
+  gen: number;
+  /** Runs on sim time only (frozen while paused), e.g. death-clip FX; reset to false on spawn. */
+  simClock: boolean;
 }
 
 interface Bolt {
@@ -87,8 +91,11 @@ export class FxLayer {
   private additive: Container | null = null;
   private particleLimit = MAX_PARTICLES;
   density = 1;
+  /** Quality tier last set (callers that add optional FX, e.g. death-clip FX, skip them on low). */
+  tier: QualityTier = 'high';
 
   setQuality(tier: QualityTier): void {
+    this.tier = tier;
     const mul = fxPrefs.density;
     this.particleLimit = Math.min(MAX_PARTICLES, Math.round((tier === 'high' ? MAX_PARTICLES : tier === 'med' ? 144 : 64) * mul));
     this.density = (tier === 'high' ? 1 : tier === 'med' ? 0.55 : 0.25) * mul;
@@ -121,6 +128,8 @@ export class FxLayer {
         vr: 0,
         gy: 0,
         active: false,
+        gen: 0,
+        simClock: false,
       };
     }
   }
@@ -192,9 +201,11 @@ export class FxLayer {
     if (!p) {
       const sprite = new Sprite(Texture.EMPTY);
       sprite.anchor.set(0.5);
-      p = this.particles[i] = { sprite, kind, t: 0, life, x: px, y: py, vx, vy, size, rot: 0, vr: 0, gy: 0, active: true };
+      p = this.particles[i] = { sprite, kind, t: 0, life, x: px, y: py, vx, vy, size, rot: 0, vr: 0, gy: 0, active: true, gen: 0, simClock: false };
     }
     p.active = true;
+    p.gen++;
+    p.simClock = false;
     p.kind = kind;
     p.t = 0;
     p.life = life;
@@ -434,7 +445,8 @@ export class FxLayer {
     }
   }
 
-  update(dt: number): void {
+  /** `dt`: FX time (keeps ambient puffs drifting slowly while paused); `simDt`: sim time (0 while paused) for `simClock` particles. */
+  update(dt: number, simDt = dt): void {
     // High retains the original release order (and hence the layering of reused sprites).
     // On reduced tiers walk the dense list backwards so swap-removal never skips a particle.
     const high = this.density === 1;
@@ -443,18 +455,20 @@ export class FxLayer {
       const i = high ? pos : this.pool.activeSlots[count - 1 - pos];
       const p = this.particles[i];
       if (!p.active) continue;
-      p.t += dt;
+      const step = p.simClock ? simDt : dt;
+      if (step <= 0) continue;
+      p.t += step;
       if (p.t >= p.life) {
         p.active = false;
         p.sprite.visible = false;
         this.pool.release(i);
         continue;
       }
-      p.vy += p.gy * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vr * dt;
-      if (p.kind === 'coin') p.vy *= 1 - dt * 2.5;
+      p.vy += p.gy * step;
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.rot += p.vr * step;
+      if (p.kind === 'coin') p.vy *= 1 - step * 2.5;
       this.place(p);
     }
     for (let i = 0; i < this.bolts.length; i++) {
