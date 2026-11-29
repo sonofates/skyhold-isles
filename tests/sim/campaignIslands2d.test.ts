@@ -77,7 +77,8 @@ const paintedFormations = [
   { id: 'i16', wave: 'Crown of Ash', from: 'flyer', patch: { count: 16 } },
   { id: 'i16', wave: 'Crown of Ash', from: 'blinker', patch: { count: 12 } },
   { id: 'i16', wave: 'Heart of the Sanctum', from: 'flyer', patch: { count: 26, hpScale: 0.55 } },
-  { id: 'i16', wave: 'Heart of the Sanctum', from: 'brute', patch: { count: 9, hpScale: 0.9 } },
+  { id: 'i16', wave: 'Heart of the Sanctum', from: 'brute', patch: { count: 9 } },
+  { id: 'i16', wave: 'The Furnace Marshal', from: 'warden', patch: { hpScale: 1.1 } },
   { id: 'i16', wave: 'Heart of the Sanctum', from: 'golem', patch: { count: 4 } },
 ] as const;
 
