@@ -48,7 +48,7 @@ export const I19 = {
       group('warden', 3, 1.35, 0, 1),
       { ...group('kilnback', 6, 0.94, 0.8, 1), elite: true },
       group('reedpiper', 3, 1.6, 1.4, 1),
-      group('bellrunner', 11, 0.42, 3.5),
+      { ...group('bellrunner', 11, 0.42, 3.5), hpScale: 0.9 },
     ] },
     { name: 'Rope Ladder', clearBonus: 28, groups: [
       group('carrier', 2, 2.8),

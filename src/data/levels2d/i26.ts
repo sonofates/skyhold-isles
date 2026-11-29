@@ -44,7 +44,7 @@ export const I26 = {
       group('healer', 3, 1.3, 1),
     ] },
     { name: 'The Counterweight', clearBonus: 36, groups: [
-      { ...group('warden', 5, 1.2, 0, 1), elite: true }, group('splitter', 8, 0.75),
+      { ...group('warden', 4, 1.2, 0, 1), elite: true }, group('splitter', 8, 0.75),
       group('carrier', 2, 2.6, 2),
     ] },
     { name: 'Shaking Gantry', clearBonus: 37, groups: [

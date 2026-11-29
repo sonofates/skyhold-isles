@@ -10,7 +10,7 @@ export const I14 = campaignIsland(LEVEL_14, layout, {
   formations: {
     'Aegis Dune': { warden: { count: 5 }, healer: { count: 2 }, flyer: { count: 14 } },
   },
-  startingGold: 360,
+  startingGold: 375,
   enemyHpScale: 3.3,
   waveHpGrowth: 0.214,
   waveCount: 12,
