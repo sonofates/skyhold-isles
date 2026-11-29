@@ -67,5 +67,7 @@ describe('effectiveFireRate matches the sim', () => {
     expect(lo).toBeGreaterThan(0.3);
     expect(lo).toBeLessThanOrEqual(hi);
     expect(hi).toBeLessThan(0.75);
+    // The 3D ability text is static: keep it on the real range.
+    expect(ABILITY_DEFS.overcharge.shortDesc).toContain(`${Math.round(lo * 100)}–${Math.round(hi * 100)}%`);
   });
 });
