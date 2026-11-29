@@ -1,0 +1,116 @@
+# Skyhold Isles — logic and code audit (2026-11-29, branch `hermes/sky-audit-logic`, base `art-2d`)
+
+I made no changes to game code, data, art or existing tests. Every confirmed finding has a repro:
+
+- **`tests/audit/*.test.ts`** use `it.fails(...)`. Each test body asserts the *correct* behaviour, so the suite stays green while the bug exists and the test turns red once the bug is fixed. When you fix one, change `it.fails` to `it`.
+- **`scripts/audit/*.ts`** are probes. Run them with `node --import tsx scripts/audit/<name>.ts`. They exit 1 while the bug is present.
+
+The two DOM repros need `npm install --no-save happy-dom`. They skip without it, like the existing `*.dom.test.ts` files.
+
+The work was split across four passes: the sim core, platform/save/IAP, progression/rewards, and data/i18n/displayed numbers. All of it was done from code reading, unit repros and the headless sims. No browser was used.
+
+## Baseline gate (before the audit files; still green after)
+
+| Step | Result |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npm run lint` | exit 0 (audit files included) |
+| `npx vitest run --maxWorkers=3` | 163 files / 2287 tests passed (base) |
+| `npm run sim:balance` | PASSED, 62 levels |
+| `npm run sim:difficulty` | exit 0 |
+| `npm run sim:items -- --workers=2` | exit 0 |
+| `npm run sim:heroes` | exit 0 |
+| `npx vitest run tests/audit` | 9 files, 5 passed + 19 expected-fail |
+
+## Findings (most severe first)
+
+| # | Sev. | Area | Where | What goes wrong | Repro | Suggested fix |
+|---|---|---|---|---|---|---|
+| 1 | **major** | Save / Steam Cloud | `src/render2d/ui/titleScreen.ts:262-279` (menu), `:238-244` (Play → reset); hydration starts in `src/render2d/ui/progress2d.ts:485-494` | On a fresh PC or reinstall, the first `loadProgress2D()` call on the title path is the menu build itself. That call only *starts* the async Steam Cloud pull, and nothing rebuilds the menu when the pull lands (the Market is the only subscriber to `onProgress2DCloudHydrated`). The player sees "Play", not "Continue". Pressing Play re-reads the now-hydrated save and asks "Start over?". Answering Yes runs `resetProgress2D`, which also writes the empty save to Steam Cloud. The local reset backup has no restore option in the UI. | `tests/audit/platform-title-cloud-hydration.dom.test.ts` | Subscribe `buildMenu` to `onProgress2DCloudHydrated`. Never ask "Start over?" from a menu that was built as "Play". |
+| 2 | minor | Economy (sim) | `src/sim/world.ts:995-1005` (scaling happens only for queue spawns); hard-coded rewards in `src/sim/enemySystem.ts:259` (raiders 2), `:287` (split runners 1), `:826` (Tempest mites 1), `:953` (Glacier beetles 3), `:1167` (Sovereign hounds 2), `:1413` (Dreadnought escorts 2) | `killGoldMul` (Hard ×1.3, Bounty Charter +2/+4 %, Thin Purse ×0.85), endless Lean Pickings and the endless reward decay apply only to units the wave queue spawns. Units spawned mid-wave always pay their fixed bounty. Example: on Hard, a Cloud Hauler pays ×1.3 but its raiders pay 2 instead of 3. Thin Purse and the endless decay don't reduce child bounties either. | `tests/audit/sim-midwave-gold.test.ts`, `scripts/audit/probeMidwaveGold.ts` | Apply `getRewardMultiplier() × mods.killGoldMul × fx.killGoldMul` in `initEnemyAt`, or route mid-wave spawns through one reward helper. Re-run `sim:balance` / `sim:difficulty` afterwards. |
+| 3 | minor | Status effects (sim) | `src/sim/enemySystem.ts:632-634` (burrow), `:663-665` (blink) | The Blinker teleport and the Burrower dive check only `frozenTimer` (Frost Lantern), not `stunTimer`. A foe stunned by Bran's Shield Bash (`heroSystem.ts:991`) stops walking but keeps its ability clock. A stunned Blinker still jumps 4.5 units. A stunned Burrower dives, becomes immune, and the dive ends the stun's usefulness. Hexer, Reedpiper and Veilcaster all hold or are interrupted while stunned. | `tests/audit/sim-stun-abilities.test.ts`, `scripts/audit/probeStunAbilities.ts` | Skip `updateBurrow` / `updateBlink` while `stunTimer > 0`. Decide the same rule for healer / warden pulses (see unconfirmed U1). |
+| 4 | minor | Combat timing (sim) | `src/sim/combatSystem.ts:252-253` | The reload is set with `cooldownTimer = 1 / fireRate`, which drops the rest of the tick that emptied it. Each shot interval is rounded *up* to whole 60 Hz ticks. Repeated float subtraction also leaves a ~1e-16 remainder on exact multiples, so a 0.5/s mortar reloads in 121 ticks, not 120. Measured over 60 s, every attacking tower tier fires 0.5–3.5 % below its tooltip rate. The loss grows with Overcharge / Beacon (up to ~10 % at 5 shots/s ×1.5), and the Workshop +1/+2 % ranks act non-linearly. The effect is deterministic, so there is no desync, and the balance tables were tuned with it in place. | `tests/audit/sim-firerate-quantization.test.ts`, `scripts/audit/probeFireRate.ts` (prints every tier) | `cooldownTimer += 1 / fireRate` (carry the remainder) plus an epsilon on the `<= 0` test. Re-tune after, because the balance sims will shift. |
+| 5 | minor | Progression / hero XP | `src/sim/world.ts:1022-1023` (and `debugForceWin` `:697-698`) → `heroSystem.ts:399` | The sim pays the victory XP with uncapped stars. An Easy win (capped to 1★ in the save, on the board and in crystals) still pays the 3★ hero bonus: 75 XP instead of 45. That makes Easy the best place to farm XP. | `tests/audit/progression-meta.test.ts` ("Easy win hero XP") | Pass `starsAwarded(stars, difficulty)` to `onVictory`, or cap the victory part in the 2D record. |
+| 6 | minor | Endless records | `src/render2d/battle2d.ts:501` (`recordEndlessQuit`); same in 3D `src/platform/gameSession.ts:490` | Leaving Endless during the build pause records `currentWaveOneBased`, which is the wave just *cleared*. The record is meant to be the wave the run fell on (`endlessWavesCleared` subtracts 1). So a quit at the pause loses one wave, and with it, for example, the Bronze medal the briefing promised. | `tests/audit/progression-meta.test.ts` ("Endless left between waves") | When the state is `betweenWaves`, record `currentWaveOneBased + 1`. |
+| 7 | minor | Daily Squall | `src/render2d/ui/modes2d.ts:118` → `src/data/daily.ts:74` | Today's Daily island is hashed over the *current* list of cleared islands. Clearing one more island moves today's Daily to another island. That gives a free re-roll, and an already-open Daily link plays as a plain run. No reward is paid twice (`lastDay` guards that). This could be a design call. | `tests/audit/progression-meta.test.ts` ("Daily Squall island…") | Seed the pick from something stable for the day, for example hash the full playable list and walk to the nearest cleared island. |
+| 8 | minor | Save code / market | `src/render2d/ui/progress2d.ts:1543-1572` (`resetProgress2D`), `src/platform/marketWriter.ts:2-16`, merge `src/game/market.ts:83-93` | Reset progress wipes the market counters but keeps the installation's market-writer id. The merge takes the max per writer id, so importing a pre-reset save code compares two unrelated histories under one id. In the repro the wallet drops from 328 to 38 crystals, and spent items can come back. This breaks the save-code promise "a load can never lose progress" (`saveCode.ts:41`). | `tests/audit/platform-market-writer-reset.test.ts` | Remove `skyhold_isles_market_writer` on reset (2D and 3D) so a fresh id is generated. |
+| 9 | minor (dormant: `MOBILE_STORE_LIVE` false) | IAP | `src/platform/iap.ts:671-678` | `products()` fetches CustomerInfo every time the store opens but uses it only to deliver crystal packs. A `full_unlock` is persisted only by `purchase()` (`:753`) and `restore()` (`:793`). If the app was killed after the charge, an Android pending payment cleared later, or the unlock was bought on another device, the islands stay locked until the player taps Restore. | `tests/audit/platform-iap-entitlement-sync.test.ts` | Call `persistEntitlements(extractEntitlementsFromCustomerInfo(info))` in `products()` and once when the store is created. |
+| 10 | minor | Displayed numbers | `src/render2d/ui/enemyCard2d.ts:43` | The foe card shows the base `def.reward`, but the kill pays `e.reward`. That value includes Empowered ×1.6, Hard / Workshop kill gold and endless decay, and children pay a fixed 1–2. An Empowered grunt card says 4; the kill pays 6, or 8 on Hard. | `tests/audit/numbersUi.test.ts` (foe card) | Pass `e.reward` into `foeFacts`. |
+| 11 | minor | Displayed numbers | `src/render2d/ui/briefing.ts:211` | The briefing's starting gold uses only `startingGoldForDifficulty`. The sim (`world.ts:290`) also applies Workshop Sky Treasury and Thin Purse. On l1c Normal the briefing says 200, while the real start is 220 (Treasury 2) or 140 (Thin Purse). | `tests/audit/numbersUi.test.ts` (briefing starting gold) | Derive it from the same composed run modifiers the sim gets. |
+| 12 | minor | Displayed numbers | `src/render2d/ui/codexSheet.ts:74` | The codex Tesla line says "3/4/5 jumps", but `chainCount` is the number of foes hit (`combatSystem.ts:353`), which means 2/3/4 jumps. The spec card calls the same stat "Foes per bolt". The TR "{n} sıçrama" has the same error. | `tests/audit/numbersUi.test.ts` (codex Tesla) | Pass `chainCount - 1`, or relabel it "{n} foes" in EN and TR. |
+| 13 | minor | Hero text | `src/data/heroes.ts:462-466` (Bran "Sweeping Oak") | The text says the sweep cleaves for 40 %, but the bonus is added to Bran's base 0.24, so it hits for 64 % (`heroSystem.ts:2233`). EN and TR both say 40 %. | `tests/audit/numbersUi.test.ts` (Bran) | Fix the text, or set `cleaveBonus: 0.16`. |
+| 14 | minor | i18n | `src/render2d/ui/codexSheet.ts:87` | In Turkish, the codex "Empowered Elites" card prints `×1.75` / `×1.6` with an English decimal point, because it passes the 3D codex's preformatted strings through. | `tests/audit/i18nCodexElite.dom.test.ts` | Build the values with `num(ELITE_MODIFIERS.…)`. |
+| 15 | minor | i18n | `src/i18n/en.ts` lines 13, 21, 25, 45, 91, 94, 131 (+ `tr.ts`) | 7 strings are never referenced: `market.inventory`, `market.spent`, `market.price`, `market.bought`, `item.pouch`, `end.crystalsAria`, `map.hint`. `market.spent` ("Used items stay spent if you leave or restart the island") is a rule players should see, and it was never wired into the 2D UI. | `scripts/audit/i18nAudit.ts` (exit 1) | Delete them, or show `market.spent` in the market or belt. |
+
+## Unconfirmed / design questions
+
+Each item below comes from code reading only, with no repro. The location given is where I looked.
+
+| # | Area | Where | Note |
+|---|---|---|---|
+| U1 | Stun scope | `enemySystem.ts:696-727` | The second pass skips only `frozenTimer`. A stunned healer still heals, a stunned warden still shields, and a stunned Dreadnought / Tempest still jams towers. Whether stun should silence these abilities is a design call (related to #3). |
+| U2 | World map after cloud pull | `src/render2d/ui/worldMap.ts:292` | When the title is skipped, the map keeps its first `loadProgress2D()` snapshot. The cloud pull updates the object in place, but nothing redraws the map. Same root cause as #1. |
+| U3 | Newer-build saves | `progress2d.ts` loader | The 2D loader ignores `version`, drops unknown fields, rewrites the save as v3 and keeps no pre-migration backup. The pull then pushes the stripped copy to Steam Cloud. A beta-branch rollback could lose fields. No v4 format exists yet. |
+| U4 | Save-code format | `saveCode.ts` | 2D and 3D codes share the `SKY2-` prefix. A 2D code imported into the 3D web build maps stars by position. This only matters if the 3D build stays public. |
+| U5 | Steam overlay pause | `src/render2d/game2d.ts:2098-2104` | steamworks.js 0.4 sends no overlay event, so only the Shift+Tab hotkey pauses the run. A rebound hotkey or opening the overlay from a controller probably doesn't. Not testable without Steam. |
+| U6 | Steam Cloud read errors | `desktop/main.cjs:255-262` | The `steam:cloud-read` calls aren't wrapped in try. A throw falls back to the local save and skips cloud writes for the rest of the session. |
+| U7 | Mobile store (dormant) | `iap.ts` | Crystal-pack receipts live only in the local save, so after an app-data wipe, Restore would re-grant past packs. Refunded unlocks are never revoked. |
+| U8 | First clear on Easy | `src/game/market.ts:149` | The first-clear crystal bonus is island-wide and paid at Easy rates (29 crystals). A later Normal 3★ first win gets only the repeat payout (9, versus 46 for a first Normal clear). |
+| U9 | Hand-typed URLs | `resolveQueryRun2D`, `applyWin` | `?challenge=` works on islands not cleared yet. A won `?level=<locked>` moves the single unlock frontier to that island + 1. No in-game link produces either URL. |
+| U10 | Spec text | `src/render2d/ui/specInfo.ts` | "Bonus vs chilled ×N" shows the `brittle` coefficient, but the sim multiplies by `1 + brittle × slowRatio` (tier III reads ×1, real ≈ ×1.42). |
+| U11 | Early-call gold pop | `src/render2d/game2d.ts:690-697` | The pop shows the raw bonus, while the sim credits `scaleWaveBonus`. No shipped patch sets `waveBonusMul ≠ 1`, so it's latent. |
+| U12 | Stale comment | `src/render2d/ui/abilities2d.ts:5-10` | The comment says `canUseAbilities()` refuses on plot maps. It no longer does, so the fallback branch is dead (harmless). |
+| U13 | Save-code trust | `saveCode.ts` | The checksum has no secret, so a hand-made code can unlock Steam achievements. Design point. |
+| U14 | Multi-PC reset | merge rules | A reset on one PC is undone by another PC's older cloud save, because merges keep the best of both. |
+
+## Checked and fine (coverage)
+
+**Sim core (`src/sim`, `src/core`)**
+- **Damage and shields:** flat armour with a 1-damage floor, armour pierce, mark vulnerability after armour, shields with the 2× breaker for tesla and mortar on Sledge Warden, and ceramic chip/reset.
+- **Slow:** stacking up to the 0.55 cap, momentum reset, brittle crack.
+- **Stun:** halved on bosses; hexer and refrain channels are interrupted.
+- **Targeting:** first / last / strongest / closest, with lane-aware progress across unequal lanes, flyer gating (`hitsFlyers`), mortar min range, and burrowed foes untargetable.
+- **Hit types:** splash falloff, cluster, burn zones (strongest patch wins, no double-tick), pierce corridor, tesla chain falloff, Archer volley.
+- **Splits and summons:** splitter children spawn at or behind the parent. Hauler raiders land behind the wreck, more than 3 units from the goal, and a slot is freed first. Sovereign halves and the split on a lethal hit, Tempest / Glacier phases (both thresholds in one hit) and Dreadnought escorts are all correct.
+- **Healer / Warden / Veil / Hex / pack enrage:** radii, intervals and target choice (deterministic id tie-breaks).
+- **Waves:** queue ordering, the early-call bonus (countdown ratio; maximum while clearing), auto-wave shortening and restoration, pending clear bonuses carried across early calls, endless generation within the enemy-pool budget, and endless HP capped against Infinity.
+- **Economy:** build / upgrade / spec / ability debits, sell refund = round(0.7 × total invested) including spec spend, no pay after the run ends, and kills/leaks after victory are ignored.
+- **Lives and stars:** stars rated on lives lost with Heartstone healing subtracted, `defeatOnStoryLeak`, win only with lives > 0.
+- **Items:** use gates (paused, endless, challenge, preFirstWave, lives-lost cadence), with the spend debited only after every rejection path.
+- **Abilities:** cooldowns tick only in combat; Workshop / Hard cooldown multiplier; Overcharge cleanses stuns.
+- **Hero:** respawn timer with the Hard ×1.25 multiplier shown in the HUD, XP per kill, wave and victory (see #5).
+- **Determinism:** fixed 60 Hz ticks, and 2×/3× run more ticks per frame instead of a larger dt, so all speeds produce the same result. Commands are recorded at the tick boundary and replayed before the same tick. No `Math.random` in the sim. Module scratch arrays are reset per call. The EventBus is safe when listeners are added or removed during an emit.
+
+**Progression / meta**
+- **Records:** star thresholds, best-of records (stars, wins per difficulty, best lives) never lower, Easy cap on the save, the board and crystals.
+- **No double rewards:** none on replay, Retry or quit. A replay's end returns before recording, and Endless records on quit only while the run is ongoing.
+- **Daily:** paid once per UTC day with grace across midnight.
+- **Unlocks:** unlock and chapter gating follow `LEVELS_2D` order and remap legacy saves by id.
+- **Workshop:** buy and refund are consistent.
+- **Challenges:** badges come only from the island's own pair.
+- **Campaign complete:** set only on the first finale win.
+- **State across runs:** no module-level reward state leaks between runs.
+
+**Platform**
+- **Achievements:** all 65 are reachable on a maxed 2D save (`scripts/audit/achievementReach.ts`), and the list matches `desktop/achievements.json` and `exportAchievementManifest()`. Unlocks are deduplicated, and a missing Steam is a no-op.
+- **Electron without Steam:** a missing module or failed init is caught, and every IPC handler checks for Steam.
+- **Pause on background:** blur on desktop, visibilitychange / mobile pause, and the overlay hotkey. On resume the run stays paused until the player resumes it. Window listeners are bound once per page, and battles run one `Game2D` per page; Retry reuses it and rebuilds the world, event bus and layers.
+- **localStorage:** every read and write is wrapped; quota failures return false.
+- **Save codes:** checksum, base64 and UTF-8 errors and oversized input are rejected, and a decode followed by a merge is idempotent.
+- **Corrupt or truncated saves:** they are repaired and merged with the cloud mirror, and a forensic copy is kept.
+- **Crystal packs and store UI:** duplicate transactions credit once, and the busy state clears on every outcome.
+
+**Data / i18n**
+- **Keys and placeholders:** EN and TR have identical key sets and placeholders, all 783 `t('…')` call sites pass the right parameters, plural messages always get a numeric `n`, and fallback goes TR → EN → key.
+- **Data-table translations:** heroes, Workshop, feats, challenges, enemies, towers and wave titles are all translated, and every number matches between languages.
+- **Levels and waves:** all 46 islands / 62 balance levels reference existing foes with melee profiles and valid lanes.
+- **Enemy art:** `ENEMY_SPAWNS` covers every mid-wave spawn site.
+- **Manifest:** all 1003 file paths exist, and every sheet and turret JSON has its image (`scripts/audit/dataArtAudit.ts`).
+- **Towers, specs, heroes and items:** each has text, a price and art.
+- **Badges and chapters:** every island offers 2 badges (`scripts/audit/badgeCounts.ts`), and every chapter's name and blurb exist.
+- **Numbers in text:** prices, refund, range circles, cooldowns and spec stats in the UI match the sim (`scripts/audit/numbersText.ts`, `numbersUi.test.ts` "checked and matching"), apart from #10–#13.
+
+## Notes
+
+- **Hard islands that open with 0 gold:** Hard starts l1c, i01, i03, i04, i05, i06, i08 and i11 with 0 gold (×0.87 − 250, floored). This is documented as intended in `docs/difficulty.md` ("the first kills fund the first tower"), so it is not listed as a bug.
+- **Fixes #2 and #4 move balance:** re-run `sim:balance`, `sim:difficulty` and `sim:items` after them, because the greedy scripts sit at about zero margin on Normal.
