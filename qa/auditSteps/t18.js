@@ -1,0 +1,13 @@
+const r = {};
+await S.page.click('[data-testid="set2d-reset"]', { force: true });
+await S.sleep(500);
+await S.page.click('[data-testid="set2d-reset"]', { force: true });
+await S.sleep(5000);
+await S.shot('k05-after-reset-confirmed-1280');
+r.url = S.page.url();
+r.title = await S.page.evaluate(() => window.__title?.state?.() ?? null);
+r.text = (await S.text()).slice(0, 300);
+r.ls = await S.page.evaluate(() => Object.keys(localStorage));
+r.crystals = await S.page.evaluate(() => document.querySelector('[data-testid="map2d-crystals"]')?.textContent ?? null);
+r.heroBadge = await S.page.evaluate(() => document.querySelector('[data-testid="map2d-heroes"]')?.innerText ?? null);
+return r;

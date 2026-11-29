@@ -1,0 +1,10 @@
+await S.open({ w: 1280, h: 800, url: null });
+await S.ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+const t0 = Date.now();
+await S.page.goto(`${S.BASE}/2d.html`);
+await S.shot('raw-boot-0');
+await S.page.waitForFunction(() => !document.getElementById('boot'), null, { timeout: 60000 }).catch(() => undefined);
+const bootMs = Date.now() - t0;
+await S.sleep(1500);
+await S.shot('c01-title-1280');
+return { bootMs, url: S.page.url(), title: await S.page.evaluate(() => window.__title?.state?.()), buttons: await S.buttons(), text: await S.text() };

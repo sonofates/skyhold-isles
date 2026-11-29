@@ -1,0 +1,21 @@
+const r = {};
+await S.open({ w: 844, h: 390, dpr: 3, touch: true, lang: 'en', save: S.mk('i36'), url: '?level=i36&lang=en' });
+await S.page.waitForFunction(() => window.__p0?.state, null, { timeout: 90000 });
+await S.sleep(1500);
+await S.page.evaluate(() => window.__p0.forceEnd('won'));
+await S.sleep(2500);
+const skip = await S.page.$('[data-testid="story2d-skip"]');
+r.outro = !!skip;
+if (skip) { await S.shot('p06-i36-outro-p844'); const b = await skip.boundingBox(); await S.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); }
+await S.sleep(3500);
+await S.shot('p07-i36-won-p844');
+const end = await S.page.evaluate(() => window.__p0.state().end);
+r.endButtons = end?.buttons?.map((b) => b.action);
+r.saved = await S.page.evaluate(() => JSON.parse(localStorage.getItem('skyhold_isles_progress2d_v1')).progress.unlockedLevelIndex);
+const m = end.buttons.find((b) => b.action === 'menu');
+await S.page.touchscreen.tap(m.x, m.y);
+await S.sleep(4000);
+await S.shot('p08-after-finale-map-a-p844');
+r.cards1 = await S.page.evaluate(() => [...document.querySelectorAll('[data-testid^="chapter2d-"]')].map((e) => e.getAttribute('data-testid')));
+r.text1 = (await S.text()).slice(-400);
+return r;

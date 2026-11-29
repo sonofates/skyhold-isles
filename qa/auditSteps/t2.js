@@ -1,0 +1,13 @@
+const r = {};
+const tapSel = async (sel) => { const b = await (await S.page.$(sel)).boundingBox(); await S.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+await tapSel('[data-testid="map2d-island-i36"]');
+await S.sleep(1500);
+await S.shot('p02-brief-i36-p844');
+r.briefAudit = await S.audit();
+await tapSel('[data-testid="brief2d-play"]');
+await S.page.waitForFunction(() => window.__p0?.state, null, { timeout: 90000 });
+await S.sleep(2500);
+await S.shot('p03-battle-i36-p844');
+r.cs = await S.cs?.().catch(() => null);
+r.btns = (await S.buttons()).map((b) => `${b.id ?? b.t}:${b.w}x${b.h}`);
+return r;
