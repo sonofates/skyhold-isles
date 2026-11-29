@@ -18,14 +18,15 @@
  * choice to Normal, picking Easy clears the challenges).
  */
 import type { ChallengeId } from '../../data/challenges.ts';
-import { DIFFICULTIES, DIFFICULTY_IDS, startingGoldForDifficulty, type DifficultyId } from '../../data/difficulty.ts';
+import { DIFFICULTIES, DIFFICULTY_IDS, type DifficultyId } from '../../data/difficulty.ts';
+import type { WorkshopRanks } from '../../data/workshop.ts';
 import { STAR_RULES } from '../../data/stars.ts';
 import { challengeDesc, challengeName, difficultyName, islandName, islandSubtitle } from '../../i18n/data.ts';
 import { lower, t } from '../../i18n/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
 import { el, gemUrl, glyph, img, KIT, medal, openSheet, plank, sealBadge, starsRow, watchScrollEdges, type Sheet } from './dom.ts';
 import { endlessRecordText, tierColour } from './modeBits.ts';
-import type { AvailableChallenge2D } from './modes2d.ts';
+import { briefingStartGold2D, type AvailableChallenge2D } from './modes2d.ts';
 import { ruleSeal } from './metaScreens.ts';
 import type { IslandState } from './progress2d.ts';
 import { difficultyLabel, difficultyRuleText, difficultySeal } from './difficulty2d.ts';
@@ -47,6 +48,8 @@ export interface BriefingModes {
   readonly initial?: Partial<RunChoice>;
   /** The difficulty the selector starts on (the player's last choice; default Normal). */
   readonly difficulty?: DifficultyId;
+  /** Workshop ranks of the save: the starting gold line includes Sky Treasury. */
+  readonly workshop?: WorkshopRanks;
 }
 
 /** Painted ribbon with a skull on an island medallion: the isle was won on Hard. */
@@ -208,7 +211,9 @@ export function showBriefing(
     }
     diffBox?.classList.toggle('muted', endless);
     diffBox?.setAttribute('data-diff', shown);
-    const startGold = startingGoldForDifficulty(lvl.startingGold, shown);
+    // The gold the run will really start with (Workshop, the chosen challenges, difficulty).
+    const runChallenges = endless || !DIFFICULTIES[shown].allowsChallenges ? [] : [...chosen];
+    const startGold = briefingStartGold2D(lvl.startingGold, modes.workshop ?? {}, runChallenges, shown);
     const goldDiff = startGold - lvl.startingGold;
     goldText.textContent =
       goldDiff === 0

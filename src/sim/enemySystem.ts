@@ -183,6 +183,18 @@ export class EnemySystem {
    */
   speedMul = 1;
   armorBonus = 0;
+  /**
+   * Kill-gold multiplier for units spawned now (endless reward decay × run `killGoldMul` × endless
+   * mutator gold), read live by SimWorld. Every spawn — wave queue and mid-wave children alike —
+   * prices its bounty through {@link scaleReward}. 1 = classic.
+   */
+  rewardMulFn: () => number = () => 1;
+
+  /** Bounty a freshly spawned unit pays: base × the run / wave gold multipliers, at least 1. */
+  scaleReward(base: number): number {
+    const mul = this.rewardMulFn();
+    return Math.max(1, Math.round(base * (Number.isFinite(mul) ? mul : 1)));
+  }
 
   spawnEnemy(type: EnemyType, hpScale = 1, elite = false, lane = 0, groupHpScale = 1): EnemyEntity | null {
     const def = ENEMY_DEFS[type];
@@ -256,7 +268,7 @@ export class EnemySystem {
         Math.max(0, landDist - k * 0.45),
         hp,
         gruntDef.speed,
-        2,
+        this.scaleReward(2),
         gruntDef.livesCost,
         0.86,
         false,
@@ -284,7 +296,7 @@ export class EnemySystem {
   private spawnSplitChild(parent: EnemyEntity, dist: number): EnemyEntity | null {
     const maxHp = Math.max(18, Math.round(parent.maxHp * 0.34));
     const speed = parent.speed * 1.45;
-    return this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, 1, 1, 0.72, true);
+    return this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, this.scaleReward(1), 1, 0.72, true);
   }
 
   private initEnemyAt(
@@ -629,6 +641,8 @@ export class EnemySystem {
       }
 
       if (e.frozenTimer > 0) e.frozenTimer = Math.max(0, e.frozenTimer - dt);
+      // A Frost Lantern freeze holds the dive / blink clock; a stun (Shield Bash) only blocks the jump or
+      // dive itself, which then waits for the stun to end (updateBurrow / updateBlink).
       if (e.type === 'burrower' && e.frozenTimer <= 0) {
         this.updateBurrow(e, dt);
       }
@@ -693,7 +707,9 @@ export class EnemySystem {
     // Dusk Hound deaths this tick enrage the pack mates around them (uses the new spatial hash).
     if (_packDeathCount > 0) this.applyPackEnrage();
 
-    // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash)
+    // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash).
+    // Hex, veil and refrain hold or break while stunned; heal / ward pulses and boss jams keep their clocks
+    // (design call, docs/audit-logic.md U1).
     const activeCount = this.pool.getActiveCount();
     for (let i = 0; i < activeCount; i++) {
       const idx = this.pool.getActiveIndex(i);
@@ -823,7 +839,7 @@ export class EnemySystem {
           Math.max(0, boss.dist - 0.9 - k * 0.32),
           miteHp,
           miteDef.speed,
-          1,
+          this.scaleReward(1),
           miteDef.livesCost,
           1,
           false,
@@ -950,7 +966,7 @@ export class EnemySystem {
         Math.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP),
         hp,
         beetle.speed,
-        GLACIER_SUMMON_REWARD,
+        this.scaleReward(GLACIER_SUMMON_REWARD),
         beetle.livesCost,
         1,
         false,
@@ -1164,7 +1180,7 @@ export class EnemySystem {
         Math.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP),
         houndHp,
         hound.speed,
-        SOVEREIGN_SUMMON_REWARD,
+        this.scaleReward(SOVEREIGN_SUMMON_REWARD),
         hound.livesCost,
         1,
         false,
@@ -1272,6 +1288,11 @@ export class EnemySystem {
     // Never reach the sanctuary underground (e.g. a dive started while slowed, then the slow ended).
     const forceSurface = e.burrowed && e.dist >= surfaceLimit;
     if (e.abilityTimer > 0 && !forceSurface) return;
+    // A stunned foe can't start a dive: it waits, charged, and dives the moment the stun ends.
+    if (!e.burrowed && e.stunTimer > 0) {
+      e.abilityTimer = 0;
+      return;
+    }
     if (!e.burrowed) {
       // Only dive if the whole dive (at full underground speed) ends before the surface limit.
       const diveSec = def.burrowDiveSec ?? 1.6;
@@ -1302,6 +1323,11 @@ export class EnemySystem {
     const def = ENEMY_DEFS.blinker;
     e.abilityTimer -= dt * (1 - e.slowRatio);
     if (e.abilityTimer > 0) return;
+    // A stunned Blinker can't jump: the charge waits and fires the moment the stun ends.
+    if (e.stunTimer > 0) {
+      e.abilityTimer = 0;
+      return;
+    }
     e.abilityTimer += def.blinkInterval ?? 3.4;
     const target = Math.min(e.totalDist - BLINK_GOAL_MARGIN, e.dist + (def.blinkDistance ?? 4.5));
     if (target <= e.dist + 0.25) return;
@@ -1410,7 +1436,7 @@ export class EnemySystem {
           Math.max(0, boss.dist - offsets[k]),
           escortMaxHp,
           runnerDef.speed,
-          2,
+          this.scaleReward(2),
           runnerDef.livesCost,
           1,
           false,

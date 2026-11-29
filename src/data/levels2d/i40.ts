@@ -15,7 +15,7 @@ export const I40 = {
   pathWaypoints: [],
   flightPath: [],
   decorationSeed: 1665,
-  startingGold: 425,
+  startingGold: 430,
   enemyHpScale: 2.65,
   waveHpGrowth: 0.1,
   waves: [

@@ -61,7 +61,7 @@ export const I28 = {
     ] },
     { name: 'Three Knocks', clearBonus: 43, groups: [
       { ...group('burrower', 8, 0.76), elite: true }, group('hexer', 4, 1.24, 0.75, 1),
-      group('warden', 5, 1.11, 2.8),
+      group('warden', 4, 1.11, 2.8),
     ] },
     { name: 'Swing the Stern', clearBonus: 46, groups: [
       { ...group('golem', 6, 1.09, 0, 1), elite: true }, group('reedpiper', 4, 1.27, 0.75),

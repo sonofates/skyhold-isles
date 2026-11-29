@@ -557,13 +557,44 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
   // Hydrate persistent entitlement cache from save storage immediately on boot.
   const cachedEntitlements = readIdSetFromKey(storage, IAP_SAVE_KEY, catalogue);
 
+  /** Bumped by every grant from purchase() / restore(); a sync that started earlier must not revoke. */
+  let grantGen = 0;
   const persistEntitlements = (incoming: Iterable<string>): string[] => {
+    grantGen++;
     for (const id of incoming) {
       const clean = normalizeEntitlementId(id, catalogue);
       if (clean) cachedEntitlements.add(clean);
     }
     writeIdSetToKey(storage, IAP_SAVE_KEY, cachedEntitlements, now, catalogue);
     return [...cachedEntitlements];
+  };
+
+  /**
+   * Makes the cache match the store's CustomerInfo: grants every active unlock (a purchase that
+   * finished outside purchase(), a pending payment that cleared, a buy on another device) and
+   * revokes a non-consumable the store no longer lists (refund). `genAtFetch` is `grantGen` when the
+   * CustomerInfo request started: if purchase() / restore() granted since, nothing is revoked.
+   */
+  const syncEntitlements = (info: CustomerInfo, genAtFetch: number): void => {
+    const active = new Set(extractEntitlementsFromCustomerInfo(info, catalogue));
+    let changed = false;
+    for (const id of active) {
+      const clean = normalizeEntitlementId(id, catalogue);
+      if (clean && !cachedEntitlements.has(clean)) {
+        cachedEntitlements.add(clean);
+        changed = true;
+      }
+    }
+    if (genAtFetch === grantGen) {
+      for (const id of [...cachedEntitlements]) {
+        const nonConsumable = catalogue.some((p) => p.kind === 'non_consumable' && p.entitlementId === id);
+        if (nonConsumable && !active.has(id)) {
+          cachedEntitlements.delete(id);
+          changed = true;
+        }
+      }
+    }
+    if (changed) writeIdSetToKey(storage, IAP_SAVE_KEY, cachedEntitlements, now, catalogue);
   };
 
   const resolveCatalogueProduct = (idOrSku: string): IapProductDef | undefined =>
@@ -661,6 +692,23 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
   if (!native) throw new Error('unreachable: native IAP mode without a bridge');
   const cachedStoreProducts = new Map<string, PurchasesStoreProduct>();
 
+  // Once at store creation: pick up unlocks bought elsewhere and drop refunded ones before the
+  // first island lock check, without waiting for the player to open the store or press Restore.
+  const getCustomerInfo = native.getCustomerInfo;
+  if (getCustomerInfo) {
+    const gen = grantGen;
+    void native
+      .ensureConfigured()
+      .then(async (cfg) => {
+        if (!cfg.ok) return;
+        const { customerInfo } = await getCustomerInfo();
+        syncEntitlements(customerInfo, gen);
+      })
+      .catch(() => {
+        // Offline / store error: keep the cached entitlements.
+      });
+  }
+
   return {
     mode: 'native',
     async products(): Promise<IapStoreProduct[]> {
@@ -670,7 +718,9 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
         let canSellCrystals = true;
         if (native.getCustomerInfo) {
           try {
+            const gen = grantGen;
             const { customerInfo } = await native.getCustomerInfo();
+            syncEntitlements(customerInfo, gen);
             canSellCrystals = await reconcile(customerInfo);
           } catch {
             canSellCrystals = false;
@@ -787,10 +837,13 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
       }
       try {
         const before = new Set(cachedEntitlements);
+        const gen = grantGen;
         const { customerInfo } = await native.restorePurchases();
         if (!await reconcile(customerInfo)) return { ok: false, restored: [], entitlements: [...cachedEntitlements] };
-        const extracted = extractEntitlementsFromCustomerInfo(customerInfo, catalogue);
-        const updated = persistEntitlements(extracted);
+        // Restore reads the store's full purchase list: grants and refunds both apply.
+        syncEntitlements(customerInfo, gen);
+        grantGen++; // an older in-flight sync must not undo what Restore just granted
+        const updated = [...cachedEntitlements];
         const restored = updated.filter((e) => !before.has(e));
         return { ok: true, restored, entitlements: updated };
       } catch (err: unknown) {

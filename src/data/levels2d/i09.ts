@@ -4,6 +4,7 @@ import layout from './i09.json';
 
 export const I09 = campaignIsland(LEVEL_9, layout, {
   formations: {
+    'Royal Convoy': { healer: { spawnInterval: 0.95 } },
     'Twin Warlords': { boss: { hpScale: 1.35, spawnInterval: 4.5 } },
   },
   startingGold: 336,

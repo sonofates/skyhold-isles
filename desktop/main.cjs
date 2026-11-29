@@ -252,11 +252,21 @@ ipcMain.handle('steam:cloud-read', async (event, rawSlot) => {
   const slot = sanitizeSlot(rawSlot);
   if (!slot) return null;
   const fileName = `skyhold_${slot}.json`;
-  if (!steamClient.cloud.isEnabledForAccount() || !steamClient.cloud.isEnabledForApp()) {
-    return null;
+  // Every Steam call is wrapped: a throw (cloud API not ready, file locked) is logged and turned into
+  // one clean "read failed" error. It must NOT become `null` ("no cloud copy"): the renderer would
+  // then push the local save over a cloud save it simply could not read. On a rejection the renderer
+  // keeps the local copy and holds cloud writes for that slot (platform.ts lastReadFailedBySlot).
+  let content;
+  try {
+    if (!steamClient.cloud.isEnabledForAccount() || !steamClient.cloud.isEnabledForApp()) {
+      return null;
+    }
+    if (!steamClient.cloud.fileExists(fileName)) return null;
+    content = steamClient.cloud.readFile(fileName);
+  } catch (err) {
+    console.warn(`[steam] cloud read ${fileName} failed:`, err);
+    throw new Error(`Steam Cloud read failed for ${fileName}`);
   }
-  if (!steamClient.cloud.fileExists(fileName)) return null;
-  const content = steamClient.cloud.readFile(fileName);
   if (typeof content !== 'string') {
     throw new Error(`Steam Cloud read failed for ${fileName}`);
   }

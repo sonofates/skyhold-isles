@@ -501,11 +501,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       won: false,
       stars: 0,
       livesRemaining: Math.max(0, w.lives - w.itemSystem.restoredLives),
-      waveReached: w.waveSystem.currentWaveOneBased,
+      // At the build pause the wave just cleared counts: the run stands on the next one.
+      waveReached: w.waveSystem.waveReachedOneBased,
       runConfig: run.runConfig,
       heroId: w.hero?.heroId ?? null,
       enemiesKilled: w.enemiesKilledTotal,
-      wavesCleared: Math.max(0, w.waveSystem.currentWaveOneBased - 1),
+      wavesCleared: Math.max(0, w.waveSystem.waveReachedOneBased - 1),
       heroXpEarned: w.heroSystem.runXp,
     });
   };

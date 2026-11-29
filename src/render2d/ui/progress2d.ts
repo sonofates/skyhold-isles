@@ -12,7 +12,7 @@
  * instead of shifting stars onto the wrong island.
  */
 import { awardDailyBonus, awardMarketWin, mergeMarket, sanitizeMarket } from '../../game/market.ts';
-import { marketWriter } from '../../platform/marketWriter.ts';
+import { marketWriter, resetMarketWriter } from '../../platform/marketWriter.ts';
 import type { HeroId, ProgressData } from '../../core/types.ts';
 import { challengesForLevel, isChallengeId, type ChallengeId } from '../../data/challenges.ts';
 import { applyDailyWin, sanitizeDailyRecord, utcDayNumber } from '../../data/daily.ts';
@@ -1540,6 +1540,20 @@ function worthBackingUp2D(p: ProgressData): boolean {
  * progress to `PROGRESS_2D_RESET_BACKUP_KEY` first. Never overwrites a real backup with an empty save.
  * The 3D campaign save is untouched.
  */
+/**
+ * Per-browser "already seen" marks that Reset progress clears with the save (the keys live in the
+ * modules that own them; tests/platform/resetSeenKeys.test.ts checks this list against the source).
+ */
+export const RESET_SEEN_2D_KEYS: readonly string[] = [
+  'skyhold2d_chapter_cards_v1', // worldMap.ts chapter title cards
+  'skyhold2d_feats_seen_v1', // featSeen.ts Logbook dots
+  'skyhold2d_map_unlock_seen_v1', // worldMap.ts island unveil
+  'skyhold2d_map_stars_seen_v1', // worldMap.ts star fill animation
+  'skyhold2d_spechint_v1', // specHint2d.ts one-time specialization tip
+  'skyhold_market_seen_v1', // marketModel.ts "new: Market" badge
+  'skyhold2d_daily_pin_v1', // modes2d.ts today's pinned Daily island
+];
+
 export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): void {
   resetGen2D++;
   const platform = getPlatform();
@@ -1569,9 +1583,14 @@ export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): void {
     ls?.removeItem(COACH_2D_KEY);
     ls?.removeItem(FOES_SEEN_2D_KEY);
     ls?.removeItem(DIFFICULTY_PREF_2D_KEY);
+    // "Seen" marks (map unveil / star animations, chapter cards, feat dots, Market badge, tips) go
+    // too, so a reset plays like a new install.
+    for (const key of RESET_SEEN_2D_KEYS) ls?.removeItem(key);
   } catch {
     // ignore
   }
+  // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.
+  resetMarketWriter();
   if (platform.isSteam && !isMockLevelRoster(levels)) {
     autoHydrated2DAdapters.add(platform);
     completedHydrated2DAdapters.add(platform);

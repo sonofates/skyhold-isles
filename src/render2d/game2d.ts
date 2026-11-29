@@ -719,7 +719,8 @@ export class Game2D {
       const px = (hp.x - f.offsetX) / f.scale;
       const py = (hp.y - this.hud.hornRadius - f.offsetY) / f.scale;
       this.fx.spawn('coin', px, py, 30, 0, -80, 0.9);
-      this.goldPops.spawn(e.earlyBonus, px + 10, py - 20);
+      // The pop shows what the purse got (the sim scales the bonus by the run's waveBonusMul).
+      this.goldPops.spawn(this.world.scaleWaveBonus(e.earlyBonus), px + 10, py - 20);
     });
     ev.on('enemyKilled', (e) => {
       // Painted death clip (enemies whose manifest lists one); snapshots the pose before the pool reuses the slot.

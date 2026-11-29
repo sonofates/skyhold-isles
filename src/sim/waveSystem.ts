@@ -426,6 +426,14 @@ export class WaveSystem {
     return Math.max(0, this.currentWaveIndex + 1);
   }
 
+  /**
+   * The wave a run that ends right now fell on (records: cleared = reached - 1). During the build
+   * pause `currentWaveOneBased` is the wave just cleared, so the run stands on the next one.
+   */
+  get waveReachedOneBased(): number {
+    return this.state === 'betweenWaves' ? this.currentWaveOneBased + 1 : this.currentWaveOneBased;
+  }
+
   getAutoShortenedBy(): number {
     return this.autoShortenedBy;
   }

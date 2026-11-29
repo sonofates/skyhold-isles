@@ -463,7 +463,8 @@ export const HERO_DEFS: Readonly<Record<HeroId, HeroDef>> = {
         branch: 'ironclad',
         tier: 3,
         name: 'Sweeping Oak',
-        description: 'Melee swings cleave a nearby foe for 40% damage and ignore 3 armor.',
+        // The bonus adds to Bran's base cleave (0.24 + 0.40 = 0.64).
+        description: 'Melee swings cleave a nearby foe for 64% damage instead of 24% and ignore 3 armor.',
         cost: 2,
         prerequisites: ['bran_iron_2'],
         patch: { cleaveBonus: 0.40, armorPierceBonus: 3 },

@@ -58,7 +58,7 @@ export const I31 = {
       group('draftwing', 4, 0.89, 3.2, 1),
     ] },
     { name: 'Under Strain', clearBonus: 43, groups: [
-      { ...group('splitter', 7, 0.75), elite: true, hpScale: 1.2 }, group('rimebeetle', 8, 0.87, 1, 1),
+      { ...group('splitter', 7, 0.75), elite: true, hpScale: 1.2 }, group('rimebeetle', 10, 0.87, 1, 1),
       group('bellrunner', 10, 0.51, 3.2),
     ] },
     { name: 'High Anchor', clearBonus: 45, groups: [

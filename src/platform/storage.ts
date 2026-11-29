@@ -8,6 +8,7 @@ import { rankOf, sanitizeRanks, WORKSHOP_UPGRADES, workshopStarsSpent } from '..
 import { starWallet } from '../game/progression.ts';
 import { syncAchievementsFromProgress } from './achievements.ts';
 import { getPlatform, type PlatformAdapter } from './platform.ts';
+import { resetMarketWriter } from './marketWriter.ts';
 
 const SETTINGS_KEY = 'skyhold_isles_settings_v1';
 const PROGRESS_KEY = 'skyhold_isles_progress_v1';
@@ -917,6 +918,8 @@ export function resetProgressSave(levelCount: number): ProgressData {
     // ignore storage errors
   }
   enemyIntrosSeen = null;
+  // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.
+  resetMarketWriter();
   try {
     localStorage.removeItem(LOCAL_CLOUD_PROGRESS_MIRROR_KEY);
     localStorage.removeItem(ENEMY_INTROS_SEEN_KEY);

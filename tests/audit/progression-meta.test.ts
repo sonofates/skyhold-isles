@@ -21,7 +21,7 @@ describe('audit: Easy win hero XP', () => {
   // world.ts onAllClearedWinFn / debugForceWin -> heroSystem.onVictory(computeStars()) uses the
   // uncapped performance stars, while the save, the end board and the crystals use
   // starsAwarded(stars, 'easy') = 1. An Easy 3-star win pays the 3-star hero bonus.
-  it.fails('the victory XP bonus on Easy follows the awarded (capped) stars', () => {
+  it('the victory XP bonus on Easy follows the awarded (capped) stars', () => {
     const level = LEVELS_2D[1];
     const w = new SimWorld(level, new EventBus(), composeRunModifiers2D({}, [], 'easy'), {
       heroId: 'bran',
@@ -41,7 +41,7 @@ describe('audit: Endless left between waves', () => {
   // battle2d.ts recordEndlessQuit passes waveReached = currentWaveOneBased, which between waves is
   // the wave just CLEARED; records mean "the wave the run fell on" (cleared = best - 1 - story).
   // Clearing wave story+3 and leaving at the build pause therefore records one endless wave less.
-  it.fails('quitting after clearing story+3 waves earns the Bronze medal the board promised', () => {
+  it('quitting after clearing story+3 waves earns the Bronze medal the board promised', () => {
     const level = LEVELS_2D[0];
     const story = level.waves.length;
     const w = new SimWorld(level, new EventBus(), combineRunModifiers({ maxLives: 10_000 }));
@@ -65,7 +65,7 @@ describe('audit: Endless left between waves', () => {
       won: false,
       stars: 0,
       livesRemaining: w.lives,
-      waveReached: w.waveSystem.currentWaveOneBased, // exactly what recordEndlessQuit sends
+      waveReached: w.waveSystem.waveReachedOneBased, // exactly what recordEndlessQuit sends
       runConfig: { endless: true, challenges: [], daily: null },
     });
     expect(res.endless?.reachedEndless).toBe(true);
@@ -79,7 +79,7 @@ describe('audit: Daily Squall island within one UTC day', () => {
   // modes2d.ts dailyForToday hashes the day over the CURRENT list of cleared islands
   // (validIslands[hash % length]); clearing one more island during the day moves today's Daily
   // to another island (a free re-roll; an open ?level=<old>&daily=1 link then plays a plain run).
-  it.fails('today\'s Daily stays on the same island after the player clears another one', () => {
+  it('today\'s Daily stays on the same island after the player clears another one', () => {
     const now = Date.UTC(2026, 10, 19, 12);
     const p = createDefaultProgress(N);
     for (let i = 0; i < 16; i++) {

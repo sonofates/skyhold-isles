@@ -2,18 +2,18 @@
  * Global abilities (Meteor Strike, Overcharge) in the painted game: the rules the bar and the
  * targeting follow, kept free of DOM / Pixi so they are unit-tested (tests/render/ui6.test.ts).
  *
- * Casting: `SimWorld.castMeteor` / `castOvercharge` refuse on plot maps (`canUseAbilities()` has a
- * `!grid.isPlotMode` guard from the time the 2D game had no ability UI), and src/sim may not be
- * edited by this task. So a cast first asks the world (it wins as soon as the sim allows plot
- * maps), then falls back to the world's own `abilitySystem` behind the same gate the sim uses
- * minus the plot-mode clause: abilities not disabled by the run's rules, run still going, first
- * wave started. Cooldowns, damage, slow, cleanse and events are the sim's own.
+ * Casting: a cast asks the world first (`SimWorld.castMeteor` / `castOvercharge`, gated by
+ * `canUseAbilities()`: abilities not disabled by the run's rules, run still going, first wave
+ * started). The sim's old plot-map refusal is gone, so that call decides every cast; the fallback to
+ * the world's own `abilitySystem` behind the same gate is kept only as a safety net and is not
+ * reached in normal play. Cooldowns, damage, slow, cleanse and events are the sim's own.
  */
 import type { AbilityId } from '../../core/types.ts';
 import { ABILITY_DEFS, ABILITY_IDS, computeMeteorDamage } from '../../data/abilities.ts';
 import { num, pct, t } from '../../i18n/index.ts';
 import type { SimWorld } from '../../sim/world.ts';
 import { keyFor } from './keyBindings.ts';
+import { shownRateGain } from './specInfo.ts';
 
 export { ABILITY_IDS };
 
@@ -32,7 +32,7 @@ export type AbilityWorld = Pick<SimWorld, 'mods' | 'outcome' | 'waveSystem' | 'a
 
 export type AbilityGate = 'ok' | 'disabled' | 'waiting' | 'over';
 
-/** Same rule as `SimWorld.canUseAbilities()` without its plot-map clause. */
+/** Same rule as `SimWorld.canUseAbilities()` (kept here so the bar can say why a slot is off). */
 export function abilityGate(w: Pick<AbilityWorld, 'mods' | 'outcome' | 'waveSystem'>): AbilityGate {
   if (w.mods.abilitiesDisabled) return 'disabled';
   if (w.outcome !== 'ongoing') return 'over';
@@ -108,7 +108,8 @@ export function abilityDesc(id: AbilityId, waveOneBased: number): string {
     return t('ab.meteorDesc', { dmg: computeMeteorDamage(Math.max(1, waveOneBased)), slow: pct(d.slowRatio), sec: num(d.slowDuration) });
   }
   const d = ABILITY_DEFS.overcharge;
-  return t('ab.overchargeDesc', { pct: pct(d.fireRateMultiplier - 1), sec: num(d.durationSec) });
+  // Real shots-per-second gain over every attack tower (whole-tick reloads), not the raw ×1.65.
+  return t('ab.overchargeDesc', { pct: shownRateGain(d.fireRateMultiplier), sec: num(d.durationSec) });
 }
 
 /** Short status line under the name (tooltip, aria label). */

@@ -1,6 +1,7 @@
 import type { EventBus } from '../../src/core/eventBus.ts';
 import type { ObjectPool } from '../../src/core/pool.ts';
 import { BALANCE } from '../../src/data/balance.ts';
+import { starsAwarded } from '../../src/data/difficulty.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { HERO_RULES, HERO_XP_RULES } from '../../src/data/heroes.ts';
 import { ENEMY_MELEE } from '../../src/data/soldiers.ts';
@@ -1045,16 +1046,18 @@ export class InvariantMonitor {
         );
       }
       if (w.hero) {
+        // Victory XP pays the stars the run is awarded (Easy caps them at 1, docs/audit-logic.md #5).
+        const awarded = starsAwarded(w.computeStars(), w.mods.marketDifficulty);
         const expectedXp =
           w.enemiesKilledTotal * HERO_XP_RULES.perKill +
           w.level.waves.length * HERO_XP_RULES.perWaveCleared +
           HERO_XP_RULES.winBase +
-          w.computeStars() * HERO_XP_RULES.perStar;
+          awarded * HERO_XP_RULES.perStar;
         if (w.heroSystem.runXp !== expectedXp) {
           this.record(
             'entity_leak',
             tick,
-            `won run heroSystem.runXp=${w.heroSystem.runXp} !== expected ${expectedXp} (kills=${w.enemiesKilledTotal}, waves=${w.level.waves.length}, stars=${w.computeStars()})`,
+            `won run heroSystem.runXp=${w.heroSystem.runXp} !== expected ${expectedXp} (kills=${w.enemiesKilledTotal}, waves=${w.level.waves.length}, stars=${awarded})`,
           );
         }
       }

@@ -485,9 +485,11 @@ export class GameSession {
     if (this.viewMode !== 'playing') return [];
     const ws = this.simWorld.waveSystem;
     // Endless started from the island card: story waves never count as an endless record.
-    if (!ws.isEndless || ws.currentWaveIndex < this.simWorld.level.waves.length) return [];
+    // At the build pause the wave just cleared counts: the run stands on the next one.
+    const reached = ws.waveReachedOneBased;
+    if (!ws.isEndless || reached <= this.simWorld.level.waves.length) return [];
     const featsBefore = earnedFeatIds(this.progress);
-    recordEndlessProgress(this.progress, this.currentLevelIndex, ws.currentWaveOneBased);
+    recordEndlessProgress(this.progress, this.currentLevelIndex, reached);
     return newlyEarnedFeats(featsBefore, this.progress);
   }
 

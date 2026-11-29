@@ -1,5 +1,5 @@
 import type { TargetingMode } from '../core/types.ts';
-import { getTowerTierStats, TOWER_DEFS } from '../data/towers.ts';
+import { effectiveFireRate, getTowerTierStats, TOWER_DEFS } from '../data/towers.ts';
 import type { TowerEntity } from '../sim/entities.ts';
 import { computeSellRefund } from '../sim/world.ts';
 import { TOWER_ICON_SVGS, UI_ICON_SVGS } from './icons.ts';
@@ -281,7 +281,8 @@ export class TowerPanel {
 
     const chips: StatChip[] = [
       { value: `${stats.damage}`, unit: 'DMG' },
-      { value: `${stats.fireRate.toFixed(2)}`, unit: '/s' },
+      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste.
+      { value: `${effectiveFireRate(stats.fireRate, 1 + tower.auraRate).toFixed(2)}`, unit: '/s' },
       { value: `${stats.range.toFixed(1)}`, unit: 'RNG' },
     ];
     if (stats.splashRadius > 0) {
@@ -316,7 +317,7 @@ export class TowerPanel {
       const diffs: string[] = [];
       const dmgDiff = nextStats.damage - stats.damage;
       if (dmgDiff > 0) diffs.push(`+${dmgDiff} DMG`);
-      const rateDiff = +(nextStats.fireRate - stats.fireRate).toFixed(2);
+      const rateDiff = +(effectiveFireRate(nextStats.fireRate) - effectiveFireRate(stats.fireRate)).toFixed(2);
       if (rateDiff > 0) diffs.push(`+${rateDiff}/s`);
       const rngDiff = +(nextStats.range - stats.range).toFixed(1);
       if (rngDiff > 0) diffs.push(`+${rngDiff} RNG`);

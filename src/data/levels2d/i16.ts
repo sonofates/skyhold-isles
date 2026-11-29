@@ -8,6 +8,7 @@ const sanctum = campaignIsland(LEVEL_16, layout, {
   formations: {
     'Crown of Ash': { flyer: { count: 16 }, blinker: { count: 12 } },
     'Heart of the Sanctum': { flyer: { count: 26, hpScale: 0.55 }, brute: { count: 9 }, golem: { count: 4 } },
+    'The Furnace Marshal': { warden: { hpScale: 1.1 } },
   },
   startingGold: 360,
   enemyHpScale: 2.28,

@@ -19,7 +19,7 @@ import { dailyChallengeFor, utcDayNumber, type DailyChallenge } from '../../data
 import { DIFFICULTIES, parseDifficulty, withDifficulty, type DifficultyId } from '../../data/difficulty.ts';
 import { getLevelById, LEVELS_2D } from '../../data/levels2d/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
-import { isNeutralRun, NEUTRAL_RUN_MODIFIERS, type RunModifiers } from '../../data/runModifiers.ts';
+import { isNeutralRun, NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../../data/runModifiers.ts';
 import { sanitizeRanks, workshopModifiers, type WorkshopRanks } from '../../data/workshop.ts';
 import type { RunConfig } from '../../game/runConfig.ts';
 import { indexOf2D } from './progress2d.ts';
@@ -96,8 +96,81 @@ export function availableChallenges(
 }
 
 /**
+ * The Daily island pinned for a UTC day: the island the day first showed and the islands cleared
+ * then. The pick hashes over the cleared list, so without the pin clearing one more island during
+ * the day would move today's Daily (a free re-roll, and an open Daily link would play a plain run).
+ */
+interface DailyPin2D {
+  readonly day: number;
+  readonly levelId: string;
+  readonly cleared: readonly string[];
+}
+
+export const DAILY_PIN_2D_KEY = 'skyhold2d_daily_pin_v1';
+/** Pins kept: today and yesterday (a Daily link stays valid a little past UTC midnight). */
+const DAILY_PIN_DAYS = 2;
+let dailyPins: DailyPin2D[] | null = null;
+
+function pinStorage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function loadDailyPins(): DailyPin2D[] {
+  if (dailyPins) return dailyPins;
+  dailyPins = [];
+  try {
+    const raw = pinStorage()?.getItem(DAILY_PIN_2D_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) {
+      for (const p of parsed as unknown[]) {
+        if (!p || typeof p !== 'object') continue;
+        const r = p as Record<string, unknown>;
+        if (
+          typeof r.day === 'number' && Number.isFinite(r.day) &&
+          typeof r.levelId === 'string' &&
+          Array.isArray(r.cleared) && r.cleared.every((c) => typeof c === 'string')
+        ) {
+          dailyPins.push({ day: r.day, levelId: r.levelId, cleared: r.cleared as string[] });
+        }
+      }
+    }
+  } catch {
+    // Corrupt pin: the Daily falls back to the plain pick.
+  }
+  return dailyPins;
+}
+
+function saveDailyPin(pin: DailyPin2D): void {
+  const pins = loadDailyPins().filter((p) => p.day !== pin.day);
+  pins.push(pin);
+  pins.sort((a, b) => b.day - a.day);
+  dailyPins = pins.slice(0, DAILY_PIN_DAYS);
+  try {
+    pinStorage()?.setItem(DAILY_PIN_2D_KEY, JSON.stringify(dailyPins));
+  } catch {
+    // Storage full / blocked: the in-memory pin still holds for this session.
+  }
+}
+
+/** Forgets every pinned Daily (progress reset, tests). */
+export function clearDailyPins2D(): void {
+  dailyPins = [];
+  try {
+    pinStorage()?.removeItem(DAILY_PIN_2D_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/**
  * Deterministic Daily Squall for `date` (UTC day) over the 2D island list.
  * - When `progress` is passed, picks only among cleared islands (returns `null` until one is cleared).
+ *   The island is pinned for the day: islands cleared later that day do not move it (the pin holds
+ *   while every island cleared when it was set is still cleared, so a reset or another save drops it).
  * - When `progress` is omitted, picks deterministically across all `levels` (pure date lookup).
  */
 export function dailyForToday(
@@ -115,11 +188,23 @@ export function dailyForToday(
   } else {
     levels.forEach((_, i) => cleared.push(i));
   }
-  const dc = dailyChallengeFor(utcDayNumber(ms), cleared, CHALLENGE_IDS_2D);
+  const day = utcDayNumber(ms);
+  const dc = dailyChallengeFor(day, cleared, CHALLENGE_IDS_2D);
   if (!dc) return null;
-  const level = levels[dc.levelIndex];
+  let levelIndex = dc.levelIndex;
+  if (progress) {
+    const clearedIds = cleared.map((i) => levels[i].id);
+    const pin = loadDailyPins().find((p) => p.day === day);
+    const pinnedIndex = pin ? levels.findIndex((l) => l.id === pin.levelId) : -1;
+    if (pin && pinnedIndex >= 0 && cleared.includes(pinnedIndex) && pin.cleared.every((id) => clearedIds.includes(id))) {
+      levelIndex = pinnedIndex;
+    } else if (levels[levelIndex]) {
+      saveDailyPin({ day, levelId: levels[levelIndex].id, cleared: clearedIds });
+    }
+  }
+  const level = levels[levelIndex];
   if (!level) return null;
-  return { ...dc, levelId: level.id, level };
+  return { ...dc, levelIndex, levelId: level.id, level };
 }
 
 /**
@@ -146,6 +231,19 @@ export function composeRunModifiers2D(
   difficulty: DifficultyId = 'normal',
 ): RunModifiers {
   return withDifficulty(runModifiersFor(workshopModifiers(workshop), challenges), difficulty);
+}
+
+/**
+ * Starting gold the island briefing shows for a choice: the same composed run modifiers the run
+ * gets (Workshop ranks, challenges, difficulty), so Sky Treasury and Thin Purse are included.
+ */
+export function briefingStartGold2D(
+  baseGold: number,
+  workshop: WorkshopRanks,
+  challenges: readonly ChallengeId[],
+  difficulty: DifficultyId,
+): number {
+  return runStartingGold(baseGold, composeRunModifiers2D(sanitizeRanks(workshop), challenges, difficulty));
 }
 
 /**

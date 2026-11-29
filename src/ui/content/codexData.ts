@@ -1,6 +1,14 @@
 import type { EnemyType, TowerType } from '../../core/types.ts';
 import { CHAPTER4_ENEMY_DEFS, CHAPTER5_ENEMY_DEFS, CHAPTER_ENEMY_DEFS, type ChapterEnemyType, ELITE_MODIFIERS, ENEMY_DEFS, ENEMY_TYPES } from '../../data/enemies.ts';
-import { getTowerTierStats, specializationsFor, type TowerSpecializationDef, TOWER_DEFS, TOWER_TYPES } from '../../data/towers.ts';
+import {
+  effectiveFireRate,
+  effectiveRateGainRange,
+  getTowerTierStats,
+  specializationsFor,
+  type TowerSpecializationDef,
+  TOWER_DEFS,
+  TOWER_TYPES,
+} from '../../data/towers.ts';
 import { ELITE_SEEN_ID, enemySeenId, towerSeenId, type SeenId } from '../../platform/contentStorage.ts';
 
 /**
@@ -310,12 +318,14 @@ export function eliteEntry(): CodexEliteEntry {
 function tierSummary(type: TowerType, tier: 1 | 2 | 3): string {
   const s = getTowerTierStats(type, tier);
   if (type === 'beacon') {
-    const parts = [`+${pct(s.auraRate ?? 0)} fire rate`];
+    // Real gain over every attack tower: towers fire on whole 60 Hz ticks.
+    const [lo, hi] = effectiveRateGainRange(1 + (s.auraRate ?? 0));
+    const parts = [`+${pct(lo) === pct(hi) ? pct(lo) : `${pct(lo)}–${pct(hi)}`} fire rate`];
     if (s.auraRange) parts.push(`+${pct(s.auraRange)} range`);
     parts.push(`aura ${s.range}`);
     return parts.join(' · ');
   }
-  const parts = [`${s.damage} dmg`, `${s.fireRate}/s`, `range ${s.range}`];
+  const parts = [`${s.damage} dmg`, `${Math.round(effectiveFireRate(s.fireRate) * 100) / 100}/s`, `range ${s.range}`];
   if (s.splashRadius > 0) parts.push(`splash ${s.splashRadius}`);
   if (s.slowRatio > 0) parts.push(`slow ${pct(s.slowRatio)}`);
   if (s.chainCount > 0) parts.push(`${s.chainCount} jumps`);

@@ -1,4 +1,5 @@
 import type { TowerType } from '../core/types.ts';
+import { BALANCE } from './balance.ts';
 
 export interface TowerTierStats {
   readonly tier: 1 | 2 | 3 | 4;
@@ -664,6 +665,53 @@ export const TOWER_TYPES: readonly TowerType[] = ALL_TOWER_TYPES.filter((t) => !
 
 export function getTowerTierStats(type: TowerType, tier: 1 | 2 | 3): TowerTierStats {
   return TOWER_DEFS[type].tiers[tier - 1];
+}
+
+/**
+ * Shots per second the sim really fires at `fireRate` (docs/audit-logic.md #4). A shot sets the reload
+ * to 1 / fireRate; every 60 Hz tick takes `fixedDt × speedMul` off it (never below 0) and the tower fires
+ * on the first tick that empties it, so each interval rounds UP to whole ticks (a 1.65/s archer fires
+ * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste) × Workshop. The balance is
+ * tuned on this timing, so the UI shows this number rather than the nominal rate.
+ */
+export function effectiveFireRate(fireRate: number, speedMul = 1): number {
+  if (!(fireRate > 0) || !(speedMul > 0) || !Number.isFinite(fireRate)) return 0;
+  const dt = BALANCE.fixedDt;
+  // Same float steps as CombatSystem (dt × multiplier, clamped subtraction), so exact multiples match.
+  const step = dt * speedMul;
+  let cd = 1 / fireRate;
+  let ticks = 0;
+  while (cd > 0 && ticks < 100_000) {
+    cd = Math.max(0, cd - step);
+    ticks++;
+  }
+  return 1 / (ticks * dt);
+}
+
+/** Every fire rate an attack tower can have (tiers I–III and the tier-IV branches). */
+function attackFireRates(): number[] {
+  const rates: number[] = [];
+  for (const type of ALL_TOWER_TYPES) {
+    if (TOWER_DEFS[type].role !== 'attack') continue;
+    for (const tier of TOWER_DEFS[type].tiers) rates.push(tier.fireRate);
+    for (const spec of specializationsFor(type)) if (spec.changes.fireRate) rates.push(spec.changes.fireRate);
+  }
+  return rates;
+}
+
+/**
+ * Real gain in shots per second from a reload-speed boost `speedMul` (Overcharge 1.65, a Beacon's
+ * 1 + haste) over every attack tower: [smallest, largest], e.g. [0.5, 0.65] for +50–65 %.
+ */
+export function effectiveRateGainRange(speedMul: number): readonly [number, number] {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const r of attackFireRates()) {
+    const gain = effectiveFireRate(r, speedMul) / effectiveFireRate(r) - 1;
+    lo = Math.min(lo, gain);
+    hi = Math.max(hi, gain);
+  }
+  return Number.isFinite(lo) ? [lo, hi] : [speedMul - 1, speedMul - 1];
 }
 
 type StatChanges = Partial<Omit<TowerTierStats, 'tier' | 'upgradeCost'>>;

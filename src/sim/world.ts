@@ -8,7 +8,8 @@ import { BALANCE } from '../data/balance.ts';
 import { championLevel } from '../data/champions.ts';
 import { HERO_MAX_LEVEL, isHeroId } from '../data/heroes.ts';
 import type { LevelDef } from '../data/levels/index.ts';
-import { NEUTRAL_RUN_MODIFIERS, type RunModifiers } from '../data/runModifiers.ts';
+import { NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../data/runModifiers.ts';
+import { starsAwarded } from '../data/difficulty.ts';
 import { computeStarsForLivesLost, type Difficulty } from '../data/stars.ts';
 import { getTowerTierStats, specializationsFor, towerStats, TOWER_DEFS, type PurchasedSpecialization } from '../data/towers.ts';
 import { AbilitySystem } from './abilitySystem.ts';
@@ -286,11 +287,9 @@ export class SimWorld {
     this.combatSystem.towerRateMul = mods.towerFireRateMul;
     this.soldierSystem.towerRateMul = mods.towerFireRateMul;
     this.enemySystem.speedMul = mods.enemySpeedMul;
+    this.enemySystem.rewardMulFn = this.killRewardMulFn;
 
-    const rawGold =
-      Math.round(level.startingGold * (Number.isFinite(mods.startGoldMul) ? mods.startGoldMul : 1)) +
-      (Number.isFinite(mods.startGoldBonus) ? Math.round(mods.startGoldBonus) : 0);
-    this.gold = Number.isFinite(rawGold) ? Math.max(0, Math.min(10_000_000, rawGold)) : 0;
+    this.gold = runStartingGold(level.startingGold, mods);
     const rawLives =
       mods.maxLives !== null && Number.isFinite(mods.maxLives)
         ? Math.floor(mods.maxLives)
@@ -299,7 +298,8 @@ export class SimWorld {
     this.lives = this.startingLives;
   }
 
-  private scaleWaveBonus(bonus: number): number {
+  /** Wave bonus gold actually credited for `bonus` (challenge / patch `waveBonusMul`). */
+  scaleWaveBonus(bonus: number): number {
     const mul = Number.isFinite(this.mods.waveBonusMul) ? this.mods.waveBonusMul : 1;
     if (mul === 1) return bonus;
     const scaled = Math.round(bonus * mul);
@@ -691,11 +691,19 @@ export class SimWorld {
     this.towers.length = 0;
   }
 
+  /**
+   * Stars the save, the end board and the crystals record for a win: the performance stars capped
+   * by the difficulty (Easy = 1). The hero's victory XP follows the same number.
+   */
+  private awardedStars(stars: 1 | 2 | 3): 1 | 2 | 3 {
+    return starsAwarded(stars, this.mods.marketDifficulty);
+  }
+
   debugForceWin(): void {
     if (this.outcome !== 'ongoing') return;
     if (this.lives <= 0) this.lives = 1;
     const stars = this.computeStars();
-    this.heroSystem.onVictory(stars);
+    this.heroSystem.onVictory(this.awardedStars(stars));
     this.waveSystem.markFinished();
     this.clearVictoryTransients();
     this.outcome = 'won';
@@ -992,18 +1000,18 @@ export class SimWorld {
       lane,
       groupHpScale,
     );
-    if (spawned) {
-      spawned.reward = Math.max(
-        1,
-        Math.round(
-          spawned.reward *
-            this.waveSystem.getRewardMultiplier() *
-            this.mods.killGoldMul *
-            fx.killGoldMul,
-        ),
-      );
-    }
+    if (spawned) spawned.reward = this.enemySystem.scaleReward(spawned.reward);
   };
+
+  /**
+   * Kill-gold multiplier for anything spawned right now: endless reward decay × run `killGoldMul`
+   * (Hard, Bounty Charter, Thin Purse) × endless mutator gold (Lean Pickings). Shared by wave-queue
+   * spawns and every mid-wave child (raiders, hatchlings, escorts, mites, summons).
+   */
+  private readonly killRewardMulFn = (): number =>
+    this.waveSystem.getRewardMultiplier() *
+    this.mods.killGoldMul *
+    this.waveSystem.getEndlessMutatorEffects().killGoldMul;
 
   private readonly onWaveBonusFn = (bonus: number, clearedWaves = 0): void => {
     this.gold += this.scaleWaveBonus(bonus);
@@ -1020,7 +1028,7 @@ export class SimWorld {
   private readonly onAllClearedWinFn = (): void => {
     if (this.outcome === 'ongoing' && this.lives > 0 && !this.waveSystem.isEndless) {
       const stars = this.computeStars();
-      this.heroSystem.onVictory(stars);
+      this.heroSystem.onVictory(this.awardedStars(stars));
       this.clearVictoryTransients();
       this.outcome = 'won';
       this.events.emit('gameWon', {

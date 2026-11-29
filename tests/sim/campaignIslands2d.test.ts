@@ -57,6 +57,7 @@ const paintedFormations = [
   { id: 'i06', wave: 'Fall of the Atoll', from: 'brute', patch: { count: 14 } },
   { id: 'i06', wave: 'Fall of the Atoll', from: 'healer', patch: { count: 6 } },
   { id: 'i07', wave: 'Fortress Breaker', from: 'boss', patch: { hpScale: 1 } },
+  { id: 'i09', wave: 'Royal Convoy', from: 'healer', patch: { spawnInterval: 0.95 } },
   { id: 'i09', wave: 'Twin Warlords', from: 'boss', patch: { hpScale: 1.35, spawnInterval: 4.5 } },
   { id: 'i10', wave: 'Earthshaker', from: 'flyer', patch: { count: 14 } },
   { id: 'i10', wave: 'The Confluence', from: 'boss', patch: { hpScale: 2.5 } },
@@ -77,6 +78,7 @@ const paintedFormations = [
   { id: 'i16', wave: 'Crown of Ash', from: 'blinker', patch: { count: 12 } },
   { id: 'i16', wave: 'Heart of the Sanctum', from: 'flyer', patch: { count: 26, hpScale: 0.55 } },
   { id: 'i16', wave: 'Heart of the Sanctum', from: 'brute', patch: { count: 9 } },
+  { id: 'i16', wave: 'The Furnace Marshal', from: 'warden', patch: { hpScale: 1.1 } },
   { id: 'i16', wave: 'Heart of the Sanctum', from: 'golem', patch: { count: 4 } },
 ] as const;
 
