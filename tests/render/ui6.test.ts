@@ -123,12 +123,13 @@ describe('global abilities in 2D (UI round 6)', () => {
     const dmg = computeMeteorDamage(3);
     expect(abilityDesc('meteor', 3)).toContain(String(dmg));
     expect(abilityDesc('meteor', 3)).toContain('38%');
-    expect(abilityDesc('overcharge', 1)).toContain('65%');
+    // The real shots-per-second gain over every attack tower (whole-tick reloads), not the raw x1.65.
+    expect(abilityDesc('overcharge', 1)).toContain('60%–66%');
     setLocale('tr');
     expect(abilityDesc('meteor', 3)).toContain(String(dmg));
     expect(abilityDesc('meteor', 3)).toContain('%38');
     expect(abilityDesc('meteor', 3)).toContain('1,6 sn');
-    expect(abilityDesc('overcharge', 1)).toContain('%65');
+    expect(abilityDesc('overcharge', 1)).toContain('%60–%66');
     expect(ABILITY_KEYS).toEqual({ meteor: 'Q', overcharge: 'W' });
   });
 });

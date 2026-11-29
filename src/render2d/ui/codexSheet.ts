@@ -32,7 +32,7 @@ import { el, glyph, img, KIT, openSheet, plank, sealBadge, type Sheet } from './
 import { ARMORED_MIN, foeMarks } from './foeMarks.ts';
 import { SEAL_GLYPHS, type IconName } from './paintedIcons.ts';
 import { abilityBlock, changeList, price } from './specCard2d.ts';
-import { branchChanges } from './specInfo.ts';
+import { branchChanges, shownRate, shownRateGain } from './specInfo.ts';
 
 export type CodexTab2D = 'enemies' | 'towers';
 
@@ -58,17 +58,18 @@ const SPEED_KEY: Record<ReturnType<typeof speedClass>, MsgKey> = {
   swift: 'codex.speed.swift',
 };
 
-/** Localised tier line, e.g. "18 dmg · 1.1/s · range 6" (same parts as the 3D codex). */
+/** Localised tier line, e.g. "18 dmg · 1.1/s · range 6" (shots per second as the sim fires them). */
 export function tierLine(type: TowerType, tier: 1 | 2 | 3): string {
   const s = getTowerTierStats(type, tier);
   const parts: string[] = [];
   if (TOWER_DEFS[type].role === 'support') {
-    parts.push(t('codex.tier.fireRate', { p: pct(s.auraRate ?? 0) }));
+    // The haste speeds up the reload; towers fire on whole ticks, so the real gain is a range.
+    parts.push(t('codex.tier.fireRate', { p: shownRateGain(1 + (s.auraRate ?? 0)) }));
     if (s.auraRange) parts.push(t('codex.tier.range', { p: pct(s.auraRange) }));
     parts.push(t('codex.tier.aura', { r: num(s.range) }));
     return parts.join(t('common.sep'));
   }
-  parts.push(t('codex.tier.dmg', { n: num(s.damage) }), t('codex.tier.rate', { n: num(s.fireRate) }), t('codex.tier.reach', { r: num(s.range) }));
+  parts.push(t('codex.tier.dmg', { n: num(s.damage) }), t('codex.tier.rate', { n: num(shownRate(s.fireRate)) }), t('codex.tier.reach', { r: num(s.range) }));
   if (s.splashRadius > 0) parts.push(t('codex.tier.splash', { r: num(s.splashRadius) }));
   if (s.slowRatio > 0) parts.push(t('codex.tier.slow', { p: pct(s.slowRatio) }));
   // chainCount = foes hit per bolt (the first target included): the bolt jumps one fewer time.

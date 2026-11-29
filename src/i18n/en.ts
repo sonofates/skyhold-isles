@@ -114,6 +114,7 @@ export const EN = {
   'common.starsOf3': { one: '{n} of 3 stars', other: '{n} of 3 stars' },
   'common.list': '{a} & {b}',
   'common.sep': ' · ',
+  'common.range': '{a}–{b}',
 
   // --- world map -----------------------------------------------------------------------------
   'map.title': 'Skyhold Isles',

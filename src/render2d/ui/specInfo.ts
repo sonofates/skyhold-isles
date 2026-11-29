@@ -5,10 +5,17 @@
  */
 import type { TowerType } from '../../core/types.ts';
 import { BALANCE } from '../../data/balance.ts';
-import { getTowerTierStats, specializationsFor, type TowerSpecializationDef, type TowerTierStats } from '../../data/towers.ts';
+import {
+  effectiveFireRate,
+  effectiveRateGainRange,
+  getTowerTierStats,
+  specializationsFor,
+  type TowerSpecializationDef,
+  type TowerTierStats,
+} from '../../data/towers.ts';
 import { num, pct, t, type MsgKey } from '../../i18n/index.ts';
 
-type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'times' | 'every' | 'chill';
+type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'haste' | 'times' | 'every' | 'chill';
 
 /** Stats the player can read, in display order, with their format. Others (projectile speed, splash falloff, offsets) stay internal. */
 const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
@@ -36,7 +43,7 @@ const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
   ['pierceCount', 'int'],
   ['pierceLength', 'num'],
   ['pierceFalloff', 'pct'],
-  ['auraRate', 'pct'],
+  ['auraRate', 'haste'],
   ['auraRange', 'pct'],
   ['soldierArmor', 'int'],
   ['soldierRespawnSec', 'sec'],
@@ -45,6 +52,25 @@ const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
 
 /** Barracks mirror soldier damage into `damage` for old UI text: show it once. */
 const SKIP_FOR_BARRACKS: ReadonlySet<keyof TowerTierStats> = new Set(['damage']);
+
+/**
+ * Shots per second a tower really fires at a nominal `fireRate` (and reload boost `speedMul`): the sim
+ * reloads in whole 60 Hz ticks (docs/audit-logic.md #4), so this is what the UI shows. Two decimals.
+ */
+export function shownRate(fireRate: number, speedMul = 1): number {
+  return Math.round(effectiveFireRate(fireRate, speedMul) * 100) / 100;
+}
+
+/**
+ * Real attack-speed gain of a reload boost (Overcharge ×1.65, a Beacon's 1 + haste) over every attack
+ * tower, e.g. "60–66%" (TR "%60–%66"); one number when every tower gains the same.
+ */
+export function shownRateGain(speedMul: number): string {
+  const [lo, hi] = effectiveRateGainRange(speedMul);
+  const a = pct(lo);
+  const b = pct(hi);
+  return a === b ? a : t('common.range', { a, b });
+}
 
 function fmt(v: number | undefined, f: Fmt): string {
   if (v === undefined || v === 0) return t('spec.none');
@@ -63,6 +89,9 @@ function fmt(v: number | undefined, f: Fmt): string {
     case 'int':
       return String(Math.round(v));
     case 'rate':
+      return num(shownRate(v));
+    case 'haste':
+      return shownRateGain(1 + v);
     case 'num':
       return num(Math.round(v * 100) / 100);
   }

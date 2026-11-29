@@ -13,6 +13,7 @@ import { ABILITY_DEFS, ABILITY_IDS, computeMeteorDamage } from '../../data/abili
 import { num, pct, t } from '../../i18n/index.ts';
 import type { SimWorld } from '../../sim/world.ts';
 import { keyFor } from './keyBindings.ts';
+import { shownRateGain } from './specInfo.ts';
 
 export { ABILITY_IDS };
 
@@ -107,7 +108,8 @@ export function abilityDesc(id: AbilityId, waveOneBased: number): string {
     return t('ab.meteorDesc', { dmg: computeMeteorDamage(Math.max(1, waveOneBased)), slow: pct(d.slowRatio), sec: num(d.slowDuration) });
   }
   const d = ABILITY_DEFS.overcharge;
-  return t('ab.overchargeDesc', { pct: pct(d.fireRateMultiplier - 1), sec: num(d.durationSec) });
+  // Real shots-per-second gain over every attack tower (whole-tick reloads), not the raw ×1.65.
+  return t('ab.overchargeDesc', { pct: shownRateGain(d.fireRateMultiplier), sec: num(d.durationSec) });
 }
 
 /** Short status line under the name (tooltip, aria label). */

@@ -121,6 +121,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'common.starsOf3': '3 yıldızdan {n}',
   'common.list': '{a} ve {b}',
   'common.sep': ' · ',
+  'common.range': '{a}–{b}',
 
   // --- world map -----------------------------------------------------------------------------
   'map.title': 'Skyhold Adaları',
