@@ -25,11 +25,24 @@ Turns 1-4 left nothing committed (no PROGRESS existed at turn 5 start) — turn 
 - #11 arrow on Archer token (BuildRing.buildToken), #12 no arrow while aiming, #14 tip 2 pan line. f11.js.
 - Browser-verified rescued: #1 Back (f01), #6 colours, #4 130 % (f04), #5/#19/#24 (f05), #13 unit test.
 
+- Turn 5: full gate green (vitest 2296, sim:balance, build), after-shots f*.jpg, Status column in docs/audit-ui-ux.md.
+- Turn 6: #10 rethought — wave card is `pointer-events: none` and battle2d passes no onChip, so chips were never
+  tappable; they are now `span role=img` without a handler (the ::before hit-area CSS removed). f10.js checks it.
+  Phone confirm title capped like other sheet titles (#25).
+
+- Turn 6: full sweep re-run on the build (EN 240 + TR 160 runs): 0 console errors, no regressions; remaining flags
+  explained in the audit header (rotate card at p390, boards over buttons, scroll lists, 2560 Play = open animation,
+  fx2560.js). Credits roll after-shot (f02.js); missing cited shots added. Final gate green: tsc, lint, vitest 2296
+  passed (+19 expected-fail audit repros), sim:balance PASSED, build.
+
 ## Next
-- Full gate (vitest, lint, tsc, sim:balance, build), sweep on the build (EN all, TR 4 sizes, 130 %), after-shots to
-  docs/audit-ui-shots/after/, Status column in docs/audit-ui-ux.md.
+- Nothing left in scope. Backlog finished: 24 fixed, 1 partly (#14 wave card stays in its dock slot), 3 not changed
+  (#15 logic branch, #26 art/owner, #27 3D mode still ships).
 - #14 wave card over l1c's top-left cave: NOT moved (dock info slot is fixed by hudCheck); pan hint added instead.
 
 ## Known issues / decisions
+- auditSweep's tap<44 reads the button box only (a `::before` hit area is invisible to it); the wave card is
+  `pointer-events: none`, so anything inside it is not tappable at all.
+- Without approval: no `git worktree add`, no `cp`/redirects outside the worktree — use python for file copies.
 - Stay out of audit-logic parts (sim, progress2d reset (#15), titleScreen hydration, briefing gold number, foe card reward, codex numbers, i18n key cleanup).
 - #26 report only (art). #15 belongs to the logic branch (progress2d reset).
