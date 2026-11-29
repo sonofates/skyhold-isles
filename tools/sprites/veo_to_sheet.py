@@ -37,6 +37,12 @@ the half-resolution working frame (640 × 360); source frame indices are at 24 f
                      "down" sheet's px scale), instead of fitting the union box to --height
   --recolor lo,hi,deg,sat  turn hues lo..hi by deg (tapered at the band edges) and scale their
                      saturation by sat (the back-walk clip whose cape came out in another colour)
+  --despill          despill leftover key colour in each output frame (tools/sprites/key_fringe.py):
+                     pink / lilac rim pixels take the colour of the paint next to them, or the grey
+                     of their luminance (glow haze, smoke)
+  --despill-streaks  --despill, and also neutralise opaque pink light (a white swoosh or spark spray that
+                     keyed as pink paint). Not for foes with pink / violet paint of their own
+  --alpha-floor N    clear pixels with alpha < N (invisible haze left by the resize; it costs WebP bytes)
   --webp Q           also write <out_prefix>.webp (quality Q) for public/art2d/anim
 """
 import json, subprocess, sys, tempfile
@@ -47,7 +53,7 @@ args = sys.argv[1:]
 clip, prefix = Path(args[0]), Path(args[1])
 opt = {'--fps': 12, '--height': 256, '--max-seconds': 4.0, '--min-seconds': 0.6, '--max-cycle': 1.6,
        '--start': 0.0, '--range': '', '--pick': '', '--loop-from': '', '--step': 0, '--play-fps': 0.0, '--impact': -1,
-       '--core': 0, '--edge': 3, '--glow-reach': 0, '--clip-box': '', '--feather': 24, '--fill': 0.0, '--fig-px': 0, '--webp': 0, '--recolor': '', '--drop-floating': ''}
+       '--core': 0, '--edge': 3, '--glow-reach': 0, '--clip-box': '', '--feather': 24, '--fill': 0.0, '--fig-px': 0, '--webp': 0, '--recolor': '', '--drop-floating': '', '--alpha-floor': 0}
 for k in opt:
     if k in args:
         opt[k] = type(opt[k])(args[args.index(k) + 1])
@@ -393,12 +399,29 @@ def recolor(c):
     return Image.fromarray(a, 'RGBA')
 
 
+DESPILL_STREAKS = '--despill-streaks' in args
+DESPILL = DESPILL_STREAKS or '--despill' in args
+
+
+def despilled(c):
+    """--despill / --despill-streaks: see tools/sprites/key_fringe.py."""
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.dont_write_bytecode = True
+    import key_fringe
+    return Image.fromarray(key_fringe.despill(np.array(c), streaks=DESPILL_STREAKS), 'RGBA')
+
+
 cells = []
 for i in idx:
     ax, ay = anch[i]
     c = frames[i].crop((int(ax + L), int(ay + T), int(ax + L) + cw, int(ay + T) + ch)).resize((fw, fh), Image.LANCZOS)
     c = feathered(c) if opt['--clip-box'] else c
-    cells.append(recolor(c) if opt['--recolor'] else c)
+    c = recolor(c) if opt['--recolor'] else c
+    c = despilled(c) if DESPILL else c
+    if opt['--alpha-floor'] > 0:
+        c.putdata([(0, 0, 0, 0) if p[3] < opt['--alpha-floor'] else p for p in c.getdata()])
+    cells.append(c)
 
 cols = min(8, len(cells)); rows = (len(cells) + cols - 1) // cols
 sheet = Image.new('RGBA', (cols * fw, rows * fh), (0, 0, 0, 0))
@@ -406,7 +429,13 @@ for k, c in enumerate(cells):
     sheet.paste(c, ((k % cols) * fw, (k // cols) * fh))
 prefix.parent.mkdir(parents=True, exist_ok=True)
 sheet.save(f'{prefix}.png', optimize=True)
-if opt['--webp']:
+if opt['--webp'] and DESPILL:
+    # despilled cuts: an encode that also clears the faint edge pixels lossy WebP turns pink again
+    import numpy as np
+    import key_fringe
+    rects = [((k % cols) * fw, (k // cols) * fh, fw, fh) for k in range(len(cells))]
+    Path(f'{prefix}.webp').write_bytes(key_fringe.encode_clean(np.array(sheet), opt['--webp'], rects))
+elif opt['--webp']:
     sheet.save(f'{prefix}.webp', quality=opt['--webp'], method=6)
 release = None
 if STATIC and cells:

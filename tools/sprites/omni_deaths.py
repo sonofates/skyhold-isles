@@ -29,7 +29,10 @@ TOOL = ROOT / 'tools/sprites/veo_to_sheet.py'
 ART = ROOT / 'public/art2d'
 ANIM = ART / 'anim'
 
-DTH = ['--unmix', '--max-seconds', '6', '--core', '1', '--fixed-anchor', '--play-fps', '12']
+DTH = ['--unmix', '--max-seconds', '6', '--core', '1', '--fixed-anchor', '--play-fps', '12', '--alpha-floor', '6']
+# --despill (tools/sprites/key_fringe.py) on every death but the violet foes, whose pink-hued edges are
+# their own paint (Hexer robes and orb, Blinker rift wisps); see key_fringe.EXEMPT
+NO_DESPILL = {'hexer-death', 'blinker-death'}
 ATK = ['--unmix', '--max-seconds', '8', '--core', '3', '--fixed-anchor', '--play-fps', '12']
 
 # job: (manifest art id, source clip, extra flags). Comments: what the picked frames show.
@@ -86,7 +89,7 @@ JOBS = {
     'boss-death': ('boss', 'boss-death.mp4', ['--pick', '0,10,20,32,44,52,56,60,64,70,78,88,98,102,105,108,111,114,118,124']),
 }
 for name, (art, clip, extra) in list(JOBS.items()):
-    JOBS[name] = (f'{art}-death', clip, DTH + extra + ['--fig-px', f'FIG:{art}'])
+    JOBS[name] = (f'{art}-death', clip, DTH + ([] if name in NO_DESPILL else ['--despill']) + extra + ['--fig-px', f'FIG:{art}'])
 
 # Attack re-shoots (replace the omni_units.py cuts dh-attack / vc-attack, see the handoff).
 # Hound: three-quarter stance (src 2, the start plate = walk pose), turns to profile, coils low
@@ -102,7 +105,9 @@ JOBS['vc-attack2'] = ('veilcaster-attack', 'vc-attack2.mp4',
 
 # WebP quality: 85 (the ch4/5 cuts used 90, but these figures are cut at the larger walk px scale of
 # the first 15 foes, 210-260 px tall, so 90 gave 450-800 KB sheets); lower for the widest ones.
-QUALITY = {'splitter-death': 80, 'kite-death': 78, 'hexer-death': 82, 'dh-attack2': 90, 'vc-attack2': 90}
+# --alpha-floor 6 drops the invisible haze (< 2.4 % opacity) the resize leaves: ~6-12 % smaller, so the
+# kite (the widest canopy) fits 450 KiB at q80 (441 KiB; it was 471 KiB at q78 without the floor).
+QUALITY = {'splitter-death': 80, 'kite-death': 80, 'hexer-death': 82, 'dh-attack2': 90, 'vc-attack2': 90}
 
 
 def walk_fig(art: str) -> int:

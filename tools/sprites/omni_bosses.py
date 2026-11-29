@@ -25,12 +25,14 @@ ANIM = ROOT / 'public/art2d/anim'
 GW, ES = 'glacier_warden', 'eclipse_sovereign'
 
 # name: (output id-clip, source clip, flags); FIG:<job> = figureH of that job's sheet
+# --despill on the Glacier Warden (faint pink key rim, tools/sprites/key_fringe.py); the Sovereign is
+# exempt (its plum cloak edges are paint, key_fringe.EXEMPT)
 JOBS = {
-    'gw-down': (f'{GW}-walk-down', 'gw-walk-front.mp4', ['--unmix', '--core', '3', '--fill', '0.804']),
-    'gw-up': (f'{GW}-walk-up', 'gw-walk-back.mp4', ['--unmix', '--core', '3', '--fill', '0.821']),
-    'gw-attack': (f'{GW}-attack', 'gw-attack.mp4', ['--unmix', '--core', '3', '--fixed-anchor',
+    'gw-down': (f'{GW}-walk-down', 'gw-walk-front.mp4', ['--despill', '--unmix', '--core', '3', '--fill', '0.804']),
+    'gw-up': (f'{GW}-walk-up', 'gw-walk-back.mp4', ['--despill', '--unmix', '--core', '3', '--fill', '0.821']),
+    'gw-attack': (f'{GW}-attack', 'gw-attack.mp4', ['--despill', '--unmix', '--core', '3', '--fixed-anchor',
                   '--pick', '2,8,13,18,22,36,40,42,43,44,48,58,67,72,76,80', '--play-fps', '12', '--impact', '9']),
-    'gw-death': (f'{GW}-death', 'gw-death.mp4', ['--max-seconds', '5', '--unmix', '--core', '1', '--fixed-anchor',
+    'gw-death': (f'{GW}-death', 'gw-death.mp4', ['--despill', '--max-seconds', '5', '--unmix', '--core', '1', '--fixed-anchor',
                  '--clip-box', '-240,-280,240,24', '--pick', '20,26,32,38,44,50,56,62,66,69,71,73,75,77,79,81,83,85,87,90,93,96,100',
                  '--play-fps', '12', '--fig-px', 'FIG:gw-down']),
     'es-down': (f'{ES}-walk-down', 'es-walk-2.mp4', ['--unmix', '--core', '3', '--glow', '--glow-reach', '12', '--fill', '0.875',

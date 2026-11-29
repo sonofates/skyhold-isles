@@ -31,7 +31,9 @@ FILL = {'rb': ('0.848', '0.837'), 'sg': ('0.880', '0.832'), 'dh': ('0.853', '0.9
         'vc': ('0.837', '0.842'), 'es5': ('0.848', '0.821')}
 WALK = ['--unmix', '--core', '3']
 # per-unit extra keying flags for every job of that unit
-KEY = {'rb': [], 'sg': [], 'dh': [], 'vc': [], 'es5': []}
+# --despill (tools/sprites/key_fringe.py): the beetle and the sledge carry a faint pink key rim; the
+# hound, the caster and the Shade are exempt (their plum / lilac / violet edges are paint, key_fringe.EXEMPT)
+KEY = {'rb': ['--despill'], 'sg': ['--despill'], 'dh': [], 'vc': [], 'es5': []}
 
 # name: (output id-clip, source clip, flags); FIG:<job> = figureH of that job's sheet
 # Walk loop windows. The default search (a 0.6-1.6 s cycle starting in the first second) found
