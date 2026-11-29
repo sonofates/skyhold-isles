@@ -1,0 +1,10 @@
+const hv = await S.page.evaluate(() => window.__p0.state().heroView.screen);
+await S.page.mouse.click(hv.x, hv.y - 20);
+await S.sleep(600);
+await S.shot('c23-hero-selected-tr-1280');
+const selected = await S.page.evaluate(() => window.__p0.state().heroView.selected);
+await S.page.mouse.click(720, 600);
+await S.sleep(2500);
+await S.shot('c24-hero-moved-tr-1280');
+const r = { hv, selected, cs: await S.cs(), coach: await S.page.evaluate(() => document.querySelector('[data-testid="coach2d-skip"]')?.closest('div')?.parentElement?.innerText ?? null), moves: await S.page.evaluate(() => window.__p0.state().heroView.moves) };
+return r;

@@ -1,0 +1,10 @@
+await S.page.mouse.click(1066, 151);
+await S.sleep(700);
+await S.shot('c21-upgrade-tip-tr-1280');
+const sel = await S.page.evaluate(() => window.__p0.state().ring.layout.selected);
+await S.page.mouse.click(1066, 151);
+await S.sleep(900);
+const a = await S.cs();
+await S.shot('c22-upgraded-tr-1280');
+const coach = await S.page.evaluate(() => document.querySelector('[data-testid="coach2d-skip"]')?.closest('div')?.parentElement?.innerText ?? null);
+return { sel, a, coach };

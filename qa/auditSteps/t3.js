@@ -1,0 +1,13 @@
+const r = {};
+const save = S.mk('i36');
+await S.open({ w: 1280, h: 800, lang: 'en', save, url: '?level=i36&lang=en&quality=high' });
+await S.page.waitForFunction(() => window.__p0?.state, null, { timeout: 90000 });
+await S.sleep(3000);
+await S.shot('p04-i36-d1280-high');
+r.mapInfo = await S.page.evaluate(() => { const s = window.__p0.state(); return { mapInfo: s.mapInfo, quality: s.quality, artNotes: s.artNotes }; });
+await S.open({ w: 1280, h: 800, lang: 'en', save, url: '?level=i36&lang=en&quality=low' });
+await S.page.waitForFunction(() => window.__p0?.state, null, { timeout: 90000 });
+await S.sleep(3000);
+await S.shot('p05-i36-d1280-low');
+r.mapInfoLow = await S.page.evaluate(() => { const s = window.__p0.state(); return { mapInfo: s.mapInfo, quality: s.quality, artNotes: s.artNotes }; });
+return r;

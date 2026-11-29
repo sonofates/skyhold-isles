@@ -1,0 +1,22 @@
+const r = {};
+const save = S.mk('i45');
+save.skyhold2d_chapter_cards_v1 = JSON.stringify({ title: ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'], done: ['prologue', 'ch1', 'ch2', 'ch3', 'ch4'] });
+save.skyhold_isles_story2d_seen_v1 = '[]';
+await S.open({ w: 1280, h: 800, lang: 'en', save, url: '?lang=en' });
+await S.page.waitForSelector('[data-testid="worldmap2d"]', { timeout: 60000 });
+await S.sleep(2000);
+await S.page.click('[data-testid="map2d-island-i45"]', { force: true });
+await S.sleep(1500);
+await S.shot('e01-brief-i45-1280');
+await S.page.click('[data-testid="brief2d-play"]', { force: true });
+await S.page.waitForFunction(() => window.__p0?.state || document.querySelector('.pu-story'), null, { timeout: 90000 });
+await S.sleep(2000);
+await S.shot('e02-i45-intro-1280');
+for (let i = 0; i < 4; i++) { const b = await S.page.$('[data-testid="story2d-next"]'); if (!b) break; await b.click({ force: true }); await S.sleep(900); }
+await S.page.waitForFunction(() => window.__p0?.state, null, { timeout: 60000 });
+await S.sleep(1500);
+await S.page.evaluate(() => window.__p0.forceEnd('won'));
+await S.sleep(3000);
+await S.shot('e03-i45-after-win-1280');
+r.after = { story: !!(await S.page.$('.pu-story')), ending: !!(await S.page.$('[data-testid="ending2d"]')), text: (await S.text()).slice(0, 400) };
+return r;
