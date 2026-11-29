@@ -20,10 +20,15 @@ Turns 1-4 left nothing committed (no PROGRESS existed at turn 5 start) — turn 
 - #25 phone sheet titles (k .24, font -3px, title-y -141; story -78). Verified f25.js (no frame problems).
 - #22 picker hides the briefing board (`pu-under`), Escape closes top sheet only. #23 Off stamp on red plate. f22.js.
 
+- #7 briefing short phones (no medal with modes, board = screen height, chevron at 667). f07*.js.
+- #3 rotate card (rotateCard.ts, CSS-gated, battle pauses; manifest orientation landscape). f03.js.
+- #11 arrow on Archer token (BuildRing.buildToken), #12 no arrow while aiming, #14 tip 2 pan line. f11.js.
+- Browser-verified rescued: #1 Back (f01), #6 colours, #4 130 % (f04), #5/#19/#24 (f05), #13 unit test.
+
 ## Next
-- #7 briefing 667x375 (scroll cue / compact), #3 rotate card (web phone portrait), #11 coach archer highlight,
-  #12 coach arrow vs meteor aim hint, #14 pan hint + wave card off spawn, then browser-verify the rescued items
-  (#1 back, #4 130% 667, #5 replay, #6, #13, #19, #24), then full gate + sweep + after-shots + Status column.
+- Full gate (vitest, lint, tsc, sim:balance, build), sweep on the build (EN all, TR 4 sizes, 130 %), after-shots to
+  docs/audit-ui-shots/after/, Status column in docs/audit-ui-ux.md.
+- #14 wave card over l1c's top-left cave: NOT moved (dock info slot is fixed by hudCheck); pan hint added instead.
 
 ## Known issues / decisions
 - Stay out of audit-logic parts (sim, progress2d reset (#15), titleScreen hydration, briefing gold number, foe card reward, codex numbers, i18n key cleanup).
