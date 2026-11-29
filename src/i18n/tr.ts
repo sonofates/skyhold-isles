@@ -44,6 +44,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'market.galeBell.description': 'Çanı çalıp tüm düşmanları kendi yollarında geri savur. Elebaşılar daha az geriler.',
   'market.short': 'Kristal yetmiyor',
   'market.fullShort': 'Çanta dolu (99)',
+  'market.short5': '×5 için kristal yetmiyor',
+  'market.full5Short': '5 tane sığmaz (en çok 99)',
   'market.walletAria': 'Kesende {n} Gök Kristali var',
   'market.owned': 'Çantanda: {n}',
   'market.ownedShort': '×{n}',

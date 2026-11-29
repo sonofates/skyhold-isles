@@ -369,9 +369,15 @@
 
 .pu-market-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--s) * 0.4);
+  gap: calc(var(--s) * 0.25) calc(var(--s) * 0.4);
+}
+
+/* No room beside the planks for the reason (both planks carry a price now): it sits above them. */
+.pu-market-buys {
+  margin-left: auto;
 }
 
 .pu-market-price {
@@ -394,7 +400,7 @@
 }
 
 .pu-market-why {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   font-size: calc(var(--s) * 1.02);
   font-weight: 700;

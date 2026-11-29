@@ -181,8 +181,10 @@ export function openMarket(opts: MarketScreenOptions = {}): Sheet {
     equip.addEventListener('click', () => setLoadout(toggleLoadout(wallet.loadout, c.id)));
     const head = el('div', 'pu-market-itemhead', {}, icon, el('div', 'pu-market-itemtext', {}, el('div', 'pu-ws-name', {}, name), on ? el('div', 'pu-market-tag pu-ink', {}, t('market.equipped')) : null), equip);
     const desc = el('div', 'pu-market-desc pu-ink-soft', {}, itemDesc(c.id));
-    const why = c.block === 'short' ? t('market.insufficient') : c.block === 'full' ? t('market.full') : '';
-    const whyShort = c.block === 'short' ? t('market.short') : c.block === 'full' ? t('market.fullShort') : '';
+    // Buy is open but ×5 is not: say why ×5 is greyed (audit #20).
+    const five = c.block === null && !c.canBuy5 ? (buyFull5(c) ? 'full' : 'short') : null;
+    const why = c.block === 'short' ? t('market.insufficient') : c.block === 'full' ? t('market.full') : five === 'full' ? t('market.full') : five === 'short' ? t('market.insufficient') : '';
+    const whyShort = c.block === 'short' ? t('market.short') : c.block === 'full' ? t('market.fullShort') : five === 'full' ? t('market.full5Short') : five === 'short' ? t('market.short5') : '';
     const b1 = plank(t('market.buy'), { kind: 'small', testid: `market2d-buy-${c.id}` });
     b1.append(crystalAmount(c.price, 'on-plank'));
     b1.disabled = c.block !== null;
@@ -191,11 +193,12 @@ export function openMarket(opts: MarketScreenOptions = {}): Sheet {
     b1.addEventListener('click', () => buy(c.id, 1));
     const b5 = plank(t('market.buy5'), { kind: 'small', testid: `market2d-buy5-${c.id}` });
     b5.classList.add('pu-market-buy5');
+    b5.append(crystalAmount(c.price * 5, 'on-plank'));
     b5.disabled = !c.canBuy5;
     b5.setAttribute('aria-label', t('market.buyAria', { name: `${name} ×5`, n: c.price * 5 })); // i18n-ignore (count suffix)
     if (!c.canBuy5) b5.title = c.block === 'full' || buyFull5(c) ? t('market.full') : t('market.insufficient');
     b5.addEventListener('click', () => buy(c.id, 5));
-    // Why Buy is off sits on the left of the planks (the price is on the Buy plank itself).
+    // Why Buy (or ×5) is off sits on the left of the planks (each price is on its plank).
     const row = el('div', 'pu-market-row', {}, el('span', 'pu-market-why pu-ink-soft', { title: why }, whyShort), el('span', 'pu-market-buys', {}, b5, b1));
     if (c.block === 'short') b1.classList.add('short');
     root.append(head, desc, row);

@@ -37,6 +37,8 @@ export const EN = {
   'market.galeBell.description': 'Ring the bell to drive every foe back along its route. Bosses give less ground.',
   'market.short': 'Not enough crystals',
   'market.fullShort': 'Pack full (99)',
+  'market.short5': 'Not enough for ×5',
+  'market.full5Short': 'No room for 5 (99 max)',
   'market.walletAria': '{n} Sky Crystals in your purse',
   'market.owned': 'In your pack: {n}',
   'market.ownedShort': '×{n}',
