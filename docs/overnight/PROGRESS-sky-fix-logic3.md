@@ -87,7 +87,18 @@ Shifts are direct (same with the old chain's entry kit), not chain-amplified.
   Eclipse climb (i37..i45 left 8,7,6,7,5,4,8,3,2 → i40 and i43 too high); 3★ share (23×2★, 10×3★);
   Hard 1–2★ & loses lives on every win (18/19); Hard i24 W 6/22 (want ≤5 left).
 
+## Balance tuning (done, 4 commits "balance: …") — sim:balance PASS, sim:difficulty PASS
+Tools: `.tune/score.ts` (per-island mirror of evaluateBalance + Workshop-max + teslaChains i19),
+`.tune/tune.ts <id> <chain.json> <lostLo-Hi> <stars|any> [tries] [seed] [maxMut] [focusEnemy|-] [hard: narrow|lo-hi]`
+(random knob search, ~1–3 min), `.tune/chain.ts` (Normal chain → JSON, 25 s).
+Changes (old → new): i14 startingGold 360→375; i19 Low Bough bellrunners hpScale 1→0.9; i26 Counterweight
+elite wardens 5→4; i28 Three Knocks wardens 5→4; i29 First Basket burrowers hpScale 1→0.9; i30 Two Ruts
+rimebeetles 5→6 + Trestle Sings splitters 7→6; i31 Under Strain rimebeetles 8→10; i40 startingGold
+425→430; i43 Under the Tongs splitters spawnInterval 0.84→0.76; i21 startingGold 345→375; i34 Bleed the
+Main reedpipers 4→5; i09 Royal Convoy healers spawnInterval 1.05→0.95 (formations); i24 Wick Catches elite
+splitters hpScale 1→1.1. Normal chain now equals the pre-fix chain except ±1 lost on i19/i20/i26/i29/i30.
+
 ## Next
-- full sim:balance on this state → complete list.
+- sim:items --workers=2, sim:heroes, full vitest (maxWorkers=2), tsc, lint.
 - honest fire-rate display (codex tier line, spec card, Overcharge/Beacon text, 3D panel/radial/codex).
-- tune islands; then full gate.
+- docs/audit-logic.md Status column + "Balance changes" section.
