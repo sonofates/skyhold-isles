@@ -1,0 +1,35 @@
+{
+ "frameW": 341,
+ "frameH": 286,
+ "count": 18,
+ "cols": 8,
+ "fps": 12.0,
+ "anchor": [
+  168,
+  259
+ ],
+ "source": "grunt-death.mp4",
+ "figureH": 246,
+ "frames": [
+  0,
+  8,
+  16,
+  26,
+  36,
+  42,
+  46,
+  50,
+  56,
+  64,
+  72,
+  80,
+  84,
+  88,
+  92,
+  96,
+  100,
+  104
+ ],
+ "figPx": 241,
+ "image": "raider-death.webp"
+}

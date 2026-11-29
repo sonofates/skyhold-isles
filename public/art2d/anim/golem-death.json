@@ -1,0 +1,35 @@
+{
+ "frameW": 416,
+ "frameH": 233,
+ "count": 18,
+ "cols": 8,
+ "fps": 12.0,
+ "anchor": [
+  195,
+  226
+ ],
+ "source": "golem-death.mp4",
+ "figureH": 213,
+ "frames": [
+  0,
+  10,
+  18,
+  24,
+  28,
+  32,
+  38,
+  46,
+  54,
+  62,
+  68,
+  74,
+  80,
+  86,
+  92,
+  98,
+  104,
+  108
+ ],
+ "figPx": 216,
+ "image": "golem-death.webp"
+}

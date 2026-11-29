@@ -1,0 +1,35 @@
+{
+ "frameW": 444,
+ "frameH": 280,
+ "count": 18,
+ "cols": 8,
+ "fps": 12.0,
+ "anchor": [
+  167,
+  267
+ ],
+ "source": "runner-death.mp4",
+ "figureH": 214,
+ "frames": [
+  0,
+  8,
+  14,
+  20,
+  22,
+  24,
+  26,
+  40,
+  42,
+  44,
+  46,
+  48,
+  58,
+  62,
+  66,
+  70,
+  76,
+  84
+ ],
+ "figPx": 239,
+ "image": "runner-death.webp"
+}

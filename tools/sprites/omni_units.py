@@ -55,6 +55,9 @@ for u, uid in UNITS.items():
 # attack: frame 0 is a stance close to the walk pose (the renderer scales attack frame 0 to the walk
 # figure height, figScale); count / 12 <= the foe's blow interval; impact = index of the contact frame.
 ATK = ['--max-seconds', '5', '--core', '3', '--fixed-anchor', '--play-fps', '12']
+# NOTE: the shipped duskhound-attack / veilcaster-attack sheets now come from the re-shoots
+# dh-attack2 / vc-attack2 (tools/sprites/omni_deaths.py, docs/handoff-omni-deaths.md). The dh-attack /
+# vc-attack jobs below are the first cuts, kept for reference; running them overwrites the re-cuts.
 DTH = ['--max-seconds', '5', '--core', '1', '--fixed-anchor', '--play-fps', '12']
 CUTS = {
     # rears, bites (mandibles out at src 40), drops back: 12 frames = 1.0 s (blow every 1.0 s)

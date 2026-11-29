@@ -1171,7 +1171,8 @@
     "rock": 0.07
    },
    "back": "enemy-raider-back.webp",
-   "attack": "anim/raider-attack.json"
+   "attack": "anim/raider-attack.json",
+   "death": "anim/raider-death.json"
   },
   "raider-veo31q": {
    "mode": "sheet",
@@ -1228,7 +1229,8 @@
     "facing": "right",
     "facingUp": "left"
    },
-   "attack": "anim/brute-attack.json"
+   "attack": "anim/brute-attack.json",
+   "death": "anim/brute-death.json"
   },
   "kite": {
    "mode": "sheet",
@@ -1259,7 +1261,8 @@
     "up": "anim/kite-walk-up.json",
     "facing": "right",
     "facingUp": "left"
-   }
+   },
+   "death": "anim/kite-death.json"
   },
   "placeholder": {
    "mode": "sheet",
@@ -1306,7 +1309,8 @@
     "tint": "#ffe0b0",
     "scale": 0.88
    },
-   "attack": "anim/runner-attack.json"
+   "attack": "anim/runner-attack.json",
+   "death": "anim/runner-death.json"
   },
   "healer": {
    "mode": "sheet",
@@ -1337,7 +1341,8 @@
     "tint": "#b8f0a0",
     "scale": 1.08
    },
-   "attack": "anim/healer-attack.json"
+   "attack": "anim/healer-attack.json",
+   "death": "anim/healer-death.json"
   },
   "splitter": {
    "mode": "sheet",
@@ -1368,7 +1373,8 @@
     "tint": "#ff9a7a",
     "scale": 0.78
    },
-   "attack": "anim/splitter-attack.json"
+   "attack": "anim/splitter-attack.json",
+   "death": "anim/splitter-death.json"
   },
   "warden": {
    "mode": "sheet",
@@ -1399,7 +1405,8 @@
     "tint": "#a8d8ff",
     "scale": 0.98
    },
-   "attack": "anim/warden-attack.json"
+   "attack": "anim/warden-attack.json",
+   "death": "anim/warden-death.json"
   },
   "burrower": {
    "mode": "sheet",
@@ -1431,7 +1438,8 @@
     "tint": "#d8b890",
     "scale": 0.92
    },
-   "attack": "anim/burrower-attack.json"
+   "attack": "anim/burrower-attack.json",
+   "death": "anim/burrower-death.json"
   },
   "carrier": {
    "mode": "sheet",
@@ -1461,7 +1469,8 @@
     "art": "kite",
     "tint": "#ffd9a0",
     "scale": 1.45
-   }
+   },
+   "death": "anim/carrier-death.json"
   },
   "blinker": {
    "mode": "sheet",
@@ -1492,7 +1501,8 @@
     "tint": "#9ff0e6",
     "scale": 1
    },
-   "attack": "anim/blinker-attack.json"
+   "attack": "anim/blinker-attack.json",
+   "death": "anim/blinker-death.json"
   },
   "golem": {
    "mode": "sheet",
@@ -1523,7 +1533,8 @@
     "tint": "#b0b0c0",
     "scale": 1.14
    },
-   "attack": "anim/golem-attack.json"
+   "attack": "anim/golem-attack.json",
+   "death": "anim/golem-death.json"
   },
   "mite": {
    "mode": "sheet",
@@ -1554,7 +1565,8 @@
     "tint": "#c8a8ff",
     "scale": 0.5
    },
-   "attack": "anim/mite-attack.json"
+   "attack": "anim/mite-attack.json",
+   "death": "anim/mite-death.json"
   },
   "hexer": {
    "mode": "sheet",
@@ -1585,7 +1597,8 @@
     "tint": "#e0a0ff",
     "scale": 1.12
    },
-   "attack": "anim/hexer-attack.json"
+   "attack": "anim/hexer-attack.json",
+   "death": "anim/hexer-death.json"
   },
   "tempest": {
    "mode": "sheet",
@@ -1616,7 +1629,8 @@
     "tint": "#9fc8ff",
     "scale": 1.6
    },
-   "attack": "anim/tempest-attack.json"
+   "attack": "anim/tempest-attack.json",
+   "death": "anim/tempest-death.json"
   },
   "boss": {
    "mode": "sheet",
@@ -1647,7 +1661,8 @@
     "tint": "#ff9090",
     "scale": 1.45
    },
-   "attack": "anim/boss-attack.json"
+   "attack": "anim/boss-attack.json",
+   "death": "anim/boss-death.json"
   },
   "soldier": {
    "file": "unit-soldier.webp",

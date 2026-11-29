@@ -1,0 +1,35 @@
+{
+ "frameW": 425,
+ "frameH": 260,
+ "count": 18,
+ "cols": 8,
+ "fps": 12.0,
+ "anchor": [
+  155,
+  241
+ ],
+ "source": "healer-death.mp4",
+ "figureH": 234,
+ "frames": [
+  0,
+  6,
+  12,
+  38,
+  44,
+  50,
+  56,
+  62,
+  68,
+  72,
+  76,
+  80,
+  83,
+  86,
+  90,
+  96,
+  102,
+  108
+ ],
+ "figPx": 235,
+ "image": "healer-death.webp"
+}

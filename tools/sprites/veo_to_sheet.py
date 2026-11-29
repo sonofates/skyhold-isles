@@ -25,6 +25,10 @@ the half-resolution working frame (640 × 360); source frame indices are at 24 f
                      rays, embers) anywhere inside the crop box, or within --glow-reach px of the
                      body; that light is despilled (magenta excess removed, warmed) so it is not pink
   --fixed-anchor     anchor every frame at the first frame's feet (one-shots: the pile must not jump)
+  --drop-floating a,b  in these source frames, clear everything above the first empty band of rows
+                     going up from the figure's bottom (a scrap still drifting down from the top)
+  --track-y          with --fixed-anchor: keep the first frame's x but put each frame's opaque bottom on
+                     the anchor (flyer deaths: the renderer lowers the clip to the shadow itself)
   --clip-box l,t,r,b limit the union box to this box around the anchor; alpha fades out over the last
                      --feather px (default 24) so rays / flying shards do not end on a hard edge
   --fill F           pad the top of the frame so the median figure height is F × frameH (keeps the
@@ -43,7 +47,7 @@ args = sys.argv[1:]
 clip, prefix = Path(args[0]), Path(args[1])
 opt = {'--fps': 12, '--height': 256, '--max-seconds': 4.0, '--min-seconds': 0.6, '--max-cycle': 1.6,
        '--start': 0.0, '--range': '', '--pick': '', '--loop-from': '', '--step': 0, '--play-fps': 0.0, '--impact': -1,
-       '--core': 0, '--edge': 3, '--glow-reach': 0, '--clip-box': '', '--feather': 24, '--fill': 0.0, '--fig-px': 0, '--webp': 0, '--recolor': ''}
+       '--core': 0, '--edge': 3, '--glow-reach': 0, '--clip-box': '', '--feather': 24, '--fill': 0.0, '--fig-px': 0, '--webp': 0, '--recolor': '', '--drop-floating': ''}
 for k in opt:
     if k in args:
         opt[k] = type(opt[k])(args[args.index(k) + 1])
@@ -61,6 +65,7 @@ UNMIX = '--unmix' in args
 STATIC = '--static' in args
 GLOW = '--glow' in args
 FIXED = '--fixed-anchor' in args
+TRACK_Y = '--track-y' in args
 RANGE = tuple(int(v) for v in opt['--range'].split(':')) if opt['--range'] else None
 PICK = [int(v) for v in opt['--pick'].split(',')] if opt['--pick'] else None
 if PICK:
@@ -216,6 +221,53 @@ def core_mask(im, src=None):
     return Image.fromarray(arr, 'RGBA')
 
 
+def main_bottom(im):
+    """Bottom row (+1) of the largest 8-connected opaque (alpha > 200) piece of a frame, or None."""
+    import numpy as np
+    m = np.array(im.getchannel('A')) > 200
+    h, w = m.shape
+    seen = np.zeros_like(m)
+    best = (0, None)
+    for y0, x0 in zip(*np.nonzero(m)):
+        if seen[y0, x0]:
+            continue
+        stack = [(y0, x0)]
+        seen[y0, x0] = True
+        size, bottom = 0, y0
+        while stack:
+            y, x = stack.pop()
+            size += 1
+            bottom = max(bottom, y)
+            for yy in (y - 1, y, y + 1):
+                for xx in (x - 1, x, x + 1):
+                    if 0 <= yy < h and 0 <= xx < w and m[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if size > best[0]:
+            best = (size, bottom + 1)
+    return best[1]
+
+
+DROP_FLOATING = {int(v) for v in opt['--drop-floating'].split(',')} if opt['--drop-floating'] else set()
+
+
+def drop_floating(im):
+    """--drop-floating: clear everything above the first fully empty band (>= 2 rows) found going up
+    from the figure's bottom (a cloth scrap still drifting down from the top of the clip)."""
+    import numpy as np
+    arr = np.array(im)
+    rows = (arr[:, :, 3] > 40).any(axis=1)
+    ys = np.nonzero(rows)[0]
+    if not len(ys):
+        return im
+    y = ys[-1]
+    while y > 1 and (rows[y] or rows[y - 1]):
+        y -= 1
+    if y > 1:
+        arr[:y] = 0
+    return Image.fromarray(arr, 'RGBA')
+
+
 # work at half resolution for speed (640x360), the sprite ends up ~256 px tall anyway
 step = opt['--step'] or max(1, round(SRC_FPS / opt['--fps']))
 # one-shots / picks only key the frames they use (the core mask is slow on 100+ frames)
@@ -228,7 +280,8 @@ for n, f in enumerate(files):
         continue
     im = Image.open(f).convert('RGB').resize((640, 360), Image.LANCZOS)
     k = key(im)
-    frames.append(core_mask(k, im) if opt['--core'] > 0 else k)
+    k = core_mask(k, im) if opt['--core'] > 0 else k
+    frames.append(drop_floating(k) if n in DROP_FLOATING else k)
 
 alphas = [f.getchannel('A') for f in frames]
 boxes = [a.getbbox() for a in alphas]
@@ -247,6 +300,14 @@ if RANGE:
     if FIXED:
         c0 = frames[i0].getchannel('A').point(lambda v: 255 if v > 200 else 0).getbbox() or boxes[i0]
         anch = [((c0[0] + c0[2]) / 2, c0[3])] * len(frames)
+        if TRACK_Y:
+            # flyer deaths: the renderer already lowers the clip from the flight height to the shadow,
+            # so the clip's own fall is taken out (each frame's opaque bottom sits on the anchor)
+            # (the bottom of the largest opaque piece: falling sticks or debris below it are ignored)
+            for n in (PICK or range(RANGE[0], RANGE[1])):
+                cb = main_bottom(frames[n])
+                if cb is not None:
+                    anch[n] = (anch[n][0], cb)
 else:
     # loop search on small alpha+gray thumbnails, aligned on the feet anchor
     def thumb(i):
