@@ -34,10 +34,10 @@ export const I30 = {
     ] },
     { name: 'Two Ruts', clearBonus: 31, groups: [
       group('golem', 3, 1.2), group('healer', 3, 1.37, 0.75),
-      group('burrower', 7, 0.82, 2.8, 1), group('rimebeetle', 5, 0.54, 4.4),
+      group('burrower', 7, 0.82, 2.8, 1), group('rimebeetle', 6, 0.54, 4.4),
     ] },
     { name: 'The Trestle Sings', clearBonus: 32, groups: [
-      group('splitter', 7, 0.78), group('hexer', 3, 1.33, 0.75, 1),
+      group('splitter', 6, 0.78), group('hexer', 3, 1.33, 0.75, 1),
       group('blinker', 7, 0.69, 2.8),
     ] },
     { name: 'Spruce Shadows', clearBonus: 34, groups: [

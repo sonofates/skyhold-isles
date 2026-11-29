@@ -25,7 +25,7 @@ export const I29 = {
     ] },
     // Rime Beetles first march here, a small file out of the east boathouse (lane 1).
     { name: 'First Basket', clearBonus: 27, groups: [
-      group('mite', 14, 0.29), group('burrower', 5, 0.84, 0.75, 1),
+      group('mite', 14, 0.29), { ...group('burrower', 5, 0.84, 0.75, 1), hpScale: 0.9 },
       group('brute', 4, 1.08, 2.8), group('rimebeetle', 4, 0.9, 4.4, 1),
     ] },
     { name: 'Under the Nets', clearBonus: 29, groups: [
