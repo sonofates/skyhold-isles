@@ -68,7 +68,7 @@ export const I34 = {
     ] },
     { name: 'Bleed the Main', clearBonus: 47, groups: [
       { ...group('sledguard', 7, 1.43), elite: true }, group('rimebeetle', 9, 0.86, 1.7),
-      group('reedpiper', 4, 1.4, 3.9),
+      group('reedpiper', 5, 1.4, 3.9),
     ] },
     { name: 'The Blue Stone', clearBonus: 60, groups: [
       { ...group('golem', 3, 1.21), elite: true, hpScale: 3 }, group('bellrunner', 12, 0.51, 4),

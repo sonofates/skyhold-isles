@@ -16,7 +16,7 @@ export const I21 = {
   pathWaypoints: [],
   flightPath: [],
   decorationSeed: 1117,
-  startingGold: 345,
+  startingGold: 375,
   enemyHpScale: 2.68,
   waveHpGrowth: 0.101,
   waves: [
