@@ -88,7 +88,17 @@ export function beltChip(opts: BeltChipOptions = {}): BeltChip {
         });
         grid.append(b);
       }
-      const head = el('div', 'pu-meta-note pu-ink-soft', {}, t('market.loadoutHint', { n: MARKET_RULES.slots }), ' ', el('b', 'pu-ink', {}, t('market.capLine', capLineParams())));
+      // Last line: a used item is gone for good (leaving or restarting the island does not refund it).
+      const head = el(
+        'div',
+        'pu-meta-note pu-ink-soft',
+        {},
+        t('market.loadoutHint', { n: MARKET_RULES.slots }),
+        ' ',
+        el('b', 'pu-ink', {}, t('market.capLine', capLineParams())),
+        ' ',
+        el('span', '', { 'data-testid': 'beltpick2d-spent' }, t('market.spent')),
+      );
       const foot = el('div', 'pu-beltpick-foot', {});
       if (note) foot.append(el('span', 'pu-market-beltnote bad', {}, note));
       if (opts.onMarket) {

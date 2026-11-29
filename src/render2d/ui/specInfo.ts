@@ -4,10 +4,11 @@
  * number comes from src/data/towers.ts (`specializationsFor`, absolute stat replacements).
  */
 import type { TowerType } from '../../core/types.ts';
+import { BALANCE } from '../../data/balance.ts';
 import { getTowerTierStats, specializationsFor, type TowerSpecializationDef, type TowerTierStats } from '../../data/towers.ts';
 import { num, pct, t, type MsgKey } from '../../i18n/index.ts';
 
-type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'times' | 'every';
+type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'times' | 'every' | 'chill';
 
 /** Stats the player can read, in display order, with their format. Others (projectile speed, splash falloff, offsets) stay internal. */
 const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
@@ -20,7 +21,7 @@ const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
   ['splashRadius', 'num'],
   ['slowRatio', 'pct'],
   ['slowDuration', 'sec'],
-  ['brittle', 'times'],
+  ['brittle', 'chill'],
   ['chainCount', 'int'],
   ['chainRange', 'num'],
   ['chainFalloff', 'pct'],
@@ -54,6 +55,9 @@ function fmt(v: number | undefined, f: Fmt): string {
       return t('spec.sec', { n: num(v) });
     case 'times':
       return t('spec.times', { n: num(v) });
+    case 'chill':
+      // The sim hits for × (1 + brittle × the foe's slow), so the most it adds is at the slow cap.
+      return t('spec.times', { n: num(Math.round((1 + v * BALANCE.maxSlowRatio) * 100) / 100) });
     case 'every':
       return t('spec.every', { n: v });
     case 'int':

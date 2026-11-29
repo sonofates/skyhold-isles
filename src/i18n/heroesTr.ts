@@ -56,7 +56,7 @@ export const HEROES_TR: Readonly<Record<string, HeroTr>> = {
       bran_iron_2: { name: 'Koçbaşı', desc: '+%25 Kalkan Darbesi hasarı ve +0,4 koni erimi.' },
       bran_iron_3: {
         name: 'Savuran Meşe',
-        desc: 'Yakın dövüş savuruşları yakındaki bir düşmanı da %40 hasarla yarar ve 3 zırhı hiçe sayar.',
+        desc: 'Yakın dövüş savuruşları yakındaki bir düşmanı %24 yerine %64 hasarla yarar ve 3 zırhı hiçe sayar.',
       },
       bran_iron_4: {
         name: 'Çan Çalan',

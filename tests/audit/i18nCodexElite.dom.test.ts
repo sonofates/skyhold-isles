@@ -28,7 +28,7 @@ describe.skipIf(!WindowCtor)('audit: codex elite stats in Turkish', () => {
     g.requestAnimationFrame = (f: () => void) => setTimeout(f, 0);
   });
 
-  it.fails('the elite card writes its multipliers with the Turkish decimal comma', async () => {
+  it('the elite card writes its multipliers with the Turkish decimal comma', async () => {
     const { setLocale, num } = await import('../../src/i18n/index.ts');
     const { openCodex2D } = await import('../../src/render2d/ui/codexSheet.ts');
     setLocale('tr');

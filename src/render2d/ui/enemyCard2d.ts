@@ -27,8 +27,12 @@ export interface FoeFacts {
   readonly counter: string;
 }
 
-/** The card's text for a foe (live armour / speed from the entity, the rest from its data). */
-export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'armor' | 'speed'>): FoeFacts {
+/**
+ * The card's text for a foe (live armour / speed / bounty from the entity, the rest from its data).
+ * The bounty is what the kill pays: Empowered, difficulty / Workshop kill gold, endless decay and the
+ * fixed purse of mid-wave spawns are all already in `e.reward`.
+ */
+export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'armor' | 'speed' | 'reward'>): FoeFacts {
   const def = ENEMY_DEFS[e.type];
   const tags: string[] = [];
   if (def?.isBoss) tags.push(t('codex.kicker.boss'));
@@ -40,7 +44,7 @@ export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'arm
     armor: Math.round(e.armor),
     speed: t(`codex.speed.${speedClass(def?.speed ?? e.speed)}`),
     lives: def?.livesCost ?? 1,
-    bounty: def?.reward ?? 0,
+    bounty: Number.isFinite(e.reward) ? Math.max(0, Math.round(e.reward)) : def?.reward ?? 0,
     desc: enemyDesc(e.type),
     counter: enemyCounter(e.type),
   };

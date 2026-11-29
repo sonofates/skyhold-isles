@@ -10,7 +10,6 @@ export type Msg = string | Plural;
 export const EN = {
   'market.title': 'Market',
   'market.currency': 'Sky Crystals',
-  'market.inventory': 'Inventory',
   'market.loadout': 'Item belt',
   'market.buy': 'Buy',
   'market.equip': 'Equip',
@@ -22,7 +21,6 @@ export const EN = {
   'market.insufficient': 'You need more Sky Crystals.',
   'market.full': 'You already have 99 of this item.',
   'market.remaining': '{n} left on this island',
-  'market.price': '{n} Sky Crystals',
   'market.emberPot.name': 'Ember Pot',
   'market.emberPot.description': 'Shatter the pot to scorch nearby foes. The embers burn the ground for 2 seconds.',
   'market.frostLantern.name': 'Frost Lantern',
@@ -42,7 +40,6 @@ export const EN = {
   'market.ownedShort': '×{n}',
   'market.buy5': 'Buy ×5',
   'market.buyAria': 'Buy {name} for {n} Sky Crystals',
-  'market.bought': '+{n} {name}',
   'market.capLine': 'Uses of each item per island: Easy {easy}, Normal {normal}, Hard {hard}. On Normal and Hard only your first item is free: the next opens after {a} lost lives, the third after {b}.',
   'market.loadoutHint': 'Pick up to {n} items to carry into battle.',
   'market.slotEmpty': 'Empty slot',
@@ -88,10 +85,8 @@ export const EN = {
   'item.aimRoad': 'Tap a road to plant the banner',
   'item.aimRoadMouse': 'Click a road to plant the banner',
   'item.noEffect': 'Nothing to do there: the item is kept.',
-  'item.pouch': 'Items',
   'item.pouchAria': 'Items: open the belt',
   'key.item': 'Use a belt item (slots 1–3)',
-  'end.crystalsAria': 'Sky Crystals earned: {n}',
 
   // --- page / boot ---------------------------------------------------------------------------
   'page.title': 'Skyhold Isles',
@@ -128,7 +123,6 @@ export const EN = {
   'map.logbookShort': 'Logbook',
   'map.daily': 'Daily',
   'map.settings': 'Settings',
-  'map.hint': 'Pick an island to set sail',
   'map.panWest': 'Sail west along the route',
   'map.panEast': 'Sail east along the route',
   'map.nodeOpen': '{name}, {n} of 3 stars',

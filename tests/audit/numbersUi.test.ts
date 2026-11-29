@@ -14,13 +14,14 @@ import { LEVEL_L1C } from '../../src/data/levels2d/index.ts';
 import { NEUTRAL_RUN_MODIFIERS } from '../../src/data/runModifiers.ts';
 import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor, TOWER_DEFS } from '../../src/data/towers.ts';
 import { workshopModifiers } from '../../src/data/workshop.ts';
+import { briefingStartGold2D } from '../../src/render2d/ui/modes2d.ts';
 import { foeFacts } from '../../src/render2d/ui/enemyCard2d.ts';
 import { tierLine } from '../../src/render2d/ui/codexSheet.ts';
 import { branchStats } from '../../src/render2d/ui/specInfo.ts';
 import { computeSellRefund, SimWorld } from '../../src/sim/world.ts';
 
 describe('foe card (enemyCard2d.ts foeFacts) vs the gold the sim pays', () => {
-  it.fails('an Empowered foe card shows the bounty its kill actually pays', () => {
+  it('an Empowered foe card shows the bounty its kill actually pays', () => {
     const w = new SimWorld(LEVEL_L1C, new EventBus());
     const e = w.enemySystem.spawnEnemy('grunt', 1, true)!;
     expect(e.reward).toBe(Math.round(ENEMY_DEFS.grunt.reward * ELITE_MODIFIERS.rewardMul));
@@ -28,7 +29,7 @@ describe('foe card (enemyCard2d.ts foeFacts) vs the gold the sim pays', () => {
     expect(foeFacts(e).bounty).toBe(e.reward);
   });
 
-  it.fails('a splitter child (runner) card shows the 1 gold it pays, not the runner table bounty', () => {
+  it('a splitter child (runner) card shows the 1 gold it pays, not the runner table bounty', () => {
     // spawnSplitChild: initEnemyAt('runner', ..., reward 1, ...).
     const child = { type: 'runner' as const, flying: false, elite: false, armor: 0, speed: 3, reward: 1 };
     expect(foeFacts(child).bounty).toBe(child.reward);
@@ -43,19 +44,27 @@ describe('briefing starting gold (briefing.ts paint) vs SimWorld starting gold',
     for (const d of ['easy', 'normal', 'hard'] as const) expect(startingGoldForDifficulty(LEVEL_L1C.startingGold, d)).toBe(simGold({}, [], d));
   });
 
-  it.fails('includes the Sky Treasury Workshop bonus (+20 at rank 2)', () => {
-    // Shown: 200. Sim: 220.
-    expect(startingGoldForDifficulty(LEVEL_L1C.startingGold, 'normal')).toBe(simGold({ treasury: 2 }, [], 'normal'));
+  // briefing.ts now shows briefingStartGold2D(purse, workshop, challenges, difficulty).
+  it('includes the Sky Treasury Workshop bonus (+20 at rank 2)', () => {
+    expect(briefingStartGold2D(LEVEL_L1C.startingGold, { treasury: 2 }, [], 'normal')).toBe(simGold({ treasury: 2 }, [], 'normal'));
+    expect(simGold({ treasury: 2 }, [], 'normal')).toBe(220);
   });
 
-  it.fails('includes the Thin Purse challenge (-30% starting gold)', () => {
-    // Shown: 200. Sim: 140.
-    expect(startingGoldForDifficulty(LEVEL_L1C.startingGold, 'normal')).toBe(simGold({}, ['thinPurse'], 'normal'));
+  it('includes the Thin Purse challenge (-30% starting gold)', () => {
+    expect(briefingStartGold2D(LEVEL_L1C.startingGold, {}, ['thinPurse'], 'normal')).toBe(simGold({}, ['thinPurse'], 'normal'));
+    expect(simGold({}, ['thinPurse'], 'normal')).toBe(140);
+  });
+
+  it('matches the sim for every difficulty with Workshop ranks and a challenge', () => {
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      const ch = d === 'easy' ? [] : (['thinPurse'] as const);
+      expect(briefingStartGold2D(LEVEL_L1C.startingGold, { treasury: 3 }, ch, d)).toBe(simGold({ treasury: 3 }, ch, d));
+    }
   });
 });
 
 describe('codex Tesla tier line (codexSheet.ts tierLine) vs the sim chain', () => {
-  it.fails('"N jumps" counts jumps between foes (sim: chainCount foes hit = chainCount - 1 jumps)', () => {
+  it('"N jumps" counts jumps between foes (sim: chainCount foes hit = chainCount - 1 jumps)', () => {
     // combatSystem.fireChainLightning: the loop hits `chainCount` foes in total (first target included),
     // and the other texts call each foe-to-foe hop a "jump" (Live Wire: "loses 6% damage per jump").
     const s = getTowerTierStats('tesla', 1);
@@ -65,11 +74,13 @@ describe('codex Tesla tier line (codexSheet.ts tierLine) vs the sim chain', () =
 });
 
 describe('hero skill text vs resolveHeroStats', () => {
-  it.fails('Bran "Sweeping Oak" (bran_iron_3): "cleave a nearby foe for 40% damage" is the resolved cleave', () => {
+  it('Bran "Sweeping Oak" (bran_iron_3): the text states the resolved cleave', () => {
     const node = HERO_DEFS.bran.skillTree.find((n) => n.id === 'bran_iron_3')!;
-    expect(node.description).toContain('40%');
-    // Base cleave 0.24 + cleaveBonus 0.4 = 0.64 → the sweep hits for 64%, not 40%.
-    expect(resolveHeroStats('bran', 1, ['bran_iron_3']).cleave).toBeCloseTo(0.4, 5);
+    // Base cleave 0.24 + cleaveBonus 0.4 = 0.64: the text was fixed to say 64% (balance unchanged).
+    const cleave = resolveHeroStats('bran', 1, ['bran_iron_3']).cleave;
+    expect(cleave).toBeCloseTo(0.64, 5);
+    expect(node.description).toContain(`${Math.round(cleave * 100)}%`);
+    expect(node.description).toContain(`${Math.round(resolveHeroStats('bran', 1, []).cleave * 100)}%`);
   });
 });
 

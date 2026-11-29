@@ -27,7 +27,7 @@ import {
 } from '../../i18n/data.ts';
 import { num, pct, t, type MsgKey } from '../../i18n/index.ts';
 import { allEnemyEntries, eliteEntry, speedClass, towerEntry, type CodexEliteEntry, type CodexEnemyEntry } from '../../ui/content/codexData.ts';
-import { ENEMY_DEFS } from '../../data/enemies.ts';
+import { ELITE_MODIFIERS, ENEMY_DEFS } from '../../data/enemies.ts';
 import { el, glyph, img, KIT, openSheet, plank, sealBadge, type Sheet } from './dom.ts';
 import { ARMORED_MIN, foeMarks } from './foeMarks.ts';
 import { SEAL_GLYPHS, type IconName } from './paintedIcons.ts';
@@ -71,7 +71,8 @@ export function tierLine(type: TowerType, tier: 1 | 2 | 3): string {
   parts.push(t('codex.tier.dmg', { n: num(s.damage) }), t('codex.tier.rate', { n: num(s.fireRate) }), t('codex.tier.reach', { r: num(s.range) }));
   if (s.splashRadius > 0) parts.push(t('codex.tier.splash', { r: num(s.splashRadius) }));
   if (s.slowRatio > 0) parts.push(t('codex.tier.slow', { p: pct(s.slowRatio) }));
-  if (s.chainCount > 0) parts.push(t('codex.tier.jumps', { n: s.chainCount }));
+  // chainCount = foes hit per bolt (the first target included): the bolt jumps one fewer time.
+  if (s.chainCount > 1) parts.push(t('codex.tier.jumps', { n: s.chainCount - 1 }));
   if (s.armorPierce) parts.push(t('codex.tier.pierce', { n: s.armorPierce }));
   return parts.join(t('common.sep'));
 }
@@ -83,8 +84,13 @@ function stat(label: string, value: string): HTMLElement {
 function enemyStats(e: FoeEntry): HTMLElement {
   const row = el('div', 'pu-cx-stats');
   if (e.kind === 'elite') {
-    const [hp, armor, bounty] = e.stats;
-    row.append(stat(t('codex.stat.health'), hp.value), stat(t('codex.stat.armor'), armor.value), stat(t('codex.stat.bounty'), bounty.value));
+    // Formatted here in the player's language (TR "×1,75"), not the 3D codex's English strings.
+    const m = ELITE_MODIFIERS;
+    row.append(
+      stat(t('codex.stat.health'), t('spec.times', { n: num(m.hpMul) })),
+      stat(t('codex.stat.armor'), e.stats[1].value), // "+1": a whole number, same in every language
+      stat(t('codex.stat.bounty'), t('spec.times', { n: num(m.rewardMul) })),
+    );
     return row;
   }
   const d = ENEMY_DEFS[e.id];

@@ -17,7 +17,6 @@ import type { Msg, MsgKey } from './en.ts';
 export const TR: { readonly [K in MsgKey]: Msg } = {
   'market.title': 'Pazar',
   'market.currency': 'Gök Kristali',
-  'market.inventory': 'Çanta',
   'market.loadout': 'Eşya kemeri',
   'market.buy': 'Satın al',
   'market.equip': 'Kemere tak',
@@ -29,7 +28,6 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'market.insufficient': 'Daha fazla Gök Kristali gerekiyor.',
   'market.full': 'Bu eşyadan zaten 99 tanen var.',
   'market.remaining': 'Bu adada {n} kullanım kaldı',
-  'market.price': '{n} Gök Kristali',
   'market.emberPot.name': 'Kor Çömleği',
   'market.emberPot.description': 'Çömleği kırıp yakındaki düşmanları kavur. Korlar yerde 2 saniye yanar.',
   'market.frostLantern.name': 'Ayaz Feneri',
@@ -49,7 +47,6 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'market.ownedShort': '×{n}',
   'market.buy5': '×5 al',
   'market.buyAria': '{name} satın al: {n} Gök Kristali',
-  'market.bought': '+{n} {name}',
   'market.capLine': 'Adada her eşyanın kullanım hakkı: Kolay {easy}, Normal {normal}, Zor {hard}. Normal ve Zor’da yalnızca ilk eşyan serbest: sonraki {a} can kaybında, üçüncüsü {b} can kaybında açılır.',
   'market.loadoutHint': 'Savaşa götüreceğin en fazla {n} eşyayı seç.',
   'market.slotEmpty': 'Boş yuva',
@@ -95,10 +92,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'item.aimRoad': 'Sancağı dikmek için bir yola dokun',
   'item.aimRoadMouse': 'Sancağı dikmek için bir yola tıkla',
   'item.noEffect': 'Orada işe yaramaz: eşya harcanmadı.',
-  'item.pouch': 'Eşyalar',
   'item.pouchAria': 'Eşyalar: kemeri aç',
   'key.item': 'Kemer eşyası kullan (1–3. yuva)',
-  'end.crystalsAria': 'Kazanılan Gök Kristali: {n}',
 
   // --- page / boot ---------------------------------------------------------------------------
   'page.title': 'Skyhold Adaları',
@@ -136,7 +131,6 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'map.logbookShort': 'Defter',
   'map.daily': 'Günlük',
   'map.settings': 'Ayarlar',
-  'map.hint': 'Yelken açmak için bir ada seç',
   'map.panWest': 'Rota boyunca batıya yelken aç',
   'map.panEast': 'Rota boyunca doğuya yelken aç',
   'map.nodeOpen': '{name}, 3 yıldızdan {n}',
