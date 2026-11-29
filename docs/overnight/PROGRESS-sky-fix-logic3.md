@@ -45,9 +45,37 @@ Tempest jam hold (U1), `stunpulse` = healer/warden pulse hold (U1).
 | carry | FAIL 36 lines: ch1 i04–i14 (no blinkers there → pulse part), ch2 i18–i43 |
 | carry+stun | PASS |
 
+| carry+stunpulse | FAIL 31 lines (i12–i14, i16, i18–i43) |
+
+## Greedy Normal chain probe (`.tune/chain.ts`, 25–50 s; `/tmp/skyfl3_chaincmp.py`, `/tmp/skyfl3_win.py`)
+Islands whose greedy lives change vs the old chain (carry+stun reverted; gold+xp on — that state passes
+sim:balance), and window/drop misses (i37 opens a chapter → its drop is allowed):
+| active stun parts (carry reverted) | islands shifted | window/drop misses |
+|---|---|---|
+| all (bb hold + boss + pulse, as committed) | 26 | 19 |
+| bb hold + boss | 22 | 15 |
+| bb DEFER + boss + pulse | 20 | 15 |
+| bb DEFER + boss | 14 | 9 |
+| boss only | 5 (i10, i12 9→0, i13, i14, i16) | 3 |
+| bb hold only | 20 | 13 |
+| **bb DEFER only** | **10** | **7: i15 drop, i19, i26, i28, i30, i31 drop, i43** |
+Shifts are direct (same with the old chain's entry kit), not chain-amplified.
+
 ## Decisions
-(pending)
+1. **#4 fire-rate carry: REVERTED in the sim** (incl. RELOAD_EPS). Alone it moves ~26 ch1/ch2 islands +
+   legacy L4–L16 + l1c + 5 scenario tests — far beyond "a few small data changes". Instead the shown
+   rates become honest (effective shots/s of the quantized reload, incl. Overcharge/Beacon).
+2. **#3 Blinker/Burrower (confirmed bug): kept, as a DEFER** — while stunned the blink/dive cannot fire;
+   the charge keeps running and the jump/dive happens when the stun ends. Same player-visible rule
+   (a stunned foe never teleports or dives), 10 islands moved instead of 20 for the held clock.
+3. **U1 (healer/warden pulses, Dreadnought/Tempest jams held while stunned): reverted** to the
+   pre-fix behaviour. It was an audit *design question*, not a confirmed bug; the boss-jam part alone
+   takes i12 from 9 lost to 0 (Bran's bash cancels the Dreadnought's jam) — a design change. Left open
+   in docs/audit-logic.md.
+4. #2 mid-wave gold, #5 Easy XP, #6 endless quit: kept.
 
 ## Next
-- sim:balance / sim:difficulty per toggle (one at a time).
-- inspect qaBot (xp), chapterEnemies + teslaChains (stun) failures.
+- implement decisions 1–3 in src/sim; update stunHoldsAbilities.test.ts + audit fire-rate test.
+- honest fire-rate display (tooltip/spec/codex).
+- qaBot l1c failure (caused by #5 Easy XP) — inspect.
+- sim:difficulty per state; then tune i15/i19/i26/i28/i30/i31/i43 + teslaChains (i19 Hard).
