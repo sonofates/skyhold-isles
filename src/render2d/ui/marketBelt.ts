@@ -59,7 +59,18 @@ export function beltChip(opts: BeltChipOptions = {}): BeltChip {
     box.replaceChildren(slots, off ? el('span', 'pu-beltchip-off pu-letter', { 'aria-hidden': 'true' }, t('market.beltOff')) : '');
   };
   const openPicker = (): Sheet => {
-    const sheet = openSheet(t('market.beltPick'), { cls: 'pu-meta pu-beltpick', testid: 'beltpick2d', onClose: paint });
+    // The board this row sits on (the briefing) steps back while the picker is up: one ribbon and
+    // one close button on screen, not two stacked (audit #22). It comes back as the picker closes.
+    const under = box.closest<HTMLElement>('.pu-overlay'); // i18n-ignore (CSS selector)
+    under?.classList.add('pu-under');
+    const sheet = openSheet(t('market.beltPick'), {
+      cls: 'pu-meta pu-beltpick',
+      testid: 'beltpick2d',
+      onClose: () => {
+        under?.classList.remove('pu-under');
+        paint();
+      },
+    });
     let note = '';
     const render = (): void => {
       const w = readMarket2D();

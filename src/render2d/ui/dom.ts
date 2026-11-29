@@ -163,7 +163,8 @@ export function openSheet(
     opts.onClose?.();
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && !opts.modal) {
+    // Only the top board answers Escape (a picker over the briefing closes alone).
+    if (e.key === 'Escape' && !opts.modal && sheetStack[sheetStack.length - 1] === entry) {
       e.preventDefault();
       close();
     }

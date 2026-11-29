@@ -180,6 +180,16 @@
   animation: pu-fade 0.22s ease-out;
 }
 
+/* A board under another one that replaces it for a moment (briefing under the belt picker): only the
+   top board shows, over one dim backdrop. */
+.pu-overlay.pu-under {
+  background: transparent;
+}
+
+.pu-overlay.pu-under > .pu-sheet {
+  visibility: hidden;
+}
+
 /* A board put back as it was (Settings after a language reload): no fade-in. */
 .pu-overlay.pu-instant:not(.closing),
 .pu-overlay.pu-instant:not(.closing) > .pu-sheet {
