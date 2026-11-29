@@ -2697,7 +2697,9 @@ html.pu-phone .pu-overlay {
 }
 
 html.pu-phone .pu-sheet {
-  --k: 0.225px;
+  /* 0.24 (was 0.225): the ribbon's front band is tall enough for the title with room above and
+     below it (audit #25; uiAuditLib "frame" zone of end-panel / story-frame). */
+  --k: 0.24px;
   width: auto;
   height: auto;
   max-width: min(100%, 92vw);
@@ -2705,8 +2707,14 @@ html.pu-phone .pu-sheet {
 }
 
 html.pu-phone .pu-sheet-title {
-  font-size: var(--ui-font-title);
+  /* Centred on the ribbon's front band (art y ≈ 63) at a size that leaves it a margin. */
+  --title-y: calc(var(--k) * -141);
+  font-size: calc(var(--ui-font-title) - 3px);
   max-width: 72%;
+}
+
+html.pu-phone .pu-story .pu-sheet-title {
+  --title-y: calc(var(--k) * -78);
 }
 
 html.pu-phone .pu-sheet-body {
