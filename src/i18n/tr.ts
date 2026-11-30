@@ -123,6 +123,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Kapat',
+  'save.storageUnavailable': 'Kayıt saklanamadı. Kodunu sakla ve kayıt alanı kullanılabilir olduğunda yeniden dene.',
   'common.starsOf3': '3 yıldızdan {n}',
   'common.list': '{a} ve {b}',
   'common.sep': ' · ',
@@ -620,6 +621,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.reset': 'İlerlemeyi sıfırla',
   'set.resetArmed': 'Silmek için yine bas',
   'set.resetDone': 'İlerleme silindi',
+  'set.resetFailed': 'Sıfırlanamadı. Kayıt alanını kontrol edip yeniden dene.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Önsöz',

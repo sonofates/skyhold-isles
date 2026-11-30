@@ -116,6 +116,7 @@ export const EN = {
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Close',
+  'save.storageUnavailable': 'The save could not be stored. Keep your code and try again when storage is available.',
   'common.starsOf3': { one: '{n} of 3 stars', other: '{n} of 3 stars' },
   'common.list': '{a} & {b}',
   'common.sep': ' · ',
@@ -614,6 +615,7 @@ export const EN = {
   'set.reset': 'Reset progress',
   'set.resetArmed': 'Press again to erase',
   'set.resetDone': 'Progress erased',
+  'set.resetFailed': 'Reset failed. Check storage and try again.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Prologue',
