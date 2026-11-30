@@ -1,0 +1,89 @@
+[
+  {
+    "path": "qa/pass3/ui-title-modes.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": {
+      "language": {
+        "text": "Ayarlar\nGenel\nSes\nGrafik\nKontroller\nDil\nMenüler, hikâye ve savaş yazıları\nEnglish\nTürkçe\nArayüz boyutu\nMenüler, panolar ve savaş düğmeleri (%90–130)\n%100\nHasar sayıları\nDüşmanların üstünde vuruş sayıları\nİpuçları\nİlk adadaki ipuçlarını ve yeni düşman notlarını yeniden göster\nYeniden göster\nEmeği geçenler\nAdaları kimler yaptı, hangi araçlar ve yazı tipi kullanıldı\nGöster\nİlerleme\nYıldızlar, açılan adalar ve Atölye geliştirmeleri\nİlerlemeyi sıfırla",
+        "url": "http://127.0.0.1:4481/2d.html"
+      },
+      "freshBattle": "ongoing",
+      "dailyURL": "http://127.0.0.1:4481/2d.html?level=i07&daily=1",
+      "endlessURL": "http://127.0.0.1:4481/2d.html?level=i05&endless=1",
+      "credits": "Skyhold Adaları\nBOYALI BİR KULE SAVUNMA OYUNU\nYapanlar\n\nSkyhold Adaları ekibi — tasarım, kod, resim ve ses\n\nResimler\n\nAdalar, kuleler, düşmanlar ve kahramanlar bu oyun için elle boyandı\n\nKullanılan araçlar\n\nPixiJS — 2B çizim (MIT lisansı)\n\nTypeScript · Vite · Vitest — Dil ve derleme araçları (Apache 2.0 / MIT)\n\nCapacitor · Electron · steamworks.js · RevenueCat — Telefon ve masaüstü uygulamaları (MIT)\n\nthree.js · postprocessing · N8AO — Klasik 3B mod (MIT / Zlib / ISC)\n\nYazı tipi\n\nFredoka — © 2016 Fredoka Projesi Yazarları — SIL Open Font License 1.1\n\nFredoka TR — Türkçe harfler bu oyun için Fredoka’nın kendi parçalarından çizildi — aynı lisans\n\nDiğer içerikler\n\nKenney’in Tower Defense Kit paketi — CC0 1.0 (klasik 3B mod)\n\nOynadığın için teşekkürler!",
+      "endingClosed": true
+    },
+    "logs": [
+      "warning: [.WebGL-0xec403b87000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  },
+  {
+    "path": "qa/pass3/ui-back.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": {
+      "safeFocus": "confirm-leave-no",
+      "mapReturned": true,
+      "url": "http://127.0.0.1:4481/2d.html"
+    },
+    "logs": []
+  },
+  {
+    "path": "qa/pass3/ui-codex-settings.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": [
+      {
+        "lang": "en",
+        "phone": false,
+        "healer": "FOE\nGrove Mender\nGround · Support\n\nPeriodically emits a restorative aura that heals nearby allies.\n\n120\nHealth\nsteady\nSpeed\n1\nArmor\n6g\nBounty\n2\nLives\nHow to stop it\nKill it first. Tesla chains and Mortar splash reach it inside a crowd; try Strongest targeting.\nWatch out\nA stun stops it walking, not its ability: the pulse keeps its timer and still goes off on time.",
+        "eliteStats": [
+          "×1.75",
+          "+1",
+          "×1.6"
+        ],
+        "teslaTiers": [
+          "I28 dmg · 0.94/s · range 4.7 · 2 jumps90",
+          "II39 dmg · 1.05/s · range 5.2 · 3 jumps100",
+          "III47 dmg · 1.18/s · range 5.7 · 4 jumps160"
+        ],
+        "damageNumbers": "true",
+        "sound": "true",
+        "reducedMotion": "false",
+        "showFps": "false",
+        "keyboardBindings": 13
+      },
+      {
+        "lang": "tr",
+        "phone": true,
+        "healer": "DÜŞMAN\nKoru Şifacısı\nKara · Destek\n\nBelli aralıklarla yakındaki dostlarını iyileştiren bir hale yayar.\n\n120\nCan\ndengeli\nHız\n1\nZırh\n6 altın\nÖdül\n2\nCan kaybı\nNasıl durdurulur\nÖnce onu indir. Tesla zincirleri ve Havan patlamaları kalabalığın içine uzanır; En güçlü hedeflemesini dene.\nDikkat\nSersemletme yürüyüşünü durdurur, yeteneğini durdurmaz: yeteneğin zamanlayıcısı işlemeye devam eder ve vakti gelince yine devreye girer.",
+        "eliteStats": [
+          "×1,75",
+          "+1",
+          "×1,6"
+        ],
+        "teslaTiers": [
+          "I28 hasar · 0,94/sn · menzil 4,7 · 2 sıçrama90",
+          "II39 hasar · 1,05/sn · menzil 5,2 · 3 sıçrama100",
+          "III47 hasar · 1,18/sn · menzil 5,7 · 4 sıçrama160"
+        ],
+        "damageNumbers": "true",
+        "sound": "true",
+        "reducedMotion": "false",
+        "showFps": "false",
+        "keyboardBindings": 0
+      }
+    ],
+    "logs": []
+  }
+]

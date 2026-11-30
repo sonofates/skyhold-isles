@@ -1,0 +1,560 @@
+[
+  {
+    "path": "qa/pass3/ui-phone-start.js",
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "touch": true,
+    "result": {
+      "ring": {
+        "open": false,
+        "mode": null,
+        "plot": -1,
+        "tokens": [],
+        "compare": null,
+        "layout": {
+          "tokenR": 32,
+          "grid": false,
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "tooltip": null,
+          "selected": -1,
+          "animT": 0
+        },
+        "rangeShown": false
+      },
+      "buttons": {
+        "pause": {
+          "x": 580.329,
+          "y": 32.671
+        },
+        "speed": {
+          "x": 634.329,
+          "y": 32.671
+        }
+      },
+      "hero": {
+        "hud": {
+          "hero": "bran",
+          "aiming": null,
+          "portrait": {
+            "x": 15,
+            "y": 249,
+            "w": 52,
+            "h": 52,
+            "selected": false,
+            "dead": false,
+            "timer": ""
+          },
+          "skills": [
+            {
+              "x": 77,
+              "y": 253,
+              "w": 44,
+              "h": 44,
+              "state": "ready",
+              "secs": ""
+            },
+            {
+              "x": 131,
+              "y": 253,
+              "w": 44,
+              "h": 44,
+              "state": "ready",
+              "secs": ""
+            }
+          ],
+          "hint": null,
+          "tip": null
+        },
+        "view": {
+          "art": "bran",
+          "visible": true,
+          "alpha": 1,
+          "selected": false,
+          "feet": {
+            "x": 863,
+            "y": 712
+          },
+          "body": {
+            "x": 839,
+            "y": 636,
+            "w": 47,
+            "h": 76
+          },
+          "effects": [],
+          "gizmos": 0,
+          "aim": null,
+          "hover": null,
+          "attacksPlayed": 0,
+          "prerolled": 0,
+          "casts": 0,
+          "deaths": 0,
+          "respawns": 0,
+          "moves": 0,
+          "frame": "idle:3"
+        },
+        "sim": {
+          "heroId": "bran",
+          "name": "Bran Ironoak",
+          "level": 16,
+          "state": "idle",
+          "alive": true,
+          "x": -1.209984391746353,
+          "z": 5.724838608979009,
+          "yaw": -1.5643448034019283,
+          "hp": 859,
+          "maxHp": 859,
+          "armor": 7,
+          "respawnRemaining": 0,
+          "respawnMax": 11.1,
+          "invulnRemaining": 0,
+          "runXp": 0,
+          "kills": 0,
+          "totalDamageDealt": 0,
+          "skills": [
+            {
+              "slot": 0,
+              "id": "shield_bash",
+              "name": "Shield Bash",
+              "targetMode": "point",
+              "cooldown": 0,
+              "maxCooldown": 11,
+              "ready": true,
+              "usable": true,
+              "range": 2.9,
+              "radius": 2.6,
+              "durationSec": 1.5
+            },
+            {
+              "slot": 1,
+              "id": "rally_banner",
+              "name": "Rally Banner",
+              "targetMode": "self",
+              "cooldown": 0,
+              "maxCooldown": 17,
+              "ready": true,
+              "usable": true,
+              "range": 0,
+              "radius": 3.8,
+              "durationSec": 6.5
+            }
+          ]
+        },
+        "selected": false
+      },
+      "abilities": {
+        "visible": true,
+        "aiming": null,
+        "bar": {
+          "x": 15,
+          "y": 249,
+          "w": 349,
+          "h": 52
+        },
+        "spot": {
+          "x": 8.671,
+          "y": 242.52040625,
+          "layout": "row",
+          "form": "corners"
+        },
+        "d": 44,
+        "box": {
+          "x": 8.671,
+          "y": 242.52040625,
+          "w": 361,
+          "h": 65
+        },
+        "buttons": {
+          "meteor": {
+            "x": 198,
+            "y": 253,
+            "w": 44,
+            "h": 44,
+            "state": "waiting",
+            "secs": ""
+          },
+          "overcharge": {
+            "x": 252,
+            "y": 253,
+            "w": 44,
+            "h": 44,
+            "state": "waiting",
+            "secs": ""
+          }
+        },
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "meteors": 0,
+          "impacts": 0,
+          "surges": 0,
+          "aim": false,
+          "highlights": 0,
+          "falling": 0,
+          "scorches": 0,
+          "auras": 0
+        },
+        "dt": 0.033300000000000184
+      },
+      "items": {
+        "visible": true,
+        "mode": "pouch",
+        "popOpen": false,
+        "aiming": null,
+        "group": {
+          "x": 306,
+          "y": 253,
+          "w": 58,
+          "h": 44
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 3,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "skyPurse",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 0,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.033300000000000184
+      }
+    },
+    "logs": [
+      "warning: [.WebGL-0x494001a7200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  },
+  {
+    "path": "qa/pass3/ui-battle-actions.js",
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "touch": true,
+    "result": {
+      "built": [
+        {
+          "id": 1,
+          "type": "archer",
+          "tier": 1,
+          "plot": 2,
+          "targeting": "first",
+          "frostSlow": 0,
+          "frozen": 0,
+          "veil": 0,
+          "rangeCut": 0
+        }
+      ],
+      "upgraded": [
+        {
+          "id": 1,
+          "type": "archer",
+          "tier": 2,
+          "plot": 2,
+          "targeting": "first",
+          "frostSlow": 0,
+          "frozen": 0,
+          "veil": 0,
+          "rangeCut": 0
+        }
+      ],
+      "soldGold": 1969,
+      "wave": 1,
+      "meteorAim": {
+        "visible": true,
+        "aiming": "meteor",
+        "bar": {
+          "x": 15,
+          "y": 249,
+          "w": 349,
+          "h": 52
+        },
+        "spot": {
+          "x": 8.671,
+          "y": 242.52040625,
+          "layout": "row",
+          "form": "corners"
+        },
+        "d": 44,
+        "box": {
+          "x": 8.671,
+          "y": 242.52040625,
+          "w": 361,
+          "h": 65
+        },
+        "buttons": {
+          "meteor": {
+            "x": 198,
+            "y": 253,
+            "w": 44,
+            "h": 44,
+            "state": "ready",
+            "secs": ""
+          },
+          "overcharge": {
+            "x": 252,
+            "y": 253,
+            "w": 44,
+            "h": 44,
+            "state": "ready",
+            "secs": ""
+          }
+        },
+        "hint": "Meteoru düşürmek için haritaya dokunVazgeçmek için düğmeye yeniden dokun",
+        "tip": null,
+        "fx": {
+          "meteors": 0,
+          "impacts": 0,
+          "surges": 0,
+          "aim": true,
+          "highlights": 0,
+          "falling": 0,
+          "scorches": 0,
+          "auras": 0
+        },
+        "dt": 0.06660000000000037
+      },
+      "meteorAfter": [
+        {
+          "id": "meteor",
+          "name": "Meteor Strike",
+          "cooldown": 29.666666666666686,
+          "maxCooldown": 30,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": true,
+          "radius": 3.4,
+          "activeRemaining": 0,
+          "disabled": false
+        },
+        {
+          "id": "overcharge",
+          "name": "Overcharge",
+          "cooldown": 0,
+          "maxCooldown": 36,
+          "ready": true,
+          "usable": true,
+          "requiresTarget": false,
+          "radius": 0,
+          "activeRemaining": 0,
+          "disabled": false
+        }
+      ],
+      "overcharge": [
+        {
+          "id": "meteor",
+          "name": "Meteor Strike",
+          "cooldown": 28.98333333333339,
+          "maxCooldown": 30,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": true,
+          "radius": 3.4,
+          "activeRemaining": 0,
+          "disabled": false
+        },
+        {
+          "id": "overcharge",
+          "name": "Overcharge",
+          "cooldown": 35.81666666666668,
+          "maxCooldown": 36,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": false,
+          "radius": 0,
+          "activeRemaining": 6.816666666666667,
+          "disabled": false
+        }
+      ],
+      "items": {
+        "visible": true,
+        "mode": "pouch",
+        "popOpen": false,
+        "aiming": null,
+        "group": {
+          "x": 306,
+          "y": 253,
+          "w": 58,
+          "h": 44
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "empty",
+            "uses": 0,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "reserve",
+            "uses": 1,
+            "owned": 2,
+            "lock": 5
+          },
+          {
+            "id": "skyPurse",
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "state": "reserve",
+            "uses": 1,
+            "owned": 2,
+            "lock": 5
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 1,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.033299999999999275
+      },
+      "hero": {
+        "heroId": "bran",
+        "name": "Bran Ironoak",
+        "level": 16,
+        "state": "moving",
+        "alive": true,
+        "x": -1.2699831430860613,
+        "z": 5.725225697697329,
+        "yaw": -1.5643448034019278,
+        "hp": 859,
+        "maxHp": 859,
+        "armor": 7,
+        "respawnRemaining": 0,
+        "respawnMax": 11.1,
+        "invulnRemaining": 0,
+        "runXp": 1,
+        "kills": 0,
+        "totalDamageDealt": 0,
+        "skills": [
+          {
+            "slot": 0,
+            "id": "shield_bash",
+            "name": "Shield Bash",
+            "targetMode": "point",
+            "cooldown": 0,
+            "maxCooldown": 11,
+            "ready": true,
+            "usable": true,
+            "range": 2.9,
+            "radius": 2.6,
+            "durationSec": 1.5
+          },
+          {
+            "slot": 1,
+            "id": "rally_banner",
+            "name": "Rally Banner",
+            "targetMode": "self",
+            "cooldown": 0,
+            "maxCooldown": 17,
+            "ready": true,
+            "usable": true,
+            "range": 0,
+            "radius": 3.8,
+            "durationSec": 6.5
+          }
+        ]
+      },
+      "heroSkill": {
+        "slot": 0,
+        "id": "shield_bash",
+        "name": "Shield Bash",
+        "targetMode": "point",
+        "cooldown": 10.73333333333332,
+        "maxCooldown": 11,
+        "ready": false,
+        "usable": false,
+        "range": 2.9,
+        "radius": 2.6,
+        "durationSec": 1.5
+      },
+      "restartText": "Baştan başlansın mı?\n\nSavaş en baştan başlar: kuleler, altın ve dalgalar sıfırlanır. Kullandığın kemer eşyaları geri gelmez.\n\nOynamaya devam\nBaştan başla",
+      "codex": [],
+      "speed": 3,
+      "restart": {
+        "wave": 0,
+        "gold": 300,
+        "speed": 1,
+        "towers": 0
+      }
+    },
+    "logs": []
+  }
+]

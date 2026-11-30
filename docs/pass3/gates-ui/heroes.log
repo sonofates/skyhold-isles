@@ -1,0 +1,137 @@
+
+> skyhold-isles-td@1.0.0 sim:heroes
+> tsx scripts/heroBalance.ts
+
+=== Skyhold Isles Hero Balance Report (Informational) ===
+
+=== Unit Power Equivalence Benchmark (55s mixed ground/armored/flyer wave on l1c) ===
+  Ref L1 : 1x Tier-2 Barracks (140g)             ->   648 dmg |  0 kills
+  Ref L20: 2x Tier-3 Towers (Archer+Cannon 500g) ->  7642 dmg |  3 kills
+
+  Hero     | L1 Stats     | L1 Dmg   | L10 Dmg  | L20 Stats     | L20 Dmg (B0+1 / B0+2 / B1+2)
+  ---------+--------------+----------+----------+---------------+-------------------------------
+  bran     | 425/5/ 39dps |     1092 |     2320 | 1559/12/ 80dps |   7683 /   6767 /   8492
+  wren     | 195/1/ 29dps |      966 |     3393 |  432/ 4/142dps |   8457 /   8691 /   8070
+  mira     | 180/1/ 24dps |     1000 |     3833 |  475/ 4/ 87dps |   7541 /   6347 /   7045
+  tobb     | 235/2/ 18dps |      803 |     2019 |  646/ 7/ 64dps |   7530 /   6508 /   7730
+  sela     | 210/2/ 19dps |      967 |     2382 |  568/ 5/ 83dps |   7673 /   7456 /   8202
+
+=== Island l1c — Meadow Crossing (Breezy, 10 waves) ===
+  Baseline (no hero):  greedy W 14L 2* (w10/10) [team 49419 dmg]  |  weak W  7L 1* (w10/10)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | W 16L 2* (w10/10)  | W 11L 2* (w10/10)  |    4953 /    5291 |       +515 |      31 |    3 /   4 |   379
+  Bran Ironoak       | 10 | W 20L 3* (w10/10)  | W 17L 2* (w10/10)  |    8985 /    9081 |      +1115 |      49 |    1 /   1 |   396
+  Bran Ironoak       | 20 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   14102 /   13038 |      +1115 |      66 |    0 /   0 |   396
+  Wren Skyfletch     |  1 | W 16L 2* (w10/10)  | W 11L 2* (w10/10)  |    5278 /    5424 |       +695 |      36 |    3 /   3 |   379
+  Wren Skyfletch     | 10 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   14304 /   14338 |      +1115 |      85 |    0 /   1 |   396
+  Wren Skyfletch     | 20 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   24446 /   24919 |      +1115 |     141 |    0 /   0 |   396
+  Mira Emberwisp     |  1 | W 16L 2* (w10/10)  | W 11L 2* (w10/10)  |    4853 /    4710 |       +504 |      30 |    3 /   4 |   379
+  Mira Emberwisp     | 10 | W 18L 3* (w10/10)  | W 17L 2* (w10/10)  |   12492 /   12842 |       +821 |      61 |    0 /   0 |   395
+  Mira Emberwisp     | 20 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   23584 /   24284 |      +1115 |     110 |    0 /   0 |   396
+  Tobb Gearwright    |  1 | W 16L 2* (w10/10)  | W 14L 2* (w10/10)  |    3016 /    2978 |       +573 |      26 |    2 /   3 |   379
+  Tobb Gearwright    | 10 | W 18L 3* (w10/10)  | W 18L 3* (w10/10)  |    7038 /    7396 |       +703 |      46 |    0 /   0 |   395
+  Tobb Gearwright    | 20 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   14857 /   15276 |      +1115 |      84 |    0 /   0 |   396
+  Sela Tidecaller    |  1 | W 16L 2* (w10/10)  | W 15L 2* (w10/10)  |    5551 /    5514 |       +182 |      33 |    2 /   2 |   379
+  Sela Tidecaller    | 10 | W 18L 3* (w10/10)  | W 18L 3* (w10/10)  |   11889 /   12033 |       +741 |      61 |    0 /   0 |   395
+  Sela Tidecaller    | 20 | W 20L 3* (w10/10)  | W 20L 3* (w10/10)  |   20592 /   20245 |      +1115 |     107 |    0 /   0 |   396
+
+=== Island i05 — Windmill Switchback (Challenging, 10 waves) ===
+  Baseline (no hero):  greedy L  0L 0* (w 5/10) [team 30457 dmg]  |  weak L  0L 0* (w 5/10)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | L  0L 0* (w 7/10)  | L  0L 0* (w 8/10)  |    4759 /    4318 |     +44430 |      22 |    3 /   4 |   243
+  Bran Ironoak       | 10 | L  0L 0* (w10/10)  | L  0L 0* (w10/10)  |   15721 /   14692 |    +236354 |      47 |    3 /   4 |   525
+  Bran Ironoak       | 20 | W  3L 1* (w10/10)  | L  0L 0* (w10/10)  |   32494 /   30690 |    +232759 |      78 |    1 /   0 |   583
+  Wren Skyfletch     |  1 | L  0L 0* (w 7/10)  | L  0L 0* (w 7/10)  |    5370 /    5393 |     +35403 |      19 |    3 /   3 |   233
+  Wren Skyfletch     | 10 | L  0L 0* (w10/10)  | L  0L 0* (w10/10)  |   29382 /   28906 |    +225072 |     100 |    5 /   5 |   524
+  Wren Skyfletch     | 20 | W 10L 2* (w10/10)  | W 10L 2* (w10/10)  |   62496 /   63030 |    +235048 |     216 |    3 /   3 |   609
+  Mira Emberwisp     |  1 | L  0L 0* (w 7/10)  | L  0L 0* (w 8/10)  |    7291 /    9037 |     +43061 |      26 |    3 /   4 |   247
+  Mira Emberwisp     | 10 | L  0L 0* (w10/10)  | L  0L 0* (w10/10)  |   37569 /   38237 |    +221836 |      92 |    5 /   3 |   524
+  Mira Emberwisp     | 20 | W 15L 2* (w10/10)  | W 10L 2* (w10/10)  |   85984 /   89816 |    +233990 |     197 |    2 /   1 |   610
+  Tobb Gearwright    |  1 | L  0L 0* (w 7/10)  | L  0L 0* (w 8/10)  |    2011 /    2356 |     +36926 |      13 |    3 /   4 |   234
+  Tobb Gearwright    | 10 | L  0L 0* (w10/10)  | L  0L 0* (w10/10)  |    8577 /    8649 |    +222462 |      42 |    3 /   3 |   518
+  Tobb Gearwright    | 20 | W 10L 2* (w10/10)  | W  9L 1* (w10/10)  |   50173 /   53214 |    +225658 |     172 |    1 /   1 |   609
+  Sela Tidecaller    |  1 | L  0L 0* (w 7/10)  | L  0L 0* (w 7/10)  |    4130 /    4110 |     +38100 |      13 |    3 /   3 |   231
+  Sela Tidecaller    | 10 | L  0L 0* (w 8/10)  | L  0L 0* (w 9/10)  |   14623 /   17901 |     +85789 |      48 |    1 /   2 |   318
+  Sela Tidecaller    | 20 | L  0L 0* (w10/10)  | L  0L 0* (w10/10)  |   41444 /   41163 |    +229922 |     124 |    2 /   2 |   523
+
+=== Island i10 — Confluence Terraces (Master, 11 waves) ===
+  Baseline (no hero):  greedy L  0L 0* (w 5/11) [team 26595 dmg]  |  weak L  0L 0* (w 5/11)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | L  0L 0* (w 8/11)  | L  0L 0* (w 5/11)  |    3967 /    2076 |     +63782 |      27 |    3 /   0 |   330
+  Bran Ironoak       | 10 | L  0L 0* (w11/11)  | L  0L 0* (w 5/11)  |   10204 /    2830 |    +234266 |      39 |    4 /   0 |   550
+  Bran Ironoak       | 20 | L  0L 0* (w11/11)  | L  0L 0* (w 9/11)  |   24500 /   19993 |    +241047 |      60 |    0 /   0 |   553
+  Wren Skyfletch     |  1 | L  0L 0* (w 5/11)  | L  0L 0* (w 5/11)  |    3026 /    2410 |      +3892 |      17 |    1 /   1 |   186
+  Wren Skyfletch     | 10 | L  0L 0* (w 7/11)  | L  0L 0* (w 5/11)  |    7987 /    4927 |     +39849 |      69 |    3 /   1 |   297
+  Wren Skyfletch     | 20 | W 14L 3* (w11/11)  | L  0L 0* (w 9/11)  |   49076 /   37672 |    +247432 |     177 |    4 /   2 |   657
+  Mira Emberwisp     |  1 | L  0L 0* (w 6/11)  | L  0L 0* (w 5/11)  |    3625 /    2567 |     +18416 |      28 |    2 /   1 |   237
+  Mira Emberwisp     | 10 | W  8L 2* (w11/11)  | L  0L 0* (w 6/11)  |   22107 /    9248 |    +241953 |      75 |    7 /   1 |   637
+  Mira Emberwisp     | 20 | W 15L 3* (w11/11)  | L  0L 0* (w10/11)  |   51862 /   43676 |    +244144 |     129 |    4 /   3 |   656
+  Tobb Gearwright    |  1 | L  0L 0* (w 5/11)  | L  0L 0* (w 5/11)  |    1132 /    1095 |      +2373 |      12 |    1 /   1 |   185
+  Tobb Gearwright    | 10 | L  0L 0* (w 7/11)  | L  0L 0* (w 5/11)  |    3969 /    2403 |     +40362 |      36 |    0 /   0 |   297
+  Tobb Gearwright    | 20 | W 13L 3* (w11/11)  | L  0L 0* (w 9/11)  |   37713 /   29763 |    +245281 |     124 |    3 /   0 |   656
+  Sela Tidecaller    |  1 | L  0L 0* (w 5/11)  | L  0L 0* (w 5/11)  |    2330 /    1924 |      +1917 |      10 |    1 /   1 |   182
+  Sela Tidecaller    | 10 | L  0L 0* (w 8/11)  | L  0L 0* (w 5/11)  |   10501 /    4423 |     +64981 |      50 |    2 /   0 |   332
+  Sela Tidecaller    | 20 | W 15L 3* (w11/11)  | L  0L 0* (w 9/11)  |   32459 /   25688 |    +243539 |     127 |    3 /   1 |   656
+
+=== Island i16 — Emberglass Sanctum (Master, 13 waves) ===
+  Baseline (no hero):  greedy L  0L 0* (w 5/13) [team 34683 dmg]  |  weak L  0L 0* (w 5/13)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | L  0L 0* (w 7/13)  | L  0L 0* (w 5/13)  |    4246 /    2674 |     +33558 |      25 |    2 /   1 |   233
+  Bran Ironoak       | 10 | L  0L 0* (w 7/13)  | L  0L 0* (w 5/13)  |    6020 /    4346 |     +33017 |      30 |    2 /   1 |   232
+  Bran Ironoak       | 20 | L  0L 0* (w 7/13)  | L  0L 0* (w 7/13)  |   14263 /   13571 |     +34094 |      62 |    0 /   0 |   234
+  Wren Skyfletch     |  1 | L  0L 0* (w11/13)  | L  0L 0* (w 7/13)  |   10852 /    4997 |    +239863 |      22 |    9 /   3 |   501
+  Wren Skyfletch     | 10 | L  0L 0* (w13/13)  | L  0L 0* (w 9/13)  |   34271 /   20136 |    +397386 |     108 |   10 /   3 |   624
+  Wren Skyfletch     | 20 | L  0L 0* (w13/13)  | L  0L 0* (w12/13)  |   97153 /   85729 |    +454817 |     224 |    3 /   4 |   647
+  Mira Emberwisp     |  1 | L  0L 0* (w11/13)  | L  0L 0* (w 7/13)  |   11844 /    5704 |    +239194 |      24 |    9 /   4 |   501
+  Mira Emberwisp     | 10 | L  0L 0* (w13/13)  | L  0L 0* (w 9/13)  |   41554 /   29305 |    +398529 |     114 |    8 /   3 |   621
+  Mira Emberwisp     | 20 | L  0L 0* (w13/13)  | L  0L 0* (w12/13)  |   90669 /   93576 |    +405811 |     194 |    3 /   3 |   627
+  Tobb Gearwright    |  1 | L  0L 0* (w 9/13)  | L  0L 0* (w 5/13)  |    3170 /    1830 |    +134018 |      12 |    4 /   1 |   300
+  Tobb Gearwright    | 10 | L  0L 0* (w13/13)  | L  0L 0* (w 7/13)  |   14717 /    6612 |    +389427 |      53 |    5 /   0 |   601
+  Tobb Gearwright    | 20 | L  0L 0* (w13/13)  | L  0L 0* (w 9/13)  |   60570 /   42072 |    +434817 |     146 |    3 /   1 |   632
+  Sela Tidecaller    |  1 | L  0L 0* (w11/13)  | L  0L 0* (w 7/13)  |    7728 /    4820 |    +238803 |      25 |    8 /   2 |   502
+  Sela Tidecaller    | 10 | L  0L 0* (w13/13)  | L  0L 0* (w 9/13)  |   25586 /   14906 |    +394854 |      64 |    6 /   3 |   619
+  Sela Tidecaller    | 20 | L  0L 0* (w13/13)  | L  0L 0* (w 9/13)  |   62276 /   30611 |    +436798 |     153 |    4 /   2 |   639
+
+=== Island i17 — Cloudbell Cloister (Heroic, 12 waves) ===
+  Baseline (no hero):  greedy L  0L 0* (w 4/12) [team 9778 dmg]  |  weak L  0L 0* (w 3/12)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | L  0L 0* (w11/12)  | L  0L 0* (w 5/12)  |    6758 /    3063 |     +64772 |      30 |    2 /   0 |   328
+  Bran Ironoak       | 10 | L  0L 0* (w12/12)  | L  0L 0* (w 5/12)  |   10237 /    3943 |     +75032 |      36 |    1 /   0 |   361
+  Bran Ironoak       | 20 | L  0L 0* (w12/12)  | L  0L 0* (w 8/12)  |   21227 /    9930 |     +98569 |      58 |    0 /   0 |   374
+  Wren Skyfletch     |  1 | L  0L 0* (w 5/12)  | L  0L 0* (w 4/12)  |    2808 /    2003 |      +6622 |      15 |    1 /   1 |   124
+  Wren Skyfletch     | 10 | L  0L 0* (w11/12)  | L  0L 0* (w 7/12)  |   15647 /    9368 |     +65182 |      70 |    1 /   0 |   330
+  Wren Skyfletch     | 20 | L  0L 0* (w12/12)  | L  0L 0* (w11/12)  |   43857 /   35888 |    +105324 |     140 |    1 /   0 |   386
+  Mira Emberwisp     |  1 | L  0L 0* (w 5/12)  | L  0L 0* (w 4/12)  |    2829 /    1909 |      +6394 |      18 |    1 /   1 |   124
+  Mira Emberwisp     | 10 | L  0L 0* (w11/12)  | L  0L 0* (w 7/12)  |   16924 /    9870 |     +66098 |      66 |    1 /   0 |   331
+  Mira Emberwisp     | 20 | L  0L 0* (w12/12)  | L  0L 0* (w11/12)  |   43066 /   35913 |    +104730 |     108 |    1 /   0 |   380
+  Tobb Gearwright    |  1 | L  0L 0* (w 5/12)  | L  0L 0* (w 4/12)  |    1603 /    1123 |      +6336 |       7 |    0 /   0 |   120
+  Tobb Gearwright    | 10 | L  0L 0* (w11/12)  | L  0L 0* (w 5/12)  |    8463 /    3190 |     +63050 |      41 |    1 /   0 |   323
+  Tobb Gearwright    | 20 | L  0L 0* (w12/12)  | L  0L 0* (w 9/12)  |   27890 /   16621 |    +101271 |     108 |    1 /   0 |   384
+  Sela Tidecaller    |  1 | L  0L 0* (w 5/12)  | L  0L 0* (w 4/12)  |    2492 /    1425 |      +6452 |       6 |    0 /   1 |   117
+  Sela Tidecaller    | 10 | L  0L 0* (w11/12)  | L  0L 0* (w 5/12)  |   12590 /    4235 |     +65168 |      42 |    1 /   0 |   325
+  Sela Tidecaller    | 20 | L  0L 0* (w12/12)  | L  0L 0* (w11/12)  |   29420 /   26480 |     +97225 |      87 |    1 /   0 |   380
+
+=== Island i24 — Lastlight Head (Master, 14 waves) ===
+  Baseline (no hero):  greedy L  0L 0* (w 4/14) [team 17138 dmg]  |  weak L  0L 0* (w 4/14)
+  Hero               | Lv | Greedy Result      | Weak Result        | HeroDmg (G / W)     | TeamGain G | Kills G | Deaths G/W | XP G
+  -------------------+----+--------------------+--------------------+---------------------+------------+---------+------------+------
+  Bran Ironoak       |  1 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    4064 /    5135 |     +21603 |      10 |    0 /   0 |   163
+  Bran Ironoak       | 10 | L  0L 0* (w11/14)  | L  0L 0* (w 6/14)  |   12271 /    7488 |    +107309 |      46 |    0 /   0 |   371
+  Bran Ironoak       | 20 | L  0L 0* (w11/14)  | L  0L 0* (w 7/14)  |   16568 /   17002 |    +106768 |      48 |    0 /   0 |   364
+  Wren Skyfletch     |  1 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    3849 /    5218 |     +13187 |      13 |    0 /   0 |   148
+  Wren Skyfletch     | 10 | L  0L 0* (w 7/14)  | L  0L 0* (w 6/14)  |   12454 /   11773 |     +33802 |      45 |    0 /   0 |   225
+  Wren Skyfletch     | 20 | L  0L 0* (w13/14)  | L  0L 0* (w10/14)  |   59050 /   49770 |    +178538 |     138 |    0 /   0 |   455
+  Mira Emberwisp     |  1 | L  0L 0* (w 4/14)  | L  0L 0* (w 6/14)  |    2587 /    6613 |      +1319 |      16 |    0 /   1 |    99
+  Mira Emberwisp     | 10 | L  0L 0* (w 7/14)  | L  0L 0* (w 7/14)  |   14627 /   17691 |     +42060 |      51 |    0 /   0 |   230
+  Mira Emberwisp     | 20 | W  8L 2* (w14/14)  | L  0L 0* (w10/14)  |   74664 /   54100 |    +245240 |     146 |    2 /   0 |   595
+  Tobb Gearwright    |  1 | L  0L 0* (w 4/14)  | L  0L 0* (w 4/14)  |     960 /    1600 |       +844 |       8 |    0 /   0 |   100
+  Tobb Gearwright    | 10 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    3884 /    5765 |     +14344 |      15 |    0 /   0 |   147
+  Tobb Gearwright    | 20 | L  0L 0* (w12/14)  | L  0L 0* (w 8/14)  |   33060 /   28784 |    +129599 |      84 |    0 /   0 |   398
+  Sela Tidecaller    |  1 | L  0L 0* (w 4/14)  | L  0L 0* (w 6/14)  |    2120 /    4470 |      +1379 |       5 |    0 /   0 |    98
+  Sela Tidecaller    | 10 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    6966 /    9894 |     +20280 |      28 |    0 /   0 |   161
+  Sela Tidecaller    | 20 | L  0L 0* (w12/14)  | L  0L 0* (w 7/14)  |   34178 /   22463 |    +137159 |      81 |    0 /   0 |   416

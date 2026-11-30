@@ -1,0 +1,1414 @@
+[
+  {
+    "path": "qa/pass3/ui-levelup.js",
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "touch": true,
+    "result": {
+      "state": {
+        "gold": 300,
+        "lives": 20,
+        "wave": 10,
+        "waveState": "finished",
+        "quality": "low",
+        "endless": false,
+        "modifiers": {
+          "startGoldBonus": 0,
+          "startGoldMul": 1,
+          "bonusLives": 0,
+          "maxLives": null,
+          "abilityCooldownMul": 1,
+          "killGoldMul": 1,
+          "waveBonusMul": 1,
+          "towerFireRateMul": {},
+          "enemySpeedMul": 1,
+          "enemyHpMul": 1,
+          "bannedTowers": [],
+          "abilitiesDisabled": false,
+          "itemsDisabled": false,
+          "itemUseCap": 3,
+          "marketDifficulty": "normal",
+          "championWaves": false,
+          "heroRespawnMul": 1
+        },
+        "outcome": "won",
+        "enemies": 0,
+        "projectiles": 0,
+        "hero": {
+          "heroId": "bran",
+          "name": "Bran Ironoak",
+          "level": 1,
+          "state": "idle",
+          "alive": true,
+          "x": -1.209984391746353,
+          "z": 5.724838608979009,
+          "yaw": -1.5643448034019283,
+          "hp": 425,
+          "maxHp": 425,
+          "armor": 5,
+          "respawnRemaining": 0,
+          "respawnMax": 11.1,
+          "invulnRemaining": 0,
+          "runXp": 75,
+          "kills": 0,
+          "totalDamageDealt": 0,
+          "skills": [
+            {
+              "slot": 0,
+              "id": "shield_bash",
+              "name": "Shield Bash",
+              "targetMode": "point",
+              "cooldown": 0,
+              "maxCooldown": 11,
+              "ready": true,
+              "usable": false,
+              "range": 2.9,
+              "radius": 2.6,
+              "durationSec": 1.5
+            },
+            {
+              "slot": 1,
+              "id": "rally_banner",
+              "name": "Rally Banner",
+              "targetMode": "self",
+              "cooldown": 0,
+              "maxCooldown": 17,
+              "ready": true,
+              "usable": false,
+              "range": 0,
+              "radius": 3.8,
+              "durationSec": 6.5
+            }
+          ]
+        },
+        "abilities": [
+          {
+            "id": "meteor",
+            "name": "Meteor Strike",
+            "cooldown": 0,
+            "maxCooldown": 30,
+            "ready": true,
+            "usable": false,
+            "requiresTarget": true,
+            "radius": 3.4,
+            "activeRemaining": 0,
+            "disabled": false
+          },
+          {
+            "id": "overcharge",
+            "name": "Overcharge",
+            "cooldown": 0,
+            "maxCooldown": 36,
+            "ready": true,
+            "usable": false,
+            "requiresTarget": false,
+            "radius": 0,
+            "activeRemaining": 0,
+            "disabled": false
+          }
+        ],
+        "paused": false,
+        "speed": 1,
+        "ticks": 39,
+        "replay": {
+          "playing": false,
+          "recorded": 0,
+          "last": {
+            "commands": 0,
+            "endTick": 39,
+            "end": {
+              "outcome": "won",
+              "tick": 39,
+              "gold": 300,
+              "lives": 20,
+              "wave": 10,
+              "kills": 0,
+              "towers": 0
+            }
+          },
+          "applied": 0,
+          "progress": 0,
+          "matched": null
+        },
+        "towers": [],
+        "ring": {
+          "open": false,
+          "mode": null,
+          "plot": -1,
+          "tokens": [],
+          "compare": null,
+          "layout": {
+            "tokenR": 32,
+            "grid": false,
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "tooltip": null,
+            "selected": -1,
+            "animT": 0
+          },
+          "rangeShown": false
+        },
+        "hud": {
+          "plaque": {
+            "x": 8.671,
+            "y": 317.52040625,
+            "w": 170,
+            "h": 48.80859375
+          },
+          "lives": {
+            "x": 57.23100000000001,
+            "y": 328.71341103439926,
+            "w": 25.789999999999992,
+            "h": 27.78922480620156
+          },
+          "gold": {
+            "x": 129.481,
+            "y": 331.60802343750004,
+            "w": 28,
+            "h": 22
+          },
+          "livesSlot": {
+            "x": 54.231,
+            "y": 327.96544531250004,
+            "w": 31.79,
+            "h": 29.28515625
+          },
+          "goldSlot": {
+            "x": 125.631,
+            "y": 327.96544531250004,
+            "w": 35.70000000000001,
+            "h": 29.28515625
+          },
+          "banner": {
+            "x": 508.32899999999995,
+            "y": 321.79775,
+            "w": 150,
+            "h": 44.53125
+          },
+          "waveText": {
+            "x": 539.7289999999999,
+            "y": 337.7165,
+            "w": 87.20000000000005,
+            "h": 23.200000000000045
+          },
+          "pause": {
+            "x": 556.329,
+            "y": 8.671,
+            "w": 48,
+            "h": 48
+          },
+          "speed": {
+            "x": 610.329,
+            "y": 8.671,
+            "w": 48,
+            "h": 48
+          },
+          "horn": {
+            "x": 596.7289999999999,
+            "y": 256.19775,
+            "w": 56,
+            "h": 56
+          },
+          "hornBox": {
+            "x": 535.1289999999999,
+            "y": 250.59775,
+            "w": 123.2,
+            "h": 67.2
+          }
+        },
+        "end": {
+          "panel": {
+            "x": 111.30415430267061,
+            "y": 41.25,
+            "w": 444.3916913946588,
+            "h": 292.5
+          },
+          "buttons": [
+            {
+              "action": "retry",
+              "x": 235.62938226875,
+              "y": 263.23679725,
+              "r": 21.39248475
+            },
+            {
+              "action": "replay",
+              "x": 300.87646075625,
+              "y": 263.23679725,
+              "r": 21.39248475
+            },
+            {
+              "action": "next",
+              "x": 366.12353924375,
+              "y": 263.23679725,
+              "r": 21.39248475
+            },
+            {
+              "action": "menu",
+              "x": 431.37061773125004,
+              "y": 263.23679725,
+              "r": 21.39248475
+            }
+          ],
+          "stars": 3,
+          "note": null,
+          "painted": [
+            "next",
+            "menu"
+          ],
+          "boxes": [
+            {
+              "name": "line1",
+              "x": 242.09749999999997,
+              "y": 166.0943125,
+              "w": 48,
+              "h": 22
+            },
+            {
+              "name": "line2",
+              "x": 349.59749999999997,
+              "y": 166.0943125,
+              "w": 30,
+              "h": 22
+            },
+            {
+              "name": "line3",
+              "x": 440.2025,
+              "y": 166.0943125,
+              "w": 17,
+              "h": 22
+            },
+            {
+              "name": "caption",
+              "x": 269.5,
+              "y": 188.8443125,
+              "w": 128,
+              "h": 19
+            },
+            {
+              "name": "heroText",
+              "x": 203.83115727002965,
+              "y": 210.4126643440017,
+              "w": 135.39758654797234,
+              "h": 16.579296311996586
+            },
+            {
+              "name": "heroLvl",
+              "x": 347.62874381800196,
+              "y": 210.4126643440017,
+              "w": 154.74009891196835,
+              "h": 16.579296311996586
+            },
+            {
+              "name": "label:retry",
+              "x": 217.9154747877174,
+              "y": 285.03697935429346,
+              "w": 35.42781496206521,
+              "h": 15.442893701413027
+            },
+            {
+              "name": "label:replay",
+              "x": 291.33820288184785,
+              "y": 285.03697935429346,
+              "w": 19.076515748804354,
+              "h": 15.442893701413027
+            },
+            {
+              "name": "label:next",
+              "x": 334.783549085,
+              "y": 285.03697935429346,
+              "w": 62.67998031749994,
+              "h": 15.442893701413027
+            },
+            {
+              "name": "label:menu",
+              "x": 414.56511576206526,
+              "y": 285.03697935429346,
+              "w": 33.61100393836955,
+              "h": 15.442893701413027
+            }
+          ]
+        },
+        "insets": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "fit": {
+          "scale": 0.5501760563380282,
+          "offsetX": -200.44586267605644,
+          "offsetY": -69.02053641602302,
+          "bandLeft": 0,
+          "bandRight": 0,
+          "bandTop": 0,
+          "bandBottom": 0,
+          "shrink": 1.25,
+          "coverage": 1,
+          "clear": false,
+          "clearButInfo": false
+        },
+        "pan": {
+          "x": -200,
+          "y": -69,
+          "range": {
+            "minX": -348.6250000000001,
+            "maxX": 0,
+            "minY": -93.75000000000006,
+            "maxY": 0
+          },
+          "dragging": false
+        },
+        "camera": {
+          "phone": true,
+          "scale": 0.5501760563380282,
+          "minScale": 0.44014084507042256,
+          "defaultScale": 0.5501760563380282,
+          "maxScale": 1.1003521126760565,
+          "playable": {
+            "x": 343,
+            "y": 105,
+            "w": 1255,
+            "h": 729
+          },
+          "pinching": false
+        },
+        "mapInfo": {
+          "key": "map-i02-layered@1x",
+          "texelScale": 1,
+          "texturePx": [
+            1846,
+            852
+          ],
+          "gateFronts": 2,
+          "gateTextureWidths": [
+            409,
+            324
+          ]
+        },
+        "render": {
+          "resolution": 0.8,
+          "canvasPx": [
+            534,
+            300
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        },
+        "enemyPx": [],
+        "horn": {
+          "x": 624.7289999999999,
+          "y": 284.19775
+        },
+        "hornScore": 30,
+        "hornSpot": "dock",
+        "plaque": {
+          "x": 8.671,
+          "y": 317.52040625,
+          "w": 170,
+          "h": 48.80859375
+        },
+        "hoverTower": -1,
+        "buttons": {
+          "pause": {
+            "x": 580.329,
+            "y": 32.671
+          },
+          "speed": {
+            "x": 634.329,
+            "y": 32.671
+          }
+        },
+        "fx": {
+          "boltsDrawn": 0,
+          "particlesSpawned": 0,
+          "beamsDrawn": 0,
+          "zonesSpawned": 0,
+          "pools": {
+            "particles": {
+              "capacity": 360,
+              "active": 0,
+              "peak": 0,
+              "spawned": 0,
+              "dropped": 0
+            },
+            "beams": {
+              "capacity": 24,
+              "active": 0,
+              "peak": 0,
+              "spawned": 0,
+              "dropped": 0
+            },
+            "zones": {
+              "capacity": 6,
+              "active": 0,
+              "peak": 0,
+              "spawned": 0,
+              "dropped": 0
+            }
+          },
+          "events": {
+            "healerPulse": 0,
+            "wardPulse": 0,
+            "shieldAbsorb": 0,
+            "shieldAbsorbSkipped": 0,
+            "shieldBroken": 0,
+            "burrow": 0,
+            "blink": 0,
+            "carrierDrop": 0,
+            "split": 0,
+            "armorCracked": 0,
+            "hexCharge": 0,
+            "towerHexed": 0,
+            "bossPulse": 0,
+            "bossSummon": 0,
+            "bossPhase": 0,
+            "impact": 0,
+            "beaconPulse": 0,
+            "groundZone": 0,
+            "frostPatch": 0,
+            "guardShieldRestored": 0,
+            "towerFrozen": 0,
+            "packEnrage": 0,
+            "towerVeiled": 0,
+            "eclipse": 0,
+            "sovereignSplit": 0
+          },
+          "towerFired": 0,
+          "towerSpecial": 0,
+          "trails": 0,
+          "markers": {
+            "jammed": 0,
+            "buffed": 0,
+            "frosted": 0,
+            "veiled": 0
+          },
+          "extras": 0,
+          "deathClips": 0,
+          "deathFx": 0,
+          "deathBlends": 0,
+          "sideFrames": 0,
+          "frostPatches": 0,
+          "eclipse": {
+            "timer": 0,
+            "cut": 0,
+            "shade": 0,
+            "drawn": {
+              "alpha": 0,
+              "visible": false,
+              "worldVisible": false,
+              "w": 0,
+              "h": 0,
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        "foes": {},
+        "bosses": [],
+        "barracks": {
+          "soldiers": 0,
+          "alive": 0,
+          "fighting": 0,
+          "blocked": 0,
+          "swings": 0,
+          "falls": 0,
+          "art": "manifest",
+          "rallies": [],
+          "rallyMode": -1,
+          "melee": {
+            "swings": 0,
+            "hits": 0,
+            "synced": 0,
+            "late": 0,
+            "unplayed": 0,
+            "maxErr": 0
+          }
+        },
+        "heroView": {
+          "art": "bran",
+          "visible": true,
+          "alpha": 1,
+          "selected": false,
+          "feet": {
+            "x": 863,
+            "y": 712
+          },
+          "body": {
+            "x": 839,
+            "y": 636,
+            "w": 47,
+            "h": 76
+          },
+          "effects": [],
+          "gizmos": 0,
+          "aim": null,
+          "hover": null,
+          "attacksPlayed": 0,
+          "prerolled": 0,
+          "casts": 0,
+          "deaths": 0,
+          "respawns": 0,
+          "moves": 0,
+          "frame": "idle:3",
+          "screen": {
+            "x": 274.0814152798648,
+            "y": 322.83792003696465
+          }
+        },
+        "turrets": {
+          "shots": 0,
+          "views": []
+        },
+        "plots": {
+          "count": 19,
+          "visible": 19,
+          "hover": -1,
+          "rings": [
+            {
+              "cx": 436,
+              "bottom": 353.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 612,
+              "bottom": 440.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 744,
+              "bottom": 291.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 909,
+              "bottom": 417.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 912,
+              "bottom": 272.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1100,
+              "bottom": 394.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1088,
+              "bottom": 246.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1322,
+              "bottom": 281.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1550,
+              "bottom": 344.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1378,
+              "bottom": 401.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1437,
+              "bottom": 587.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1254,
+              "bottom": 476.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 1118,
+              "bottom": 625.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 808,
+              "bottom": 626.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 767,
+              "bottom": 483.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 600,
+              "bottom": 632.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 391,
+              "bottom": 622.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 572,
+              "bottom": 817.03125,
+              "width": 93.75
+            },
+            {
+              "cx": 794,
+              "bottom": 816.03125,
+              "width": 93.75
+            }
+          ],
+          "towerRings": [],
+          "attacksPlayed": 0,
+          "shotsPrerolled": 0,
+          "shotsDelayed": 0
+        },
+        "mips": {
+          "map": 1,
+          "plot": 10,
+          "tower": 1
+        },
+        "artNotes": [],
+        "settings": {
+          "audio": {
+            "muted": false,
+            "masterVolume": 0.65,
+            "musicVolume": 0.6,
+            "effectiveSfxVolume": 0.65,
+            "effectiveMusicVolume": 0.39
+          },
+          "cameraShake": true,
+          "damageNumbers": true,
+          "haptics": true
+        },
+        "shake": {
+          "offsetX": 0,
+          "offsetY": 0,
+          "triggers": 0
+        },
+        "damagePopups": {
+          "active": 0,
+          "spawned": 0
+        }
+      },
+      "hero": {
+        "heroId": "bran",
+        "name": "Bran Ironoak",
+        "level": 1,
+        "state": "idle",
+        "alive": true,
+        "x": -1.209984391746353,
+        "z": 5.724838608979009,
+        "yaw": -1.5643448034019283,
+        "hp": 425,
+        "maxHp": 425,
+        "armor": 5,
+        "respawnRemaining": 0,
+        "respawnMax": 11.1,
+        "invulnRemaining": 0,
+        "runXp": 75,
+        "kills": 0,
+        "totalDamageDealt": 0,
+        "skills": [
+          {
+            "slot": 0,
+            "id": "shield_bash",
+            "name": "Shield Bash",
+            "targetMode": "point",
+            "cooldown": 0,
+            "maxCooldown": 11,
+            "ready": true,
+            "usable": false,
+            "range": 2.9,
+            "radius": 2.6,
+            "durationSec": 1.5
+          },
+          {
+            "slot": 1,
+            "id": "rally_banner",
+            "name": "Rally Banner",
+            "targetMode": "self",
+            "cooldown": 0,
+            "maxCooldown": 17,
+            "ready": true,
+            "usable": false,
+            "range": 0,
+            "radius": 3.8,
+            "durationSec": 6.5
+          }
+        ]
+      },
+      "textAudit": [],
+      "saved": {
+        "ids": [
+          "l1c",
+          "i01",
+          "i02",
+          "i03",
+          "i04",
+          "i05",
+          "i06",
+          "i07",
+          "i08",
+          "i09",
+          "i10",
+          "i11",
+          "i12",
+          "i13",
+          "i14",
+          "i15",
+          "i25",
+          "i26",
+          "i16",
+          "i17",
+          "i18",
+          "i19",
+          "i20",
+          "i21",
+          "i22",
+          "i23",
+          "i27",
+          "i24",
+          "i28",
+          "i29",
+          "i30",
+          "i31",
+          "i32",
+          "i33",
+          "i34",
+          "i35",
+          "i36",
+          "i37",
+          "i38",
+          "i39",
+          "i40",
+          "i41",
+          "i42",
+          "i43",
+          "i44",
+          "i45"
+        ],
+        "progress": {
+          "version": 3,
+          "market": {
+            "counters": {
+              "4bcc9b1d-1cb0-42c6-ac93-d0de4cc9ac4a": {
+                "earned": 9,
+                "spent": 0,
+                "bought": {},
+                "used": {}
+              }
+            },
+            "purchaseLedger": {},
+            "winBonuses": {},
+            "loadout": [
+              "emberPot",
+              "frostLantern",
+              "heartstone"
+            ],
+            "loadoutRevision": 0
+          },
+          "unlockedLevelIndex": 31,
+          "bestStars": [
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bestEndlessWaves": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "bestLives": [
+            18,
+            18,
+            20,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            18,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "clears": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "workshop": {},
+          "challengeClears": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "daily": {
+            "lastDay": -1,
+            "streak": 0,
+            "bestStreak": 0,
+            "total": 0
+          },
+          "heroes": {
+            "selectedHero": "bran",
+            "roster": {
+              "bran": {
+                "xp": 194,
+                "skills": []
+              },
+              "wren": {
+                "xp": 0,
+                "skills": []
+              },
+              "mira": {
+                "xp": 0,
+                "skills": []
+              },
+              "tobb": {
+                "xp": 0,
+                "skills": []
+              },
+              "sela": {
+                "xp": 0,
+                "skills": []
+              }
+            }
+          },
+          "difficultyWins": {
+            "easy": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "normal": [
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "hard": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "screenshot": "docs/pass3/shots/ui/levelup-667-tr-130.jpg",
+      "domAudit": []
+    },
+    "logs": [
+      "warning: [.WebGL-0x130400170400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  },
+  {
+    "path": "qa/pass3/ui-top-captions.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": [
+      {
+        "viewport": {
+          "w": 667,
+          "h": 375
+        },
+        "settings": {
+          "id": "settings2d-open",
+          "text": "Ayarlar",
+          "button": {
+            "x": 439.328125,
+            "y": 10.65625,
+            "w": 44,
+            "h": 44,
+            "right": 483.328125,
+            "bottom": 54.65625
+          },
+          "label": {
+            "x": 432.828125,
+            "y": 54.65625,
+            "w": 57,
+            "h": 19,
+            "right": 489.828125,
+            "bottom": 73.65625
+          },
+          "textBounds": {
+            "x": 432.828125,
+            "y": 54.65625,
+            "w": 57,
+            "h": 19,
+            "right": 489.828125,
+            "bottom": 73.65625
+          },
+          "fontSize": "15.6px",
+          "fontFamily": "\"Fredoka Variable\", \"Fredoka TR\", \"Trebuchet MS\", \"Arial Rounded MT Bold\", sans-serif",
+          "stroke": "0px",
+          "shadow": "rgb(58, 36, 18) 0px 1.092px 0px, rgb(58, 36, 18) 1.092px 0px 0px, rgb(58, 36, 18) -1.092px 0px 0px, rgb(58, 36, 18) 0px -1.092px 0px, rgb(58, 36, 18) 0.78px 0.78px 0px, rgb(58, 36, 18) -0.78px 0.78px 0px, rgb(58, 36, 18) 0.78px -0.78px 0px, rgb(58, 36, 18) -0.78px -0.78px 0px, rgba(58, 36, 18, 0.5) 0px 2.184px 0px"
+        },
+        "codex": {
+          "id": "codex2d-open",
+          "text": "Rehber",
+          "button": {
+            "x": 504.328125,
+            "y": 10.65625,
+            "w": 44,
+            "h": 44,
+            "right": 548.328125,
+            "bottom": 54.65625
+          },
+          "label": {
+            "x": 501.328125,
+            "y": 54.65625,
+            "w": 50,
+            "h": 19,
+            "right": 551.328125,
+            "bottom": 73.65625
+          },
+          "textBounds": {
+            "x": 501.328125,
+            "y": 54.65625,
+            "w": 50,
+            "h": 19,
+            "right": 551.328125,
+            "bottom": 73.65625
+          },
+          "fontSize": "15.6px",
+          "fontFamily": "\"Fredoka Variable\", \"Fredoka TR\", \"Trebuchet MS\", \"Arial Rounded MT Bold\", sans-serif",
+          "stroke": "0px",
+          "shadow": "rgb(58, 36, 18) 0px 1.092px 0px, rgb(58, 36, 18) 1.092px 0px 0px, rgb(58, 36, 18) -1.092px 0px 0px, rgb(58, 36, 18) 0px -1.092px 0px, rgb(58, 36, 18) 0.78px 0.78px 0px, rgb(58, 36, 18) -0.78px 0.78px 0px, rgb(58, 36, 18) 0.78px -0.78px 0px, rgb(58, 36, 18) -0.78px -0.78px 0px, rgba(58, 36, 18, 0.5) 0px 2.184px 0px"
+        },
+        "buttonGap": 21,
+        "textGap": 11.5,
+        "outlineGap": 9.315999999999999,
+        "overlap": {
+          "x": 0,
+          "y": 19
+        },
+        "screenshot": "docs/pass3/shots/ui/top-captions-667-tr130.jpg"
+      },
+      {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "settings": {
+          "id": "settings2d-open",
+          "text": "Ayarlar",
+          "button": {
+            "x": 615.65625,
+            "y": 11.328125,
+            "w": 44,
+            "h": 44,
+            "right": 659.65625,
+            "bottom": 55.328125
+          },
+          "label": {
+            "x": 609.15625,
+            "y": 55.328125,
+            "w": 57,
+            "h": 19,
+            "right": 666.15625,
+            "bottom": 74.328125
+          },
+          "textBounds": {
+            "x": 609.15625,
+            "y": 55.328125,
+            "w": 57,
+            "h": 19,
+            "right": 666.15625,
+            "bottom": 74.328125
+          },
+          "fontSize": "15.6px",
+          "fontFamily": "\"Fredoka Variable\", \"Fredoka TR\", \"Trebuchet MS\", \"Arial Rounded MT Bold\", sans-serif",
+          "stroke": "0px",
+          "shadow": "rgb(58, 36, 18) 0px 1.092px 0px, rgb(58, 36, 18) 1.092px 0px 0px, rgb(58, 36, 18) -1.092px 0px 0px, rgb(58, 36, 18) 0px -1.092px 0px, rgb(58, 36, 18) 0.78px 0.78px 0px, rgb(58, 36, 18) -0.78px 0.78px 0px, rgb(58, 36, 18) 0.78px -0.78px 0px, rgb(58, 36, 18) -0.78px -0.78px 0px, rgba(58, 36, 18, 0.5) 0px 2.184px 0px"
+        },
+        "codex": {
+          "id": "codex2d-open",
+          "text": "Rehber",
+          "button": {
+            "x": 680.65625,
+            "y": 11.328125,
+            "w": 44,
+            "h": 44,
+            "right": 724.65625,
+            "bottom": 55.328125
+          },
+          "label": {
+            "x": 677.65625,
+            "y": 55.328125,
+            "w": 50,
+            "h": 19,
+            "right": 727.65625,
+            "bottom": 74.328125
+          },
+          "textBounds": {
+            "x": 677.65625,
+            "y": 55.328125,
+            "w": 50,
+            "h": 19,
+            "right": 727.65625,
+            "bottom": 74.328125
+          },
+          "fontSize": "15.6px",
+          "fontFamily": "\"Fredoka Variable\", \"Fredoka TR\", \"Trebuchet MS\", \"Arial Rounded MT Bold\", sans-serif",
+          "stroke": "0px",
+          "shadow": "rgb(58, 36, 18) 0px 1.092px 0px, rgb(58, 36, 18) 1.092px 0px 0px, rgb(58, 36, 18) -1.092px 0px 0px, rgb(58, 36, 18) 0px -1.092px 0px, rgb(58, 36, 18) 0.78px 0.78px 0px, rgb(58, 36, 18) -0.78px 0.78px 0px, rgb(58, 36, 18) 0.78px -0.78px 0px, rgb(58, 36, 18) -0.78px -0.78px 0px, rgba(58, 36, 18, 0.5) 0px 2.184px 0px"
+        },
+        "buttonGap": 21,
+        "textGap": 11.5,
+        "outlineGap": 9.315999999999999,
+        "overlap": {
+          "x": 0,
+          "y": 19
+        },
+        "screenshot": "docs/pass3/shots/ui/top-captions-844-tr130.jpg"
+      }
+    ],
+    "logs": []
+  }
+]

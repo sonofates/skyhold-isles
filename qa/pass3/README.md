@@ -1,7 +1,7 @@
 # UI pass 3 — Hermes-only QA
 
 Run from `skyhold-wt-ui` through `.hrun`; never run these commands locally on the owner's Mac.
-Use one invocation at a time. The browser runner opens one Chromium/page on preview port4481,
+Use one invocation at a time. The browser runner opens one Chromium/page on preview port 4481,
 checks real WebGL support before starting the game, and writes JPG/JSON evidence into `docs/pass3`.
 
 ```sh
@@ -11,7 +11,7 @@ checks real WebGL support before starting the game, and writes JPG/JSON evidence
 ./.hrun 'timeout 1500 python3 qa/pass3/ui-summary.py'
 ```
 
-The matrix is 29 states at each of20 configurations: five viewports × EN/TR ×100/130%.
+The matrix is 29 states at each of 20 configurations: five viewports × EN/TR × 100/130%.
 `--from=N --to=M` resumes with the previous configurations from `ui-matrix.json`; subsequent
 configurations are deliberately replaced. For an interrupted matrix, resume at the first incomplete
 configuration. `ui-phone-matrix.js` replaces just title/map/hero states in the eight phone configurations.

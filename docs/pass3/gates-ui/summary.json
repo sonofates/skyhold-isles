@@ -1,0 +1,117 @@
+[
+  {
+    "name": "types",
+    "command": "npx tsc --noEmit",
+    "exit": 0,
+    "seconds": 6.8,
+    "tail": []
+  },
+  {
+    "name": "lint",
+    "command": "npm run lint",
+    "exit": 0,
+    "seconds": 10.6,
+    "tail": [
+      "",
+      "> skyhold-isles-td@1.0.0 lint",
+      "> eslint src tests scripts qa/bot",
+      ""
+    ]
+  },
+  {
+    "name": "vitest",
+    "command": "npx vitest run --maxWorkers=2",
+    "exit": 0,
+    "seconds": 103.2,
+    "tail": [
+      "\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m187 passed\u001b[39m\u001b[22m\u001b[90m (187)\u001b[39m",
+      "\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m2393 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[36m2 expected fail\u001b[39m\u001b[90m (2395)\u001b[39m",
+      "\u001b[2m   Start at \u001b[22m 20:05:32",
+      "\u001b[2m   Duration \u001b[22m 102.62s\u001b[2m (tests 76%, import 16%, transform 4%, setup 3%)\u001b[22m",
+      "",
+      "\u001b[2m    Isolate \u001b[22m \u001b[33m187 workers spawned\u001b[39m\u001b[2m \u00b7 ~98ms startup each (spawn + environment, per file)\u001b[22m",
+      "\u001b[2m            \u001b[22m \u001b[2mat least ~9.08s faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m \u2014 reuses workers across files instead of one per file\u001b[22m",
+      ""
+    ]
+  },
+  {
+    "name": "balance",
+    "command": "npm run sim:balance",
+    "exit": 0,
+    "seconds": 230.2,
+    "tail": [
+      "i40 default=16 lost / 1\u2605 | HP\u00d70.97=16 lost / 1\u2605 | HP\u00d70.985=14 lost / 2\u2605 | HP\u00d71.015=19 lost / 1\u2605 | HP\u00d71.03=18 lost / 1\u2605 | seed 1=16 lost / 1\u2605 | seed 727=16 lost / 1\u2605 | wren=18 lost / 1\u2605 | mira=16 lost / 1\u2605 | tobb=19 lost / 1\u2605 | sela=14 lost / 2\u2605",
+      "i41 default=17 lost / 1\u2605 | HP\u00d70.97=11 lost / 2\u2605 | HP\u00d70.985=16 lost / 1\u2605 | HP\u00d71.015=12 lost / 2\u2605 | HP\u00d71.03=17 lost / 1\u2605 | seed 1=17 lost / 1\u2605 | seed 727=17 lost / 1\u2605 | wren=13 lost / 2\u2605 | mira=15 lost / 1\u2605 | tobb=14 lost / 2\u2605 | sela=17 lost / 1\u2605",
+      "i42 default=18 lost / 1\u2605 | HP\u00d70.97=16 lost / 1\u2605 | HP\u00d70.985=16 lost / 1\u2605 | HP\u00d71.015=14 lost / 2\u2605 | HP\u00d71.03=16 lost / 1\u2605 | seed 1=18 lost / 1\u2605 | seed 727=18 lost / 1\u2605 | wren=19 lost / 1\u2605 | mira=18 lost / 1\u2605 | tobb=16 lost / 1\u2605 | sela=14 lost / 2\u2605",
+      "i43 default=18 lost / 1\u2605 | HP\u00d70.97=16 lost / 1\u2605 | HP\u00d70.985=16 lost / 1\u2605 | HP\u00d71.015=18 lost / 1\u2605 | HP\u00d71.03=15 lost / 1\u2605 | seed 1=18 lost / 1\u2605 | seed 727=18 lost / 1\u2605 | wren=8 lost / 2\u2605 | mira=13 lost / 2\u2605 | tobb=8 lost / 2\u2605 | sela=16 lost / 1\u2605",
+      "i44 default=19 lost / 1\u2605 | HP\u00d70.97=13 lost / 2\u2605 | HP\u00d70.985=16 lost / 1\u2605 | HP\u00d71.015=20 lost / 1\u2605 | HP\u00d71.03=21 lost / 1\u2605 | seed 1=19 lost / 1\u2605 | seed 727=19 lost / 1\u2605 | wren=15 lost / 1\u2605 | mira=15 lost / 1\u2605 | tobb=14 lost / 2\u2605 | sela=15 lost / 1\u2605",
+      "i45 default=20 lost / 1\u2605 | HP\u00d70.97=19 lost / 1\u2605 | HP\u00d70.985=20 lost / 1\u2605 | HP\u00d71.015=20 lost / 1\u2605 | HP\u00d71.03=20 lost / 1\u2605 | seed 1=20 lost / 1\u2605 | seed 727=20 lost / 1\u2605 | wren=20 lost / 1\u2605 | mira=20 lost / 1\u2605 | tobb=20 lost / 1\u2605 | sela=20 lost / 1\u2605",
+      "",
+      "Balance check PASSED: Greedy & Weak targets met across 62 level(s)!"
+    ]
+  },
+  {
+    "name": "difficulty",
+    "command": "npm run sim:difficulty",
+    "exit": 0,
+    "seconds": 104.8,
+    "tail": [
+      "PASS  Eclipse eases after the Citadel and climbs to the throne: i36 2, then 8 \u2265 7 \u2265 6 \u2265 6 \u2265 5 \u2265 4 \u2265 4 \u2265 3 \u2265 2 lives",
+      "PASS  Normal reaches its Eclipse peak at the throne with room at the top: 4 > 3 > 2 lives",
+      "PASS  Normal first clears earn mostly 2\u2605 and at most 40% 3\u2605: 24 two-star, 9 three-star",
+      "PASS  Hard campaign clears 9\u201311 islands in chapter one: 10/19",
+      "PASS  Hard campaign clears about half of chapter two: 5/9",
+      "PASS  Hard campaign loses lives and earns 1\u20132\u2605 on every win: 20/20",
+      "PASS  Hard campaign clears i24 with 1\u2605 and \u22645 lives: W 2/22 1\u2605",
+      "PASS  Hard weak loses almost everywhere: 2/46 wins (at most 3)"
+    ]
+  },
+  {
+    "name": "items",
+    "command": "npm run sim:items -- --workers=2",
+    "exit": 0,
+    "seconds": 426.0,
+    "tail": [
+      "Isle 46        i45                 2369                        165.3",
+      "",
+      "PASS  Selected Normal belt clears the campaign and retains \u226560% of net lives lost: 362/493",
+      "PASS  Items turn struggling losses into wins: weak Normal 5/46 -> 15/46, weak Easy 34/46 -> 38/46",
+      "PASS  Items help on Hard without clearing everything effortlessly: campaign Hard 20/46 -> 31/46 (Ch2 7/9)",
+      "PASS  Hard stays non-trivial: Ch2 Hard 3\u2605 = 0/7, total Hard 3\u2605 = 3/31, i24 Hard = W 10/22 2\u2605, weak Hard wins = 6/46",
+      "PASS  No single item dominates (>2x next best per crystal): Val/CrysSpent ratio = 1.08x, TotVal/Price ratio = 1.27x, max/min spread = 1.34x",
+      "PASS  Economy affords ~2\u20134 items/island without grinding: first-clears = 2.95/isle, typical = 3.59/isle"
+    ]
+  },
+  {
+    "name": "heroes",
+    "command": "npm run sim:heroes",
+    "exit": 0,
+    "seconds": 34.8,
+    "tail": [
+      "  Mira Emberwisp     | 20 | W  8L 2* (w14/14)  | L  0L 0* (w10/14)  |   74664 /   54100 |    +245240 |     146 |    2 /   0 |   595",
+      "  Tobb Gearwright    |  1 | L  0L 0* (w 4/14)  | L  0L 0* (w 4/14)  |     960 /    1600 |       +844 |       8 |    0 /   0 |   100",
+      "  Tobb Gearwright    | 10 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    3884 /    5765 |     +14344 |      15 |    0 /   0 |   147",
+      "  Tobb Gearwright    | 20 | L  0L 0* (w12/14)  | L  0L 0* (w 8/14)  |   33060 /   28784 |    +129599 |      84 |    0 /   0 |   398",
+      "  Sela Tidecaller    |  1 | L  0L 0* (w 4/14)  | L  0L 0* (w 6/14)  |    2120 /    4470 |      +1379 |       5 |    0 /   0 |    98",
+      "  Sela Tidecaller    | 10 | L  0L 0* (w 6/14)  | L  0L 0* (w 6/14)  |    6966 /    9894 |     +20280 |      28 |    0 /   0 |   161",
+      "  Sela Tidecaller    | 20 | L  0L 0* (w12/14)  | L  0L 0* (w 7/14)  |   34178 /   22463 |    +137159 |      81 |    0 /   0 |   416",
+      ""
+    ]
+  },
+  {
+    "name": "build",
+    "command": "npm run build",
+    "exit": 0,
+    "seconds": 9.2,
+    "tail": [
+      "dist/assets/main-kkZv1poC.js                              831.45 kB \u2502 gzip: 304.05 kB",
+      "",
+      "[plugin builtin:vite-reporter] ",
+      "(!) Some chunks are larger than 500 kB after minification. Consider:",
+      "- Using dynamic import() to code-split the application",
+      "- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting",
+      "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+      "\u2713 built in 2.51s"
+    ]
+  }
+]

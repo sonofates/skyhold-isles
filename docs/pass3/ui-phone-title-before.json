@@ -1,0 +1,890 @@
+[
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scale": 1,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 844,
+        "h": 390,
+        "right": 844,
+        "bottom": 390
+      },
+      "logo": {
+        "x": 259.765625,
+        "y": 7.796875,
+        "w": 324.46875,
+        "h": 144.203125,
+        "right": 584.234375,
+        "bottom": 152
+      },
+      "tagline": {
+        "x": 290,
+        "y": 107.625,
+        "w": 264,
+        "h": 44.375,
+        "right": 554,
+        "bottom": 152
+      },
+      "stage": {
+        "x": 12,
+        "y": 185.25,
+        "w": 820,
+        "h": 195,
+        "right": 832,
+        "bottom": 380.25
+      },
+      "menu": {
+        "x": 282.703125,
+        "y": 185.25,
+        "w": 278.59375,
+        "h": 195,
+        "right": 561.296875,
+        "bottom": 380.25
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Continue",
+          "x": 312,
+          "y": 185.25,
+          "w": 220,
+          "h": 54,
+          "right": 532,
+          "bottom": 239.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "New game",
+          "x": 330,
+          "y": 276.25,
+          "w": 184,
+          "h": 44,
+          "right": 514,
+          "bottom": 320.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Settings",
+          "x": 282.703125,
+          "y": 330.25,
+          "w": 134.59375,
+          "h": 50,
+          "right": 417.296875,
+          "bottom": 380.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Credits",
+          "x": 429.296875,
+          "y": 330.25,
+          "w": 132,
+          "h": 50,
+          "right": 561.296875,
+          "bottom": 380.25,
+          "inside": true,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scale": 1.3,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 844,
+        "h": 390,
+        "right": 844,
+        "bottom": 390
+      },
+      "logo": {
+        "x": 249.5,
+        "y": 7.796875,
+        "w": 345,
+        "h": 155.125,
+        "right": 594.5,
+        "bottom": 162.921875
+      },
+      "tagline": {
+        "x": 249.5,
+        "y": 107.625,
+        "w": 345,
+        "h": 55.296875,
+        "right": 594.5,
+        "bottom": 162.921875
+      },
+      "stage": {
+        "x": 12,
+        "y": 162.921875,
+        "w": 820,
+        "h": 242.734375,
+        "right": 832,
+        "bottom": 405.65625
+      },
+      "menu": {
+        "x": 261.875,
+        "y": 162.921875,
+        "w": 320.234375,
+        "h": 242.734375,
+        "right": 582.109375,
+        "bottom": 405.65625
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Continue",
+          "x": 310.109375,
+          "y": 162.921875,
+          "w": 223.75,
+          "h": 67.1875,
+          "right": 533.859375,
+          "bottom": 230.109375,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "New game",
+          "x": 329.984375,
+          "y": 272.890625,
+          "w": 184,
+          "h": 57.1875,
+          "right": 513.984375,
+          "bottom": 330.078125,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Settings",
+          "x": 261.875,
+          "y": 340.46875,
+          "w": 172.640625,
+          "h": 65.1875,
+          "right": 434.515625,
+          "bottom": 405.65625,
+          "inside": false,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Credits",
+          "x": 450.109375,
+          "y": 340.46875,
+          "w": 132,
+          "h": 65.1875,
+          "right": 582.109375,
+          "bottom": 405.65625,
+          "inside": false,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "tr",
+    "scale": 1,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 844,
+        "h": 390,
+        "right": 844,
+        "bottom": 390
+      },
+      "logo": {
+        "x": 248.5,
+        "y": 7.796875,
+        "w": 347,
+        "h": 144.203125,
+        "right": 595.5,
+        "bottom": 152
+      },
+      "tagline": {
+        "x": 248.5,
+        "y": 107.625,
+        "w": 347,
+        "h": 44.375,
+        "right": 595.5,
+        "bottom": 152
+      },
+      "stage": {
+        "x": 12,
+        "y": 185.25,
+        "w": 820,
+        "h": 195,
+        "right": 832,
+        "bottom": 380.25
+      },
+      "menu": {
+        "x": 274.703125,
+        "y": 185.25,
+        "w": 294.59375,
+        "h": 195,
+        "right": 569.296875,
+        "bottom": 380.25
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Devam et",
+          "x": 312,
+          "y": 185.25,
+          "w": 220,
+          "h": 54,
+          "right": 532,
+          "bottom": 239.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "Yeni oyun",
+          "x": 330,
+          "y": 276.25,
+          "w": 184,
+          "h": 44,
+          "right": 514,
+          "bottom": 320.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Ayarlar",
+          "x": 274.703125,
+          "y": 330.25,
+          "w": 133.59375,
+          "h": 50,
+          "right": 408.296875,
+          "bottom": 380.25,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Emeği geçenler",
+          "x": 420.296875,
+          "y": 330.25,
+          "w": 149,
+          "h": 50,
+          "right": 569.296875,
+          "bottom": 380.25,
+          "inside": true,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "tr",
+    "scale": 1.3,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 844,
+        "h": 390,
+        "right": 844,
+        "bottom": 390
+      },
+      "logo": {
+        "x": 198.5,
+        "y": 7.796875,
+        "w": 447,
+        "h": 155.125,
+        "right": 645.5,
+        "bottom": 162.921875
+      },
+      "tagline": {
+        "x": 198.5,
+        "y": 107.625,
+        "w": 447,
+        "h": 55.296875,
+        "right": 645.5,
+        "bottom": 162.921875
+      },
+      "stage": {
+        "x": 12,
+        "y": 162.921875,
+        "w": 820,
+        "h": 242.734375,
+        "right": 832,
+        "bottom": 405.65625
+      },
+      "menu": {
+        "x": 230.78125,
+        "y": 162.921875,
+        "w": 382.421875,
+        "h": 242.734375,
+        "right": 613.203125,
+        "bottom": 405.65625
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Devam et",
+          "x": 308.609375,
+          "y": 162.921875,
+          "w": 226.75,
+          "h": 67.1875,
+          "right": 535.359375,
+          "bottom": 230.109375,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "Yeni oyun",
+          "x": 329.984375,
+          "y": 272.890625,
+          "w": 184,
+          "h": 57.1875,
+          "right": 513.984375,
+          "bottom": 330.078125,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Ayarlar",
+          "x": 230.78125,
+          "y": 340.46875,
+          "w": 171.640625,
+          "h": 65.1875,
+          "right": 402.421875,
+          "bottom": 405.65625,
+          "inside": false,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Emeği geçenler",
+          "x": 418.015625,
+          "y": 340.46875,
+          "w": 195.1875,
+          "h": 65.1875,
+          "right": 613.203125,
+          "bottom": 405.65625,
+          "inside": false,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "en",
+    "scale": 1,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 667,
+        "h": 375,
+        "right": 667,
+        "bottom": 375
+      },
+      "logo": {
+        "x": 177.5,
+        "y": 7.5,
+        "w": 312,
+        "h": 140.375,
+        "right": 489.5,
+        "bottom": 147.875
+      },
+      "tagline": {
+        "x": 201.5,
+        "y": 103.5,
+        "w": 264,
+        "h": 44.375,
+        "right": 465.5,
+        "bottom": 147.875
+      },
+      "stage": {
+        "x": 12,
+        "y": 170.625,
+        "w": 643,
+        "h": 195,
+        "right": 655,
+        "bottom": 365.625
+      },
+      "menu": {
+        "x": 194.203125,
+        "y": 170.625,
+        "w": 278.59375,
+        "h": 195,
+        "right": 472.796875,
+        "bottom": 365.625
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Continue",
+          "x": 223.5,
+          "y": 170.625,
+          "w": 220,
+          "h": 54,
+          "right": 443.5,
+          "bottom": 224.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "New game",
+          "x": 241.5,
+          "y": 261.625,
+          "w": 184,
+          "h": 44,
+          "right": 425.5,
+          "bottom": 305.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Settings",
+          "x": 194.203125,
+          "y": 315.625,
+          "w": 134.59375,
+          "h": 50,
+          "right": 328.796875,
+          "bottom": 365.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Credits",
+          "x": 340.796875,
+          "y": 315.625,
+          "w": 132,
+          "h": 50,
+          "right": 472.796875,
+          "bottom": 365.625,
+          "inside": true,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "en",
+    "scale": 1.3,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 667,
+        "h": 375,
+        "right": 667,
+        "bottom": 375
+      },
+      "logo": {
+        "x": 161,
+        "y": 7.5,
+        "w": 345,
+        "h": 151.296875,
+        "right": 506,
+        "bottom": 158.796875
+      },
+      "tagline": {
+        "x": 161,
+        "y": 103.5,
+        "w": 345,
+        "h": 55.296875,
+        "right": 506,
+        "bottom": 158.796875
+      },
+      "stage": {
+        "x": 12,
+        "y": 158.796875,
+        "w": 643,
+        "h": 242.734375,
+        "right": 655,
+        "bottom": 401.53125
+      },
+      "menu": {
+        "x": 173.375,
+        "y": 158.796875,
+        "w": 320.234375,
+        "h": 242.734375,
+        "right": 493.609375,
+        "bottom": 401.53125
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Continue",
+          "x": 221.609375,
+          "y": 158.796875,
+          "w": 223.75,
+          "h": 67.1875,
+          "right": 445.359375,
+          "bottom": 225.984375,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "New game",
+          "x": 241.484375,
+          "y": 268.765625,
+          "w": 184,
+          "h": 57.1875,
+          "right": 425.484375,
+          "bottom": 325.953125,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Settings",
+          "x": 173.375,
+          "y": 336.34375,
+          "w": 172.640625,
+          "h": 65.1875,
+          "right": 346.015625,
+          "bottom": 401.53125,
+          "inside": false,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Credits",
+          "x": 361.609375,
+          "y": 336.34375,
+          "w": 132,
+          "h": 65.1875,
+          "right": 493.609375,
+          "bottom": 401.53125,
+          "inside": false,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "tr",
+    "scale": 1,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 667,
+        "h": 375,
+        "right": 667,
+        "bottom": 375
+      },
+      "logo": {
+        "x": 160,
+        "y": 7.5,
+        "w": 347,
+        "h": 140.375,
+        "right": 507,
+        "bottom": 147.875
+      },
+      "tagline": {
+        "x": 160,
+        "y": 103.5,
+        "w": 347,
+        "h": 44.375,
+        "right": 507,
+        "bottom": 147.875
+      },
+      "stage": {
+        "x": 12,
+        "y": 170.625,
+        "w": 643,
+        "h": 195,
+        "right": 655,
+        "bottom": 365.625
+      },
+      "menu": {
+        "x": 186.203125,
+        "y": 170.625,
+        "w": 294.59375,
+        "h": 195,
+        "right": 480.796875,
+        "bottom": 365.625
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Devam et",
+          "x": 223.5,
+          "y": 170.625,
+          "w": 220,
+          "h": 54,
+          "right": 443.5,
+          "bottom": 224.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "Yeni oyun",
+          "x": 241.5,
+          "y": 261.625,
+          "w": 184,
+          "h": 44,
+          "right": 425.5,
+          "bottom": 305.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Ayarlar",
+          "x": 186.203125,
+          "y": 315.625,
+          "w": 133.59375,
+          "h": 50,
+          "right": 319.796875,
+          "bottom": 365.625,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Emeği geçenler",
+          "x": 331.796875,
+          "y": 315.625,
+          "w": 149,
+          "h": 50,
+          "right": 480.796875,
+          "bottom": 365.625,
+          "inside": true,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "tr",
+    "scale": 1.3,
+    "layout": {
+      "title": {
+        "phase": "menu",
+        "progress": 1,
+        "keyart": true,
+        "logo": true,
+        "buttons": [
+          "title2d-continue",
+          "title2d-new",
+          "title2d-settings",
+          "title2d-credits"
+        ]
+      },
+      "front": {
+        "x": 0,
+        "y": 0,
+        "w": 667,
+        "h": 375,
+        "right": 667,
+        "bottom": 375
+      },
+      "logo": {
+        "x": 110,
+        "y": 7.5,
+        "w": 447,
+        "h": 151.296875,
+        "right": 557,
+        "bottom": 158.796875
+      },
+      "tagline": {
+        "x": 110,
+        "y": 103.5,
+        "w": 447,
+        "h": 55.296875,
+        "right": 557,
+        "bottom": 158.796875
+      },
+      "stage": {
+        "x": 12,
+        "y": 158.796875,
+        "w": 643,
+        "h": 242.734375,
+        "right": 655,
+        "bottom": 401.53125
+      },
+      "menu": {
+        "x": 142.28125,
+        "y": 158.796875,
+        "w": 382.421875,
+        "h": 242.734375,
+        "right": 524.703125,
+        "bottom": 401.53125
+      },
+      "buttons": [
+        {
+          "id": "title2d-continue",
+          "text": "Devam et",
+          "x": 220.109375,
+          "y": 158.796875,
+          "w": 226.75,
+          "h": 67.1875,
+          "right": 446.859375,
+          "bottom": 225.984375,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-new",
+          "text": "Yeni oyun",
+          "x": 241.484375,
+          "y": 268.765625,
+          "w": 184,
+          "h": 57.1875,
+          "right": 425.484375,
+          "bottom": 325.953125,
+          "inside": true,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-settings",
+          "text": "Ayarlar",
+          "x": 142.28125,
+          "y": 336.34375,
+          "w": 171.640625,
+          "h": 65.1875,
+          "right": 313.921875,
+          "bottom": 401.53125,
+          "inside": false,
+          "tapSize": true
+        },
+        {
+          "id": "title2d-credits",
+          "text": "Emeği geçenler",
+          "x": 329.515625,
+          "y": 336.34375,
+          "w": 195.1875,
+          "h": 65.1875,
+          "right": 524.703125,
+          "bottom": 401.53125,
+          "inside": false,
+          "tapSize": true
+        }
+      ]
+    },
+    "opened": []
+  }
+]

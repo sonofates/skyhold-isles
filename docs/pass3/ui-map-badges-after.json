@@ -1,0 +1,763 @@
+[
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scale": 1,
+    "samples": [
+      {
+        "badge": {
+          "x": 552.8740234375,
+          "y": 29.723886489868164,
+          "right": 589.7197265625,
+          "bottom": 54.40111541748047
+        },
+        "wallet": {
+          "x": 567.5625,
+          "y": 8.75,
+          "right": 609,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 563.5,
+          "y": 56.75,
+          "right": 602.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 552.130126953125,
+          "y": 29.22565460205078,
+          "right": 590.463623046875,
+          "bottom": 54.89934539794922
+        },
+        "wallet": {
+          "x": 567.5625,
+          "y": 8.75,
+          "right": 609,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 563.5,
+          "y": 56.75,
+          "right": 602.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 552.83984375,
+          "y": 29.70096778869629,
+          "right": 589.75390625,
+          "bottom": 54.424034118652344
+        },
+        "wallet": {
+          "x": 567.5625,
+          "y": 8.75,
+          "right": 609,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 563.5,
+          "y": 56.75,
+          "right": 602.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 553.5498657226562,
+          "y": 30.176532745361328,
+          "right": 589.0438842773438,
+          "bottom": 53.94846725463867
+        },
+        "wallet": {
+          "x": 567.5625,
+          "y": 8.75,
+          "right": 609,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 563.5,
+          "y": 56.75,
+          "right": 602.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "en",
+    "scale": 1.3,
+    "samples": [
+      {
+        "badge": {
+          "x": 472.7886657714844,
+          "y": 37.41869354248047,
+          "right": 520.6800537109375,
+          "bottom": 69.01880645751953
+        },
+        "wallet": {
+          "x": 488.796875,
+          "y": 9.078125,
+          "right": 542.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 484.09375,
+          "y": 70.265625,
+          "right": 536.09375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 471.82257080078125,
+          "y": 36.78122329711914,
+          "right": 521.6461791992188,
+          "bottom": 69.65628051757812
+        },
+        "wallet": {
+          "x": 488.796875,
+          "y": 9.078125,
+          "right": 542.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 484.09375,
+          "y": 70.265625,
+          "right": 536.09375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 472.7001953125,
+          "y": 37.36030578613281,
+          "right": 520.7685546875,
+          "bottom": 69.07719421386719
+        },
+        "wallet": {
+          "x": 488.796875,
+          "y": 9.078125,
+          "right": 542.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 484.09375,
+          "y": 70.265625,
+          "right": 536.09375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 473.66656494140625,
+          "y": 37.99795150756836,
+          "right": 519.8021850585938,
+          "bottom": 68.43954467773438
+        },
+        "wallet": {
+          "x": 488.796875,
+          "y": 9.078125,
+          "right": 542.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 484.09375,
+          "y": 70.265625,
+          "right": 536.09375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "tr",
+    "scale": 1,
+    "samples": [
+      {
+        "badge": {
+          "x": 565.7616577148438,
+          "y": 29.54712677001953,
+          "right": 603.8320922851562,
+          "bottom": 54.57787322998047
+        },
+        "wallet": {
+          "x": 580.5625,
+          "y": 8.75,
+          "right": 622,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 579.5,
+          "y": 56.75,
+          "right": 612.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 565.1040649414062,
+          "y": 29.114789962768555,
+          "right": 604.4896850585938,
+          "bottom": 55.01021194458008
+        },
+        "wallet": {
+          "x": 580.5625,
+          "y": 8.75,
+          "right": 622,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 579.5,
+          "y": 56.75,
+          "right": 612.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 565.9356079101562,
+          "y": 29.661497116088867,
+          "right": 603.6581420898438,
+          "bottom": 54.463504791259766
+        },
+        "wallet": {
+          "x": 580.5625,
+          "y": 8.75,
+          "right": 622,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 579.5,
+          "y": 56.75,
+          "right": 612.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 566.5559692382812,
+          "y": 30.069377899169922,
+          "right": 603.0377807617188,
+          "bottom": 54.05562210083008
+        },
+        "wallet": {
+          "x": 580.5625,
+          "y": 8.75,
+          "right": 622,
+          "bottom": 24.453125
+        },
+        "caption": {
+          "x": 579.5,
+          "y": 56.75,
+          "right": 612.5,
+          "bottom": 71.75
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "lang": "tr",
+    "scale": 1.3,
+    "samples": [
+      {
+        "badge": {
+          "x": 494.64569091796875,
+          "y": 37.2227783203125,
+          "right": 543.8230590820312,
+          "bottom": 69.2147216796875
+        },
+        "wallet": {
+          "x": 510.796875,
+          "y": 9.078125,
+          "right": 564.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 510.59375,
+          "y": 70.265625,
+          "right": 553.59375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 493.7999572753906,
+          "y": 36.672576904296875,
+          "right": 544.6688232421875,
+          "bottom": 69.76492309570312
+        },
+        "wallet": {
+          "x": 510.796875,
+          "y": 9.078125,
+          "right": 564.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 510.59375,
+          "y": 70.265625,
+          "right": 553.59375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 494.87042236328125,
+          "y": 37.36895751953125,
+          "right": 543.5983276367188,
+          "bottom": 69.06854248046875
+        },
+        "wallet": {
+          "x": 510.796875,
+          "y": 9.078125,
+          "right": 564.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 510.59375,
+          "y": 70.265625,
+          "right": 553.59375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 495.671875,
+          "y": 37.890350341796875,
+          "right": 542.796875,
+          "bottom": 68.54714965820312
+        },
+        "wallet": {
+          "x": 510.796875,
+          "y": 9.078125,
+          "right": 564.6875,
+          "bottom": 29.484375
+        },
+        "caption": {
+          "x": 510.59375,
+          "y": 70.265625,
+          "right": 553.59375,
+          "bottom": 89.265625
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ],
+    "screenshot": "docs/pass3/shots/ui/market-badge-844-tr130-after.jpg"
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "en",
+    "scale": 1,
+    "samples": [
+      {
+        "badge": {
+          "x": 383.9078369140625,
+          "y": 27.090274810791016,
+          "right": 420.6859130859375,
+          "bottom": 51.722225189208984
+        },
+        "wallet": {
+          "x": 398.5625,
+          "y": 6.09375,
+          "right": 440,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 394.5,
+          "y": 54.09375,
+          "right": 433.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 383.1322326660156,
+          "y": 26.5708065032959,
+          "right": 421.4615173339844,
+          "bottom": 52.24169158935547
+        },
+        "wallet": {
+          "x": 398.5625,
+          "y": 6.09375,
+          "right": 440,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 394.5,
+          "y": 54.09375,
+          "right": 433.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 383.77197265625,
+          "y": 26.99927520751953,
+          "right": 420.82177734375,
+          "bottom": 51.81322479248047
+        },
+        "wallet": {
+          "x": 398.5625,
+          "y": 6.09375,
+          "right": 440,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 394.5,
+          "y": 54.09375,
+          "right": 433.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 384.54937744140625,
+          "y": 27.519926071166992,
+          "right": 420.04437255859375,
+          "bottom": 51.292572021484375
+        },
+        "wallet": {
+          "x": 398.5625,
+          "y": 6.09375,
+          "right": 440,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 394.5,
+          "y": 54.09375,
+          "right": 433.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "en",
+    "scale": 1.3,
+    "samples": [
+      {
+        "badge": {
+          "x": 407.0102844238281,
+          "y": 41.24903106689453,
+          "right": 454.9897155761719,
+          "bottom": 72.90721130371094
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 406.0881652832031,
+          "y": 40.640586853027344,
+          "right": 455.9118347167969,
+          "bottom": 73.51566314697266
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 407.0543518066406,
+          "y": 41.27809143066406,
+          "right": 454.9456787109375,
+          "bottom": 72.87815856933594
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 407.93218994140625,
+          "y": 41.857330322265625,
+          "right": 454.06781005859375,
+          "bottom": 72.29891967773438
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "tr",
+    "scale": 1,
+    "samples": [
+      {
+        "badge": {
+          "x": 398.79638671875,
+          "y": 26.913721084594727,
+          "right": 436.79736328125,
+          "bottom": 51.89877700805664
+        },
+        "wallet": {
+          "x": 413.5625,
+          "y": 6.09375,
+          "right": 455,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 412.5,
+          "y": 54.09375,
+          "right": 445.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 398.10247802734375,
+          "y": 26.457481384277344,
+          "right": 437.49127197265625,
+          "bottom": 52.355018615722656
+        },
+        "wallet": {
+          "x": 413.5625,
+          "y": 6.09375,
+          "right": 455,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 412.5,
+          "y": 54.09375,
+          "right": 445.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 398.86614990234375,
+          "y": 26.959598541259766,
+          "right": 436.72760009765625,
+          "bottom": 51.852901458740234
+        },
+        "wallet": {
+          "x": 413.5625,
+          "y": 6.09375,
+          "right": 455,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 412.5,
+          "y": 54.09375,
+          "right": 445.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 399.560302734375,
+          "y": 27.415977478027344,
+          "right": 436.033447265625,
+          "bottom": 51.396522521972656
+        },
+        "wallet": {
+          "x": 413.5625,
+          "y": 6.09375,
+          "right": 455,
+          "bottom": 21.796875
+        },
+        "caption": {
+          "x": 412.5,
+          "y": 54.09375,
+          "right": 445.5,
+          "bottom": 69.09375
+        },
+        "tight": false,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "lang": "tr",
+    "scale": 1.3,
+    "samples": [
+      {
+        "badge": {
+          "x": 406.59173583984375,
+          "y": 41.19952392578125,
+          "right": 455.40826416015625,
+          "bottom": 72.95672607421875
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 405.55999755859375,
+          "y": 40.52832794189453,
+          "right": 456.44000244140625,
+          "bottom": 73.62792205810547
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 406.4561462402344,
+          "y": 41.11130905151367,
+          "right": 455.5438537597656,
+          "bottom": 73.04493713378906
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      },
+      {
+        "badge": {
+          "x": 407.4430847167969,
+          "y": 41.75336456298828,
+          "right": 454.556884765625,
+          "bottom": 72.40288543701172
+        },
+        "wallet": {
+          "x": 403.109375,
+          "y": 6.09375,
+          "right": 457,
+          "bottom": 26.5
+        },
+        "caption": null,
+        "tight": true,
+        "walletOverlap": 0,
+        "captionOverlap": 0
+      }
+    ]
+  }
+]

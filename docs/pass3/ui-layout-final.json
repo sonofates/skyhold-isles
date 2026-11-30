@@ -1,0 +1,179 @@
+[
+  {
+    "path": "qa/pass3/ui-resize.js",
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "touch": true,
+    "result": {
+      "heroBefore": {
+        "viewport": {
+          "w": 1920,
+          "h": 1080
+        },
+        "shown": {
+          "x": 483,
+          "y": 817,
+          "w": 460,
+          "h": 125.71875,
+          "hidden": false
+        },
+        "anchor": {
+          "x": 550,
+          "y": 953,
+          "w": 326.015625,
+          "h": 90.859375,
+          "hidden": false
+        }
+      },
+      "heroAfter": {
+        "viewport": {
+          "w": 667,
+          "h": 375
+        },
+        "shown": {
+          "x": 6,
+          "y": 181,
+          "w": 308,
+          "h": 58.484375,
+          "hidden": false
+        },
+        "anchor": {
+          "x": 15,
+          "y": 249,
+          "w": 173.421875,
+          "h": 51.90625,
+          "hidden": false
+        }
+      },
+      "heroSelected": true,
+      "heroShot": "docs/pass3/shots/ui/resize-hero-1920-to-667.jpg",
+      "heroAudit": [
+        {
+          "kind": "cramped",
+          "at": "span.pu-ab-key.pu-letter",
+          "text": "Q",
+          "detail": "card span.pu-ab-key.pu-letter: left 3.5 right 3.5 top 0.5 bottom 1.5 (min 3.8)"
+        },
+        {
+          "kind": "cramped",
+          "at": "span.pu-ab-key.pu-letter",
+          "text": "W",
+          "detail": "card span.pu-ab-key.pu-letter: left 3.0 right 3.0 top 0.5 bottom 1.5 (min 3.8)"
+        }
+      ],
+      "pouchBefore": {
+        "viewport": {
+          "w": 844,
+          "h": 390
+        },
+        "shown": {
+          "x": 494,
+          "y": 250,
+          "w": 162.0625,
+          "h": 58.0625,
+          "hidden": false
+        },
+        "anchor": {
+          "x": 551.6174926757812,
+          "y": 321.63311767578125,
+          "w": 46.6400146484375,
+          "h": 46.6400146484375,
+          "hidden": false
+        }
+      },
+      "pouchAfter": {
+        "viewport": {
+          "w": 667,
+          "h": 375
+        },
+        "shown": {
+          "x": 261,
+          "y": 177,
+          "w": 162.0625,
+          "h": 58.0625,
+          "hidden": false
+        },
+        "anchor": {
+          "x": 318.61749267578125,
+          "y": 248.63311767578125,
+          "w": 46.6400146484375,
+          "h": 46.6400146484375,
+          "hidden": false
+        }
+      },
+      "pouchState": {
+        "visible": true,
+        "mode": "pouch",
+        "popOpen": true,
+        "aiming": null,
+        "group": {
+          "x": 306,
+          "y": 253,
+          "w": 58,
+          "h": 44
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 268,
+            "y": 184,
+            "w": 44,
+            "h": 44,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 3,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 320,
+            "y": 184,
+            "w": 44,
+            "h": 44,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "skyPurse",
+            "x": 372,
+            "y": 184,
+            "w": 44,
+            "h": 44,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 0,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.03340000000000009
+      },
+      "pouchShot": "docs/pass3/shots/ui/resize-pouch-844-to-667.jpg",
+      "pouchAudit": []
+    },
+    "logs": []
+  }
+]

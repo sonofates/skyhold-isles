@@ -1,0 +1,634 @@
+[
+  {
+    "path": "qa/pass3/ui-flow-start.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "ring": {
+        "open": true,
+        "mode": "build",
+        "plot": 2,
+        "tokens": [
+          {
+            "x": 500.63223787167453,
+            "y": 106.54492910452228,
+            "enabled": true
+          },
+          {
+            "x": 578.2676827476631,
+            "y": 138.70258329302555,
+            "enabled": true
+          },
+          {
+            "x": 610.4253369361663,
+            "y": 216.33802816901408,
+            "enabled": true
+          },
+          {
+            "x": 578.2676827476631,
+            "y": 293.9734730450026,
+            "enabled": true
+          },
+          {
+            "x": 500.63223787167453,
+            "y": 326.1311272335059,
+            "enabled": true
+          },
+          {
+            "x": 422.996792995686,
+            "y": 293.9734730450026,
+            "enabled": true
+          },
+          {
+            "x": 390.83913880718274,
+            "y": 216.33802816901408,
+            "enabled": true
+          },
+          {
+            "x": 422.99679299568595,
+            "y": 138.70258329302555,
+            "enabled": true
+          }
+        ],
+        "compare": null,
+        "layout": {
+          "tokenR": 32.91428571428571,
+          "grid": false,
+          "box": {
+            "x": 357.924853092897,
+            "y": 73.63064339023657,
+            "w": 285.414769557555,
+            "h": 300.7199124146979
+          },
+          "tooltip": null,
+          "selected": -1,
+          "animT": 1.6665384615384622
+        },
+        "rangeShown": false
+      },
+      "buttons": {
+        "pause": {
+          "x": 1172.1142857142859,
+          "y": 42.05714285714286
+        },
+        "speed": {
+          "x": 1237.9428571428573,
+          "y": 42.05714285714286
+        }
+      },
+      "hero": {
+        "hud": {
+          "hero": "bran",
+          "aiming": null,
+          "portrait": {
+            "x": 606,
+            "y": 734,
+            "w": 47,
+            "h": 47,
+            "selected": false,
+            "dead": false,
+            "timer": ""
+          },
+          "skills": [
+            {
+              "x": 666,
+              "y": 738,
+              "w": 40,
+              "h": 40,
+              "state": "ready",
+              "secs": ""
+            },
+            {
+              "x": 719,
+              "y": 738,
+              "w": 40,
+              "h": 40,
+              "state": "ready",
+              "secs": ""
+            }
+          ],
+          "hint": null,
+          "tip": null
+        },
+        "view": {
+          "art": "bran",
+          "visible": true,
+          "alpha": 1,
+          "selected": false,
+          "feet": {
+            "x": 863,
+            "y": 712
+          },
+          "body": {
+            "x": 839,
+            "y": 636,
+            "w": 47,
+            "h": 76
+          },
+          "effects": [],
+          "gizmos": 0,
+          "aim": null,
+          "hover": null,
+          "attacksPlayed": 0,
+          "prerolled": 0,
+          "casts": 0,
+          "deaths": 0,
+          "respawns": 0,
+          "moves": 0,
+          "frame": "idle:3"
+        },
+        "sim": {
+          "heroId": "bran",
+          "name": "Bran Ironoak",
+          "level": 16,
+          "state": "idle",
+          "alive": true,
+          "x": -1.209984391746353,
+          "z": 5.724838608979009,
+          "yaw": -1.5643448034019283,
+          "hp": 859,
+          "maxHp": 859,
+          "armor": 7,
+          "respawnRemaining": 0,
+          "respawnMax": 11.1,
+          "invulnRemaining": 0,
+          "runXp": 0,
+          "kills": 0,
+          "totalDamageDealt": 0,
+          "skills": [
+            {
+              "slot": 0,
+              "id": "shield_bash",
+              "name": "Shield Bash",
+              "targetMode": "point",
+              "cooldown": 0,
+              "maxCooldown": 11,
+              "ready": true,
+              "usable": true,
+              "range": 2.9,
+              "radius": 2.6,
+              "durationSec": 1.5
+            },
+            {
+              "slot": 1,
+              "id": "rally_banner",
+              "name": "Rally Banner",
+              "targetMode": "self",
+              "cooldown": 0,
+              "maxCooldown": 17,
+              "ready": true,
+              "usable": true,
+              "range": 0,
+              "radius": 3.8,
+              "durationSec": 6.5
+            }
+          ]
+        },
+        "selected": false
+      },
+      "abilities": {
+        "visible": true,
+        "aiming": null,
+        "bar": {
+          "x": 606,
+          "y": 734,
+          "w": 439,
+          "h": 47
+        },
+        "spot": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "layout": "row",
+          "form": "corners"
+        },
+        "d": 40,
+        "box": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "w": 449,
+          "h": 59
+        },
+        "buttons": {
+          "meteor": {
+            "x": 788,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "secs": ""
+          },
+          "overcharge": {
+            "x": 841,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "secs": ""
+          }
+        },
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "meteors": 0,
+          "impacts": 0,
+          "surges": 0,
+          "aim": false,
+          "highlights": 0,
+          "falling": 0,
+          "scorches": 0,
+          "auras": 0
+        },
+        "dt": 0.033300000000000184
+      },
+      "items": {
+        "visible": true,
+        "mode": "row",
+        "popOpen": false,
+        "aiming": null,
+        "group": {
+          "x": 894,
+          "y": 738,
+          "w": 150,
+          "h": 40
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 911,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 3,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 958,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "skyPurse",
+            "x": 1005,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 0,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.01669999999999982
+      }
+    },
+    "logs": [
+      "warning: [.WebGL-0x2cc0019f400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  },
+  {
+    "path": "qa/pass3/ui-nav-flow.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "meteorKey": "W",
+      "tab": {
+        "scope": "settings2d",
+        "focus": "set2d-tab-general"
+      },
+      "padBefore": {
+        "clicks": 0,
+        "pad": false,
+        "kbd": true,
+        "cursor": {
+          "shown": false,
+          "x": 640,
+          "y": 400,
+          "mode": "snap"
+        },
+        "paused": false,
+        "ring": true,
+        "focus": null
+      },
+      "padAwake": {
+        "clicks": 0,
+        "pad": true,
+        "kbd": true,
+        "cursor": {
+          "shown": true,
+          "x": 578.2676827476631,
+          "y": 293.9734730450026,
+          "mode": "ring"
+        },
+        "paused": false,
+        "ring": true,
+        "focus": null
+      },
+      "padPointer": {
+        "clicks": 1,
+        "pad": true,
+        "kbd": true,
+        "cursor": {
+          "shown": true,
+          "x": 578.2676827476631,
+          "y": 293.9734730450026,
+          "mode": "ring"
+        },
+        "paused": false,
+        "ring": true,
+        "focus": null
+      },
+      "padResume": true,
+      "end": {
+        "panel": {
+          "x": 251.06231454005933,
+          "y": 144,
+          "w": 777.8753709198813,
+          "h": 512
+        },
+        "buttons": [
+          {
+            "action": "retry",
+            "x": 468.68459392000005,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "replay",
+            "x": 582.89486464,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "next",
+            "x": 697.10513536,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "menu",
+            "x": 811.31540608,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          }
+        ],
+        "stars": 1,
+        "note": null,
+        "painted": [
+          "next",
+          "menu"
+        ],
+        "boxes": [
+          {
+            "name": "line1",
+            "x": 509.35499999999996,
+            "y": 365.2856,
+            "w": 57.00000000000006,
+            "h": 33
+          },
+          {
+            "name": "line2",
+            "x": 657.3549999999999,
+            "y": 365.2856,
+            "w": 43,
+            "h": 33
+          },
+          {
+            "name": "line3",
+            "x": 793.045,
+            "y": 365.2856,
+            "w": 27,
+            "h": 33
+          },
+          {
+            "name": "caption",
+            "x": 564.5,
+            "y": 399.7856,
+            "w": 151,
+            "h": 29
+          },
+          {
+            "name": "heroText",
+            "x": 530.0999999999999,
+            "y": 438.73020479999997,
+            "w": 191,
+            "h": 27
+          },
+          {
+            "name": "heroLvl",
+            "x": 733.6999999999999,
+            "y": 438.73020479999997,
+            "w": 75,
+            "h": 27
+          },
+          {
+            "name": "label:retry",
+            "x": 447.18459392000005,
+            "y": 573.272266752,
+            "w": 43,
+            "h": 20
+          },
+          {
+            "name": "label:replay",
+            "x": 559.39486464,
+            "y": 573.272266752,
+            "w": 47,
+            "h": 20
+          },
+          {
+            "name": "label:next",
+            "x": 664.60513536,
+            "y": 573.272266752,
+            "w": 65,
+            "h": 20
+          },
+          {
+            "name": "label:menu",
+            "x": 771.81540608,
+            "y": 573.272266752,
+            "w": 79,
+            "h": 20
+          }
+        ]
+      },
+      "replayFinal": {
+        "gold": 827,
+        "lives": 7,
+        "wave": 10,
+        "waveState": "finished",
+        "hudWave": "Wave 10/10",
+        "towers": [
+          {
+            "type": "archer",
+            "tier": 1,
+            "plot": 2,
+            "targeting": "first"
+          }
+        ]
+      },
+      "replayPaused": true,
+      "replayExit": true,
+      "replayRestored": true,
+      "loss": {
+        "panel": {
+          "x": 251.06231454005933,
+          "y": 144,
+          "w": 777.8753709198813,
+          "h": 512
+        },
+        "buttons": [
+          {
+            "action": "retry",
+            "x": 468.68459392000005,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "replay",
+            "x": 582.89486464,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "next",
+            "x": 697.10513536,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          },
+          {
+            "action": "menu",
+            "x": 811.31540608,
+            "y": 531.5967999999999,
+            "r": 37.44599039999999
+          }
+        ],
+        "stars": 0,
+        "note": null,
+        "painted": [
+          "next",
+          "menu"
+        ],
+        "boxes": [
+          {
+            "name": "line1",
+            "x": 512.5,
+            "y": 297.53008,
+            "w": 119,
+            "h": 33
+          },
+          {
+            "name": "line2",
+            "x": 722.5,
+            "y": 297.53008,
+            "w": 45,
+            "h": 33
+          },
+          {
+            "name": "caption",
+            "x": 504,
+            "y": 343.73008,
+            "w": 272,
+            "h": 29
+          },
+          {
+            "name": "heroText",
+            "x": 535.0999999999999,
+            "y": 410.70244479999997,
+            "w": 181,
+            "h": 27
+          },
+          {
+            "name": "heroLvl",
+            "x": 728.6999999999999,
+            "y": 410.70244479999997,
+            "w": 75,
+            "h": 27
+          },
+          {
+            "name": "label:retry",
+            "x": 447.18459392000005,
+            "y": 573.272266752,
+            "w": 43,
+            "h": 20
+          },
+          {
+            "name": "label:replay",
+            "x": 559.39486464,
+            "y": 573.272266752,
+            "w": 47,
+            "h": 20
+          },
+          {
+            "name": "label:next",
+            "x": 664.60513536,
+            "y": 573.272266752,
+            "w": 65,
+            "h": 20
+          },
+          {
+            "name": "label:menu",
+            "x": 771.81540608,
+            "y": 573.272266752,
+            "w": 79,
+            "h": 20
+          }
+        ]
+      }
+    },
+    "logs": []
+  },
+  {
+    "path": "qa/pass3/ui-next-isle.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "next": {
+        "url": "http://127.0.0.1:4481/2d.html?level=i03",
+        "outcome": "ongoing",
+        "waveState": "preFirstWave",
+        "towers": 0
+      },
+      "map": {
+        "url": "http://127.0.0.1:4481/2d.html",
+        "visible": true
+      }
+    },
+    "logs": []
+  }
+]

@@ -1,0 +1,672 @@
+[
+  {
+    "path": "qa/pass3/ui-brief-copy.js",
+    "viewport": {
+      "width": 1024,
+      "height": 768
+    },
+    "touch": true,
+    "result": [
+      {
+        "w": 1920,
+        "h": 1080,
+        "dpr": 1,
+        "touch": false,
+        "lang": "en",
+        "scale": 1,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 311.74163818359375,
+          "infoTop": 325.694580078125,
+          "bodyBottom": 605.0803833007812,
+          "loadoutBottom": 591.11328125
+        },
+        "sealGaps": [
+          13.9385986328125,
+          13.9385986328125,
+          13.9385986328125
+        ],
+        "audit": [],
+        "screenshot": "docs/pass3/shots/ui/u17-brief-1920-en-1.jpg"
+      },
+      {
+        "w": 1920,
+        "h": 1080,
+        "dpr": 1,
+        "touch": false,
+        "lang": "en",
+        "scale": 1.3,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 213.46875,
+          "infoTop": 233.09375,
+          "bodyBottom": 631.421875,
+          "loadoutBottom": 611.796875
+        },
+        "sealGaps": [
+          19.875,
+          19.875,
+          19.875
+        ],
+        "audit": []
+      },
+      {
+        "w": 1920,
+        "h": 1080,
+        "dpr": 1,
+        "touch": false,
+        "lang": "tr",
+        "scale": 1,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 289.5,
+          "infoTop": 328.25,
+          "bodyBottom": 611.421875,
+          "loadoutBottom": 572.671875
+        },
+        "sealGaps": [
+          15.296875,
+          15.296875,
+          15.296875
+        ],
+        "audit": []
+      },
+      {
+        "w": 1920,
+        "h": 1080,
+        "dpr": 1,
+        "touch": false,
+        "lang": "tr",
+        "scale": 1.3,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 199.40625,
+          "infoTop": 233.09375,
+          "bodyBottom": 645.484375,
+          "loadoutBottom": 611.796875
+        },
+        "sealGaps": [
+          19.875,
+          19.875,
+          19.875
+        ],
+        "audit": []
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "dpr": 1,
+        "touch": false,
+        "lang": "en",
+        "scale": 1,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 221.296875,
+          "infoTop": 232.09375,
+          "bodyBottom": 451.203125,
+          "loadoutBottom": 440.40625
+        },
+        "sealGaps": [
+          10.9375,
+          10.9375,
+          10.9375
+        ],
+        "audit": []
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "dpr": 1,
+        "touch": false,
+        "lang": "en",
+        "scale": 1.3,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 133.703125,
+          "infoTop": 143.1875,
+          "bodyBottom": 498.4375,
+          "loadoutBottom": 488.953125
+        },
+        "sealGaps": [
+          14.21875,
+          14.21875,
+          14.21875
+        ],
+        "audit": []
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "dpr": 1,
+        "touch": false,
+        "lang": "tr",
+        "scale": 1,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 221.296875,
+          "infoTop": 248.84375,
+          "bodyBottom": 451.203125,
+          "loadoutBottom": 423.640625
+        },
+        "sealGaps": [
+          10.9375,
+          10.9375,
+          10.9375
+        ],
+        "audit": []
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "dpr": 1,
+        "touch": false,
+        "lang": "tr",
+        "scale": 1.3,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 154.40625,
+          "infoTop": 163.890625,
+          "bodyBottom": 477.734375,
+          "loadoutBottom": 468.25
+        },
+        "sealGaps": [
+          14.21875,
+          14.21875,
+          14.21875
+        ],
+        "audit": []
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "dpr": 3,
+        "touch": true,
+        "lang": "en",
+        "scale": 1,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 283.671875,
+          "loadoutBottom": 188.25
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": []
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "dpr": 3,
+        "touch": true,
+        "lang": "en",
+        "scale": 1.3,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.40625,
+          "bodyBottom": 265.609375,
+          "loadoutBottom": 216.84375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [],
+        "screenshot": "docs/pass3/shots/ui/u17-brief-844-en-1.3.jpg"
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "dpr": 3,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 283.671875,
+          "loadoutBottom": 188.25
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [
+          {
+            "kind": "cut",
+            "at": "button.pu-mode.endless[brief2d-endless]",
+            "text": "Sonsuz AkınDalgalar 10. dalgadan sonra da durmaz. Meydan oku",
+            "detail": "cut by div.pu-brief-body"
+          }
+        ]
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "dpr": 3,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1.3,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.40625,
+          "bodyBottom": 265.609375,
+          "loadoutBottom": 216.84375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [],
+        "screenshot": "docs/pass3/shots/ui/u17-brief-844-tr-1.3.jpg"
+      },
+      {
+        "w": 667,
+        "h": 375,
+        "dpr": 2,
+        "touch": true,
+        "lang": "en",
+        "scale": 1,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 233.453125,
+          "loadoutBottom": 188.25
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": []
+      },
+      {
+        "w": 667,
+        "h": 375,
+        "dpr": 2,
+        "touch": true,
+        "lang": "en",
+        "scale": 1.3,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 224.59375,
+          "loadoutBottom": 212.984375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [
+          {
+            "kind": "frame",
+            "at": "span",
+            "text": "Replay",
+            "detail": "in button-go (button.pu-plank.pu-letter.primary[brief2d-play]): top 1.1 px (min 5.7/2)"
+          }
+        ]
+      },
+      {
+        "w": 667,
+        "h": 375,
+        "dpr": 2,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 233.453125,
+          "loadoutBottom": 188.25
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": []
+      },
+      {
+        "w": 667,
+        "h": 375,
+        "dpr": 2,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1.3,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 63,
+          "infoTop": 64.265625,
+          "bodyBottom": 224.59375,
+          "loadoutBottom": 212.984375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [
+          {
+            "kind": "frame",
+            "at": "span",
+            "text": "Tekrar oyna",
+            "detail": "in button-go (button.pu-plank.pu-letter.primary[brief2d-play]): top 1.1 px (min 5.7/2)"
+          }
+        ],
+        "screenshot": "docs/pass3/shots/ui/u17-brief-667-tr-1.3.jpg"
+      },
+      {
+        "w": 1024,
+        "h": 768,
+        "dpr": 2,
+        "touch": true,
+        "lang": "en",
+        "scale": 1,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 229.71875,
+          "infoTop": 251.390625,
+          "bodyBottom": 439.40625,
+          "loadoutBottom": 417.71875
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": []
+      },
+      {
+        "w": 1024,
+        "h": 768,
+        "dpr": 2,
+        "touch": true,
+        "lang": "en",
+        "scale": 1.3,
+        "label": "Three-star defense",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Ember Pot: 1 left on this island",
+          "Frost Lantern: 1 left on this island",
+          "Sky Purse: 1 left on this island"
+        ],
+        "loadout": {
+          "bodyTop": 173.578125,
+          "infoTop": 199.1875,
+          "bodyBottom": 460.203125,
+          "loadoutBottom": 434.59375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [
+          {
+            "kind": "overlap",
+            "at": "span.pu-beltchip-uses.pu-letter",
+            "text": "1",
+            "detail": "collides with \"Waves keep coming past wave 10\" (small.pu-ink-soft)"
+          }
+        ]
+      },
+      {
+        "w": 1024,
+        "h": 768,
+        "dpr": 2,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 222.8125,
+          "infoTop": 265.53125,
+          "bodyBottom": 446.296875,
+          "loadoutBottom": 403.5625
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": []
+      },
+      {
+        "w": 1024,
+        "h": 768,
+        "dpr": 2,
+        "touch": true,
+        "lang": "tr",
+        "scale": 1.3,
+        "label": "Üç yıldızlı savunma",
+        "counts": [
+          "1",
+          "1",
+          "1"
+        ],
+        "slots": [
+          "Kor Çömleği: Bu adada 1 kullanım kaldı",
+          "Ayaz Feneri: Bu adada 1 kullanım kaldı",
+          "Gök Kesesi: Bu adada 1 kullanım kaldı"
+        ],
+        "loadout": {
+          "bodyTop": 155.65625,
+          "infoTop": 199.1875,
+          "bodyBottom": 478.125,
+          "loadoutBottom": 434.59375
+        },
+        "sealGaps": [
+          8,
+          8,
+          8
+        ],
+        "audit": [
+          {
+            "kind": "overlap",
+            "at": "span.pu-beltchip-uses.pu-letter",
+            "text": "1",
+            "detail": "collides with \"Dalgalar 10. dalgadan sonra da\" (small.pu-ink-soft)"
+          }
+        ]
+      }
+    ],
+    "logs": []
+  }
+]
