@@ -107,7 +107,7 @@ interface DailyPin2D {
 }
 
 export const DAILY_PIN_2D_KEY = 'skyhold2d_daily_pin_v1';
-/** Pins kept: today and yesterday (a Daily link stays valid a little past UTC midnight). */
+/** Two pinned days: a new Daily and its adjacent day, for the UTC midnight grace. */
 const DAILY_PIN_DAYS = 2;
 let dailyPins: DailyPin2D[] | null = null;
 
@@ -146,9 +146,10 @@ function loadDailyPins(): DailyPin2D[] {
 
 function saveDailyPin(pin: DailyPin2D): void {
   const pins = loadDailyPins().filter((p) => p.day !== pin.day);
-  pins.push(pin);
-  pins.sort((a, b) => b.day - a.day);
-  dailyPins = pins.slice(0, DAILY_PIN_DAYS);
+  // Always keep the requested date after a clock correction. Prefer its previous day for grace,
+  // or its next day when resolving yesterday after midnight; this also survives another rollover.
+  const adjacent = pins.find((p) => p.day === pin.day - 1) ?? pins.find((p) => p.day === pin.day + 1);
+  dailyPins = [pin, ...(adjacent ? [adjacent] : pins)].slice(0, DAILY_PIN_DAYS);
   try {
     pinStorage()?.setItem(DAILY_PIN_2D_KEY, JSON.stringify(dailyPins));
   } catch {

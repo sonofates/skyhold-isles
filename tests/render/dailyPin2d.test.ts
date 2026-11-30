@@ -60,6 +60,42 @@ describe('Daily Squall pin', () => {
     expect(pinned.levelIndex).toBeGreaterThanOrEqual(0);
   });
 
+  it('pins the corrected date after two days with the device clock ahead', () => {
+    const day = 20_400;
+    const dayMs = 86_400_000;
+    const p = cleared(5);
+    dailyForToday((day + 365) * dayMs, p);
+    dailyForToday((day + 366) * dayMs, p);
+    const first = dailyForToday(day * dayMs, p)!;
+    const saved = JSON.parse(disk.get(DAILY_PIN_2D_KEY)!) as { day: number }[];
+    expect(saved.map(pin => pin.day)).toContain(day);
+    for (let i = 5; i < 20; i++) {
+      p.clears[i] = 1;
+      const now = dailyForToday(day * dayMs + i * 60_000, p)!;
+      expect(now.levelId).toBe(first.levelId);
+      expect(now.challenges).toEqual(first.challenges);
+    }
+  });
+
+  it('keeps today pinned when resolving yesterday for a run crossing UTC midnight', () => {
+    const day = 20_400;
+    const dayMs = 86_400_000;
+    const p = cleared(5);
+    dailyForToday((day + 365) * dayMs, p); // stale pin left by an earlier clock correction
+    const today = dailyForToday(day * dayMs, p)!;
+    const yesterday = dailyForToday((day - 1) * dayMs, p)!;
+    const saved = JSON.parse(disk.get(DAILY_PIN_2D_KEY)!) as { day: number }[];
+    expect(saved.map(pin => pin.day).sort((a, b) => a - b)).toEqual([day - 1, day]);
+    for (let i = 5; i < 20; i++) p.clears[i] = 1;
+    expect(dailyForToday(day * dayMs, p)!.levelId).toBe(today.levelId);
+    expect(dailyForToday((day - 1) * dayMs, p)!.levelId).toBe(yesterday.levelId);
+    // Tomorrow's first visit must retain today, even though yesterday was pinned most recently.
+    dailyForToday((day + 1) * dayMs, p);
+    const rolled = JSON.parse(disk.get(DAILY_PIN_2D_KEY)!) as { day: number }[];
+    expect(rolled.map(pin => pin.day).sort((a, b) => a - b)).toEqual([day, day + 1]);
+    expect(dailyForToday(day * dayMs, p)!.levelId).toBe(today.levelId);
+  });
+
   it('the pin is stored per browser and read back after a reload', () => {
     const ms = Date.UTC(2026, 10, 19, 12);
     const p = cleared(8);
