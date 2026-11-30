@@ -19,9 +19,11 @@ function heldSovereign() {
   world.gold = 2000;
   const tower = world.placeTowerOnPlot(2, 'barracks')!;
   const squad = world.soldierSystem.getBarracks(tower.id)!;
-  world.commandHeroMove(squad.rallyX, squad.rallyZ);
-  for (let i = 0; i < 600 && world.hero!.state === 'moving'; i++) world.fixedTick(DT);
-  expect(world.hero!.state).toBe('idle');
+  // Start Bran at the squad's road post: this fixture exercises holds and transformation,
+  // independently of the long approach from the castle on this island.
+  const hero = world.hero!;
+  hero.x = hero.prevX = hero.postX = squad.rallyX;
+  hero.z = hero.prevZ = hero.postZ = squad.rallyZ;
 
   world.startNextWave();
   world.fixedTick(DT);
@@ -29,7 +31,6 @@ function heldSovereign() {
   const parentUid = boss.uid;
   boss.dist = world.groundPath.nearestDist(squad.rallyX, squad.rallyZ);
   world.groundPath.sample(boss.dist, boss);
-  boss.speed = 0;
   const monitor = new InvariantMonitor(world, events);
   const blocked: number[] = [];
   const split: number[] = [];
