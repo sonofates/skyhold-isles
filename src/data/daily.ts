@@ -101,6 +101,9 @@ function repairDailyFieldsInPlace(rec: DailyRecord): void {
     Number.isFinite(rec.bestStreak) ? Math.max(0, Math.floor(rec.bestStreak)) : 0,
     rec.streak,
   );
+  // Older cloud merges joined streaks without crediting all their days. A best streak proves
+  // at least this many distinct wins, even after the live streak has ended.
+  rec.total = Math.max(rec.total, rec.bestStreak);
 }
 
 /**
@@ -166,5 +169,6 @@ export function sanitizeDailyRecord(raw: unknown): DailyRecord {
   rec.streak = int(r.streak, 0) ?? 0;
   rec.total = int(r.total, 0) ?? 0;
   rec.bestStreak = Math.max(int(r.bestStreak, 0) ?? 0, rec.streak);
+  rec.total = Math.max(rec.total, rec.bestStreak);
   return rec;
 }

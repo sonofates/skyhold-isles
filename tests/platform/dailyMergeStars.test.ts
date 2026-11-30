@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SeededRng } from '../../src/core/rng.ts';
-import type { DailyRecord } from '../../src/data/daily.ts';
+import { applyDailyWin, normalizeDailyRecord, sanitizeDailyRecord, type DailyRecord } from '../../src/data/daily.ts';
+import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { starWallet } from '../../src/game/progression.ts';
 import { setPlatformAdapter } from '../../src/platform/platform.ts';
 import { mergeDaily, mergeProgress } from '../../src/platform/saveCode.ts';
 import { createDefaultProgress, loadProgress } from '../../src/platform/storage.ts';
+import { loadProgress2D, PROGRESS_2D_KEY } from '../../src/render2d/ui/progress2d.ts';
 
 afterEach(() => {
   setPlatformAdapter(null);
@@ -30,6 +32,42 @@ describe('daily stars merged across devices', () => {
   it('counts an overlapping day once', () => {
     const overlap = { ...next, lastDay: 102 };
     expect(mergeDaily(first, overlap)).toEqual({ lastDay: 102, streak: 5, bestStreak: 5, total: 5 });
+  });
+
+  it.each([
+    { lastDay: 103, streak: 6, bestStreak: 6, total: 3 },
+    { lastDay: 110, streak: 1, bestStreak: 6, total: 3 },
+    { lastDay: 103, streak: 6, bestStreak: 3, total: 3 },
+  ])('repairs an already persisted undercount on plain local load: %j', (daily) => {
+    const progress = { version: 3, unlockedLevelIndex: 0, daily };
+    const entries = new Map([
+      ['skyhold_isles_progress_v1', JSON.stringify(progress)],
+      [PROGRESS_2D_KEY, JSON.stringify({ ids: LEVELS_2D.map(level => level.id), progress })],
+    ]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+    });
+    const expected = { ...daily, bestStreak: 6, total: 6 };
+    expect(sanitizeDailyRecord(daily)).toEqual(expected);
+    expect(sanitizeDailyRecord(expected)).toEqual(expected);
+    expect(loadProgress(1).daily).toEqual(expected);
+    expect(loadProgress2D().daily).toEqual(expected);
+    expect(starWallet(loadProgress2D()).earned).toBe(6);
+  });
+
+  it('repairs in-memory undercounts once without paying a duplicate daily win', () => {
+    const record = { lastDay: 103, streak: 6, bestStreak: 6, total: 3 };
+    expect(normalizeDailyRecord(record, 103)).toBe(record);
+    expect(record.total).toBe(6);
+    expect(applyDailyWin(record, 103, 103).counted).toBe(false);
+    expect(record.total).toBe(6);
+    expect(applyDailyWin(record, 104, 104).counted).toBe(true);
+    expect(record.total).toBe(7);
+
+    const directWin = { lastDay: 103, streak: 6, bestStreak: 6, total: 3 };
+    expect(applyDailyWin(directWin, 104, 104).counted).toBe(true);
+    expect(directWin.total).toBe(7);
   });
 
   it('also preserves the joined daily stars when repairing a truncated primary save from its cloud mirror', () => {
