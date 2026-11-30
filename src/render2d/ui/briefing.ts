@@ -101,7 +101,15 @@ export function showBriefing(
 ): Sheet {
   const lvl = st.level;
   const hasModes = st.unlocked && (modes.challenges.length > 0 || modes.endless);
-  const sheet = openSheet(islandName(lvl), { cls: `pu-brief${hasModes ? ' has-modes' : ''}`, testid: 'brief2d' });
+  let disposeScrollEdges = (): void => undefined;
+  let focusFrame = 0;
+  const sheet = openSheet(islandName(lvl), {
+    cls: `pu-brief${hasModes ? ' has-modes' : ''}`, testid: 'brief2d',
+    onClose: () => {
+      disposeScrollEdges();
+      cancelAnimationFrame(focusFrame);
+    },
+  });
   const lost3 = (STAR_RULES[lvl.difficulty] ?? STAR_RULES.Breezy).threeStarMaxLost;
   const goal3 = lost3 === 0 ? t('brief.goalNoLoss') : t('brief.goalLose', { n: lost3 });
   // Painted difficulty jewel in front of the name.
@@ -292,7 +300,7 @@ export function showBriefing(
   more.append(glyph('next'));
   more.addEventListener('click', () => body.scrollBy({ top: Math.max(40, body.clientHeight * 0.8), behavior: 'smooth' }));
   sheet.body.append(body, el('div', 'pu-brief-actions', {}, more, diffBox, play));
-  watchScrollEdges(body);
-  requestAnimationFrame(() => play.focus({ preventScroll: true }));
+  disposeScrollEdges = watchScrollEdges(body);
+  focusFrame = requestAnimationFrame(() => play.focus({ preventScroll: true }));
   return sheet;
 }

@@ -34,7 +34,16 @@ export function showStory(
 ): StoryCard {
   const testid = opts.testid ?? 'story2d';
   const title = opts.title ?? (level ? islandName(level) : '');
-  const sheet = openSheet(title, { cls: 'pu-story', testid, onClose: onDone, modal: true, closeButton: false });
+  let ro: ResizeObserver | null = null;
+  let frameRequest = 0;
+  const sheet = openSheet(title, {
+    cls: 'pu-story', testid, modal: true, closeButton: false,
+    onClose: () => {
+      ro?.disconnect();
+      cancelAnimationFrame(frameRequest);
+      onDone();
+    },
+  });
   const kicker = el('div', 'pu-story-kicker pu-ink-soft', {}, opts.kicker ?? (part === 'intro' ? t('story.before') : t('story.after')));
   const strip = el('div', 'pu-story-strip');
   const panels: HTMLDivElement[] = [];
@@ -95,15 +104,12 @@ export function showStory(
   next.addEventListener('click', advance);
   // Tapping a panel area also turns the page.
   strip.addEventListener('click', advance);
-  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(frame) : null;
+  ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(frame) : null;
   for (const v of vignettes) ro?.observe(v);
-  requestAnimationFrame(frame);
+  frameRequest = requestAnimationFrame(frame);
   advance();
   return {
-    close: () => {
-      ro?.disconnect();
-      sheet.close();
-    },
+    close: () => sheet.close(),
     revealed: () => shown,
   };
 }

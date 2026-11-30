@@ -43,6 +43,7 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
       g[k] = k === 'window' ? win : (win as unknown as Record<string, unknown>)[k];
     }
     g.requestAnimationFrame = (f: () => void) => setTimeout(f, 0);
+    g.cancelAnimationFrame = (id: number) => clearTimeout(id);
     const { setLocale } = await import('../../src/i18n/index.ts');
     setLocale('en');
   });
