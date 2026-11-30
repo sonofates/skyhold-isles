@@ -477,7 +477,10 @@ export function hudButtonsLayout(w: number, h: number, insets: Insets): HudButto
   // Compact (the map runs full-bleed under the corner HUD).
   const r = Math.max(HUD_MIN_TOUCH / 2, 32 * u);
   const edge = w - insets.right - pad;
-  return { r, pad, y: insets.top + pad + r, speedX: edge - r, pauseX: edge - r * 3.25, codexX: edge - r * 5.5, settingsX: edge - r * 7.75 };
+  // Phone captions keep growing with Interface size even when the circles hit their size floor.
+  // Reserve their lettering + outline gap (TR "Ayarlar" / "Rehber") without shrinking the text.
+  const captionStep = Math.max(r * 2.25, 50 * userScale);
+  return { r, pad, y: insets.top + pad + r, speedX: edge - r, pauseX: edge - r * 3.25, codexX: edge - r * 5.5, settingsX: edge - r * 5.5 - captionStep };
 }
 
 /**
