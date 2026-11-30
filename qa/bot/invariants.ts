@@ -254,6 +254,12 @@ export class InvariantMonitor {
       this.blockedEventUids.delete(ev.enemyId);
     });
 
+    events.on('sovereignSplit', (ev) => {
+      // Transformation retires the parent's UID without a kill or bounty. The two halves have
+      // fresh UIDs; their own holds must still be tracked independently.
+      this.blockedEventUids.delete(ev.parentUid);
+    });
+
     events.on('enemyHit', (ev) => {
       this.assertFinite(ev.damage, 'event.enemyHit.damage');
       this.assertFinite(ev.x, 'event.enemyHit.x');
