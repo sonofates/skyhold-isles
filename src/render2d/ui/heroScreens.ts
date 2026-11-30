@@ -34,6 +34,7 @@ import { applyNode, clearedIslandsCount2D, heroRoster, nodeUnlockStatus, respec,
 import { el, glyph, img, KIT, openSheet, plank, type Sheet } from './dom.ts';
 import { heroBranchUrl, heroPortraitUrl, heroSelectUrl, heroSkillUrl, levelBadge, unlockRuleText, xpBar, type HeroArtFiles } from './heroBits.ts';
 import { saveProgress2D } from './progress2d.ts';
+import { retainFocus } from './retainFocus.ts';
 import './heroScreens.css';
 
 /** What the hero screens need from the world map (MetaContext fits). */
@@ -121,6 +122,7 @@ export function openHeroSelect(ctx: HeroScreenCtx, files: HeroArtFiles, onDone?:
   const sheet = openSheet(t('hero.chooseTitle'), { cls: 'pu-meta pu-hero-sel', testid: 'hero2d-select' });
   let focus: HeroId = focusId ?? roster(ctx).find((e) => e.selected)?.id ?? 'bran';
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const list = roster(ctx);
     const cur = list.find((e) => e.id === focus) ?? list[0];
     const tabs = el('div', 'pu-hero-roster', { role: 'tablist', 'aria-label': t('hero.rosterAria') });
@@ -198,6 +200,7 @@ export function openHeroSelect(ctx: HeroScreenCtx, files: HeroArtFiles, onDone?:
       sheet.close();
     });
     sheet.body.replaceChildren(el('div', 'pu-hero-sel-grid', {}, tabs, art, info), el('div', 'pu-hero-actions', {}, tree, choose));
+    restoreFocus();
   };
   render();
   return sheet;
@@ -321,6 +324,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
   let armedUntil = 0;
   let justLearned: string | null = null;
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const list = roster(ctx);
     const cur = list.find((e) => e.id === hero) ?? list[0];
     const def = HERO_DEFS[cur.id];
@@ -487,6 +491,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
     };
     fitTree(parts);
     refit = () => fitTree(parts);
+    restoreFocus(picked ? `tree2d-node-${picked}` : undefined);
   };
   let refit = (): void => undefined;
   let raf = 0;

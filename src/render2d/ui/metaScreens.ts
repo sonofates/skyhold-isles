@@ -33,6 +33,7 @@ import { navigateWithVeil } from './transition2d.ts';
 import { isCampaignComplete, loadProgress2D, resetProgress2D, saveProgress2D } from './progress2d.ts';
 import { fetchMapsManifest } from './islandArt.ts';
 import { openStore, ownsFullAdventure, storeEnabled } from './store2d.ts';
+import { retainFocus } from './retainFocus.ts';
 
 export interface MetaContext {
   progress: ProgressData;
@@ -53,6 +54,7 @@ export function openWorkshop(ctx: MetaContext): Sheet {
   let lastBought: string | null = null;
   let armedUntil = 0;
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const p = ctx.progress;
     const wallet = starWallet(p);
     sheet.body.innerHTML = '';
@@ -83,6 +85,7 @@ export function openWorkshop(ctx: MetaContext): Sheet {
       wallet.earned === 0 ? t('ws.footEmpty') : t('ws.foot', { spent: wallet.spent, total: workshopTotalCost(), earned: wallet.earned }),
     );
     sheet.body.append(head, cols, foot);
+    restoreFocus();
   };
   const commit = (): void => {
     saveProgress2D(ctx.progress, ctx.levels);
@@ -138,6 +141,7 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
   const fresh = new Set(unseenFeats(ctx.progress, ctx.levels));
   let view: 'islands' | 'feats' = tab ?? (fresh.size > 0 ? 'feats' : 'islands');
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const p = ctx.progress;
     const levels = ctx.levels;
     if (view === 'feats') markFeatsSeen(p, levels);
@@ -287,6 +291,7 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
           : t('lb.cleared', { n: cleared, total: levels.length }),
     );
     sheet.body.append(totals, tabs, list, foot);
+    restoreFocus();
   };
   render();
   return sheet;

@@ -21,6 +21,7 @@ import { el, img, openSheet, plank, type Sheet } from './dom.ts';
 import { buyItem2D, readMarket2D, setLoadout2D } from './market2d.ts';
 import { capLineParams, CRYSTAL_ICON, CRYSTAL_ICON_LARGE, itemIconUrl, MARKET_STALL, marketView, toggleLoadout, type MarketCard } from './marketModel.ts';
 import { onProgress2DCloudHydrated } from './progress2d.ts';
+import { retainFocus } from './retainFocus.ts';
 import './market.css';
 
 /** The mobile crystal store as the screen sees it (the real one is the iap.ts facade; QA injects a mock in dev builds). */
@@ -205,6 +206,7 @@ export function openMarket(opts: MarketScreenOptions = {}): Sheet {
     return root;
   };
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const v = marketView(wallet);
     tickWallet(v.crystals);
     walletBox.setAttribute('aria-label', t('market.walletAria', { n: v.crystals }));
@@ -227,6 +229,7 @@ export function openMarket(opts: MarketScreenOptions = {}): Sheet {
     beltNote.className = `pu-market-beltnote pu-ink-soft${note?.tone === 'bad' ? ' bad' : ''}`;
     grid.replaceChildren(...v.cards.map(card));
     lastBought = null;
+    restoreFocus();
   };
 
   // --- mobile crystal packs (iOS / Android only) ------------------------------------------------
