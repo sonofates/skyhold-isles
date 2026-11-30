@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
+import { setLocale } from '../../src/i18n/index.ts';
 import { createPlatformAdapter, setPlatformAdapter } from '../../src/platform/platform.ts';
 import { createDefaultProgress } from '../../src/platform/storage.ts';
 import {
@@ -14,6 +15,7 @@ describe('save-code import persistence', () => {
   let refuseWrites: boolean;
 
   beforeEach(() => {
+    setLocale('en');
     stored = new Map();
     refuseWrites = false;
     const storage: Storage = {
@@ -32,11 +34,16 @@ describe('save-code import persistence', () => {
   });
 
   afterEach(() => {
+    setLocale('en');
     setPlatformAdapter(null);
     vi.unstubAllGlobals();
   });
 
-  it('reports a quota failure without claiming the imported progress was saved, and can retry', () => {
+  it.each([
+    ['en', 'could not be stored'],
+    ['tr', 'saklanamadı'],
+  ] as const)('reports a quota failure in %s without claiming the imported progress was saved, and can retry', (locale, errorText) => {
+    setLocale(locale);
     const original = createDefaultProgress(LEVELS_2D.length);
     original.bestStars[0] = 1;
     const raw = JSON.stringify({ ids: LEVELS_2D.map(level => level.id), progress: original });
@@ -50,7 +57,7 @@ describe('save-code import persistence', () => {
     refuseWrites = true;
     const failed = importSaveCode2D(code);
     expect(failed.ok).toBe(false);
-    if (!failed.ok) expect(failed.error).toContain('could not be stored');
+    if (!failed.ok) expect(failed.error).toContain(errorText);
     expect(stored.get(PROGRESS_2D_KEY)).toBe(raw);
     expect(loadProgress2D().bestStars.slice(0, 2)).toEqual([1, 0]);
 

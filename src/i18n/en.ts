@@ -115,6 +115,7 @@ export const EN = {
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Close',
+  'save.storageUnavailable': 'The save could not be stored. Keep your code and try again when storage is available.',
   'common.starsOf3': { one: '{n} of 3 stars', other: '{n} of 3 stars' },
   'common.list': '{a} & {b}',
   'common.sep': ' · ',

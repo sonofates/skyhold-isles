@@ -37,6 +37,7 @@ import { LEVELS_2D } from '../../data/levels2d/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
 import { applyEndlessRecord, applyWin, isIslandMastered, starWallet, type WinRecord } from '../../game/progression.ts';
 import { badgesForWin, PLAIN_RUN, type RunConfig } from '../../game/runConfig.ts';
+import { t } from '../../i18n/index.ts';
 import { syncAchievementsFromProgress } from '../../platform/achievements.ts';
 import type { CloudHydrateResult } from '../../platform/cloudSync.ts';
 import { getPlatform, type PlatformAdapter } from '../../platform/platform.ts';
@@ -1521,7 +1522,7 @@ export function importSaveCode2D(
     postHydrationStarsRefs.add(merged.bestStars);
   }
   if (!saveProgress2D(merged, levels)) {
-    return { ok: false, error: 'The save could not be stored. Keep your code and try again when storage is available.' };
+    return { ok: false, error: t('save.storageUnavailable') };
   }
   return { ok: true, progress: merged, previous: current, summary };
 }
