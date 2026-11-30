@@ -118,6 +118,25 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     expect(onPlay).toHaveBeenCalledWith({ challenges: [], endless: true, difficulty: 'normal' });
   });
 
+  it.each([
+    ['en', 'Three-star defense', 'Perfect defense'],
+    ['tr', 'Üç yıldızlı savunma', 'Kusursuz savunma'],
+  ] as const)('%s labels a three-star win with lost lives without claiming perfection', async (locale, earned, perfect) => {
+    const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
+    const { setLocale, t } = await import('../../src/i18n/index.ts');
+    setLocale(locale);
+    let sheet: ReturnType<typeof showBriefing> | undefined;
+    try {
+      sheet = showBriefing(island({ stars: 3, clears: 1, bestLives: 18 }), null, null, { challenges: [], endless: false }, () => undefined);
+      expect(sheet.body.querySelector('.pu-brief-goal')?.textContent).toBe(earned);
+      expect(sheet.body.textContent).toContain(t('brief.bestLives', { n: 18 }));
+      expect(sheet.body.textContent).not.toContain(perfect);
+    } finally {
+      sheet?.close();
+      setLocale('en');
+    }
+  });
+
   it('locked isle: no loadout, Play disabled', async () => {
     const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
     showBriefing(island({ unlocked: false }), LEVELS_2D[2], null, { challenges: [], endless: false }, () => undefined, fakeHero(), undefined);

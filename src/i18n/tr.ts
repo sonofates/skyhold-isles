@@ -186,7 +186,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'brief.startGold': '{g} altın',
   'brief.startGoldDelta': '{g} altın ({delta})',
   'brief.startGoldTitle': 'Bu zorlukta başlangıç altını',
-  'brief.perfect': 'Kusursuz savunma',
+  'brief.threeStars': 'Üç yıldızlı savunma',
   'brief.goal3': '3★: {goal}',
   'brief.goalNoLoss': 'hiç can kaybetme',
   'brief.goalLose': 'en çok {n} can kaybet',

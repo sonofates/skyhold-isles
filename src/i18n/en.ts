@@ -178,7 +178,7 @@ export const EN = {
   'brief.startGold': '{g} gold',
   'brief.startGoldDelta': '{g} gold ({delta})',
   'brief.startGoldTitle': 'Starting gold on this difficulty',
-  'brief.perfect': 'Perfect defense',
+  'brief.threeStars': 'Three-star defense',
   'brief.goal3': '3★: {goal}',
   'brief.goalNoLoss': 'no lives lost',
   'brief.goalLose': { one: 'lose ≤ {n} life', other: 'lose ≤ {n} lives' },
