@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "lang": "en",
+      "text": "Failed to start: This browser cannot start WebGL. Enable hardware acceleration or try another browser.",
+      "canvas": false,
+      "game": false
+    },
+    {
+      "lang": "tr",
+      "text": "Başlatılamadı: Bu tarayıcı WebGL başlatamıyor. Donanım hızlandırmayı etkinleştir veya başka bir tarayıcı dene.",
+      "canvas": false,
+      "game": false
+    }
+  ],
+  "errors": []
+}
