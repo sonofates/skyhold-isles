@@ -2992,6 +2992,20 @@ html.pu-phone .pu-meta-head > * {
   flex-shrink: 0;
 }
 
+/* On narrow phones the enlarged wallet and Refund plank leave too little room for the note.
+   Give the explanation the full second row instead of squeezing it into a tall column. */
+@media (max-width: 740px) {
+  html.pu-phone [data-testid='workshop2d'] .pu-meta-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  html.pu-phone [data-testid='workshop2d'] .pu-meta-head > .pu-meta-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 html.pu-phone .pu-meta-note {
   font-size: var(--ui-font-body);
 }
