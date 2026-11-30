@@ -895,44 +895,66 @@ export function saveProgress(progress: ProgressData): boolean {
 /** Copy of the save erased by Settings → Reset progress (kept so a reset can be undone by hand). */
 export const PROGRESS_RESET_BACKUP_KEY = 'skyhold_isles_progress_reset_backup';
 
-/** Erases campaign progress (settings untouched) after backing up the current save. */
-export function resetProgressSave(levelCount: number): ProgressData {
-  progressResetGen++;
+/** Erases campaign progress after backing it up; null means persistence failed and reset was aborted. */
+export function resetProgressSave(levelCount: number): ProgressData | null {
   const platform = getPlatform();
-  pendingCloudHydrationByAdapter.delete(platform);
+  const fresh = createDefaultProgress(levelCount);
+  let rawFresh: string;
   try {
-    const current = loadLocalProgressInternal(levelCount);
-    // Never let a reset of an already-empty save overwrite the backup of real progress.
-    if (hasAnyProgress(current)) {
-      const raw = localStorage.getItem(PROGRESS_KEY);
-      let rawIsValidJson = false;
-      if (raw) {
-        try {
-          JSON.parse(raw);
-          rawIsValidJson = true;
-        } catch {
-          rawIsValidJson = false;
-        }
+    // Normal loading falls back to an empty save on read errors; a destructive reset must not.
+    const primaryRaw = localStorage.getItem(PROGRESS_KEY);
+    const mirrorRaw = localStorage.getItem(LOCAL_CLOUD_PROGRESS_MIRROR_KEY);
+    let validPrimary = false;
+    if (primaryRaw) {
+      try {
+        JSON.parse(primaryRaw);
+        validPrimary = true;
+      } catch {
+        // The loader below recovers truncated JSON and merges its cloud mirror.
       }
-      localStorage.setItem(PROGRESS_RESET_BACKUP_KEY, rawIsValidJson && raw ? raw : JSON.stringify(current));
     }
+    const current = loadLocalProgressInternal(levelCount);
+    const market = current.market;
+    const receipts = Object.keys(market?.purchaseLedger ?? {});
+    // Retained zero-value receipts are an empty reset save, not progress worth replacing a backup.
+    const backupCandidate = market && receipts.length > 0
+      ? { ...current, market: { ...market, purchaseLedger: Object.fromEntries(Object.entries(market.purchaseLedger).filter(([, amount]) => amount !== 0)) } }
+      : current;
+    if (hasAnyProgress(backupCandidate)) {
+      const backup = validPrimary && primaryRaw ? primaryRaw : JSON.stringify(current);
+      localStorage.setItem(PROGRESS_RESET_BACKUP_KEY, backup);
+      if (localStorage.getItem(PROGRESS_RESET_BACKUP_KEY) !== backup) return null;
+    }
+    if (primaryRaw && mirrorRaw && !validPrimary) {
+      // Secure recovered progress and receipts before deleting their only readable source.
+      const recovered = JSON.stringify(current);
+      localStorage.setItem(PROGRESS_KEY, recovered);
+      if (localStorage.getItem(PROGRESS_KEY) !== recovered) return null;
+    }
+    localStorage.removeItem(LOCAL_CLOUD_PROGRESS_MIRROR_KEY);
+    if (localStorage.getItem(LOCAL_CLOUD_PROGRESS_MIRROR_KEY) !== null) return null;
+    if (receipts.length > 0) {
+      fresh.market = sanitizeMarket({ purchaseLedger: Object.fromEntries(receipts.map((id) => [id, 0])) });
+    }
+    rawFresh = JSON.stringify(fresh);
+    localStorage.setItem(PROGRESS_KEY, rawFresh);
+    if (localStorage.getItem(PROGRESS_KEY) !== rawFresh) return null;
   } catch {
-    // ignore storage errors
+    return null;
   }
+  progressResetGen++;
+  pendingCloudHydrationByAdapter.delete(platform);
   enemyIntrosSeen = null;
   // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.
   resetMarketWriter();
   try {
-    localStorage.removeItem(LOCAL_CLOUD_PROGRESS_MIRROR_KEY);
     localStorage.removeItem(ENEMY_INTROS_SEEN_KEY);
     localStorage.removeItem(FLYER_TOAST_SEEN_KEY);
     localStorage.removeItem(UPGRADE_TOAST_SEEN_KEY);
   } catch {
-    // ignore storage errors
+    // The reset succeeded; hint marks are best-effort cosmetic cleanup.
   }
-  const fresh = createDefaultProgress(levelCount);
   postHydrationStarsRefs.add(fresh.bestStars);
-  const rawFresh = saveLocalProgress(fresh);
   if (platform.isSteam) {
     completedHydratedAdapters.add(platform);
     void platform.cloudSave.write(CLOUD_PROGRESS_SLOT, rawFresh);

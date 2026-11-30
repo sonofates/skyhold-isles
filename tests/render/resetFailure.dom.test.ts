@@ -142,4 +142,38 @@ describe.skipIf(!WindowCtor)('progress reset failure feedback (DOM)', () => {
     screen.el.dispatchEvent(new win.Event('transitionend'));
     await done;
   });
+
+  it.each(['en', 'tr'] as const)('the legacy reset row reports failure in %s and keeps confirmation available for retry', async (locale) => {
+    const { setLocale, t } = await import('../../src/i18n/index.ts');
+    setLocale(locale);
+    const { ResetProgressRow } = await import('../../src/ui/resetProgress.ts');
+    let succeeds = false;
+    const onConfirm = vi.fn(() => succeeds);
+    const row = new ResetProgressRow(onConfirm);
+    document.body.append(row.el);
+    const open = row.el.querySelector('[data-testid="btn-reset-progress"]') as HTMLButtonElement;
+    const confirm = row.el.querySelector('[data-testid="btn-reset-confirm"]') as HTMLButtonElement;
+    open.click();
+    confirm.click();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(row.el.querySelector('[role="alert"]')?.textContent).toBe(t('set.resetFailed'));
+    expect(row.el.querySelector('.reset-confirm')?.classList.contains('hidden')).toBe(false);
+    expect(confirm.disabled).toBe(false);
+
+    succeeds = true;
+    confirm.click();
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    expect(row.el.querySelector('.reset-confirm')?.classList.contains('hidden')).toBe(true);
+    expect(open.classList.contains('hidden')).toBe(false);
+  });
+
+  it('keeps legacy void reset callbacks compatible', async () => {
+    const { ResetProgressRow } = await import('../../src/ui/resetProgress.ts');
+    const onConfirm = vi.fn(() => undefined);
+    const row = new ResetProgressRow(onConfirm);
+    (row.el.querySelector('[data-testid="btn-reset-progress"]') as HTMLButtonElement).click();
+    (row.el.querySelector('[data-testid="btn-reset-confirm"]') as HTMLButtonElement).click();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(row.el.querySelector('.reset-confirm')?.classList.contains('hidden')).toBe(true);
+  });
 });

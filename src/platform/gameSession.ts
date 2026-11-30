@@ -819,10 +819,14 @@ export class GameSession {
   }
 
   /** Settings (menu) → Reset progress, after the in-dialog confirm. The old save is backed up. */
-  resetProgress(): void {
+  resetProgress(): boolean {
+    const fresh = resetProgressSave(LEVELS.length);
+    if (!fresh) {
+      this.soundManager.playUiBack();
+      return false;
+    }
     this.resetGen++;
     this.workshopRefundedDuringHydrate = false;
-    const fresh = resetProgressSave(LEVELS.length);
     delete this.progress.heroes;
     delete this.progress.difficultyWins;
     delete this.progress.wonChallenges;
@@ -837,6 +841,7 @@ export class GameSession {
       this.deps.overlays.workshop.setOpen(this.viewMode === 'workshop', this.progress);
     }
     this.deps?.overlays.toast.show('Progress reset — a backup of the old save was kept.', 3);
+    return true;
   }
 
   exportSaveCode(): string {

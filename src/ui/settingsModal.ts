@@ -12,7 +12,7 @@ export interface SettingsModalCallbacks {
   onReplayTutorial?: () => void;
   onClose: () => void;
   /** Menu-only "Reset progress" (confirmed in-place). */
-  onResetProgress?: () => void;
+  onResetProgress?: () => boolean | void;
   /** Menu-only "Save code" (copy / merge-load the campaign save). */
   saveCode?: SaveCodeCallbacks;
 }

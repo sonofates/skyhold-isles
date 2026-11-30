@@ -1,4 +1,5 @@
 import { UI_ICON_SVGS } from './icons.ts';
+import { t } from '../i18n/index.ts';
 import './styles/resetProgress.css';
 
 /**
@@ -9,8 +10,9 @@ export class ResetProgressRow {
   readonly el: HTMLDivElement;
   private readonly confirmEl: HTMLDivElement;
   private readonly openBtn: HTMLButtonElement;
+  private readonly errorEl: HTMLDivElement;
 
-  constructor(onConfirm: () => void) {
+  constructor(onConfirm: () => boolean | void) {
     this.el = document.createElement('div');
     this.el.className = 'reset-progress';
 
@@ -27,6 +29,9 @@ export class ResetProgressRow {
     const msg = document.createElement('div');
     msg.className = 'reset-msg';
     msg.innerHTML = '<b>Erase all progress?</b> Stars, unlocked islands, Workshop upgrades, challenge badges and endless records are reset. Settings stay.';
+    this.errorEl = document.createElement('div');
+    this.errorEl.className = 'reset-msg hidden';
+    this.errorEl.setAttribute('role', 'alert');
     const row = document.createElement('div');
     row.className = 'reset-actions';
     const cancel = document.createElement('button');
@@ -41,16 +46,22 @@ export class ResetProgressRow {
     erase.textContent = 'Erase';
     erase.setAttribute('data-testid', 'btn-reset-confirm');
     erase.addEventListener('click', () => {
+      if (onConfirm() === false) {
+        this.errorEl.textContent = t('set.resetFailed');
+        this.errorEl.classList.remove('hidden');
+        return;
+      }
       this.setConfirming(false);
-      onConfirm();
     });
     row.append(cancel, erase);
-    this.confirmEl.append(msg, row);
+    this.confirmEl.append(msg, this.errorEl, row);
 
     this.el.append(this.openBtn, this.confirmEl);
   }
 
   setConfirming(on: boolean): void {
+    this.errorEl.textContent = '';
+    this.errorEl.classList.add('hidden');
     this.confirmEl.classList.toggle('hidden', !on);
     this.openBtn.classList.toggle('hidden', on);
   }

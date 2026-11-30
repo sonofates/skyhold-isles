@@ -76,6 +76,8 @@ describe('progress save versioning', () => {
     save({ version: 2, unlockedLevelIndex: 5, bestStars: [3, 3, 3, 3, 3, 1], workshop: { bastion: 2 } });
     const before = store.get(KEY);
     const fresh = resetProgressSave(13);
+    expect(fresh).not.toBeNull();
+    if (!fresh) throw new Error('Reset should persist with writable storage');
     expect(fresh.unlockedLevelIndex).toBe(0);
     expect(fresh.workshop).toEqual({});
     expect(store.get('skyhold_isles_progress_reset_backup')).toBe(before);

@@ -113,8 +113,9 @@ async function bootstrap(loadingScreen: LoadingScreen): Promise<void> {
       session.startLevel(idx, config);
     },
     onResetProgress: () => {
-      session.resetProgress();
+      if (!session.resetProgress()) return false;
       content?.onProgressReset();
+      return true;
     },
     saveCode: {
       getCode: () => session.exportSaveCode(),

@@ -61,7 +61,7 @@ export interface GameOverlayCallbacks {
   onWorkshopBack: () => void;
   onBriefingStart: (levelIndex: number, config: BriefingStartConfig) => void;
   onBriefingToggle?: (on: boolean) => void;
-  onResetProgress?: () => void;
+  onResetProgress?: () => boolean | void;
   saveCode?: SaveCodeCallbacks;
   onOpenLogbook?: () => void;
   onOpenDaily?: () => void;
