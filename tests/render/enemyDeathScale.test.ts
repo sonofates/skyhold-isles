@@ -55,4 +55,44 @@ describe('enemy death figure scale', () => {
     map.root.destroy({ children: true });
     for (const texture of [walk, attack, death]) texture.destroy(true);
   });
+
+  it.each([-1, 1])('keeps horizontal facing %s when a back-walking foe dies', (direction) => {
+    const down = RenderTexture.create({ width: 200, height: 240 });
+    const up = RenderTexture.create({ width: 200, height: 240 });
+    const death = RenderTexture.create({ width: 320, height: 260 });
+    const spec = manifest.enemies.warden;
+    expect(spec.sheet).toMatchObject({ facing: 'right', facingUp: 'left' });
+    const runtime: EnemyArtRuntime = {
+      key: 'warden', spec, mode: 'sheet', base: down, frames: [down], frameAnchors: [],
+      sheet: { seqs: [[down], [up]], fps: 12, anchor: [0.5, 0.95] },
+      attack: null, death: { frames: [death], fps: 12, anchor: [0.5, 0.95] },
+      back: null, backAnchor: [0.5, 0.95], mound: null,
+      tintMul: 0xffffff, scaleMul: 1, fallbackOf: null, frontFile: '',
+    };
+    const map = new MapView(Texture.WHITE, I19.layout2d);
+    const layers = new WorldLayers(map.world);
+    const art = { manifest, enemies: { warden: runtime } } as unknown as LoadedArt;
+    const layer = new EnemyLayer(art, map, layers, { shadow: Texture.WHITE } as ProcTextures);
+    let lastCorpse: Sprite | undefined;
+    for (const facing of [direction, -direction]) {
+      layer.reset();
+      const enemy = { ...createEnemyEntity(0), uid: facing + 2, type: 'warden' as const, x: 0, prevX: 0, z: 0, prevZ: 0 };
+      layer.drawWalker(0, enemy, 1, 0, null);
+      enemy.x = facing * 0.25;
+      enemy.z = -0.5;
+      layer.drawWalker(0, enemy, 1, 0.25, null);
+      const live = layers.actors.children.find(c => c instanceof Sprite && c.texture === up && c.visible)! as Sprite;
+      // The authored back view faces left; the death clip faces right.
+      expect(Math.sign(live.scale.x)).toBe(-facing);
+      layer.playDeath(enemy.uid);
+      const corpse = layers.actors.children.find(c => c instanceof Sprite && c.texture === death)! as Sprite;
+      const ghost = layers.actors.children.find(c => c !== live && c instanceof Sprite && c.texture === up && c.visible)! as Sprite;
+      expect(Math.sign(corpse.scale.x)).toBe(facing);
+      expect(ghost.scale.equals(live.scale)).toBe(true);
+      if (lastCorpse) expect(corpse).toBe(lastCorpse);
+      lastCorpse = corpse;
+    }
+    map.root.destroy({ children: true });
+    for (const texture of [down, up, death]) texture.destroy(true);
+  });
 });

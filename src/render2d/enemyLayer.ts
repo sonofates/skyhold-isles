@@ -259,7 +259,9 @@ export class EnemyLayer {
     const anchor = clip.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
     body.anchor.set(anchor[0], anchor[1]);
     body.position.copyFrom(v.body.position);
-    body.scale.set(v.body.scale.x < 0 ? -v.deathScale : v.deathScale, v.deathScale);
+    // Death clips face like the down walk, even when the outgoing up walk is authored the other way.
+    const deathFlip = (v.anim.facing > 0) !== ((art.spec.sheet?.facing ?? art.spec.facing) !== 'left');
+    body.scale.set(deathFlip ? -v.deathScale : v.deathScale, v.deathScale);
     body.zIndex = v.body.parent === v.shell ? v.shell.zIndex : v.body.zIndex;
     body.tint = v.tint;
     body.alpha = 1;
