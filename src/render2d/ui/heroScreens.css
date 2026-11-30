@@ -1212,3 +1212,33 @@ html.pu-phone .pu-hero-node-why {
 html.pu-phone .pu-hero-node-foot {
   gap: var(--ui-gap);
 }
+
+/* Narrow phones at enlarged interface sizes: leave the reset text inside its plank and separate
+   branch names from their emblems. The selected portrait is already present in the roster. */
+@media (max-width: 740px) {
+  html.pu-phone .pu-hero-tree-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(136px, 0.8fr);
+    gap: 8px;
+  }
+
+  html.pu-phone .pu-hero-tree-face {
+    display: none;
+  }
+
+  html.pu-phone .pu-hero-tree-top .pu-plank.small {
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: normal;
+  }
+
+  html.pu-phone .pu-hero-tree-main {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 0.42fr);
+  }
+
+  html.pu-phone .pu-hero-tree-grid[data-layout='down'] .pu-hero-branch-title {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
