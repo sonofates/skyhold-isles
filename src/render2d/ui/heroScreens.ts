@@ -289,10 +289,11 @@ function fitTree({ body, main, grid, ends: endMedals, capRow, capMedal }: TreePa
   const top = body.scrollTop;
   body.scrollTop = 0;
   // On phone policy (`html.pu-phone`), never shrink skill nodes below comfortable touch size:
-  // lock zoom to 1 and let the sheet body scroll instead of cramming unreadable nodes.
+  // lock zoom to 1 and let the sheet body scroll instead of cramming unreadable nodes. Tablets
+  // keep the down layout: the detail card leaves too little width for four across skill names.
   const phone = document.documentElement.classList.contains('pu-phone');
   const [layout, zoom]: readonly [TreeLayout, number] = phone
-    ? [window.innerWidth >= 860 ? 'across' : 'down', 1]
+    ? [window.innerWidth >= 1200 ? 'across' : 'down', 1]
     : pickTreeFit(fits);
   apply(layout, zoom);
   body.scrollTop = top;

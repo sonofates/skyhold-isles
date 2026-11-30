@@ -1180,6 +1180,15 @@ html.pu-phone .pu-hnode-name {
   line-height: 1.15;
 }
 
+/* Wide touch layouts keep each across label inside its own medal slot, with normal word wrap. */
+html.pu-phone .pu-hero-tree-grid[data-layout='across'] .pu-hnode {
+  width: 100%;
+}
+
+html.pu-phone .pu-hero-tree-grid[data-layout='across'] .pu-hnode-name {
+  max-width: 100%;
+}
+
 html.pu-phone .pu-hnode-cost img {
   width: 12px;
   height: 12px;
@@ -1213,9 +1222,9 @@ html.pu-phone .pu-hero-node-foot {
   gap: var(--ui-gap);
 }
 
-/* Phone headers need their own row: beside the five roster tabs the name and XP collapse at
-   844px / 130%. The selected portrait is already present in the roster. */
-@media (max-width: 860px) {
+/* Touch headers need their own row: beside the five roster tabs the name and XP collapse at
+   844px and 1024px / 130%. The selected portrait is already present in the roster. */
+@media (max-width: 1024px) {
   html.pu-phone .pu-hero-tree-head {
     flex-basis: 100%;
     display: grid;
