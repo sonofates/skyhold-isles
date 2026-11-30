@@ -1,0 +1,9 @@
+Node 22.23.4; one heavy process at a time; timeout 1500 per command.
+npm run sim:balance: exit 0; Balance check PASSED: Greedy & Weak targets met across 62 level(s)!
+npx tsc --noEmit: exit 0; 13.21s
+npm run lint: exit 0; 21.42s
+npx vitest run --maxWorkers=2: exit 0; 160.17s
+npm run sim:difficulty: exit 0; 106.49s
+npm run sim:items -- --workers=2: exit 0; 602.72s
+npm run sim:heroes: exit 0; 48.61s
+npm run build: exit 0; 15.90s
