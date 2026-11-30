@@ -4,7 +4,7 @@ import { routePath, scrollToCentre, worldMapLayout } from '../../src/render2d/ui
 import { islandStates, remapProgress } from '../../src/render2d/ui/progress2d.ts';
 import { defaultFocus, normalizeBeats, storyBeats } from '../../src/render2d/ui/storyBeats.ts';
 import { vignetteStyle } from '../../src/render2d/ui/islandArt.ts';
-import { hudButtonsLayout, NO_INSETS } from '../../src/render2d/uiLayout.ts';
+import { hudButtonsLayout, NO_INSETS, setUserUiScale } from '../../src/render2d/uiLayout.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import type { LevelDef } from '../../src/data/levels/types.ts';
 
@@ -118,6 +118,23 @@ describe('story beats', () => {
 });
 
 describe('HUD button row', () => {
+  it('keeps enlarged Turkish captions and their painted outlines apart on short phones', () => {
+    setUserUiScale(1.3);
+    try {
+      for (const [w, h] of [[667, 375], [844, 390]]) {
+        const L = hudButtonsLayout(w, h, NO_INSETS);
+        // Rendered Fredoka TR at 130%: Ayarlar 57px, Rehber 50px, each outline 0.07em.
+        const outline = 15.6 * 0.07;
+        const settingsRight = L.settingsX + 57 / 2 + outline;
+        const codexLeft = L.codexX - 50 / 2 - outline;
+        expect(codexLeft - settingsRight).toBeGreaterThanOrEqual(6);
+        expect(L.r * 2).toBeGreaterThanOrEqual(48);
+      }
+    } finally {
+      setUserUiScale(1);
+    }
+  });
+
   it('codex sits left of pause, pause left of speed, all inside the safe area with 48 px targets', () => {
     for (const [w, h] of VIEWPORTS) {
       const insets = { top: 10, right: 40, bottom: 0, left: 40 };

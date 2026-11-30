@@ -259,6 +259,21 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
     if (aiming === null) return;
     game.heroes.showAim(specAt(aiming, p));
   };
+  // Text only changes with the selection, but its anchor can move without that state changing.
+  const placeHint = (): void => {
+    if (hint.hidden) return;
+    const b = group.getBoundingClientRect();
+    const hw = hint.offsetWidth;
+    const hh = hint.offsetHeight;
+    let x = b.left + b.width / 2 - hw / 2;
+    let y = b.top - 10 - hh;
+    if (group.parentElement?.classList.contains('edge')) {
+      x = b.left + b.width / 2 < window.innerWidth / 2 ? b.right + 10 : b.left - 10 - hw;
+      y = b.top;
+    }
+    hint.style.left = `${Math.round(Math.max(6, Math.min(window.innerWidth - hw - 6, x)))}px`;
+    hint.style.top = `${Math.round(Math.max(6, y))}px`;
+  };
   let hintFor = '';
   const showHint = (): void => {
     const moving = aiming === null && game.heroSelected && visible;
@@ -281,17 +296,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       hint.append(el('div', 'pu-ink', {}, t('hero.moveHint', { name: heroName(heroId).split(' ')[0], verb })), el('small', 'pu-ink-soft', {}, t(pad ? 'hero.moveHintPad' : opts.desktop ? 'hero.moveHintMouse' : 'hero.moveHintTouch')));
     }
     hint.hidden = false;
-    const b = group.getBoundingClientRect();
-    const hw = hint.offsetWidth;
-    const hh = hint.offsetHeight;
-    let x = b.left + b.width / 2 - hw / 2;
-    let y = b.top - 10 - hh;
-    if (group.parentElement?.classList.contains('edge')) {
-      x = b.left + b.width / 2 < window.innerWidth / 2 ? b.right + 10 : b.left - 10 - hw;
-      y = b.top;
-    }
-    hint.style.left = `${Math.round(Math.max(6, Math.min(window.innerWidth - hw - 6, x)))}px`;
-    hint.style.top = `${Math.round(Math.max(6, y))}px`;
+    placeHint();
   };
   const nudge = (): void => {
     hint.classList.remove('nudge');
@@ -469,6 +474,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
   };
 
   // --- per frame ---------------------------------------------------------------------------------
+  let placedFor = '';
   let portKey = '';
   const syncPortrait = (h: HeroRuntimeState, paused: boolean): void => {
     const frac = h.maxHp > 0 ? h.hp / h.maxHp : 0;
@@ -521,6 +527,15 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       const paused = game.stepper.paused;
       syncPortrait(h, paused);
       for (const s of slots) syncSkill(s, h, paused);
+      // The ability bar moves the shared tray before this frame callback. Measure only when
+      // its geometry changes (resize, interface scale, item layout), not on every rendered frame.
+      const tray = game.dock.tray;
+      const position = `${tray.x}|${tray.y}|${tray.w}|${tray.h}|${game.dock.d}|${window.innerWidth}|${window.innerHeight}`;
+      if (position !== placedFor) {
+        placedFor = position;
+        placeHint();
+        if (tipFor !== null) showTip(tipFor);
+      }
       if (aiming !== null) {
         if (!ready(aiming)) setAim(null);
         else if (lastPointer && opts.desktop) preview(lastPointer);

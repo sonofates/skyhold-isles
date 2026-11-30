@@ -1,0 +1,35 @@
+[
+  {
+    "path": "qa/pass3/ui-extra-nav.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": {
+      "tabs": [
+        {
+          "screen": "logbook",
+          "before": "lb2d-tab-islands",
+          "after": "lb2d-tab-feats",
+          "focused": "lb2d-tab-feats"
+        },
+        {
+          "screen": "heroes",
+          "before": "tree2d-tab-bran",
+          "after": "tree2d-tab-wren",
+          "focused": "tree2d-tab-wren"
+        },
+        {
+          "screen": "herosel",
+          "before": "hero2d-tab-bran",
+          "after": "hero2d-tab-wren",
+          "focused": "hero2d-tab-wren"
+        }
+      ],
+      "titleAfterReset": "Yelken aç\nAyarlar\nEmeği geçenler",
+      "controllerCreditsBack": true
+    },
+    "logs": []
+  }
+]

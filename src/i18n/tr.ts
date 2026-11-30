@@ -119,11 +119,10 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'loadtip.13': 'Kahramanlar her seviyede bir yetenek puanı kazanır; ağacı haritada sıfırlamak ücretsizdir.',
   'boot.unknownIsland': 'Bilinmeyen ada: {id}',
   'boot.failed': 'Başlatılamadı: {msg}',
-  'boot.webglUnavailable': 'Bu tarayıcı WebGL başlatamıyor. Donanım hızlandırmayı etkinleştir veya başka bir tarayıcı dene.',
+  'boot.webglRequired': 'Savaş için WebGL grafik desteği gerekiyor. Tarayıcında grafik hızlandırmayı açıp sayfayı yenile veya başka bir tarayıcı dene.',
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Kapat',
-  'save.storageUnavailable': 'Kayıt saklanamadı. Kodunu sakla ve kayıt alanı kullanılabilir olduğunda yeniden dene.',
   'common.starsOf3': '3 yıldızdan {n}',
   'common.list': '{a} ve {b}',
   'common.sep': ' · ',
@@ -187,7 +186,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'brief.startGold': '{g} altın',
   'brief.startGoldDelta': '{g} altın ({delta})',
   'brief.startGoldTitle': 'Bu zorlukta başlangıç altını',
-  'brief.perfect': 'Kusursuz savunma',
+  'brief.threeStars': 'Üç yıldızlı savunma',
   'brief.goal3': '3★: {goal}',
   'brief.goalNoLoss': 'hiç can kaybetme',
   'brief.goalLose': 'en çok {n} can kaybet',
@@ -621,7 +620,6 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.reset': 'İlerlemeyi sıfırla',
   'set.resetArmed': 'Silmek için yine bas',
   'set.resetDone': 'İlerleme silindi',
-  'set.resetFailed': 'Sıfırlanamadı. Kayıt alanını kontrol edip yeniden dene.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Önsöz',

@@ -1,0 +1,954 @@
+{
+  "screens": 580,
+  "configurations": {
+    "1920x1080 en 1": 29,
+    "1920x1080 en 1.3": 29,
+    "1920x1080 tr 1": 29,
+    "1920x1080 tr 1.3": 29,
+    "1280x800 en 1": 29,
+    "1280x800 en 1.3": 29,
+    "1280x800 tr 1": 29,
+    "1280x800 tr 1.3": 29,
+    "844x390 en 1": 29,
+    "844x390 en 1.3": 29,
+    "844x390 tr 1": 29,
+    "844x390 tr 1.3": 29,
+    "667x375 en 1": 29,
+    "667x375 en 1.3": 29,
+    "667x375 tr 1": 29,
+    "667x375 tr 1.3": 29,
+    "1024x768 en 1": 29,
+    "1024x768 en 1.3": 29,
+    "1024x768 tr 1": 29,
+    "1024x768 tr 1.3": 29
+  },
+  "logs": {
+    "warning: [.WebGL-0x29cc0193be00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: The resource http://127.0.0.1:4481/art2d/manifest.json was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.": 6,
+    "warning: [.WebGL-0x5d4040f3600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x3e340203ba00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x3ecc03fd2c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0xddc041b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x338c038da000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x243401c91000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x3fc4041a4a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x24bc06c18800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x24f40292f800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x23e4001a3600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x31b4057c0c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x1ac4067ad000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x3640288c600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x31dc001a3000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x1c34001a3600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1,
+    "warning: [.WebGL-0x163c03e15800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)": 1
+  },
+  "application_errors": {},
+  "dom": [
+    {
+      "kind": "clipped",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Isles",
+      "count": 8
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Lettering",
+      "count": 8
+    },
+    {
+      "kind": "clipped",
+      "at": "b.pu-ink",
+      "text": "Fredoka",
+      "count": 18
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "—",
+      "count": 46
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 The Fredoka Project Authors — SIL Open Font License 1",
+      "count": 9
+    },
+    {
+      "kind": "clipped",
+      "at": "b.pu-ink",
+      "text": "Fredoka TR",
+      "count": 20
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Turkish letters drawn from Fredoka’s own shapes for this gam",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Turkish letters drawn from Fredoka’s own shapes for this gam",
+      "count": 9
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Other assets",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Other assets",
+      "count": 10
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Tower Defense Kit by Kenney — CC0 1.0 (the classic 3D mode)",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Tower Defense Kit by Kenney — CC0 1.0 (the classic 3D mode)",
+      "count": 10
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Thank you for playing!",
+      "count": 10
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Thank you for playing!",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Thank you for playing!",
+      "count": 10
+    },
+    {
+      "kind": "overlap",
+      "at": "b.pu-ink",
+      "text": "Fredoka",
+      "count": 6
+    },
+    {
+      "kind": "overlap",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "—",
+      "count": 6
+    },
+    {
+      "kind": "overlap",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 The Fredoka Project Authors — SIL Open Font License 1",
+      "count": 3
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.primary[hero2d-choose]",
+      "text": "Sailing with you",
+      "count": 1
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.primary[ending2d-next]",
+      "text": "Next",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Isles",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "b.pu-ink",
+      "text": "Fredoka TR",
+      "count": 16
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "—",
+      "count": 24
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Other assets",
+      "count": 7
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Tower Defense Kit by Kenney — CC0 1.0 (the classic 3D mode)",
+      "count": 7
+    },
+    {
+      "kind": "clipped",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Adaları",
+      "count": 8
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Yazı tipi",
+      "count": 8
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 Fredoka Projesi Yazarları — SIL Open Font License 1.1",
+      "count": 9
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Türkçe harfler bu oyun için Fredoka’nın kendi parçalarından ",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Türkçe harfler bu oyun için Fredoka’nın kendi parçalarından ",
+      "count": 9
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Diğer içerikler",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Diğer içerikler",
+      "count": 10
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Kenney’in Tower Defense Kit paketi — CC0 1.0 (klasik 3B mod)",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Kenney’in Tower Defense Kit paketi — CC0 1.0 (klasik 3B mod)",
+      "count": 10
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Oynadığın için teşekkürler!",
+      "count": 10
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Oynadığın için teşekkürler!",
+      "count": 10
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-thanks.pu-roll-thanks.pu-letter[roll2d-thanks]",
+      "text": "Oynadığın için teşekkürler!",
+      "count": 10
+    },
+    {
+      "kind": "overlap",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 Fredoka Projesi Yazarları — SIL Open Font License 1.1",
+      "count": 3
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.primary[hero2d-choose]",
+      "text": "Seninle yolda",
+      "count": 1
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.primary[ending2d-next]",
+      "text": "İleri",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Adaları",
+      "count": 6
+    },
+    {
+      "kind": "clipped",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "Boyalı bir kule savunma oyunu",
+      "count": 5
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Diğer içerikler",
+      "count": 7
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Kenney’in Tower Defense Kit paketi — CC0 1.0 (klasik 3B mod)",
+      "count": 7
+    },
+    {
+      "kind": "overlap",
+      "at": "div.pu-sheet-title.pu-letter",
+      "text": "Skyhold Adaları",
+      "count": 5
+    },
+    {
+      "kind": "cramped",
+      "at": "span.pu-ab-key.pu-letter",
+      "text": "Q",
+      "count": 7
+    },
+    {
+      "kind": "cramped",
+      "at": "span.pu-ab-key.pu-letter",
+      "text": "W",
+      "count": 7
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.primary[brief2d-play]",
+      "text": "Set sailEndless",
+      "count": 1
+    },
+    {
+      "kind": "offscreen",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Isles",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "A painted tower defense",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "A painted tower defense",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "A painted tower defense",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Made by",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Made by",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "The Skyhold Isles team — design, code, painting and sound",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "b.pu-ink",
+      "text": "three.js · postprocessing · N8AO",
+      "count": 8
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "The classic 3D mode (MIT / Zlib / ISC)",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "b.pu-ink",
+      "text": "Fredoka",
+      "count": 8
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 The Fredoka Project Authors — SIL Open Font License 1",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Turkish letters drawn from Fredoka’s own shapes for this gam",
+      "count": 4
+    },
+    {
+      "kind": "overlap",
+      "at": "div.pu-sheet-title.pu-letter",
+      "text": "Skyhold Isles",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Made by",
+      "count": 2
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "The Skyhold Isles team — design, code, painting and sound",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "The Skyhold Isles team — design, code, painting and sound",
+      "count": 3
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Painted art",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Painted art",
+      "count": 2
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Hand-painted islands, towers, foes and heroes made for this ",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Hand-painted islands, towers, foes and heroes made for this ",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Lettering",
+      "count": 2
+    },
+    {
+      "kind": "offscreen",
+      "at": "b.pu-ink",
+      "text": "Fredoka",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "—",
+      "count": 8
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 The Fredoka Project Authors — SIL Open Font License 1",
+      "count": 2
+    },
+    {
+      "kind": "offscreen",
+      "at": "b.pu-ink",
+      "text": "Fredoka TR",
+      "count": 4
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-mode.endless[brief2d-endless]",
+      "text": "Sonsuz AkınDalgalar 10. dalgadan sonra da durmaz. Meydan oku",
+      "count": 1
+    },
+    {
+      "kind": "offscreen",
+      "at": "div.pu-roll-title.pu-letter",
+      "text": "Skyhold Adaları",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "Boyalı bir kule savunma oyunu",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "div.pu-roll-tagline.pu-ink-soft",
+      "text": "Boyalı bir kule savunma oyunu",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Yapanlar",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Yapanlar",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Skyhold Adaları ekibi — tasarım, kod, resim ve ses",
+      "count": 4
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Klasik 3B mod (MIT / Zlib / ISC)",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 Fredoka Projesi Yazarları — SIL Open Font License 1.1",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Türkçe harfler bu oyun için Fredoka’nın kendi parçalarından ",
+      "count": 4
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Yapanlar",
+      "count": 2
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Skyhold Adaları ekibi — tasarım, kod, resim ve ses",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Skyhold Adaları ekibi — tasarım, kod, resim ve ses",
+      "count": 3
+    },
+    {
+      "kind": "clipped",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Resimler",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Resimler",
+      "count": 2
+    },
+    {
+      "kind": "clipped",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Adalar, kuleler, düşmanlar ve kahramanlar bu oyun için elle ",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Adalar, kuleler, düşmanlar ve kahramanlar bu oyun için elle ",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Yazı tipi",
+      "count": 2
+    },
+    {
+      "kind": "offscreen",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "© 2016 Fredoka Projesi Yazarları — SIL Open Font License 1.1",
+      "count": 2
+    },
+    {
+      "kind": "overlap",
+      "at": "p.pu-credits-line.pu-ink-soft",
+      "text": "Klasik 3B mod (MIT / Zlib / ISC)",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Replay",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Set sail",
+      "count": 1
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Painted art",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Tekrar oyna",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Yelken aç",
+      "count": 1
+    },
+    {
+      "kind": "offscreen",
+      "at": "h3.pu-credits-head.pu-ink",
+      "text": "Resimler",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "A storybook tower defense",
+      "count": 4
+    },
+    {
+      "kind": "cramped",
+      "at": "span.pu-market-count.pu-letter[map2d-crystals]",
+      "text": "328",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Frostveil Archipelago",
+      "count": 3
+    },
+    {
+      "kind": "cramped",
+      "at": "span.pu-badge",
+      "text": "22",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Masal kitabından bir kule savunması",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Kırağı Takımadası",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "1/1",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "5/5",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "31/46",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "61/69",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "61/138",
+      "count": 2
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-letter",
+      "text": "0/6",
+      "count": 2
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.small[roll2d-skip]",
+      "text": "Skip",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-vignette-num.pu-letter",
+      "text": "1",
+      "count": 6
+    },
+    {
+      "kind": "frame",
+      "at": "span",
+      "text": "Yeniden göster",
+      "count": 1
+    },
+    {
+      "kind": "cut",
+      "at": "button.pu-plank.pu-letter.small[roll2d-skip]",
+      "text": "Geç",
+      "count": 1
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-vignette-num.pu-letter",
+      "text": "2",
+      "count": 4
+    },
+    {
+      "kind": "frame",
+      "at": "span.pu-vignette-num.pu-letter",
+      "text": "3",
+      "count": 4
+    }
+  ],
+  "controls": [],
+  "raw_or_page_overflow": [],
+  "canvas": [],
+  "hud_slot_overflow": [
+    {
+      "config": "844 en 1.3 battle-hud",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 en 1.3 battle-ring",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 en 1.3 battle-pause",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 en 1.3 battle-confirm",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 en 1.3 battle-codex",
+      "pieces": {
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 tr 1.3 battle-hud",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 tr 1.3 battle-ring",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 tr 1.3 battle-pause",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 tr 1.3 battle-confirm",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "844 tr 1.3 battle-codex",
+      "pieces": {
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 en 1.3 battle-hud",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 en 1.3 battle-ring",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 en 1.3 battle-pause",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 en 1.3 battle-confirm",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 en 1.3 battle-codex",
+      "pieces": {
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 tr 1.3 battle-hud",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 tr 1.3 battle-ring",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 tr 1.3 battle-pause",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 tr 1.3 battle-confirm",
+      "pieces": {
+        "round0": 4.6,
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "667 tr 1.3 battle-codex",
+      "pieces": {
+        "round1": 4.6
+      }
+    },
+    {
+      "config": "1024 en 1.3 battle-hud",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 en 1.3 battle-ring",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 en 1.3 battle-pause",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 en 1.3 battle-confirm",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 en 1.3 battle-codex",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 tr 1.3 battle-hud",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 tr 1.3 battle-ring",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 tr 1.3 battle-pause",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 tr 1.3 battle-confirm",
+      "pieces": {
+        "tray": 12.3
+      }
+    },
+    {
+      "config": "1024 tr 1.3 battle-codex",
+      "pieces": {
+        "tray": 12.3
+      }
+    }
+  ],
+  "hud_viewport_overflow": [],
+  "screenshots": 90,
+  "screenshot_bytes": 6889906
+}

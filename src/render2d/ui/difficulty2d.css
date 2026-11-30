@@ -387,3 +387,29 @@ html.pu-phone .pu-diff-badge {
     padding: 0 6px;
   }
 }
+
+/* On short narrow phones, scaled decorative borders must not push the loadout below the fold.
+   Keep the chosen text size, the records, and at least 44px targets; trim only vertical chrome. */
+@media (max-width: 740px) and (max-height: 400px) {
+  html.pu-phone .pu-brief-actions:has(> .pu-diff) {
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  html.pu-phone .pu-diff-row {
+    gap: 8px;
+  }
+
+  html.pu-phone .pu-diff-opt,
+  html.pu-phone .pu-plank.primary.pu-brief-play {
+    --ph: 44px;
+    min-height: 44px;
+    border-top-width: calc(var(--ph) * 0.2);
+    border-bottom-width: calc(var(--ph) * 0.2);
+    border-image-width: calc(var(--ph) * 0.25) calc(var(--ph) * 0.482);
+  }
+
+  html.pu-phone .pu-diff-opt .pu-dseal {
+    font-size: 0.7em;
+  }
+}

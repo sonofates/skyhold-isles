@@ -33,6 +33,7 @@ import { ARMORED_MIN, foeMarks } from './foeMarks.ts';
 import { SEAL_GLYPHS, type IconName } from './paintedIcons.ts';
 import { abilityBlock, changeList, price } from './specCard2d.ts';
 import { branchChanges, shownRate, shownRateGain } from './specInfo.ts';
+import { retainFocus } from './retainFocus.ts';
 
 export type CodexTab2D = 'enemies' | 'towers';
 
@@ -292,6 +293,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
   };
 
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     for (const [id, b] of tabBtns) b.setAttribute('aria-selected', String(id === tab));
     const met = foes.filter((e) => seen(e.id)).length;
     count.textContent = tab === 'enemies' ? t('codex.met', { seen: met, n: foes.length }) : t('codex.towerCount', { n: towers.length });
@@ -309,6 +311,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       towerDetail((towers.find((x) => x.id === selected) ?? towers[0]).id);
     }
     detail.scrollTop = 0;
+    restoreFocus();
   };
   render();
   requestAnimationFrame(() => tabBtns.get(tab)?.focus({ preventScroll: true }));

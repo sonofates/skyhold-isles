@@ -1,0 +1,274 @@
+[
+  {
+    "lang": "en",
+    "name": "brief",
+    "audit": [],
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": [
+          {
+            "x": 141,
+            "y": 166.59375,
+            "w": 359.921875,
+            "h": 300.59375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": [
+          {
+            "x": 241,
+            "y": 336.8125,
+            "w": 259.921875,
+            "h": 130.375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": [
+          {
+            "x": 139,
+            "y": 164.59375,
+            "w": 746,
+            "h": 304.59375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  },
+  {
+    "lang": "en",
+    "name": "endless",
+    "audit": [],
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": [
+          {
+            "x": 141,
+            "y": 155.03125,
+            "w": 359.921875,
+            "h": 300.59375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": [
+          {
+            "x": 241,
+            "y": 325.25,
+            "w": 259.921875,
+            "h": 130.375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": [
+          {
+            "x": 139,
+            "y": 153.03125,
+            "w": 746,
+            "h": 304.59375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  },
+  {
+    "lang": "en",
+    "name": "controls",
+    "audit": [],
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": []
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": []
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  },
+  {
+    "lang": "tr",
+    "name": "brief",
+    "audit": [],
+    "screenshot": "docs/pass3/shots/ui/tablet-brief-tr130-after.jpg",
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": [
+          {
+            "x": 141,
+            "y": 157.65625,
+            "w": 359.921875,
+            "h": 318.46875
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": [
+          {
+            "x": 241,
+            "y": 336.8125,
+            "w": 259.921875,
+            "h": 130.375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": [
+          {
+            "x": 139,
+            "y": 155.65625,
+            "w": 746,
+            "h": 322.46875
+          }
+        ]
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  },
+  {
+    "lang": "tr",
+    "name": "endless",
+    "audit": [],
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": [
+          {
+            "x": 141,
+            "y": 146.09375,
+            "w": 359.921875,
+            "h": 318.46875
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": [
+          {
+            "x": 241,
+            "y": 325.25,
+            "w": 259.921875,
+            "h": 130.375
+          }
+        ]
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": [
+          {
+            "x": 139,
+            "y": 144.09375,
+            "w": 746,
+            "h": 322.46875
+          }
+        ]
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  },
+  {
+    "lang": "tr",
+    "name": "controls",
+    "audit": [],
+    "screenshot": "docs/pass3/shots/ui/tablet-controls-tr130-after.jpg",
+    "layout": [
+      {
+        "selector": ".pu-brief-main",
+        "rects": []
+      },
+      {
+        "selector": ".pu-brief-side",
+        "rects": []
+      },
+      {
+        "selector": ".pu-loadout",
+        "rects": []
+      },
+      {
+        "selector": ".pu-brief-body",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-head",
+        "rects": []
+      },
+      {
+        "selector": ".pu-hero-tree-grid",
+        "rects": []
+      }
+    ]
+  }
+]

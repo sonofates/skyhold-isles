@@ -112,11 +112,10 @@ export const EN = {
   'loadtip.13': 'Heroes earn a skill point every level; resetting the tree on the map is free.',
   'boot.unknownIsland': 'Unknown island: {id}',
   'boot.failed': 'Failed to start: {msg}',
-  'boot.webglUnavailable': 'This browser cannot start WebGL. Enable hardware acceleration or try another browser.',
+  'boot.webglRequired': 'The battle needs WebGL graphics. Enable graphics acceleration in your browser and reload, or try another browser.',
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Close',
-  'save.storageUnavailable': 'The save could not be stored. Keep your code and try again when storage is available.',
   'common.starsOf3': { one: '{n} of 3 stars', other: '{n} of 3 stars' },
   'common.list': '{a} & {b}',
   'common.sep': ' · ',
@@ -179,7 +178,7 @@ export const EN = {
   'brief.startGold': '{g} gold',
   'brief.startGoldDelta': '{g} gold ({delta})',
   'brief.startGoldTitle': 'Starting gold on this difficulty',
-  'brief.perfect': 'Perfect defense',
+  'brief.threeStars': 'Three-star defense',
   'brief.goal3': '3★: {goal}',
   'brief.goalNoLoss': 'no lives lost',
   'brief.goalLose': { one: 'lose ≤ {n} life', other: 'lose ≤ {n} lives' },
@@ -615,7 +614,6 @@ export const EN = {
   'set.reset': 'Reset progress',
   'set.resetArmed': 'Press again to erase',
   'set.resetDone': 'Progress erased',
-  'set.resetFailed': 'Reset failed. Check storage and try again.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Prologue',

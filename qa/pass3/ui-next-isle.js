@@ -1,0 +1,26 @@
+// Force only the results; take both navigation actions through their real painted buttons.
+const out = {};
+const check = (ok, message) => { if (!ok) throw Error(message); };
+await S.open({ w: 1280, h: 800, lang: 'en', save: S.uiSeed(1), url: '?level=i02&lang=en' });
+await S.battle();
+await S.page.evaluate(() => { window.__p0.forceEnd('won'); window.__p0.replay.step(60); });
+const won = (await S.state()).end;
+const next = won?.buttons.find(button => button.action === 'next');
+check(!!next, 'Victory offers Next Isle');
+await S.tap(next.x, next.y);
+await S.page.waitForURL(url => url.searchParams.get('level') === 'i03', { timeout: 60000 });
+await S.battle();
+const started = await S.state();
+check(started.outcome === 'ongoing' && !started.end, 'Next Isle opens a fresh playable battle');
+check(started.towers.length === 0 && started.waveState === 'preFirstWave', 'Next Isle starts before the first wave with no towers');
+out.next = { url: S.page.url(), outcome: started.outcome, waveState: started.waveState, towers: started.towers.length };
+await S.page.evaluate(() => { window.__p0.forceEnd('lost'); window.__p0.replay.step(60); });
+const lost = (await S.state()).end;
+const map = lost?.buttons.find(button => button.action === 'menu');
+check(!!map, 'Defeat offers World Map');
+await S.tap(map.x, map.y);
+await S.page.waitForURL(url => !url.searchParams.has('level'), { timeout: 60000 });
+await S.page.waitForSelector('[data-testid="worldmap2d"]', { timeout: 60000 });
+check(await S.page.locator('[data-testid="worldmap2d"]').isVisible(), 'World Map is visible after leaving defeat');
+out.map = { url: S.page.url(), visible: true };
+return out;

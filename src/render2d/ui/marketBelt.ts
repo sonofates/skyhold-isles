@@ -12,6 +12,7 @@ import { el, openSheet, plank, type Sheet } from './dom.ts';
 import { readMarket2D, setLoadout2D } from './market2d.ts';
 import { capLineParams, rescueSteps, toggleLoadout, usesFor } from './marketModel.ts';
 import { itemSocket } from './marketScreen.ts';
+import { retainFocus } from './retainFocus.ts';
 
 export interface BeltChip {
   readonly el: HTMLElement;
@@ -73,6 +74,7 @@ export function beltChip(opts: BeltChipOptions = {}): BeltChip {
     });
     let note = '';
     const render = (): void => {
+      const restoreFocus = retainFocus(sheet.body);
       const w = readMarket2D();
       const full = w.loadout.length >= MARKET_RULES.slots;
       const grid = el('div', 'pu-beltpick-grid', { role: 'group', 'aria-label': t('market.loadout') });
@@ -124,6 +126,7 @@ export function beltChip(opts: BeltChipOptions = {}): BeltChip {
       done.addEventListener('click', () => sheet.close());
       foot.append(done);
       sheet.body.replaceChildren(head, grid, foot);
+      restoreFocus();
     };
     render();
     return sheet;

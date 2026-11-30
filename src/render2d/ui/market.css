@@ -833,7 +833,8 @@ html.pu-phone .pu-market-count {
 html.pu-phone .pu-market-new {
   font-size: var(--ui-font-caption);
   left: -6px;
-  top: -4px;
+  top: auto;
+  bottom: 6px;
 }
 
 /* Briefing belt chip */

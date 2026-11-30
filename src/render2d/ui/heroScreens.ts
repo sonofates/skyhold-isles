@@ -34,6 +34,7 @@ import { applyNode, clearedIslandsCount2D, heroRoster, nodeUnlockStatus, respec,
 import { el, glyph, img, KIT, openSheet, plank, type Sheet } from './dom.ts';
 import { heroBranchUrl, heroPortraitUrl, heroSelectUrl, heroSkillUrl, levelBadge, unlockRuleText, xpBar, type HeroArtFiles } from './heroBits.ts';
 import { saveProgress2D } from './progress2d.ts';
+import { retainFocus } from './retainFocus.ts';
 import './heroScreens.css';
 
 /** What the hero screens need from the world map (MetaContext fits). */
@@ -121,6 +122,7 @@ export function openHeroSelect(ctx: HeroScreenCtx, files: HeroArtFiles, onDone?:
   const sheet = openSheet(t('hero.chooseTitle'), { cls: 'pu-meta pu-hero-sel', testid: 'hero2d-select' });
   let focus: HeroId = focusId ?? roster(ctx).find((e) => e.selected)?.id ?? 'bran';
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const list = roster(ctx);
     const cur = list.find((e) => e.id === focus) ?? list[0];
     const tabs = el('div', 'pu-hero-roster', { role: 'tablist', 'aria-label': t('hero.rosterAria') });
@@ -198,6 +200,7 @@ export function openHeroSelect(ctx: HeroScreenCtx, files: HeroArtFiles, onDone?:
       sheet.close();
     });
     sheet.body.replaceChildren(el('div', 'pu-hero-sel-grid', {}, tabs, art, info), el('div', 'pu-hero-actions', {}, tree, choose));
+    restoreFocus();
   };
   render();
   return sheet;
@@ -286,10 +289,11 @@ function fitTree({ body, main, grid, ends: endMedals, capRow, capMedal }: TreePa
   const top = body.scrollTop;
   body.scrollTop = 0;
   // On phone policy (`html.pu-phone`), never shrink skill nodes below comfortable touch size:
-  // lock zoom to 1 and let the sheet body scroll instead of cramming unreadable nodes.
+  // lock zoom to 1 and let the sheet body scroll instead of cramming unreadable nodes. Tablets
+  // keep the down layout: the detail card leaves too little width for four across skill names.
   const phone = document.documentElement.classList.contains('pu-phone');
   const [layout, zoom]: readonly [TreeLayout, number] = phone
-    ? [window.innerWidth >= 860 ? 'across' : 'down', 1]
+    ? [window.innerWidth >= 1200 ? 'across' : 'down', 1]
     : pickTreeFit(fits);
   apply(layout, zoom);
   body.scrollTop = top;
@@ -321,6 +325,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
   let armedUntil = 0;
   let justLearned: string | null = null;
   const render = (): void => {
+    const restoreFocus = retainFocus(sheet.body);
     const list = roster(ctx);
     const cur = list.find((e) => e.id === hero) ?? list[0];
     const def = HERO_DEFS[cur.id];
@@ -487,6 +492,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
     };
     fitTree(parts);
     refit = () => fitTree(parts);
+    restoreFocus(picked ? `tree2d-node-${picked}` : undefined);
   };
   let refit = (): void => undefined;
   let raf = 0;

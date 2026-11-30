@@ -1,0 +1,79 @@
+[
+  {
+    "path": "qa/pass3/ui-final-fixes.js",
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "touch": true,
+    "result": {
+      "heroes": [],
+      "heroArmed": [],
+      "workshop": [],
+      "buyFocus": {
+        "id": "ws2d-buy-storm",
+        "y": 229.80429077148438
+      },
+      "maxFocus": {
+        "id": "ws2d-buy-powder",
+        "y": 70.453125
+      },
+      "market": "Pazar\n328\nGök Kristali\nEşya kemeri\n1\n2\n3\nSavaşa götüreceğin en fazla 3 eşyayı seç. Adada her eşyanın kullanım hakkı: Kolay 3, Normal 1, Zor 1. Normal ve Zor’da yalnızca ilk eşyan serbest: sonraki 5 can kaybında, üçüncüsü 10 can kaybında açılır.\n×8\n+5\nKor Çömleği\nKemerde\n1\nÇömleği kırıp yakındaki düşmanları kavur. Korlar yerde 2 saniye yanar.\n×5 al\n60\nSatın al\n12\n×2\nAyaz Feneri\nKemerde\n2\nYakındaki düşmanları 4 saniye dondur; donanlar %30 fazla hasar alır. Elebaşılar ve şampiyonlar yarı hızda ilerler.\n×5 al\n55\nSatın al\n11\n×1\nCan Taşı\n+\nEn fazla 5 can geri kazan. Onarım sınırı Normal ve Zor’da başlangıç canının yarısı, Kolay’da tamamıdır. Kaybedilen canlar yıldız hesabına katılır.\n×5 al\n110\nSatın al\n22\n×2\nGök Kesesi\nKemerde\n3\nAdanın başlangıç altınına ve o anki dalgaya göre altın kazan.\n×5 al\n80\nSatın al\n16\n×1\nBulut Muhafızı Sancağı\n+\nSancağı yola dik. Üç muhafız en fazla 15 saniye boyunca yolu tutar.\n×5 al\n55\nSatın al\n11\n×1\nFırtına Çanı\n+\nÇanı çalıp tüm düşmanları kendi yollarında geri savur. Elebaşılar daha az geriler.\n×5 al\n70\nSatın al\n14",
+      "brief": [
+        {
+          "kind": "frame",
+          "at": "span",
+          "text": "Tekrar oyna",
+          "detail": "in button-go (button.pu-plank.pu-letter.primary[brief2d-play]): top 1.1 px (min 5.7/2)"
+        }
+      ],
+      "loadout": {
+        "bodyBottom": 224.59375,
+        "loadoutBottom": 212.984375
+      },
+      "beltVisible": 1,
+      "hard": [
+        {
+          "kind": "frame",
+          "at": "span",
+          "text": "Tekrar oyna",
+          "detail": "in button-go (button.pu-plank.pu-letter.primary[brief2d-play]): top 1.1 px (min 5.7/2)"
+        }
+      ],
+      "easy": [
+        {
+          "kind": "frame",
+          "at": "span",
+          "text": "Tekrar oyna",
+          "detail": "in button-go (button.pu-plank.pu-letter.primary[brief2d-play]): top 1.1 px (min 5.7/2)"
+        }
+      ],
+      "liveScale100": "1",
+      "liveScale130": "1.3"
+    },
+    "logs": []
+  },
+  {
+    "path": "qa/pass3/ui-no-webgl.js",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "touch": true,
+    "result": [
+      {
+        "lang": "en",
+        "text": "The battle needs WebGL graphics. Enable graphics acceleration in your browser and reload, or try another browser.",
+        "canvas": 0,
+        "battle": false
+      },
+      {
+        "lang": "tr",
+        "text": "Savaş için WebGL grafik desteği gerekiyor. Tarayıcında grafik hızlandırmayı açıp sayfayı yenile veya başka bir tarayıcı dene.",
+        "canvas": 0,
+        "battle": false
+      }
+    ],
+    "logs": []
+  }
+]

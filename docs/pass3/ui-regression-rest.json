@@ -1,0 +1,1065 @@
+[
+  {
+    "path": "qa/pass3/ui-scroll-checks.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": [
+      {
+        "w": 1920,
+        "h": 1080,
+        "screen": "herosel",
+        "initial": {
+          "text": "Seninle yolda",
+          "disabled": true,
+          "rect": [
+            1380,
+            913.1,
+            407.8,
+            110.5
+          ],
+          "clips": [
+            "pu-sheet-body more-below"
+          ],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 0,
+              "height": 847,
+              "total": 873,
+              "rect": [
+                119,
+                162,
+                1682,
+                847
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": false,
+          "centerHit": true
+        },
+        "enabled": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            1329,
+            913.1,
+            458.8,
+            110.5
+          ],
+          "clips": [
+            "pu-sheet-body more-below"
+          ],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 0,
+              "height": 847,
+              "total": 873,
+              "rect": [
+                119,
+                162,
+                1682,
+                847
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": false,
+          "centerHit": true,
+          "focus": "hero2d-tab-wren"
+        },
+        "scrolled": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            1329,
+            898.1,
+            458.8,
+            110.5
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 15,
+              "height": 847,
+              "total": 873,
+              "rect": [
+                119,
+                162,
+                1682,
+                847
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "hero2d-tab-wren"
+        },
+        "tabs": 5,
+        "keyboard": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            1329,
+            898.1,
+            458.8,
+            110.5
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below more-above",
+              "top": 15,
+              "height": 847,
+              "total": 873,
+              "rect": [
+                119,
+                162,
+                1682,
+                847
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "hero2d-choose"
+        },
+        "selected": "wren"
+      },
+      {
+        "w": 1920,
+        "h": 1080,
+        "screen": "ending",
+        "initial": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            1527.7,
+            970.7,
+            294.1,
+            125.7
+          ],
+          "clips": [
+            "pu-sheet-body more-below"
+          ],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 0,
+              "height": 881,
+              "total": 976,
+              "rect": [
+                85,
+                131,
+                1750,
+                881
+              ]
+            }
+          ],
+          "viewportFits": false,
+          "fullyVisible": false,
+          "centerHit": false
+        },
+        "scrolled": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            1527.7,
+            886.7,
+            294.1,
+            125.7
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 84,
+              "height": 881,
+              "total": 976,
+              "rect": [
+                85,
+                131,
+                1750,
+                881
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true
+        },
+        "tabs": 1,
+        "keyboard": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            1527.7,
+            886.7,
+            294.1,
+            125.7
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below more-above",
+              "top": 84,
+              "height": 881,
+              "total": 976,
+              "rect": [
+                85,
+                131,
+                1750,
+                881
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "ending2d-next"
+        },
+        "beat": "1"
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "screen": "herosel",
+        "initial": {
+          "text": "Seninle yolda",
+          "disabled": true,
+          "rect": [
+            890.1,
+            658.7,
+            292.4,
+            79
+          ],
+          "clips": [],
+          "scrollers": [],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true
+        },
+        "enabled": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            855.1,
+            658.7,
+            327.4,
+            79
+          ],
+          "clips": [],
+          "scrollers": [],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "hero2d-tab-wren"
+        },
+        "scrolled": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            855.1,
+            658.7,
+            327.4,
+            79
+          ],
+          "clips": [],
+          "scrollers": [],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "hero2d-tab-wren"
+        },
+        "tabs": 5,
+        "keyboard": {
+          "text": "Bu kahramanı al",
+          "disabled": false,
+          "rect": [
+            855.1,
+            658.7,
+            327.4,
+            79
+          ],
+          "clips": [],
+          "scrollers": [],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "hero2d-choose"
+        },
+        "selected": "wren"
+      },
+      {
+        "w": 1280,
+        "h": 800,
+        "screen": "ending",
+        "initial": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            996.8,
+            727.2,
+            210.8,
+            88.7
+          ],
+          "clips": [
+            "pu-sheet-body more-below"
+          ],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 0,
+              "height": 654,
+              "total": 728,
+              "rect": [
+                63,
+                96,
+                1154,
+                654
+              ]
+            }
+          ],
+          "viewportFits": false,
+          "fullyVisible": false,
+          "centerHit": false
+        },
+        "scrolled": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            996.8,
+            661.2,
+            210.8,
+            88.7
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below",
+              "top": 66,
+              "height": 654,
+              "total": 728,
+              "rect": [
+                63,
+                96,
+                1154,
+                654
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true
+        },
+        "tabs": 1,
+        "keyboard": {
+          "text": "İleri",
+          "disabled": false,
+          "rect": [
+            996.8,
+            661.2,
+            210.8,
+            88.7
+          ],
+          "clips": [],
+          "scrollers": [
+            {
+              "class": "pu-sheet-body more-below more-above",
+              "top": 66,
+              "height": 654,
+              "total": 728,
+              "rect": [
+                63,
+                96,
+                1154,
+                654
+              ]
+            }
+          ],
+          "viewportFits": true,
+          "fullyVisible": true,
+          "centerHit": true,
+          "focus": "ending2d-next"
+        },
+        "beat": "1"
+      },
+      {
+        "screen": "campaign",
+        "manifest": {
+          "consumedAt": [
+            104
+          ],
+          "resources": [
+            {
+              "initiator": "link",
+              "start": 11,
+              "end": 14,
+              "bytes": 300
+            }
+          ],
+          "loadEventEnd": 57
+        }
+      }
+    ],
+    "logs": []
+  },
+  {
+    "path": "qa/pass3/ui-prior-fixes.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "mapPortrait": {
+        "shown": true,
+        "text": "Telefonunu çevir\n\nAdalar yatay oynanır: devam etmek için telefonunu yan tut.",
+        "fits": true
+      },
+      "mapLandscape": {
+        "shown": false,
+        "text": "Telefonunu çevirAdalar yatay oynanır: devam etmek için telefonunu yan tut.",
+        "fits": true
+      },
+      "battlePortrait": {
+        "shown": true,
+        "text": "Telefonunu çevir\n\nAdalar yatay oynanır: devam etmek için telefonunu yan tut.",
+        "fits": true,
+        "paused": true
+      },
+      "battleLandscape": {
+        "shown": false,
+        "text": "Telefonunu çevirAdalar yatay oynanır: devam etmek için telefonunu yan tut.",
+        "fits": true,
+        "paused": true
+      },
+      "resumed": true,
+      "pickText": "1/5\nBir kule seç\nİpuçlarını geç\nSarı ok Okçuyu gösteriyor: akıncılara ve uçanlara karşı iyi bir başlangıç. Kurmak için iki kez tıkla (her kule olur).",
+      "built": [
+        {
+          "type": "archer",
+          "tier": 1,
+          "plot": 4
+        }
+      ],
+      "waveText": "2/5\nİlk dalgayı çağır\nİpuçlarını geç\nHazır olunca boruyu çal. Haritayı kaydırmak için zemini sürükle (ya da Shift + ok tuşları).",
+      "meteor": {
+        "coach": {
+          "step": "meteor",
+          "shown": true,
+          "arrow": null
+        },
+        "hint": "Meteoru düşürmek için haritaya tıklaEsc ya da sağ tık: vazgeç",
+        "arrowDisplay": "none"
+      }
+    },
+    "logs": [
+      "warning: [.WebGL-0x22d401d2ca00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    ]
+  },
+  {
+    "path": "qa/pass3/ui-flow-start.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "ring": {
+        "open": true,
+        "mode": "build",
+        "plot": 2,
+        "tokens": [
+          {
+            "x": 500.63223787167453,
+            "y": 106.54492910452228,
+            "enabled": true
+          },
+          {
+            "x": 578.2676827476631,
+            "y": 138.70258329302555,
+            "enabled": true
+          },
+          {
+            "x": 610.4253369361663,
+            "y": 216.33802816901408,
+            "enabled": true
+          },
+          {
+            "x": 578.2676827476631,
+            "y": 293.9734730450026,
+            "enabled": true
+          },
+          {
+            "x": 500.63223787167453,
+            "y": 326.1311272335059,
+            "enabled": true
+          },
+          {
+            "x": 422.996792995686,
+            "y": 293.9734730450026,
+            "enabled": true
+          },
+          {
+            "x": 390.83913880718274,
+            "y": 216.33802816901408,
+            "enabled": true
+          },
+          {
+            "x": 422.99679299568595,
+            "y": 138.70258329302555,
+            "enabled": true
+          }
+        ],
+        "compare": null,
+        "layout": {
+          "tokenR": 32.91428571428571,
+          "grid": false,
+          "box": {
+            "x": 357.924853092897,
+            "y": 73.63064339023657,
+            "w": 285.414769557555,
+            "h": 300.7199124146979
+          },
+          "tooltip": null,
+          "selected": -1,
+          "animT": 1.3461538461538478
+        },
+        "rangeShown": false
+      },
+      "buttons": {
+        "pause": {
+          "x": 1172.1142857142859,
+          "y": 42.05714285714286
+        },
+        "speed": {
+          "x": 1237.9428571428573,
+          "y": 42.05714285714286
+        }
+      },
+      "hero": {
+        "hud": {
+          "hero": "bran",
+          "aiming": null,
+          "portrait": {
+            "x": 606,
+            "y": 734,
+            "w": 47,
+            "h": 47,
+            "selected": false,
+            "dead": false,
+            "timer": ""
+          },
+          "skills": [
+            {
+              "x": 666,
+              "y": 738,
+              "w": 40,
+              "h": 40,
+              "state": "ready",
+              "secs": ""
+            },
+            {
+              "x": 719,
+              "y": 738,
+              "w": 40,
+              "h": 40,
+              "state": "ready",
+              "secs": ""
+            }
+          ],
+          "hint": null,
+          "tip": null
+        },
+        "view": {
+          "art": "bran",
+          "visible": true,
+          "alpha": 1,
+          "selected": false,
+          "feet": {
+            "x": 863,
+            "y": 712
+          },
+          "body": {
+            "x": 839,
+            "y": 636,
+            "w": 47,
+            "h": 76
+          },
+          "effects": [],
+          "gizmos": 0,
+          "aim": null,
+          "hover": null,
+          "attacksPlayed": 0,
+          "prerolled": 0,
+          "casts": 0,
+          "deaths": 0,
+          "respawns": 0,
+          "moves": 0,
+          "frame": "idle:0"
+        },
+        "sim": {
+          "heroId": "bran",
+          "name": "Bran Ironoak",
+          "level": 16,
+          "state": "idle",
+          "alive": true,
+          "x": -1.209984391746353,
+          "z": 5.724838608979009,
+          "yaw": -1.5643448034019283,
+          "hp": 859,
+          "maxHp": 859,
+          "armor": 7,
+          "respawnRemaining": 0,
+          "respawnMax": 11.1,
+          "invulnRemaining": 0,
+          "runXp": 0,
+          "kills": 0,
+          "totalDamageDealt": 0,
+          "skills": [
+            {
+              "slot": 0,
+              "id": "shield_bash",
+              "name": "Shield Bash",
+              "targetMode": "point",
+              "cooldown": 0,
+              "maxCooldown": 11,
+              "ready": true,
+              "usable": true,
+              "range": 2.9,
+              "radius": 2.6,
+              "durationSec": 1.5
+            },
+            {
+              "slot": 1,
+              "id": "rally_banner",
+              "name": "Rally Banner",
+              "targetMode": "self",
+              "cooldown": 0,
+              "maxCooldown": 17,
+              "ready": true,
+              "usable": true,
+              "range": 0,
+              "radius": 3.8,
+              "durationSec": 6.5
+            }
+          ]
+        },
+        "selected": false
+      },
+      "abilities": {
+        "visible": true,
+        "aiming": null,
+        "bar": {
+          "x": 606,
+          "y": 734,
+          "w": 439,
+          "h": 47
+        },
+        "spot": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "layout": "row",
+          "form": "corners"
+        },
+        "d": 40,
+        "box": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "w": 449,
+          "h": 59
+        },
+        "buttons": {
+          "meteor": {
+            "x": 788,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "secs": ""
+          },
+          "overcharge": {
+            "x": 841,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "secs": ""
+          }
+        },
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "meteors": 0,
+          "impacts": 0,
+          "surges": 0,
+          "aim": false,
+          "highlights": 0,
+          "falling": 0,
+          "scorches": 0,
+          "auras": 0
+        },
+        "dt": 0.08340000000000009
+      },
+      "items": {
+        "visible": true,
+        "mode": "row",
+        "popOpen": false,
+        "aiming": null,
+        "group": {
+          "x": 894,
+          "y": 738,
+          "w": 150,
+          "h": 40
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 911,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 3,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 958,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "skyPurse",
+            "x": 1005,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "waiting",
+            "uses": 1,
+            "owned": 2,
+            "lock": 0
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 0,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.06659999999999991
+      }
+    },
+    "logs": []
+  },
+  {
+    "path": "qa/pass3/ui-battle-actions.js",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "touch": false,
+    "result": {
+      "built": [
+        {
+          "id": 1,
+          "type": "archer",
+          "tier": 1,
+          "plot": 2,
+          "targeting": "first",
+          "frostSlow": 0,
+          "frozen": 0,
+          "veil": 0,
+          "rangeCut": 0
+        }
+      ],
+      "upgraded": [
+        {
+          "id": 1,
+          "type": "archer",
+          "tier": 2,
+          "plot": 2,
+          "targeting": "first",
+          "frostSlow": 0,
+          "frozen": 0,
+          "veil": 0,
+          "rangeCut": 0
+        }
+      ],
+      "soldGold": 1969,
+      "wave": 1,
+      "meteorAim": {
+        "visible": true,
+        "aiming": "meteor",
+        "bar": {
+          "x": 606,
+          "y": 734,
+          "w": 439,
+          "h": 47
+        },
+        "spot": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "layout": "row",
+          "form": "corners"
+        },
+        "d": 40,
+        "box": {
+          "x": 600.2619561815336,
+          "y": 728.2,
+          "w": 449,
+          "h": 59
+        },
+        "buttons": {
+          "meteor": {
+            "x": 788,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "ready",
+            "secs": ""
+          },
+          "overcharge": {
+            "x": 841,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "ready",
+            "secs": ""
+          }
+        },
+        "hint": "Click the map to drop the meteorEsc or right click cancels",
+        "tip": null,
+        "fx": {
+          "meteors": 0,
+          "impacts": 0,
+          "surges": 0,
+          "aim": true,
+          "highlights": 0,
+          "falling": 0,
+          "scorches": 0,
+          "auras": 0
+        },
+        "dt": 0.03339999999999964
+      },
+      "meteorAfter": [
+        {
+          "id": "meteor",
+          "name": "Meteor Strike",
+          "cooldown": 29.633333333333354,
+          "maxCooldown": 30,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": true,
+          "radius": 3.4,
+          "activeRemaining": 0,
+          "disabled": false
+        },
+        {
+          "id": "overcharge",
+          "name": "Overcharge",
+          "cooldown": 0,
+          "maxCooldown": 36,
+          "ready": true,
+          "usable": true,
+          "requiresTarget": false,
+          "radius": 0,
+          "activeRemaining": 0,
+          "disabled": false
+        }
+      ],
+      "overcharge": [
+        {
+          "id": "meteor",
+          "name": "Meteor Strike",
+          "cooldown": 29.21666666666671,
+          "maxCooldown": 30,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": true,
+          "radius": 3.4,
+          "activeRemaining": 0,
+          "disabled": false
+        },
+        {
+          "id": "overcharge",
+          "name": "Overcharge",
+          "cooldown": 35.76666666666668,
+          "maxCooldown": 36,
+          "ready": false,
+          "usable": false,
+          "requiresTarget": false,
+          "radius": 0,
+          "activeRemaining": 6.7666666666666675,
+          "disabled": false
+        }
+      ],
+      "items": {
+        "visible": true,
+        "mode": "row",
+        "popOpen": false,
+        "aiming": null,
+        "group": {
+          "x": 894,
+          "y": 738,
+          "w": 150,
+          "h": 40
+        },
+        "slots": [
+          {
+            "id": "emberPot",
+            "x": 907,
+            "y": 734,
+            "w": 47,
+            "h": 47,
+            "state": "empty",
+            "uses": 0,
+            "owned": 2,
+            "lock": 0
+          },
+          {
+            "id": "frostLantern",
+            "x": 958,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "reserve",
+            "uses": 1,
+            "owned": 2,
+            "lock": 5
+          },
+          {
+            "id": "skyPurse",
+            "x": 1005,
+            "y": 738,
+            "w": 40,
+            "h": 40,
+            "state": "reserve",
+            "uses": 1,
+            "owned": 2,
+            "lock": 5
+          }
+        ],
+        "hint": null,
+        "tip": null,
+        "fx": {
+          "aiming": null,
+          "aim": null,
+          "flyers": 0,
+          "decals": 0,
+          "streaks": 0,
+          "banners": 0,
+          "counts": {
+            "ember": 1,
+            "frost": 0,
+            "frozen": 0,
+            "hearts": 0,
+            "coins": 0,
+            "banners": 0,
+            "gales": 0,
+            "pushed": 0
+          }
+        },
+        "dt": 0.1
+      },
+      "hero": {
+        "heroId": "bran",
+        "name": "Bran Ironoak",
+        "level": 16,
+        "state": "moving",
+        "alive": true,
+        "x": -1.209984391746353,
+        "z": 5.724838608979009,
+        "yaw": -1.5643448034019283,
+        "hp": 859,
+        "maxHp": 859,
+        "armor": 7,
+        "respawnRemaining": 0,
+        "respawnMax": 11.1,
+        "invulnRemaining": 0,
+        "runXp": 0,
+        "kills": 0,
+        "totalDamageDealt": 0,
+        "skills": [
+          {
+            "slot": 0,
+            "id": "shield_bash",
+            "name": "Shield Bash",
+            "targetMode": "point",
+            "cooldown": 0,
+            "maxCooldown": 11,
+            "ready": true,
+            "usable": true,
+            "range": 2.9,
+            "radius": 2.6,
+            "durationSec": 1.5
+          },
+          {
+            "slot": 1,
+            "id": "rally_banner",
+            "name": "Rally Banner",
+            "targetMode": "self",
+            "cooldown": 0,
+            "maxCooldown": 17,
+            "ready": true,
+            "usable": true,
+            "range": 0,
+            "radius": 3.8,
+            "durationSec": 6.5
+          }
+        ]
+      },
+      "heroSkill": {
+        "slot": 0,
+        "id": "shield_bash",
+        "name": "Shield Bash",
+        "targetMode": "point",
+        "cooldown": 10.749999999999988,
+        "maxCooldown": 11,
+        "ready": false,
+        "usable": false,
+        "range": 2.9,
+        "radius": 2.6,
+        "durationSec": 1.5
+      },
+      "restartText": "Restart the island?\n\nThis battle starts over: towers, gold and waves are lost. Belt items you already used stay used.\n\nKeep playing\nRestart",
+      "codex": [],
+      "speed": 3,
+      "restart": {
+        "wave": 0,
+        "gold": 300,
+        "speed": 1,
+        "towers": 0
+      }
+    },
+    "logs": []
+  }
+]

@@ -99,6 +99,9 @@ export function showStory(
     }
     shown++;
     reveal();
+    // A tall touch panel may have been read down to its last line. Start the next beat at its
+    // painting and first sentence instead of leaving the reader at the previous scroll offset.
+    strip.scrollTop = 0;
   };
   skip.addEventListener('click', () => sheet.close());
   next.addEventListener('click', advance);

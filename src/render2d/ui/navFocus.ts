@@ -2,7 +2,7 @@
  * Keyboard + gamepad navigation of every painted menu (Steam / controller play).
  *
  * Scope = the topmost thing that owns the keys: an open board (`.pu-overlay`, last opened wins), the
- * title screen, the in-run pause menu, the world map. Inside it:
+ * title screen, the in-run pause menu, the replay controls, the world map. Inside it:
  * - Arrows (and W A S D, menus only) move the focus to the nearest control that way (spatial
  *   navigation); a focused slider keeps ← → for its value. Enter / Space press (native buttons).
  * - The focus ring is the painted gold ring, shown only while the keyboard or a pad is in use
@@ -11,6 +11,7 @@
  * key repeat), A = press, B = back (Esc), LB / RB = previous / next tab, Start = pause (in a run) or
  * press. In a run with no menu open the pad's buttons go to `onGamePad` (game2d's pad cursor).
  */
+import { matchesAction } from './keyBindings.ts';
 
 export type NavDir = 'up' | 'down' | 'left' | 'right';
 
@@ -161,6 +162,8 @@ export function navScope(): HTMLElement | null {
   if (title) return title;
   const pause = document.querySelector<HTMLElement>('.pu-pause-menu');
   if (pause && !pause.hidden && pause.getBoundingClientRect().width > 0) return pause;
+  const replay = document.querySelector<HTMLElement>('.pu-replay-bar');
+  if (replay && !replay.hidden && replay.getBoundingClientRect().width > 0) return replay;
   return document.querySelector<HTMLElement>('.pu-map');
 }
 
@@ -297,10 +300,13 @@ export function navTab(step: 1 | -1): boolean {
   if (tabs.length < 2) return false;
   let i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true' || b.classList.contains('on'));
   if (i < 0) i = 0;
-  const next = tabs[(i + step + tabs.length) % tabs.length];
+  const nextIndex = (i + step + tabs.length) % tabs.length;
+  const next = tabs[nextIndex];
   next.click();
-  // The row may have been rebuilt: focus the tab now in its place.
-  const fresh = Array.from(row.querySelectorAll<HTMLElement>('button')).filter(visible)[(i + step + tabs.length) % tabs.length];
+  // Hero / Logbook tab changes rebuild the row, so look in the live scope, not the detached row.
+  const live = scope.querySelector<HTMLElement>('[role="tablist"]');
+  const freshTabs = live ? Array.from(live.querySelectorAll<HTMLElement>('button')).filter(visible) : [];
+  const fresh = (next.dataset.testid ? freshTabs.find((tab) => tab.dataset.testid === next.dataset.testid) : null) ?? freshTabs[nextIndex];
   if (fresh) focusEl(fresh);
   return true;
 }
@@ -344,8 +350,30 @@ export function installNav(o: NavOptions = {}): void {
       if (e.key === 'Tab') setKbd(true); // i18n-ignore (key name)
       const scope = navScope();
       if (!scope) return;
+      // The Controls tab owns all keys while a binding cap waits. Its capture listener was
+      // installed after ours, so menu navigation must yield before consuming W / A / S / D.
+      if (scope.querySelector('.pu-key-bind.waiting')) return;
       const a = document.activeElement;
       const inScope = a instanceof HTMLElement && scope.contains(a) && a !== scope;
+      if (e.key === 'Tab') { // i18n-ignore (key name)
+        // Native Tab can otherwise reach the map / HUD behind a modal board. Keep the keyboard
+        // in the same scope as the arrows and pad, including when focus was outside on opening.
+        const list = candidates(scope).filter((control) => control.tabIndex >= 0);
+        const i = list.indexOf(a as HTMLElement);
+        const next = i < 0
+          ? e.shiftKey ? list.at(-1) : defaultTarget(list, scope)
+          : list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length];
+        if (next) focusEl(next);
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if ((scope.classList.contains('pu-pause-menu') && matchesAction(e, 'pause')) || (scope.classList.contains('pu-replay-bar') && e.key === ' ')) {
+        // The rebound pause key still resumes, even when it is W / A / S / D. Blur so Space
+        // cannot also activate the focused Restart / Map plank on keyup.
+        if (a instanceof HTMLElement) a.blur();
+        return;
+      }
       const dir = keyDir(e.key, true);
       if (dir) {
         // A slider / radio row keeps ← → for its own value.
@@ -355,11 +383,6 @@ export function installNav(o: NavOptions = {}): void {
           e.preventDefault();
           e.stopImmediatePropagation();
         }
-        return;
-      }
-      if (e.key === ' ' && scope.classList.contains('pu-pause-menu')) {
-        // Space resumes the run (game2d) — it must not also press the focused plank.
-        if (a instanceof HTMLElement) a.blur();
         return;
       }
       if ((e.key === 'Enter' || e.key === ' ') && !inScope) {
@@ -372,7 +395,9 @@ export function installNav(o: NavOptions = {}): void {
     },
     { capture: true },
   );
-  const pointer = (): void => setKbd(false);
+  // The pad cursor dispatches synthetic pointer presses on the canvas; those must keep pad
+  // hints and focus rings. Only a physical mouse / finger takes over from keyboard or pad.
+  const pointer = (e: PointerEvent): void => { if (e.isTrusted) setKbd(false); };
   window.addEventListener('pointerdown', pointer, { capture: true, passive: true });
   startPadLoop();
 }
@@ -466,9 +491,12 @@ function padButton(b: PadButton): void {
   setKbd(true);
   const scope = navScope();
   if (scope) {
-    if (b === 'a' || (b === 'start' && !document.querySelector('.pu-pause-menu:not([hidden])'))) navPress();
+    // B backs out of Pause and Start resumes it, independent of the keyboard pause binding.
+    // Synthetic Escape does not toggle the run, and hardcoded Space breaks after rebinding.
+    if ((b === 'b' || b === 'start') && scope.classList.contains('pu-pause-menu')) scope.querySelector<HTMLElement>('.pu-pause-resume')?.click();
+    else if ((b === 'b' || b === 'start') && scope.classList.contains('pu-replay-bar')) scope.querySelector<HTMLElement>(b === 'b' ? '.pu-replay-exit' : '.pu-replay-play')?.click();
+    else if (b === 'a' || b === 'start') navPress();
     else if (b === 'b') fireKey('Escape');
-    else if (b === 'start') fireKey(' ');
     else if (b === 'lb') navTab(-1);
     else if (b === 'rb') navTab(1);
     return;

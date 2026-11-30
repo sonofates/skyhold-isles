@@ -1,0 +1,282 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/root/skyhold-codex/wt-ui[39m
+
+ [32m✓[39m tests/i18n/coverage.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m tests/sim/qaBot.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 32431[2mms[22m[39m
+   [32m✓[39m QA bot regression & invariant unit tests [2m(6)[22m
+     [33m[2m✓[22m[39m runs quick headless QA bot slice cleanly across all strategy families on l1c with 0 violations[33m 32210[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterEnemies.test.ts [2m([22m[2m40 tests[22m[2m)[22m[33m 35541[2mms[22m[39m
+   [32m✓[39m chapter two balance [2m(31)[22m
+     [33m[2m✓[22m[39m meets the campaign-kit and Workshop targets on every chapter two island[33m 35484[2mms[22m[39m
+ [32m✓[39m tests/sim/campaignIslands2d.test.ts [2m([22m[2m88 tests[22m[2m)[22m[33m 10574[2mms[22m[39m
+   [32m✓[39m i01 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 603[2mms[22m[39m
+   [32m✓[39m i02 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 529[2mms[22m[39m
+   [32m✓[39m i03 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 568[2mms[22m[39m
+   [32m✓[39m i04 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 596[2mms[22m[39m
+   [32m✓[39m i05 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 911[2mms[22m[39m
+   [32m✓[39m i06 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 624[2mms[22m[39m
+   [32m✓[39m i07 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 537[2mms[22m[39m
+   [32m✓[39m i08 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 599[2mms[22m[39m
+   [32m✓[39m i09 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 542[2mms[22m[39m
+   [32m✓[39m i10 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 605[2mms[22m[39m
+   [32m✓[39m i11 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 524[2mms[22m[39m
+   [32m✓[39m i12 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 619[2mms[22m[39m
+   [32m✓[39m i13 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 663[2mms[22m[39m
+   [32m✓[39m i14 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 755[2mms[22m[39m
+   [32m✓[39m i15 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 703[2mms[22m[39m
+   [32m✓[39m i16 campaign plot map [2m(5)[22m
+     [33m[2m✓[22m[39m satisfies the bake rules for plot count, clearance, spacing and route coverage[33m 835[2mms[22m[39m
+ [32m✓[39m tests/render/keyFringe.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 16019[2mms[22m[39m
+ [32m✓[39m tests/sim/enemyStress.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2132[2mms[22m[39m
+ [32m✓[39m tests/sim/silkLine.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2574[2mms[22m[39m
+   [33m[2m✓[22m[39m clears Emberglass Sanctum with both upgraded branches on normal[33m 1440[2mms[22m[39m
+   [33m[2m✓[22m[39m clears Emberglass Sanctum with both upgraded branches on hard[33m 1083[2mms[22m[39m
+ [32m✓[39m tests/render/mapFrame.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1553[2mms[22m[39m
+   [32m✓[39m backdrop placement [2m(1)[22m
+     [33m[2m✓[22m[39m covers the whole screen (+ shake overscan) and shares the map centre, on every island and screen[33m 1545[2mms[22m[39m
+ [32m✓[39m tests/render/plotReach.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4691[2mms[22m[39m
+   [32m✓[39m every tower plot can be panned clear of the HUD (fullBleed.ts reachRange) [2m(4)[22m
+     [33m[2m✓[22m[39m each plot has a pan offset where its tap area is on screen and under no HUD piece[33m 4645[2mms[22m[39m
+ [32m✓[39m tests/platform/saveRobustnessV2.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2667[2mms[22m[39m
+   [32m✓[39m Save Robustness v2 — Version Migration & Algebraic Merge Fuzz [2m(9)[22m
+     [33m[2m✓[22m[39m fuzzes 300 cross-version (v0/v1/v2/v3/v99) saves across 25 islands: migration, remap, save-code round-trip, commutativity & idempotence[33m 2311[2mms[22m[39m
+ [32m✓[39m tests/sim/cloudbreak.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1762[2mms[22m[39m
+   [33m[2m✓[22m[39m holds Night Freight and clears Moonwell with Stone Petals on normal[33m 1002[2mms[22m[39m
+   [33m[2m✓[22m[39m holds Night Freight and clears Moonwell with Stone Petals on hard[33m 702[2mms[22m[39m
+ [32m✓[39m tests/sim/aftershock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1111[2mms[22m[39m
+   [33m[2m✓[22m[39m clears Lantern Glassworks with Aftershock on normal[33m 645[2mms[22m[39m
+   [33m[2m✓[22m[39m clears Lantern Glassworks with Aftershock on hard[33m 414[2mms[22m[39m
+ [32m✓[39m tests/sim/deepDrifts.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1156[2mms[22m[39m
+   [33m[2m✓[22m[39m affords Deep Drifts on the first Normal clear of Amberstone Mesa[33m 1079[2mms[22m[39m
+ [32m✓[39m tests/sim/level2d.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 1040[2mms[22m[39m
+   [32m✓[39m l1c determinism and balance [2m(2)[22m
+     [33m[2m✓[22m[39m greedy and weak scripts meet the balance windows[33m 825[2mms[22m[39m
+ [32m✓[39m tests/render/cloudHydrationRedraw.dom.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1827[2mms[22m[39m
+   [32m✓[39m redraw on Steam Cloud hydration (DOM) [2m(2)[22m
+     [33m[2m✓[22m[39m the world map redraws its stars when the cloud save lands[33m 466[2mms[22m[39m
+     [33m[2m✓[22m[39m Play on a menu built before the save was known continues it (no "Start over?", no reset)[33m 1344[2mms[22m[39m
+ [32m✓[39m tests/sim/lanes.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 1096[2mms[22m[39m
+   [32m✓[39m determinism with new archetypes [2m(1)[22m
+     [33m[2m✓[22m[39m replays Confluence Terraces (lanes, wardens, burrowers, mites, elites, boss) identically[33m 1046[2mms[22m[39m
+ [32m✓[39m tests/sim/hexer.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 806[2mms[22m[39m
+   [32m✓[39m Gloam Hexer [2m(9)[22m
+     [33m[2m✓[22m[39m replays Lanternfall Hollow (hexers silencing scripted towers) identically[33m 764[2mms[22m[39m
+ [32m✓[39m tests/render/islandThemes.test.ts [2m([22m[2m81 tests[22m[2m)[22m[33m 588[2mms[22m[39m
+ [32m✓[39m tests/sim/dragChain.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 821[2mms[22m[39m
+   [33m[2m✓[22m[39m affords Anchor Winch and Drag Chain on the first Normal clear of Waxlight Orchard[33m 779[2mms[22m[39m
+ [32m✓[39m tests/platform/robustnessFuzz.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 1622[2mms[22m[39m
+   [32m✓[39m save/progress migrations, 2D wrapper edge cases & 500-case seeded fuzzing [2m(4)[22m
+     [33m[2m✓[22m[39m survives 500 seeded fuzzed v1/v2/2D/corrupted payloads with strict schema invariants and idempotence[33m 1083[2mms[22m[39m
+ [32m✓[39m tests/sim/teslaChains.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1039[2mms[22m[39m
+   [33m[2m✓[22m[39m holds the root roads and clears Lanternseed Fig with Live Wire on normal[33m 522[2mms[22m[39m
+   [33m[2m✓[22m[39m holds the root roads and clears Lanternseed Fig with Live Wire on hard[33m 413[2mms[22m[39m
+ [32m✓[39m tests/render/frameCoverage.test.ts [2m([22m[2m81 tests[22m[2m)[22m[33m 942[2mms[22m[39m
+ [32m✓[39m tests/audit/platform-title-cloud-hydration.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1167[2mms[22m[39m
+   [32m✓[39m title menu vs. Steam Cloud hydration (DOM) [2m(1)[22m
+     [33m[2m✓[22m[39m offers Continue once the cloud save has been pulled in[33m 1151[2mms[22m[39m
+ [32m✓[39m tests/render/navFocus.dom.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 412[2mms[22m[39m
+ [32m✓[39m tests/sim/briarSweep.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 811[2mms[22m[39m
+   [33m[2m✓[22m[39m can afford both Briar purchases before Lastlight Head ends while preserving the autoplay order[33m 780[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterFourWaves.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 745[2mms[22m[39m
+   [32m✓[39m chapter four waves, i28–i30 [2m(5)[22m
+     [33m[2m✓[22m[39m beetle deaths slow the campaign-kit greedy towers on i29’s wave 2, and nothing is slowed before[33m 737[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterFiveWaves.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 632[2mms[22m[39m
+   [32m✓[39m chapter five waves, i37–i39 [2m(6)[22m
+     [33m[2m✓[22m[39m the campaign-kit greedy script sets every i38 pack howling, and the enrage costs it hounds on wave 2[33m 621[2mms[22m[39m
+ [32m✓[39m tests/render/replay2d.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 636[2mms[22m[39m
+   [32m✓[39m run replay (replay2d.ts) [2m(5)[22m
+     [33m[2m✓[22m[39m records every command with its tick and replays to the identical world (l1c, with a hero)[33m 335[2mms[22m[39m
+ [32m✓[39m tests/render/marketUi.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 733[2mms[22m[39m
+   [32m✓[39m full-bleed fit with the item belt [2m(1)[22m
+     [33m[2m✓[22m[39m the row is kept only where it covers no more of the island than the pouch[33m 723[2mms[22m[39m
+ [32m✓[39m tests/render/flowUi2d.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 910[2mms[22m[39m
+   [32m✓[39m next-wave caves [2m(7)[22m
+     [33m[2m✓[22m[39m laneMarkSpot finds visible road past 18 world units on panned i04 and never vanishes on any legal pan[33m 880[2mms[22m[39m
+ [32m✓[39m tests/render/titleReturn.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1075[2mms[22m[39m
+   [32m✓[39m title return from language-switch Settings (DOM) [2m(1)[22m
+     [33m[2m✓[22m[39m replaces Continue and the old tally with Play after progress is reset[33m 1074[2mms[22m[39m
+ [32m✓[39m tests/sim/simPerfAlloc.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 445[2mms[22m[39m
+   [32m✓[39m Low-end sim performance & zero per-tick allocation invariants [2m(3)[22m
+     [33m[2m✓[22m[39m maintains sub-0.5ms per-tick sim cost and bounded scratch/pool state on Hard i16 & i24 boss with heroes + abilities spam[33m 428[2mms[22m[39m
+ [32m✓[39m tests/sim/replayAndSpeed.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 659[2mms[22m[39m
+ [32m✓[39m tests/sim/qaSweepN2.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 618[2mms[22m[39m
+   [32m✓[39m Overnight N2 QA Sweep: Difficulty × All Islands, Rally Respawn, Replays & Ch2 Endless [2m(5)[22m
+     [33m[2m✓[22m[39m maintains bit-exact replay determinism across Easy, Normal, and Hard with heroes, abilities, and Chapter 2 foes on i24[33m 351[2mms[22m[39m
+ [32m✓[39m tests/render/mapPan.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 332[2mms[22m[39m
+ [32m✓[39m tests/sim/barracks.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 545[2mms[22m[39m
+   [32m✓[39m determinism and isolation [2m(8)[22m
+     [33m[2m✓[22m[39m two L1c runs with barracks produce identical results[33m 385[2mms[22m[39m
+ [32m✓[39m tests/platform/steamAdapter.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 451[2mms[22m[39m
+ [32m✓[39m tests/render/menuFocus.dom.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+ [32m✓[39m tests/sim/towerSpecializations.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 179[2mms[22m[39m
+ [32m✓[39m tests/render/phoneCamera.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 364[2mms[22m[39m
+ [32m✓[39m tests/render/hudResize.dom.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m tests/render/uiLayout2d.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 284[2mms[22m[39m
+ [32m✓[39m tests/render/ambientFx.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 247[2mms[22m[39m
+ [32m✓[39m tests/ui/contentUi.dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 186[2mms[22m[39m
+ [32m✓[39m tests/sim/heroes.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 250[2mms[22m[39m
+ [32m✓[39m tests/sim/newEnemies.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m tests/sim/beaconOverlap.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterFourEnemies.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 218[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterFiveEnemies.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 217[2mms[22m[39m
+ [32m✓[39m tests/render/codexStunRule.dom.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m tests/audit/progression-meta.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32m✓[39m tests/audit/i18nCodexElite.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m tests/render/hudDock.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 338[2mms[22m[39m
+ [32m✓[39m tests/sim/ironMantle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 161[2mms[22m[39m
+ [32m✓[39m tests/sim/rosterSmoke.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 151[2mms[22m[39m
+ [32m✓[39m tests/sim/effectiveFireRate.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 125[2mms[22m[39m
+ [32m✓[39m tests/sim/waves.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 161[2mms[22m[39m
+ [32m✓[39m tests/sim/determinism.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m tests/render/briefingUi.dom.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 112[2mms[22m[39m
+ [32m✓[39m tests/sim/l1cPlots.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+ [32m✓[39m tests/sim/items.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 193[2mms[22m[39m
+ [32m✓[39m tests/data/workshopRateText.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 110[2mms[22m[39m
+ [32m✓[39m tests/render/setPieceAnim.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32m✓[39m tests/data/mapPaths.test.ts [2m([22m[2m92 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32m✓[39m tests/data/newIslandMaps.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m tests/audio/music.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m tests/render/towerGeometries.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m tests/game/workshop.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m tests/audit/numbersUi.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/sim/combat.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m tests/render/ui4Art.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+ [32m✓[39m tests/render/enemyGeometry.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32m✓[39m tests/sim/heroMovement.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 101[2mms[22m[39m
+ [32m✓[39m tests/sim/meleeEvents.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m tests/render/cameraController.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m tests/platform/market.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m tests/platform/newFoeHints.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m tests/platform/iap.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/audit/sim-firerate-quantization.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m tests/sim/endlessMutators.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m tests/render/enemyRenderer.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m tests/render/heroAnim.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m tests/render/siteLines.test.ts [2m([22m[2m64 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m tests/sim/rimeglassImpact.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/game/daily.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m tests/ui/ending.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+ [32m✓[39m tests/render/omniDeaths.test.ts [2m([22m[2m61 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/render/seaLife.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+ [32m✓[39m tests/sim/honeycombImpact.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m tests/render/modifiers2d.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m tests/render/shownBonuses.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m tests/ui/waveHints.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m tests/render/towerFit.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/render/dailyPin2d.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m tests/render/omniUnits.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m tests/sim/swallowVolley.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/sim/chapterTwoActivation.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/audio/musicWiring.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeWaterFx.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m tests/render/bundleSplit.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m tests/render/deathFx.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m tests/platform/resetSeenKeys.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/sim/newIslands.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/render/slotPool.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m tests/sim/newTowers.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/render/difficulty2d.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeCells.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m tests/platform/chapterReorderSaves.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/sim/stunHoldsAbilities.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeMasks-b.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/data/chapters.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeMasks-a.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m tests/data/groundHpCurve.test.ts [2m([22m[2m46 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeMasks-c.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m tests/render/enemyArtSet.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/render/chapterCues.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m tests/sim/waveNamesNewIslands.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/render/artResolve.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/render/specUi.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/render/mapLifeLayer.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/render/ui6.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/game/challenges.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m tests/render/qualityGovernor.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/render/render2dPure.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/render/occlusionFit.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/ui/radialLayout.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/sim/targeting.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/sim/economy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/sim/abilitiesAndSplitter.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m tests/render/modesUi2d.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/platform/saveCode.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/sim/tierSignatures.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m tests/render/specInline.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/render/heroes2d.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m tests/render/heroesUi.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/render/turret.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/game/feats.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/render/omniBosses.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/sim/nodeSmoke.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/platform/iapEntitlementSync.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/audit/platform-market-writer-reset.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/render/renderResolution.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/platform/haptics.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/audit/sim-midwave-gold.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/platform/desktopShell.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/render/meleeAnim.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/render/n2Ui.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/render/ui4kScale.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/render/endBoardFit.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/render/p3Ui2d.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/game/champions.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/render/raiderTouchdown.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/platform/contentStorage.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/ui/codexData.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/core/gameLoop.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/platform/gestures.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/render/cameraFit.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/render/store2d.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/platform/pwa.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/audio/audio2d.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/platform/progressMigration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/sim/dayIslands.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/render/pcControls.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/render/uiPolish.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/render/xray.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/ui/onboardingMachine.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/render/towerPicking.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/sim/waveNames.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/render/storyPanels.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m tests/render/mapGates.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/platform/settingsMigration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/game/progression.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/platform/mobileAdapter.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/platform/inputTap.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/audit/sim-stun-abilities.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/data/flightMarker.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/audio/enemySounds.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/platform/qualityController.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/platform/tapResolution.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/game/share.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/render/enemyFx.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/game/runConfig.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/render/panLimits.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/render/itemFx.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/render/textureWarmup.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/ui/backGuard.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/audit/platform-iap-entitlement-sync.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m187 passed[39m[22m[90m (187)[39m
+[2m      Tests [22m [1m[32m2393 passed[39m[22m[2m | [22m[36m2 expected fail[39m[90m (2395)[39m
+[2m   Start at [22m 20:05:32
+[2m   Duration [22m 102.62s[2m (tests 76%, import 16%, transform 4%, setup 3%)[22m
+
+[2m    Isolate [22m [33m187 workers spawned[39m[2m · ~98ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~9.08s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m

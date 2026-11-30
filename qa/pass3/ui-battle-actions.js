@@ -1,0 +1,23 @@
+const out={};const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+const view=S.page.viewportSize();const ground={x:view.width/2,y:view.height/2};
+const token=async(i)=>{const t=(await S.state()).ring.tokens[i];check(!!t,`token ${i}`);const before=JSON.stringify((await S.state()).towers);await S.tap(t.x,t.y);await S.sleep(180);check(JSON.stringify((await S.state()).towers)===before,'first token tap only previews');await S.tap(t.x,t.y);await S.sleep(250);};
+await S.page.evaluate(()=>{window.__p0.replay.restart();window.__p0.setGold(2000)});await S.sleep(200);const startPlot=await S.page.evaluate(()=>window.__p0.plotScreen(2));await S.tap(startPlot.x,startPlot.y);await S.sleep(250);await token(0);out.built=(await S.state()).towers;check(out.built.length===1,'build');
+// On short phones the ring glides the map to keep its plot visible. Re-read the painted
+// tower after each action instead of tapping the plot's stale pre-pan screen coordinate.
+await S.sleep(600);let top=await S.page.evaluate(id=>window.__p0.towerTop(id),(await S.state()).towers[0].id);await S.tap(top.x,top.y+12);await S.sleep(300);await token(0);out.upgraded=(await S.state()).towers;check(out.upgraded[0].tier===2,'upgrade');
+await S.sleep(600);top=await S.page.evaluate(id=>window.__p0.towerTop(id),(await S.state()).towers[0].id);await S.tap(top.x,top.y+12);await S.sleep(300);let ring=(await S.state()).ring;check(ring.open,'sell ring opens on current tower');await token(ring.tokens.length-1);check((await S.state()).towers.length===0,'sell');out.soldGold=(await S.state()).gold;
+const pl=await S.page.evaluate(()=>window.__p0.plotScreen(2));await S.tap(pl.x,pl.y);await S.sleep(250);await token(0);
+const horn=(await S.state()).horn;await S.tap(horn.x,horn.y);await S.sleep(900);out.wave=(await S.state()).wave;
+await S.page.locator('[data-testid="ab2d-meteor"]')[S.touch?'tap':'click']();out.meteorAim=await S.page.evaluate(()=>window.__p0.abilities());await S.tap(ground.x,ground.y);await S.sleep(400);out.meteorAfter=(await S.state()).abilities;
+await S.page.locator('[data-testid="ab2d-overcharge"]')[S.touch?'tap':'click']();await S.tap(pl.x,pl.y);await S.sleep(250);out.overcharge=(await S.state()).abilities;
+if(!await S.page.locator('[data-testid="item2d-emberPot"]').isVisible())await S.page.locator('[data-testid="item2d-pouch"]')[S.touch?'tap':'click']();
+await S.page.locator('[data-testid="item2d-emberPot"]')[S.touch?'tap':'click']();const itemTarget=S.touch?{x:view.width*0.6,y:view.height*0.35}:ground;await S.tap(itemTarget.x,itemTarget.y);await S.sleep(250);out.items=await S.page.evaluate(()=>window.__p0.items());check(out.items.fx.counts.ember>0,'Ember Pot is cast on the battlefield');
+await S.page.locator('[data-testid="hero2d-portrait"]')[S.touch?'tap':'click']();await S.tap(ground.x,ground.y);out.hero=await S.page.evaluate(()=>window.__p0.hero.state().sim);
+await S.page.locator('[data-testid="hero2d-skill0"]')[S.touch?'tap':'click']();const heroPoint=await S.page.evaluate(()=>{const h=window.__p0.hero.state().sim;return window.__p0.hero.toScreen(h.x,h.z);});await S.tap(heroPoint.x,heroPoint.y-12);await S.sleep(250);out.heroSkill=await S.page.evaluate(()=>window.__p0.hero.state().sim.skills[0]);check(out.heroSkill.cooldown>0,'hero skill cast');
+await S.page.keyboard.press('Space');await S.sleep(300);check((await S.state()).paused,'pause');
+await S.page.locator('[data-testid="pause2d-restart"]')[S.touch?'tap':'click']();await S.sleep(300);out.restartText=await S.page.locator('[data-testid="confirm-restart"]').innerText();check(/stay used|geri gelmez/.test(out.restartText),'item warning');
+await S.page.locator('[data-testid="confirm-restart-no"]')[S.touch?'tap':'click']();await S.sleep(300);await S.page.locator('[data-testid="pause2d-resume"]')[S.touch?'tap':'click']();await S.sleep(250);check(!(await S.state()).paused,'resume');
+await S.page.locator('[data-testid="codex2d-open"]')[S.touch?'tap':'click']();await S.sleep(350);out.codex=await S.audit();await S.page.keyboard.press('Escape');await S.sleep(300);
+const speed=(await S.state()).buttons.speed;await S.tap(speed.x,speed.y);await S.tap(speed.x,speed.y);out.speed=(await S.state()).speed;
+await S.page.keyboard.press('Space');await S.sleep(200);await S.page.locator('[data-testid="pause2d-restart"]')[S.touch?'tap':'click']();await S.sleep(200);await S.page.locator('[data-testid="confirm-restart-yes"]')[S.touch?'tap':'click']();await S.sleep(700);const fresh=await S.state();out.restart={wave:fresh.wave,gold:fresh.gold,speed:fresh.speed,towers:fresh.towers.length};check(fresh.speed===1&&fresh.towers.length===0,'restart reset');
+await S.shot(`battle-${S.touch?'phone':'desktop'}-after-restart`);return out;

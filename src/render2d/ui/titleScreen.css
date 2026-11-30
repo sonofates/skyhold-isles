@@ -523,3 +523,18 @@ html.pu-phone .pu-title-row .pu-plank {
   min-width: 132px;
   font-size: var(--ui-font-btn-sm);
 }
+
+/* Fit the saved-game menu at 130% on short phones without shrinking text or touch targets. */
+@media (max-height: 480px) {
+  html.pu-phone .pu-title-logo-art {
+    max-height: 23vh;
+  }
+
+  html.pu-phone .pu-title-tagline {
+    padding-block: calc(0.3em + 4px);
+  }
+
+  html.pu-phone .pu-title-menu {
+    gap: 6px;
+  }
+}

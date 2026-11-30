@@ -121,7 +121,7 @@ export function showBriefing(
     'pu-brief-info',
     {},
     el('div', 'pu-brief-row', {}, gem, el('span', 'pu-rec pu-ink', {}, glyph('wave'), t('brief.waves', { n: lvl.waves.length })), goldRec),
-    el('div', 'pu-brief-row pu-brief-goal', {}, starsRow(st.stars), el('span', 'pu-ink-soft', {}, st.stars === 3 ? t('brief.perfect') : t('brief.goal3', { goal: goal3 }))),
+    el('div', 'pu-brief-row pu-brief-goal', {}, starsRow(st.stars), el('span', 'pu-ink-soft', {}, st.stars === 3 ? t('brief.threeStars') : t('brief.goal3', { goal: goal3 }))),
   );
   if (st.unlocked && st.clears > 0) {
     info.append(

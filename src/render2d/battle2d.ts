@@ -284,9 +284,14 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const bootTier: QualityTier = explicitQuality ?? engine.prefs.lock ?? autoTier;
   // Desktops always start (and stay) at full canvas resolution; the tier only trims effects there.
   const bootResolutionTier: QualityTier = desktop && !explicitQuality ? 'high' : bootTier;
+  // Painted map shaders require WebGL. Pixi's Canvas fallback cannot draw them and would
+  // otherwise leave a green battlefield with an asynchronous render-pipe error.
+  if (!isWebGLSupported()) {
+    showError(t('boot.webglRequired'));
+    return;
+  }
   const app = new Application();
   bootPhase('renderer-settings');
-  if (!isWebGLSupported()) throw new Error(t('boot.webglUnavailable'));
   await app.init({
     resizeTo: window,
     background: '#5b8f3a',
