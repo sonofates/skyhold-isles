@@ -226,7 +226,8 @@ export class TowerPanel {
     this.sellConfirmArmed = armed;
   }
 
-  update(tower: TowerEntity | null, currentGold: number): void {
+  /** `workshopRateMul`: the tower family's Workshop fire-rate rank (×1.01 / ×1.02; 1 = none). */
+  update(tower: TowerEntity | null, currentGold: number, workshopRateMul = 1): void {
     if (!tower) {
       if (this.boundTowerId !== null) {
         this.boundTowerId = null;
@@ -249,7 +250,7 @@ export class TowerPanel {
     const kills = Math.max(0, Math.round(tower.kills));
     const dmgFloor = Math.max(0, Math.floor(tower.totalDamageDealt));
 
-    const baseSig = `${tower.id}:${tower.tier}:${tower.targetingMode}:${canUpgrade ? 1 : 0}:${refund}:${this.sellConfirmArmed ? 1 : 0}`;
+    const baseSig = `${tower.id}:${tower.tier}:${tower.targetingMode}:${canUpgrade ? 1 : 0}:${refund}:${this.sellConfirmArmed ? 1 : 0}:${workshopRateMul}`;
     const sig = `${baseSig}:${kills}:${dmgFloor}`;
     if (sig === this.lastSignature) {
       if (wasHidden) this.metricsDirty = true;
@@ -281,8 +282,9 @@ export class TowerPanel {
 
     const chips: StatChip[] = [
       { value: `${stats.damage}`, unit: 'DMG' },
-      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste.
-      { value: `${effectiveFireRate(stats.fireRate, 1 + tower.auraRate).toFixed(2)}`, unit: '/s' },
+      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste and
+      // its family's Workshop rank.
+      { value: `${effectiveFireRate(stats.fireRate, 1 + tower.auraRate, workshopRateMul).toFixed(2)}`, unit: '/s' },
       { value: `${stats.range.toFixed(1)}`, unit: 'RNG' },
     ];
     if (stats.splashRadius > 0) {
@@ -317,7 +319,9 @@ export class TowerPanel {
       const diffs: string[] = [];
       const dmgDiff = nextStats.damage - stats.damage;
       if (dmgDiff > 0) diffs.push(`+${dmgDiff} DMG`);
-      const rateDiff = +(effectiveFireRate(nextStats.fireRate) - effectiveFireRate(stats.fireRate)).toFixed(2);
+      const rateDiff = +(
+        effectiveFireRate(nextStats.fireRate, 1, workshopRateMul) - effectiveFireRate(stats.fireRate, 1, workshopRateMul)
+      ).toFixed(2);
       if (rateDiff > 0) diffs.push(`+${rateDiff}/s`);
       const rngDiff = +(nextStats.range - stats.range).toFixed(1);
       if (rngDiff > 0) diffs.push(`+${rngDiff} RNG`);

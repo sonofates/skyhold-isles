@@ -56,9 +56,10 @@ const SKIP_FOR_BARRACKS: ReadonlySet<keyof TowerTierStats> = new Set(['damage'])
 /**
  * Shots per second a tower really fires at a nominal `fireRate` (and reload boost `speedMul`): the sim
  * reloads in whole 60 Hz ticks (docs/audit-logic.md #4), so this is what the UI shows. Two decimals.
+ * `workshopMul` = the family's Workshop fire-rate rank (×1.01 / ×1.02), on the same whole-tick timing (U15).
  */
-export function shownRate(fireRate: number, speedMul = 1): number {
-  return Math.round(effectiveFireRate(fireRate, speedMul) * 100) / 100;
+export function shownRate(fireRate: number, speedMul = 1, workshopMul = 1): number {
+  return Math.round(effectiveFireRate(fireRate, speedMul, workshopMul) * 100) / 100;
 }
 
 /**

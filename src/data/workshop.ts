@@ -5,7 +5,9 @@ import { combineRunModifiers, type RunModifierPatch, type RunModifiers } from '.
  * The Skywright Workshop: small permanent upgrades bought with stars, refundable at any time.
  *
  * Power budget (all ranks owned): +20 start gold, +4% kill gold, +2 lives, −15% ability cooldowns
- * and +2% fire rate for every attacking tower — roughly +5% effective strength. The level balance
+ * and ×1.02 reload speed for every attacking tower — roughly +5% effective strength. Towers reload on
+ * whole 60 Hz ticks, so a ×1.01 / ×1.02 rank gives each tier 0–3 % more shots; the rank text states
+ * each family's real range (docs/audit-logic.md U15, tests/data/workshopRateText.test.ts). The level balance
  * is knife-edge (a +6% fire-rate test wiped out every lost life on some Master islands), so the
  * budget is deliberately below the ~10% ceiling; lives/cooldowns carry most of the felt value. The 2D balance gate spends stars earned on prior islands.
  * The separate Workshop-max check measures these upgrades on their own.
@@ -89,7 +91,7 @@ export const WORKSHOP_UPGRADES: readonly WorkshopUpgradeDef[] = [
     blurb: 'Archer and Ballista crews reload faster.',
     towers: ['archer', 'ballista'],
     costs: [2, 3],
-    rankText: ['+1% fire rate', '+2% fire rate'],
+    rankText: ['+0–1% fire rate', '+0–3% fire rate'],
     effect: (rank) => rateFor(['archer', 'ballista'], FAMILY_RATE[rank - 1] ?? 1),
   },
   {
@@ -99,7 +101,7 @@ export const WORKSHOP_UPGRADES: readonly WorkshopUpgradeDef[] = [
     blurb: 'Cannon and Mortar shells are loaded quicker.',
     towers: ['cannon', 'mortar'],
     costs: [2, 3],
-    rankText: ['+1% fire rate', '+2% fire rate'],
+    rankText: ['+1–2% fire rate', '+2–3% fire rate'],
     effect: (rank) => rateFor(['cannon', 'mortar'], FAMILY_RATE[rank - 1] ?? 1),
   },
   {
@@ -109,7 +111,7 @@ export const WORKSHOP_UPGRADES: readonly WorkshopUpgradeDef[] = [
     blurb: 'Frost and Tesla spires charge faster.',
     towers: ['frost', 'tesla'],
     costs: [2, 3],
-    rankText: ['+1% fire rate', '+2% fire rate'],
+    rankText: ['+0–2% fire rate', '+2–3% fire rate'],
     effect: (rank) => rateFor(['frost', 'tesla'], FAMILY_RATE[rank - 1] ?? 1),
   },
 ];

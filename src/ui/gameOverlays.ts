@@ -218,12 +218,14 @@ export class GameOverlays {
     activePlacementType: TowerType | null,
     selectedTower: TowerEntity | null,
     userPaused: boolean,
+    /** The selected tower family's Workshop fire-rate rank (×1.01 / ×1.02; 1 = none). */
+    workshopRateMul = 1,
   ): void {
     this.hudBar.update(hudState);
     this.pauseMenu.setToggles(hudState.autoWave, hudState.routesVisible);
     this.abilityBar.update(abilityState);
     this.buildBar.update(hudState.gold, activePlacementType);
-    this.towerPanel.update(selectedTower, hudState.gold);
+    this.towerPanel.update(selectedTower, hudState.gold, workshopRateMul);
     this.pauseBanner.classList.toggle('hidden', !userPaused || this.isModalOpen());
   }
 

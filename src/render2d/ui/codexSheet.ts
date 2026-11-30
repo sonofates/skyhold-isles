@@ -44,6 +44,8 @@ export interface CodexSheetOptions {
   readonly specUrl?: (id: string) => string | null;
   /** Entry ids met in play (default: all). */
   readonly isSeen?: (id: string) => boolean;
+  /** The run's Workshop fire-rate rank per tower family (default: none); tier lines include it. */
+  readonly towerRateMul?: (type: TowerType) => number;
   readonly onClose?: () => void;
 }
 
@@ -65,8 +67,11 @@ const SPEED_KEY: Record<ReturnType<typeof speedClass>, MsgKey> = {
   swift: 'codex.speed.swift',
 };
 
-/** Localised tier line, e.g. "18 dmg · 1.1/s · range 6" (shots per second as the sim fires them). */
-export function tierLine(type: TowerType, tier: 1 | 2 | 3): string {
+/**
+ * Localised tier line, e.g. "18 dmg · 1.1/s · range 6" (shots per second as the sim fires them, with the
+ * family's Workshop fire-rate rank `workshopMul`).
+ */
+export function tierLine(type: TowerType, tier: 1 | 2 | 3, workshopMul = 1): string {
   const s = getTowerTierStats(type, tier);
   const parts: string[] = [];
   if (TOWER_DEFS[type].role === 'support') {
@@ -76,7 +81,7 @@ export function tierLine(type: TowerType, tier: 1 | 2 | 3): string {
     parts.push(t('codex.tier.aura', { r: num(s.range) }));
     return parts.join(t('common.sep'));
   }
-  parts.push(t('codex.tier.dmg', { n: num(s.damage) }), t('codex.tier.rate', { n: num(shownRate(s.fireRate)) }), t('codex.tier.reach', { r: num(s.range) }));
+  parts.push(t('codex.tier.dmg', { n: num(s.damage) }), t('codex.tier.rate', { n: num(shownRate(s.fireRate, 1, workshopMul)) }), t('codex.tier.reach', { r: num(s.range) }));
   if (s.splashRadius > 0) parts.push(t('codex.tier.splash', { r: num(s.splashRadius) }));
   if (s.slowRatio > 0) parts.push(t('codex.tier.slow', { p: pct(s.slowRatio) }));
   // chainCount = foes hit per bolt (the first target included): the bolt jumps one fewer time.
@@ -236,7 +241,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
           'pu-cx-tier',
           {},
           el('span', 'pu-ledger-num pu-letter', {}, ROMAN[tier - 1]),
-          el('span', 'pu-ink-soft', {}, tierLine(id, tier)),
+          el('span', 'pu-ink-soft', {}, tierLine(id, tier, opts.towerRateMul?.(id) ?? 1)),
           el('span', 'pu-cx-cost pu-ink', {}, img(KIT.gold), String(getTowerTierStats(id, tier).upgradeCost)),
         ),
       );

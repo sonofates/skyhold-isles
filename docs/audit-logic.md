@@ -62,7 +62,7 @@ Each item below comes from code reading only, with no repro. The location given 
 | U12 | Stale comment | `src/render2d/ui/abilities2d.ts:5-10` | The comment says `canUseAbilities()` refuses on plot maps. It no longer does, so the fallback branch is dead (harmless). | Fixed (8150490f). |
 | U13 | Save-code trust | `saveCode.ts` | The checksum has no secret, so a hand-made code can unlock Steam achievements. Design point. | Open. |
 | U14 | Multi-PC reset | merge rules | A reset on one PC is undone by another PC's older cloud save, because merges keep the best of both. | Open. |
-| U15 | Workshop fire-rate ranks | `src/data/workshop.ts:92-113` (Fletcher / Powder Kegs / Storm Coils, ×1.01 / ×1.02) | Found in fix round 2. With the whole-tick reload kept (#4), a +1 % or +2 % speed-up often saves no tick. Measured with `effectiveFireRate`: Fletcher rank 2 gives archer II, archer III and Swallow **0 %**, and archer I +2.8 %. Rank 1 gives every archer tier 0 %, frost I 0 % and tesla II/III 0 %. The other towers get 0.6–3.2 %. So "+2 % fire rate" is true on average but not per tower. | Open (design call). Changing the multipliers moves the Workshop-max balance check. An honest text could be "up to +3 %". |
+| U15 | Workshop fire-rate ranks | `src/data/workshop.ts:92-113` (Fletcher / Powder Kegs / Storm Coils, ×1.01 / ×1.02) | Found in fix round 2. With the whole-tick reload kept (#4), a +1 % or +2 % speed-up often saves no tick. Measured with `effectiveFireRate`: Fletcher rank 2 gives archer II, archer III and Swallow **0 %**, and archer I +2.8 %. Rank 1 gives every archer tier 0 %, frost I 0 % and tesla II/III 0 %. The other towers get 0.6–3.2 %. So "+2 % fire rate" is true on average but not per tower. | **Kept, text made honest** (hermes/sky-fix-u1u15). A tick credit that gives the full +1 % / +2 % was built and tested (3f8c7e57), then reverted (42e3b0da). The campaign kit owns fire-rate ranks from i04 on, so it moved 35 Normal islands (27 misses). The rank text now gives each family's real range (Fletcher +0–1 % / +0–3 %, Powder Works +1–2 % / +2–3 %, Storm Lore +0–2 % / +2–3 %, EN + TR). Shown rates include the Workshop rank. See "U1 and U15 (round 3)". |
 
 ## Checked and fine (coverage)
 
@@ -208,7 +208,10 @@ and i30. That gives 24 two-star clears, 9 three-star clears and 13 one-star clea
 
 The owner left both design calls to the lead. The lead decided: U1 = one stun rule (a stunned foe uses
 no ability, as a *defer*), shipped only if it moves at most 6 islands out of their windows; U15 = Workshop
-fire-rate ranks must give their stated gain.
+fire-rate ranks must give their stated gain. Both were built and measured. Neither sim change ships,
+because each moves far more of the campaign than the bar allows. Both rules are now stated honestly to
+players instead. **Open for the lead:** if U15's full gain is still wanted, it needs a campaign re-tune
+(about 30 islands). The code is ready in 3f8c7e57.
 
 ### U1: measured, not shipped
 
@@ -233,3 +236,39 @@ these foes: the codex cards of the healer, warden, Dreadnought and Tempest carry
 `tests/render/codexStunRule.dom.test.ts`. `tests/sim/stunHoldsAbilities.test.ts` pins the sim side for
 all four (warden and Tempest added). The Shield Bash tooltip is unchanged: it is already one of the
 longest skill lines, and the battle tooltip has no spare room for a second sentence.
+
+### U15: built, measured, reverted; text made honest
+
+The lead's design: keep the whole-tick reload, and give the Workshop share as a per-tower credit. Each
+reload tick banks `towerFireRateMul − 1`, and each whole tick banked makes one reload tick count twice.
+A reload is always the same N steps, so it takes N / mul ticks on average, and the shots per second rise by
+exactly the rank's percentage. Commit 3f8c7e57 has it: `TowerEntity.rateCredit` (in the replay hash only
+while present), `effectiveFireRate(rate, speedMul, workshopMul)`, and a test with a bit-identical
+no-Workshop shot table, ±0.25-point gains for both ranks, and determinism.
+
+It cannot ship with a minimal re-tune. The brief expected only the Workshop-max checks to move. But
+`scripts/lib/campaignKit.ts` spends the campaign's stars on the Workshop in menu order, so the Normal kit
+holds Fletcher / Powder / Storm rank 1 from i04 and rank 2 everywhere from i14. The credit changes tower
+timing on every one of those islands, and the greedy sim is chaotic:
+
+| Normal chain (greedy + campaign kit) | Islands moved | Window / drop misses |
+|---|---|---|
+| credit, each island with the current entry kit (direct) | 35 (i04–i43) | 27 |
+| credit, full chain | 35 | 27 |
+
+The credit is not even a plain buff. Some tiers fire less than now (cannon III: +3.2 % → +2.0 % at rank 2),
+and others more (archer II / III: 0 → +2 %). This is the same scale as the reload carry (#4), which round 2
+reverted for 26 islands, and it is far over the 6-island bar the lead set for U1. 42e3b0da reverts it. To
+restore it, revert 42e3b0da and re-tune the campaign. That would be a full re-tune, not a few data knobs.
+
+Shipped instead (the audit's "honest text" option):
+
+- Rank text per family, from `effectiveRateGainRange(mul, family)` over every tier and branch, rounded:
+  Fletcher's Kit "+0–1 %" / "+0–3 %" (archers gain 0 % at rank 1), Powder Works "+1–2 %" / "+2–3 %",
+  Storm Lore "+0–2 %" / "+2–3 %". EN `workshop.ts`, TR `dataTr.ts` ("+%0–%1 atış hızı").
+  `tests/data/workshopRateText.test.ts` recomputes the ranges from the sim timing and fails if a tier or
+  rate changes without the text.
+- Shown rates include the family's Workshop rank (`effectiveFireRate(rate, speedMul, workshopMul)`, the
+  same whole-tick timing the sim uses, pinned to the sim for every tier and rank by the same test). Used by
+  the 3D tower panel and radial info, and by the 2D codex tier lines when the codex is opened in a run.
+- No sim change, so every balance sim and scenario test is byte-for-byte as before.

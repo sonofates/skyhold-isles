@@ -671,14 +671,16 @@ export function getTowerTierStats(type: TowerType, tier: 1 | 2 | 3): TowerTierSt
  * Shots per second the sim really fires at `fireRate` (docs/audit-logic.md #4). A shot sets the reload
  * to 1 / fireRate; every 60 Hz tick takes `fixedDt × speedMul` off it (never below 0) and the tower fires
  * on the first tick that empties it, so each interval rounds UP to whole ticks (a 1.65/s archer fires
- * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste) × Workshop. The balance is
- * tuned on this timing, so the UI shows this number rather than the nominal rate.
+ * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste); `workshopMul` is the
+ * family's Workshop rank (`towerFireRateMul`, ×1.01 / ×1.02), applied last like the sim does. The balance
+ * is tuned on this timing, so the UI shows this number rather than the nominal rate. A +1–2 % rank often
+ * saves no tick (docs/audit-logic.md U15), and this says so.
  */
-export function effectiveFireRate(fireRate: number, speedMul = 1): number {
+export function effectiveFireRate(fireRate: number, speedMul = 1, workshopMul = 1): number {
   if (!(fireRate > 0) || !(speedMul > 0) || !Number.isFinite(fireRate)) return 0;
   const dt = BALANCE.fixedDt;
-  // Same float steps as CombatSystem (dt × multiplier, clamped subtraction), so exact multiples match.
-  const step = dt * speedMul;
+  // Same float steps as CombatSystem (dt × multipliers, clamped subtraction), so exact multiples match.
+  const step = dt * speedMul * (workshopMul > 0 && Number.isFinite(workshopMul) ? workshopMul : 1);
   let cd = 1 / fireRate;
   let ticks = 0;
   while (cd > 0 && ticks < 100_000) {
@@ -688,10 +690,10 @@ export function effectiveFireRate(fireRate: number, speedMul = 1): number {
   return 1 / (ticks * dt);
 }
 
-/** Every fire rate an attack tower can have (tiers I–III and the tier-IV branches). */
-function attackFireRates(): number[] {
+/** Every fire rate an attack tower (of `types`, default all) can have (tiers I–III and the tier-IV branches). */
+function attackFireRates(types: readonly TowerType[] = ALL_TOWER_TYPES): number[] {
   const rates: number[] = [];
-  for (const type of ALL_TOWER_TYPES) {
+  for (const type of types) {
     if (TOWER_DEFS[type].role !== 'attack') continue;
     for (const tier of TOWER_DEFS[type].tiers) rates.push(tier.fireRate);
     for (const spec of specializationsFor(type)) if (spec.changes.fireRate) rates.push(spec.changes.fireRate);
@@ -701,12 +703,13 @@ function attackFireRates(): number[] {
 
 /**
  * Real gain in shots per second from a reload-speed boost `speedMul` (Overcharge 1.65, a Beacon's
- * 1 + haste) over every attack tower: [smallest, largest], e.g. [0.5, 0.65] for +50–65 %.
+ * 1 + haste, a Workshop rank) over every attack tower (or the tower families `types`):
+ * [smallest, largest], e.g. [0.5, 0.65] for +50–65 %.
  */
-export function effectiveRateGainRange(speedMul: number): readonly [number, number] {
+export function effectiveRateGainRange(speedMul: number, types?: readonly TowerType[]): readonly [number, number] {
   let lo = Infinity;
   let hi = -Infinity;
-  for (const r of attackFireRates()) {
+  for (const r of attackFireRates(types)) {
     const gain = effectiveFireRate(r, speedMul) / effectiveFireRate(r) - 1;
     lo = Math.min(lo, gain);
     hi = Math.max(hi, gain);

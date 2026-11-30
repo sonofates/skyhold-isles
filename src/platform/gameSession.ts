@@ -343,6 +343,7 @@ export class GameSession {
       this.activePlacementType,
       selectedTower,
       this.userPaused,
+      selectedTower ? (this.simWorld.combatSystem.towerRateMul[selectedTower.type] ?? 1) : 1,
     );
     this.syncFlightPathHighlight();
     this.deps?.content?.observe(this.buildOnboardingObs(selectedTower !== null));
