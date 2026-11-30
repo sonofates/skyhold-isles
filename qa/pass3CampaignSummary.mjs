@@ -2,6 +2,8 @@
 // Run on Hermes: node --import tsx qa/pass3CampaignSummary.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { LEVELS_2D } from '../src/data/levels2d/index.ts';
+import { MARKET_RULES, winCrystals } from '../src/data/market.ts';
+import { marketWallet } from '../src/game/market.ts';
 
 const path = 'docs/pass3/results/flow';
 const report = JSON.parse(readFileSync(`${path}/campaign.json`, 'utf8'));
@@ -18,6 +20,9 @@ for (const [i, level] of LEVELS_2D.entries()) {
 }
 const progress = report.finalSave?.progress;
 if (!progress?.campaignComplete || progress.clears.filter(n => n > 0).length !== 46) failures.push('Incomplete final campaign save');
+const crystals = progress?.market ? marketWallet(progress.market).crystals : null;
+const expectedCrystals = MARKET_RULES.starterCrystals + report.islands.reduce((sum, island) => sum + winCrystals(island.progress.stars, true, 'normal'), 0);
+if (crystals !== expectedCrystals) failures.push(`Campaign crystals ${crystals} != ${expectedCrystals}`);
 const sorted = values => [...values].sort((a, b) => a - b);
 const times = sorted(report.islands.map(island => island.playableMs));
 const summary = {
@@ -26,6 +31,8 @@ const summary = {
   cleared: progress?.clears.filter(n => n > 0).length ?? 0,
   stars: progress?.bestStars.reduce((sum, n) => sum + n, 0),
   campaignComplete: progress?.campaignComplete ?? false,
+  crystals,
+  expectedCrystals,
   observedEnemyTypes: [...seen].sort(),
   chapterTitles: report.cards.filter(card => card.id === 'chapter2d-go').length,
   chapterCompletions: report.cards.filter(card => ['chapter2d-next', 'chapter2d-map'].includes(card.id)).length,
