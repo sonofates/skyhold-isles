@@ -3336,6 +3336,12 @@ html.pu-phone .pu-story-strip {
   gap: 8px;
 }
 
+/* Multiple beats keep their paintings and captions inside the card while the strip scrolls.
+   Stretching each card to the short viewport otherwise shrinks its painting to zero. */
+html.pu-phone .pu-story-strip:has(> .pu-panel:nth-child(2)) {
+  align-items: flex-start;
+}
+
 html.pu-phone .pu-panel.pu-card {
   --card-corner: 10px;
   padding: 6px 8px;
