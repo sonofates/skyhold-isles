@@ -112,6 +112,7 @@ export const EN = {
   'loadtip.13': 'Heroes earn a skill point every level; resetting the tree on the map is free.',
   'boot.unknownIsland': 'Unknown island: {id}',
   'boot.failed': 'Failed to start: {msg}',
+  'boot.webglRequired': 'The battle needs WebGL graphics. Enable graphics acceleration in your browser and reload, or try another browser.',
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Close',

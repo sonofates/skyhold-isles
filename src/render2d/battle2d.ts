@@ -3,7 +3,7 @@ import { bootPhase, reportBoot } from './bootTrace.ts';
 import { runItemBelt2D, spendItem2D } from './ui/market2d.ts';
 import '@fontsource-variable/fredoka';
 import './ui/fredokaTr.css';
-import { Application, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, isWebGLSupported, UPDATE_PRIORITY } from 'pixi.js';
 import { getLevelById, LEVELS_2D } from '../data/levels2d/index.ts';
 import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
 import { AbScene } from './abScene.ts';
@@ -284,6 +284,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const bootTier: QualityTier = explicitQuality ?? engine.prefs.lock ?? autoTier;
   // Desktops always start (and stay) at full canvas resolution; the tier only trims effects there.
   const bootResolutionTier: QualityTier = desktop && !explicitQuality ? 'high' : bootTier;
+  // Painted map shaders require WebGL. Pixi's Canvas fallback cannot draw them and would
+  // otherwise leave a green battlefield with an asynchronous render-pipe error.
+  if (!isWebGLSupported()) {
+    showError(t('boot.webglRequired'));
+    return;
+  }
   const app = new Application();
   bootPhase('renderer-settings');
   await app.init({
@@ -293,7 +299,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     autoDensity: true,
     autoStart: false,
     resolution: renderResolution(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, dprOverride, bootResolutionTier),
-    preference: 'webgl',
+    preference: ['webgl'],
   });
   document.getElementById('stage')!.appendChild(app.canvas);
 
