@@ -90,6 +90,7 @@ import { isEndlessBestCrossing, isIslandMastered, starWallet } from '../game/pro
 import { badgesForWin, resolveRunConfig, type RunConfig } from '../game/runConfig.ts';
 import { earnedFeatIds, newlyEarnedFeats, type FeatDef } from '../game/feats.ts';
 import { dailyShareText } from '../game/share.ts';
+import { t } from '../i18n/index.ts';
 import { foldPendingCloudThreeWay, hydrateProgressFromCloud } from './cloudSync.ts';
 import { getPlatform } from './platform.ts';
 import {
@@ -876,15 +877,20 @@ export class GameSession {
     const merged = mergeProgress(this.progress, incoming, LEVELS.length);
     const gain = describeMergeGain(this.progress, merged);
     backupProgressBeforeImport();
+    if (isCloudHydrated(getPlatform())) {
+      markProgressPostHydrated(merged);
+    }
+    // Keep the candidate detached until it is stored: a rejected import must not become the
+    // live session or trigger imported-progress callbacks that claim it survived a reload.
+    if (!saveProgress(merged)) {
+      this.soundManager.playUiBack();
+      return { ok: false, message: t('save.storageUnavailable') };
+    }
     this.workshopRefundedDuringHydrate = false;
     if (merged.heroes === undefined) delete this.progress.heroes;
     if (merged.difficultyWins === undefined) delete this.progress.difficultyWins;
     if (merged.wonChallenges === undefined) delete this.progress.wonChallenges;
     Object.assign(this.progress, merged);
-    if (isCloudHydrated(getPlatform())) {
-      markProgressPostHydrated(this.progress);
-    }
-    saveProgress(this.progress);
     this.deps?.content?.onProgressImported(LEVELS, this.progress);
     this.soundManager.playUiConfirm();
     if (this.viewMode !== 'playing') {

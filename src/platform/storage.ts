@@ -855,15 +855,18 @@ export function saveLocalProgress(progress: ProgressData): string {
   return raw;
 }
 
-export function saveProgress(progress: ProgressData): void {
+/** Returns false if local persistence failed; rejected writes never reach Steam or its merge snapshot. */
+export function saveProgress(progress: ProgressData): boolean {
   const platform = getPlatform();
+  const pending = platform.isSteam ? pendingCloudHydrationByAdapter.get(platform) : undefined;
+  if (pending && !postHydrationStarsRefs.has(progress.bestStars)) {
+    pending.foldInto(progress, pending.base, pending.hydrated);
+    postHydrationStarsRefs.add(progress.bestStars);
+  }
+  const raw = saveLocalProgress(progress);
+  if (readLocalProgressRaw() !== raw) return false;
   if (platform.isSteam) {
-    const pending = pendingCloudHydrationByAdapter.get(platform);
     if (pending) {
-      if (!postHydrationStarsRefs.has(progress.bestStars)) {
-        pending.foldInto(progress, pending.base, pending.hydrated);
-        postHydrationStarsRefs.add(progress.bestStars);
-      }
       const nextHydrated = migrateProgress(progress, progress.bestStars.length);
       postHydrationStarsRefs.add(nextHydrated.bestStars);
       pendingCloudHydrationByAdapter.set(platform, {
@@ -872,23 +875,21 @@ export function saveProgress(progress: ProgressData): void {
         foldInto: pending.foldInto,
       });
     }
-  }
-  const raw = saveLocalProgress(progress);
-  if (platform.isSteam) {
     if (readingCloudAdapters.has(platform)) {
       // An in-flight hydrateProgressFromCloud is awaiting cloudSave.read('progress');
       // it will fold in this fresh localStorage write via diskRawAfter, merge monotonically
       // with the remote cloud save, write the union to Steam Cloud, and sync achievements.
-      return;
+      return true;
     }
     if (!completedHydratedAdapters.has(platform) && registeredCloudHydrator) {
       // Never overwrite an un-fetched remote Steam Cloud save with a first local write on a new PC.
       void registeredCloudHydrator(progress, progress.bestStars.length, platform);
-      return;
+      return true;
     }
     void platform.cloudSave.write(CLOUD_PROGRESS_SLOT, raw);
     void syncAchievementsFromProgress(progress, platform);
   }
+  return true;
 }
 
 /** Copy of the save erased by Settings → Reset progress (kept so a reset can be undone by hand). */
