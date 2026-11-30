@@ -119,6 +119,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'loadtip.13': 'Kahramanlar her seviyede bir yetenek puanı kazanır; ağacı haritada sıfırlamak ücretsizdir.',
   'boot.unknownIsland': 'Bilinmeyen ada: {id}',
   'boot.failed': 'Başlatılamadı: {msg}',
+  'boot.webglUnavailable': 'Bu tarayıcı WebGL başlatamıyor. Donanım hızlandırmayı etkinleştir veya başka bir tarayıcı dene.',
 
   // --- shared bits ---------------------------------------------------------------------------
   'common.close': 'Kapat',

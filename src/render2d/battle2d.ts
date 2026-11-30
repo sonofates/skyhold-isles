@@ -3,7 +3,7 @@ import { bootPhase, reportBoot } from './bootTrace.ts';
 import { runItemBelt2D, spendItem2D } from './ui/market2d.ts';
 import '@fontsource-variable/fredoka';
 import './ui/fredokaTr.css';
-import { Application, UPDATE_PRIORITY } from 'pixi.js';
+import { Application, isWebGLSupported, UPDATE_PRIORITY } from 'pixi.js';
 import { getLevelById, LEVELS_2D } from '../data/levels2d/index.ts';
 import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
 import { AbScene } from './abScene.ts';
@@ -286,6 +286,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const bootResolutionTier: QualityTier = desktop && !explicitQuality ? 'high' : bootTier;
   const app = new Application();
   bootPhase('renderer-settings');
+  if (!isWebGLSupported()) throw new Error(t('boot.webglUnavailable'));
   await app.init({
     resizeTo: window,
     background: '#5b8f3a',
@@ -293,7 +294,9 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     autoDensity: true,
     autoStart: false,
     resolution: renderResolution(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, dprOverride, bootResolutionTier),
-    preference: 'webgl',
+    // Map shaders are GLSL-only. A string preference permits Pixi to fall back to WebGPU or
+    // Canvas, where those meshes cannot render and the first frame can stop the ticker.
+    preference: ['webgl'],
   });
   document.getElementById('stage')!.appendChild(app.canvas);
 
