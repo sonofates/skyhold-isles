@@ -264,6 +264,13 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
     window.setTimeout(gone, 900);
   };
 
+  // Settings can reset progress, including when reopened after a language-switch reload.
+  const backToMenu = (id: string): void => {
+    if (phase !== 'menu') return;
+    buildMenu();
+    buttons.find((b) => b.dataset.testid === id)?.focus({ preventScroll: true });
+  };
+
   const buildMenu = (): void => {
     const sum = progressSummary();
     menuHadProgress = sum.any;
@@ -285,18 +292,11 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
     }
     const settings = plank(t('title.settings'), { kind: 'small', icon: 'settings', testid: 'title2d-settings' });
     const credits = plank(t('title.credits'), { kind: 'small', testid: 'title2d-credits' });
-    // Back from a board: Settings may have erased the progress (rebuild), focus returns to the plank.
-    const back = (b: HTMLButtonElement) => () => {
-      const id = b.dataset.testid;
-      if (phase !== 'menu') return;
-      buildMenu();
-      buttons.find((x) => x.dataset.testid === id)?.focus({ preventScroll: true });
-    };
     settings.addEventListener('click', () => {
-      if (performance.now() - menuAt >= 350) h.openSettings(back(settings));
+      if (performance.now() - menuAt >= 350) h.openSettings(() => backToMenu('title2d-settings'));
     });
     credits.addEventListener('click', () => {
-      if (performance.now() - menuAt >= 350) h.openCredits(back(credits));
+      if (performance.now() - menuAt >= 350) h.openCredits(() => backToMenu('title2d-credits'));
     });
     buttons.push(settings, credits);
     const row = el('div', 'pu-title-row', {}, settings, credits);
@@ -417,7 +417,7 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
       // Back from a language switch made in the title's Settings: open it again.
       if (q.get('titleopen') === 'settings') {
         const b = buttons.find((x) => x.dataset.testid === 'title2d-settings');
-        if (b) h.openSettings(() => b.focus({ preventScroll: true }));
+        if (b) h.openSettings(() => backToMenu('title2d-settings'));
       }
     });
 
