@@ -22,6 +22,7 @@ describe.skipIf(!WindowCtor)('painted menu input ownership (DOM)', () => {
     frames = [];
     pads = [];
     vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
     vi.stubGlobal('navigator', { getGamepads: () => pads, maxTouchPoints: 0 });
     vi.spyOn(win.HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       return { x: 20, y: Number(this.dataset.y ?? 20), left: 20, top: Number(this.dataset.y ?? 20), right: 120, bottom: Number(this.dataset.y ?? 20) + 40, width: 100, height: 40, toJSON: () => ({}) };

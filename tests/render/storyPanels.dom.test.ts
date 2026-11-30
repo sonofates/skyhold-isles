@@ -20,6 +20,7 @@ describe.skipIf(!WindowCtor)('story panel scroll position (DOM)', () => {
       vi.stubGlobal(key, key === 'window' ? win : (win as unknown as Record<string, unknown>)[key]);
     }
     vi.stubGlobal('requestAnimationFrame', () => 0);
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
     vi.stubGlobal('ResizeObserver', undefined);
     document.documentElement.classList.add('pu-reduce-motion');
     const { setLocale } = await import('../../src/i18n/index.ts');
