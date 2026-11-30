@@ -1,0 +1,173 @@
+{
+  "productionSource": "bead8414",
+  "checkedAt": "2026-11-30T19:18:44.585Z",
+  "gateCommandsPassed": 8,
+  "difficultyAssertionsPassed": 13,
+  "itemAssertionsPassed": 7,
+  "botScenariosPassed": 1181,
+  "campaignIslands": 46,
+  "campaignStars": 138,
+  "campaignCrystals": 2144,
+  "screenshots": 39,
+  "totalShotBytes": 3912984,
+  "screenshotBudgetBytes": 8000000,
+  "shots": [
+    {
+      "name": "all-enemies.jpg",
+      "bytes": 139087
+    },
+    {
+      "name": "all-towers.jpg",
+      "bytes": 107673
+    },
+    {
+      "name": "battle-i09.jpg",
+      "bytes": 154410
+    },
+    {
+      "name": "battle-i16.jpg",
+      "bytes": 145686
+    },
+    {
+      "name": "battle-i24.jpg",
+      "bytes": 144242
+    },
+    {
+      "name": "battle-i36.jpg",
+      "bytes": 159822
+    },
+    {
+      "name": "battle-i45.jpg",
+      "bytes": 144714
+    },
+    {
+      "name": "battle-l1c.jpg",
+      "bytes": 119700
+    },
+    {
+      "name": "boot-no-webgl-before.jpg",
+      "bytes": 32210
+    },
+    {
+      "name": "boot-no-webgl-en.jpg",
+      "bytes": 14158
+    },
+    {
+      "name": "boot-no-webgl-tr.jpg",
+      "bytes": 15121
+    },
+    {
+      "name": "boot-probe-first.jpg",
+      "bytes": 119611
+    },
+    {
+      "name": "boot-probe-settled.jpg",
+      "bytes": 119274
+    },
+    {
+      "name": "campaign-complete-card.jpg",
+      "bytes": 118529
+    },
+    {
+      "name": "campaign-complete-map.jpg",
+      "bytes": 106938
+    },
+    {
+      "name": "chapter-card-1.jpg",
+      "bytes": 109130
+    },
+    {
+      "name": "chapter-card-2.jpg",
+      "bytes": 112758
+    },
+    {
+      "name": "chapter-card-3.jpg",
+      "bytes": 118929
+    },
+    {
+      "name": "chapter-card-4.jpg",
+      "bytes": 113772
+    },
+    {
+      "name": "chapter-card-5.jpg",
+      "bytes": 105506
+    },
+    {
+      "name": "chapter-card-6.jpg",
+      "bytes": 119394
+    },
+    {
+      "name": "chapter-card-7.jpg",
+      "bytes": 106298
+    },
+    {
+      "name": "chapter-card-8.jpg",
+      "bytes": 113296
+    },
+    {
+      "name": "chapter-card-9.jpg",
+      "bytes": 99710
+    },
+    {
+      "name": "coach-archer-tr.jpg",
+      "bytes": 106684
+    },
+    {
+      "name": "credits.jpg",
+      "bytes": 64725
+    },
+    {
+      "name": "daily-tr.jpg",
+      "bytes": 69135
+    },
+    {
+      "name": "daily-win-tr.jpg",
+      "bytes": 87584
+    },
+    {
+      "name": "ending.jpg",
+      "bytes": 98458
+    },
+    {
+      "name": "endless-generated12-tr-phone.jpg",
+      "bytes": 63710
+    },
+    {
+      "name": "first-battle-coach.jpg",
+      "bytes": 98346
+    },
+    {
+      "name": "fresh-map.jpg",
+      "bytes": 99523
+    },
+    {
+      "name": "new-game-map-tr.jpg",
+      "bytes": 104950
+    },
+    {
+      "name": "perf-high.jpg",
+      "bytes": 160866
+    },
+    {
+      "name": "perf-low.jpg",
+      "bytes": 130188
+    },
+    {
+      "name": "restart-confirm-tr.jpg",
+      "bytes": 56007
+    },
+    {
+      "name": "warden-attack.jpg",
+      "bytes": 44178
+    },
+    {
+      "name": "warden-death-blend.jpg",
+      "bytes": 43834
+    },
+    {
+      "name": "warden-death.jpg",
+      "bytes": 44828
+    }
+  ],
+  "failures": []
+}

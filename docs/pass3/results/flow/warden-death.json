@@ -1,0 +1,17 @@
+{
+  "target": {
+    "uid": 1,
+    "type": "warden",
+    "hp": 150,
+    "shield": 0
+  },
+  "deathClipsBefore": 0,
+  "deathClipsAfter": 1,
+  "clip": {
+    "x": 660,
+    "y": 82.15367393558319,
+    "width": 620,
+    "height": 420
+  },
+  "method": "Single manual melee scene: capture attack wind-up, apply lethal damage through EnemySystem, capture crossfade and frame 2 of death."
+}

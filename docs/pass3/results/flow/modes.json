@@ -1,0 +1,747 @@
+{
+  "errors": [],
+  "failures": [],
+  "campaignCardOnce": true,
+  "dailyBefore": {
+    "lastDay": -1,
+    "streak": 0,
+    "bestStreak": 0,
+    "total": 0
+  },
+  "dailyShown": {
+    "day": 20787,
+    "levelId": "i12",
+    "date": "30 Kas",
+    "dateVisible": true
+  },
+  "dailyUrl": "http://[::1]:4482/2d.html?level=i12&daily=1&dailyDay=20787",
+  "dailyLocale": "tr",
+  "dailyOutcome": "won",
+  "dailyAfter": {
+    "lastDay": 20787,
+    "streak": 1,
+    "bestStreak": 1,
+    "total": 1
+  },
+  "dailyNote": {
+    "title": "Zafer!",
+    "line1": "20/20",
+    "caption": "Günün Fırtınası kazanıldı +1★ · 1 günlük seri · Rozet: Sessiz Gökler +1★"
+  },
+  "audio": {
+    "starts": 1694,
+    "states": [
+      "running"
+    ]
+  },
+  "replayStarted": true,
+  "replay": {
+    "before": {
+      "wave": 12,
+      "gold": 95455,
+      "lives": 20
+    },
+    "after": {
+      "wave": 12,
+      "gold": 95455,
+      "lives": 20
+    },
+    "dailyAfter": {
+      "lastDay": 20787,
+      "streak": 1,
+      "bestStreak": 1,
+      "total": 1
+    }
+  },
+  "endlessState": {
+    "wave": 28,
+    "waveState": "spawning",
+    "endless": true,
+    "outcome": "ongoing",
+    "generatedWavesReached": 12
+  },
+  "expectedEndlessSaved": 28,
+  "endlessSaved": 28,
+  "death": {
+    "target": {
+      "uid": 1,
+      "type": "warden",
+      "hp": 150,
+      "shield": 0
+    },
+    "deathClipsBefore": 0,
+    "deathClipsAfter": 1,
+    "clip": {
+      "x": 660,
+      "y": 82.15367393558319,
+      "width": 620,
+      "height": 420
+    },
+    "method": "Single manual melee scene: capture attack wind-up, apply lethal damage through EnemySystem, capture crossfade and frame 2 of death."
+  },
+  "towers": [
+    {
+      "id": 1,
+      "type": "beacon",
+      "tier": 3,
+      "plot": 11,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 2,
+      "type": "archer",
+      "tier": 3,
+      "plot": 10,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 3,
+      "type": "cannon",
+      "tier": 3,
+      "plot": 9,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 4,
+      "type": "mortar",
+      "tier": 3,
+      "plot": 13,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 5,
+      "type": "frost",
+      "tier": 3,
+      "plot": 12,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 6,
+      "type": "tesla",
+      "tier": 3,
+      "plot": 5,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 7,
+      "type": "ballista",
+      "tier": 3,
+      "plot": 18,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    },
+    {
+      "id": 8,
+      "type": "barracks",
+      "tier": 3,
+      "plot": 21,
+      "targeting": "first",
+      "frostSlow": 0,
+      "frozen": 0,
+      "veil": 0,
+      "rangeCut": 0
+    }
+  ],
+  "art": {
+    "rows": [
+      {
+        "kind": "enemy",
+        "id": "raider",
+        "types": [
+          "grunt"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "runner",
+        "types": [
+          "runner"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "brute",
+        "types": [
+          "brute"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "kite",
+        "types": [
+          "flyer"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "healer",
+        "types": [
+          "healer"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "splitter",
+        "types": [
+          "splitter"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "warden",
+        "types": [
+          "warden"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "burrower",
+        "types": [
+          "burrower"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": true
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "carrier",
+        "types": [
+          "carrier"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "blinker",
+        "types": [
+          "blinker"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "golem",
+        "types": [
+          "golem"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "mite",
+        "types": [
+          "mite"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "hexer",
+        "types": [
+          "hexer"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "tempest",
+        "types": [
+          "tempest"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "boss",
+        "types": [
+          "boss"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "bellrunner",
+        "types": [
+          "bellrunner"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "kilnback",
+        "types": [
+          "kilnback"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "reedpiper",
+        "types": [
+          "reedpiper"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "draftwing",
+        "types": [
+          "draftwing"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "rimebeetle",
+        "types": [
+          "rimebeetle"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "sledguard",
+        "types": [
+          "sledguard"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "glacier_warden",
+        "types": [
+          "glacier_warden"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "duskhound",
+        "types": [
+          "duskhound"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "veilcaster",
+        "types": [
+          "veilcaster"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "eclipse_sovereign",
+        "types": [
+          "eclipse_sovereign"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "enemy",
+        "id": "eclipse_shade",
+        "types": [
+          "eclipse_shade"
+        ],
+        "cells": {
+          "front": true,
+          "back": true,
+          "down": true,
+          "up": true,
+          "mound": null
+        },
+        "effective": "sheet",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "archer",
+        "types": [
+          "archer"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "cannon",
+        "types": [
+          "cannon"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "tesla",
+        "types": [
+          "tesla"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "frost",
+        "types": [
+          "frost"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "mortar",
+        "types": [
+          "mortar"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "ballista",
+        "types": [
+          "ballista"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "beacon",
+        "types": [
+          "beacon"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      },
+      {
+        "kind": "tower",
+        "id": "barracks",
+        "types": [
+          "barracks"
+        ],
+        "cells": {
+          "t1": true,
+          "t2": true,
+          "t3": true
+        },
+        "effective": "art",
+        "complete": true
+      }
+    ],
+    "filesPresent": 129,
+    "filesMissing": 0
+  },
+  "coach": {
+    "coach": {
+      "step": "wave",
+      "shown": true,
+      "arrow": {
+        "x": 1232.0914285714284,
+        "y": 663.9457142857143
+      }
+    },
+    "towers": [
+      {
+        "id": 1,
+        "type": "archer",
+        "tier": 1,
+        "plot": 4,
+        "targeting": "first",
+        "frostSlow": 0,
+        "frozen": 0,
+        "veil": 0,
+        "rangeCut": 0
+      }
+    ],
+    "text": "2/5İlk dalgayı çağırİpuçlarını geçHazır olunca boruyu çal. Haritayı kaydırmak için zemini sürükle (ya da Shift + ok tuşları)."
+  },
+  "speedBeforeRestart": 3,
+  "confirmFocus": "confirm-restart-no",
+  "afterRestart": {
+    "speed": 1,
+    "towers": 0,
+    "wave": 0
+  },
+  "newGame": {
+    "progress": null,
+    "coach": null,
+    "story": null,
+    "backupComplete": true,
+    "unlockedNodes": [
+      "map2d-island-l1c"
+    ]
+  },
+  "errorCount": 0
+}

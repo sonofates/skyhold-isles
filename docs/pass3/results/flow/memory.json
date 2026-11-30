@@ -1,0 +1,309 @@
+{
+  "size": "1280x800",
+  "fight": true,
+  "switches": [
+    {
+      "id": "i01",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 485.1,
+      "glTextures": 171,
+      "pixiMB": 485.1,
+      "heapMB": 12.8,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 392,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    },
+    {
+      "id": "i12",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 662.7,
+      "glTextures": 206,
+      "pixiMB": 662.7,
+      "heapMB": 13.1,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 400,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    },
+    {
+      "id": "i24",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 705.1,
+      "glTextures": 241,
+      "pixiMB": 705.1,
+      "heapMB": 13.6,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    },
+    {
+      "id": "i36",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 736.1,
+      "glTextures": 253,
+      "pixiMB": 736.1,
+      "heapMB": 13.5,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    },
+    {
+      "id": "i42",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "glTextures": 253,
+      "pixiMB": 746.2,
+      "heapMB": 13.2,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    },
+    {
+      "id": "i01",
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 485.1,
+      "glTextures": 171,
+      "pixiMB": 485.1,
+      "heapMB": 12.8,
+      "battleDom": {
+        "documents": 2,
+        "nodes": 392,
+        "jsEventListeners": 164
+      },
+      "mapHeapMB": 3.8,
+      "mapDom": {
+        "documents": 2,
+        "nodes": 371,
+        "jsEventListeners": 73
+      },
+      "mapGlMB": 0,
+      "hide": {
+        "persisted": false,
+        "release": null
+      }
+    }
+  ],
+  "restarts": [
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 13.3,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    },
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 13.8,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    },
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 13.9,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    },
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 14.1,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    },
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 14.3,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    },
+    {
+      "exercise": {
+        "ticks": 1080,
+        "wave": 1,
+        "enemies": 0,
+        "towers": 12,
+        "outcome": "ongoing"
+      },
+      "glMB": 746.2,
+      "heapMB": 14.3,
+      "dom": {
+        "documents": 2,
+        "nodes": 409,
+        "jsEventListeners": 164
+      }
+    }
+  ],
+  "errors": [],
+  "fail": [],
+  "bfcache": {
+    "mode": "off (Playwright default)",
+    "hide": {
+      "persisted": false,
+      "release": null
+    },
+    "back": {
+      "oldPageShown": false,
+      "nav": "back_forward",
+      "gl": {
+        "textures": 32,
+        "MB": 55.9
+      },
+      "contextLost": false
+    },
+    "notUsedReasons": [
+      "BackForwardCacheDisabled",
+      "BackForwardCacheDisabledByCommandLine",
+      "BrowsingInstanceNotSwapped",
+      "BackForwardCacheDisabledForDelegate"
+    ]
+  },
+  "errorCount": 0
+}
