@@ -254,6 +254,11 @@ export class InvariantMonitor {
       this.blockedEventUids.delete(ev.enemyId);
     });
 
+    events.on('sovereignSplit', (ev) => {
+      // The parent retires without dying; the new halves have their own UIDs and hold events.
+      this.blockedEventUids.delete(ev.parentUid);
+    });
+
     events.on('enemyHit', (ev) => {
       this.assertFinite(ev.damage, 'event.enemyHit.damage');
       this.assertFinite(ev.x, 'event.enemyHit.x');
@@ -1065,7 +1070,7 @@ export class InvariantMonitor {
         this.record(
           'entity_leak',
           tick,
-          `won run left ${this.blockedEventUids.size} enemyBlocked uid(s) without matching enemyKilled/enemyUnblocked`,
+          `won run left ${this.blockedEventUids.size} enemyBlocked uid(s) without matching enemyKilled/enemyUnblocked/sovereignSplit`,
         );
       }
       w.spatialHash.query(0, 0, 500, _hashQueryBuf);
@@ -1187,7 +1192,7 @@ export class InvariantMonitor {
         this.record(
           'entity_leak',
           tick,
-          `lost run left ${this.blockedEventUids.size} enemyBlocked uid(s) without matching enemyKilled/enemyUnblocked`,
+          `lost run left ${this.blockedEventUids.size} enemyBlocked uid(s) without matching enemyKilled/enemyUnblocked/sovereignSplit`,
         );
       }
     }
