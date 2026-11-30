@@ -671,15 +671,10 @@ export function getTowerTierStats(type: TowerType, tier: 1 | 2 | 3): TowerTierSt
  * Shots per second the sim really fires at `fireRate` (docs/audit-logic.md #4). A shot sets the reload
  * to 1 / fireRate; every 60 Hz tick takes `fixedDt × speedMul` off it (never below 0) and the tower fires
  * on the first tick that empties it, so each interval rounds UP to whole ticks (a 1.65/s archer fires
- * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste). The balance is tuned on
- * this timing, so the UI shows this number rather than the nominal rate.
- *
- * `workshopMul` is the tower family's Workshop rank (×1.01 / ×1.02, `towerFireRateMul`). The sim gives it
- * as a tick credit (U15): every reload tick banks `workshopMul − 1`, and each whole tick banked makes one
- * reload tick count twice. A reload is always the same N steps, so on average it takes N / workshopMul
- * ticks (never under one): the shots per second rise by exactly the rank's percentage.
+ * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste) × Workshop. The balance is
+ * tuned on this timing, so the UI shows this number rather than the nominal rate.
  */
-export function effectiveFireRate(fireRate: number, speedMul = 1, workshopMul = 1): number {
+export function effectiveFireRate(fireRate: number, speedMul = 1): number {
   if (!(fireRate > 0) || !(speedMul > 0) || !Number.isFinite(fireRate)) return 0;
   const dt = BALANCE.fixedDt;
   // Same float steps as CombatSystem (dt × multiplier, clamped subtraction), so exact multiples match.
@@ -690,8 +685,7 @@ export function effectiveFireRate(fireRate: number, speedMul = 1, workshopMul = 
     cd = Math.max(0, cd - step);
     ticks++;
   }
-  const avgTicks = workshopMul > 1 && Number.isFinite(workshopMul) ? Math.max(1, ticks / workshopMul) : ticks;
-  return 1 / (avgTicks * dt);
+  return 1 / (ticks * dt);
 }
 
 /** Every fire rate an attack tower can have (tiers I–III and the tier-IV branches). */

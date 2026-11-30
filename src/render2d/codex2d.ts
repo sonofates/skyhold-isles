@@ -1,4 +1,3 @@
-import type { TowerType } from '../core/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { t } from '../i18n/index.ts';
 import type { LoadedArt } from './assets2d.ts';
@@ -39,12 +38,7 @@ export interface Codex2D {
  * language. The sheet code is loaded lazily, only when it first opens, so a plain 2D session pays
  * nothing. `onToggle(open)` lets the game pause while it is open.
  */
-export function mountCodex2D(
-  art: LoadedArt,
-  onToggle: (open: boolean) => void,
-  /** The run's Workshop fire-rate rank per tower family (×1.01 / ×1.02; 1 = none). */
-  towerRateMul?: (type: TowerType) => number,
-): Codex2D {
+export function mountCodex2D(art: LoadedArt, onToggle: (open: boolean) => void): Codex2D {
   // Painted round kit button (book glyph), in the HUD's top-right row left of pause / speed.
   const wrap = document.createElement('div');
   wrap.className = 'pu';
@@ -87,7 +81,6 @@ export function mountCodex2D(
         enemyUrl: (id) => codexEnemyUrl(art, id),
         towerUrl: (id) => codexTowerUrl(art, id),
         specUrl: (id) => specPortraitUrl(art, id),
-        towerRateMul,
         onClose: () => {
           isOpen = false;
           btn.style.display = gameHidden ? 'none' : '';

@@ -230,25 +230,11 @@ export class CombatSystem {
           tower.auraRate +
           (tower.heroRateBonus ?? 0) +
           ((tower.overhaulTimer ?? 0) > 0 ? (tower.overhaulRateBonus ?? 0) : 0);
-        const familyMul = this.towerRateMul[tower.type] ?? 1;
-        if (familyMul > 1) {
-          // Workshop ranks (+1 % / +2 %): whole-tick reloads would round most of that away, so the
-          // bonus is a credit that makes every 1 / (mul - 1)-th reload tick count twice (U15).
-          const step = dt * rateMult * supportRate * (1 - (tower.frostSlow ?? 0));
-          tower.cooldownTimer = Math.max(0, tower.cooldownTimer - step);
-          let credit = (tower.rateCredit ?? 0) + (familyMul - 1);
-          while (credit >= 1 && tower.cooldownTimer > 0) {
-            tower.cooldownTimer = Math.max(0, tower.cooldownTimer - step);
-            credit -= 1;
-          }
-          // Credit left when the reload is already done waits for the next one (bounded).
-          tower.rateCredit = Math.min(credit, familyMul);
-        } else {
-          tower.cooldownTimer = Math.max(
-            0,
-            tower.cooldownTimer - dt * rateMult * supportRate * familyMul * (1 - (tower.frostSlow ?? 0)),
-          );
-        }
+        tower.cooldownTimer = Math.max(
+          0,
+          tower.cooldownTimer -
+            dt * rateMult * supportRate * (this.towerRateMul[tower.type] ?? 1) * (1 - (tower.frostSlow ?? 0)),
+        );
       }
 
       const target = acquireTarget(tower, stats, this.enemyPool, this.spatialHash);
