@@ -1520,7 +1520,9 @@ export function importSaveCode2D(
   if (completedHydrated2DAdapters.has(getPlatform())) {
     postHydrationStarsRefs.add(merged.bestStars);
   }
-  saveProgress2D(merged, levels);
+  if (!saveProgress2D(merged, levels)) {
+    return { ok: false, error: 'The save could not be stored. Keep your code and try again when storage is available.' };
+  }
   return { ok: true, progress: merged, previous: current, summary };
 }
 
