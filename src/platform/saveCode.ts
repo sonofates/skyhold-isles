@@ -280,8 +280,9 @@ export function decodeSaveCode(code: string, levelCount: number): SaveCodeResult
 /**
  * Daily records from two devices. The current streak chains when one save's run of wins starts no
  * later than the day after the other's last win (wins on both devices count as one run of days).
- * The total is the larger of the two, not the sum: without per-day history a sum would count the
- * same wins twice when a code is loaded again (merging must stay idempotent).
+ * The total is at least the joined streak, which proves that many distinct daily wins. Otherwise
+ * keep the larger total: without per-day history a sum would count the same wins twice when a
+ * code is loaded again (merging must stay idempotent).
  */
 export function mergeDaily(a: DailyRecord, b: DailyRecord): DailyRecord {
   const ca = sanitizeDailyRecord(a);
@@ -298,7 +299,7 @@ export function mergeDaily(a: DailyRecord, b: DailyRecord): DailyRecord {
     lastDay: late.lastDay,
     streak,
     bestStreak: Math.max(ca.bestStreak, cb.bestStreak, streak),
-    total: Math.max(ca.total, cb.total),
+    total: Math.max(ca.total, cb.total, streak),
   };
 }
 

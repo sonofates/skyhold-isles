@@ -628,7 +628,8 @@ function mergeRecoveredDaily(a: DailyRecord, b: DailyRecord): DailyRecord {
     lastDay: late.lastDay,
     streak,
     bestStreak: Math.max(a.bestStreak, b.bestStreak, streak),
-    total: Math.max(a.total, b.total),
+    // Joining the streak proves at least this many distinct wins (and earned Workshop stars).
+    total: Math.max(a.total, b.total, streak),
   };
 }
 
