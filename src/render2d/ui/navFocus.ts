@@ -352,7 +352,7 @@ export function installNav(o: NavOptions = {}): void {
       if (scope.querySelector('.pu-key-bind.waiting')) return;
       const a = document.activeElement;
       const inScope = a instanceof HTMLElement && scope.contains(a) && a !== scope;
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab') { // i18n-ignore (key name)
         // Native Tab can otherwise reach the map / HUD behind a modal board. Keep the keyboard
         // in the same scope as the arrows and pad, including when focus was outside on opening.
         const list = candidates(scope).filter((control) => control.tabIndex >= 0);
