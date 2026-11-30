@@ -605,9 +605,19 @@ export class EndPanel {
     setInkSize(this.heroText, fs);
     setInkSize(this.heroLvl, fs);
     const d = fs * 2.3;
+    // The name/XP and level-up reward share one line. Long localised names + skill-point
+    // text must stay inside the parchment, clear of its raised wooden side rails.
+    this.heroText.scale.set(1);
+    this.heroLvl.scale.set(1);
+    const textRoom = Math.max(1, P.w * 0.76 - d - fs * 0.5);
+    const textGap = this.heroLvl.text ? fs * 0.6 : 0;
+    const textW = this.heroText.width + (this.heroLvl.text ? this.heroLvl.width : 0);
+    const textScale = Math.min(1, Math.max(1, textRoom - textGap) / Math.max(1, textW));
+    this.heroText.scale.set(textScale);
+    this.heroLvl.scale.set(textScale);
     this.heroBarH = Math.max(5, fs * 0.42);
-    this.heroBarW = Math.max(this.heroText.width, P.w * 0.3);
-    const lvlW = this.heroLvl.text ? this.heroLvl.width + fs * 0.6 : 0;
+    this.heroBarW = Math.min(textRoom, Math.max(this.heroText.width, P.w * 0.3));
+    const lvlW = this.heroLvl.text ? this.heroLvl.width + textGap : 0;
     const total = d + fs * 0.5 + Math.max(this.heroBarW, this.heroText.width + lvlW);
     const x0 = P.x + P.w / 2 - total / 2;
     const tex = this.heroPort.texture;
@@ -621,7 +631,7 @@ export class EndPanel {
     const showBar = h.recorded;
     const textY = showBar ? yMid - this.heroBarH * 0.9 : yMid;
     this.heroText.position.set(tx, textY);
-    this.heroLvl.position.set(tx + this.heroText.width + fs * 0.6, textY);
+    this.heroLvl.position.set(tx + this.heroText.width + textGap, textY);
     this.heroBar.position.set(tx, yMid + fs * 0.45);
     this.heroBar.visible = showBar;
     this.drawHeroBar(1);
