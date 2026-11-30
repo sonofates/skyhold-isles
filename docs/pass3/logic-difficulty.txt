@@ -1,0 +1,65 @@
+> skyhold-isles-td@1.0.0 sim:difficulty
+> node --import tsx scripts/difficultySim.ts
+Island          campaign easy   campaign normal campaign hard   weak easy       weak normal     weak hard       bare easy       bare normal     bare hard
+l1c             W 25/25 1★      W 18/20 3★      W 17/20 2★      W 25/25 1★      W 18/20 3★      W 17/20 2★      W 25/25 1★      W 14/20 2★      L @2
+i01             W 25/25 1★      W 18/20 3★      W 8/20 1★       W 25/25 1★      W 18/20 3★      W 8/20 1★       W 21/25 1★      W 7/20 1★       L @2
+i02             W 25/25 1★      W 16/21 2★      W 10/21 1★      W 20/25 1★      W 11/21 2★      L @10           W 25/25 1★      W 9/20 1★       L @2
+i03             W 25/25 1★      W 16/21 3★      L @8            W 14/25 1★      L @10           L @8            W 25/25 1★      L @5            L @2
+i04             W 25/25 1★      W 16/21 2★      W 2/21 1★       W 9/25 1★       W 6/21 1★       L @10           W 25/25 1★      L @10           L @2
+i05             W 26/26 1★      W 16/21 2★      L @6            W 26/26 1★      W 3/21 1★       L @6            W 25/25 1★      L @5            L @2
+i06             W 26/26 1★      W 15/21 2★      L @5            W 21/26 1★      L @11           L @4            W 23/25 1★      L @4            L @2
+i07             W 26/26 1★      W 16/21 3★      W 3/21 1★       W 7/26 1★       L @10           L @5            W 18/25 1★      L @4            L @2
+i08             W 26/26 1★      W 16/21 3★      L @5            W 21/26 1★      L @10           L @5            W 25/25 1★      L @3            L @1
+i09             W 26/26 1★      W 17/22 3★      W 12/22 2★      W 26/26 1★      L @11           L @10           W 25/25 1★      W 8/20 2★       L @1
+i10             W 26/26 1★      W 14/22 2★      W 9/22 2★       L @11           L @10           L @9            W 25/25 1★      L @5            L @2
+i11             W 26/26 1★      W 12/22 2★      W 13/22 2★      W 26/26 1★      L @11           L @10           W 25/25 1★      W 6/20 2★       L @1
+i12             W 26/26 1★      W 13/22 2★      W 2/22 1★       L @11           L @10           L @8            W 25/25 1★      L @5            L @1
+i13             W 26/26 1★      W 14/22 2★      L @8            W 14/26 1★      L @11           L @5            W 18/25 1★      L @3            L @1
+i14             W 26/26 1★      W 16/22 3★      L @12           W 7/26 1★       L @12           L @10           W 25/25 1★      L @6            L @1
+i15             W 26/26 1★      W 16/22 3★      L @3            W 14/26 1★      L @10           L @6            W 22/25 1★      L @2            L @1
+i25             W 26/26 1★      W 13/22 2★      W 13/22 2★      L @11           L @8            L @3            W 23/25 1★      L @3            L @2
+i26             W 26/26 1★      W 14/22 2★      L @7            L @11           L @6            L @3            W 23/25 1★      L @3            L @2
+i16             W 26/26 1★      W 15/22 3★      L @7            L @13           L @12           L @5            W 25/25 1★      L @5            L @1
+i17             W 26/26 1★      W 15/22 2★      W 3/22 1★       L @12           L @9            L @4            W 25/25 1★      L @4            L @2
+i18             W 26/26 1★      W 14/22 2★      W 11/22 2★      L @12           L @9            L @4            W 21/25 1★      L @4            L @2
+i19             W 27/27 1★      W 12/22 2★      L @8            W 12/27 1★      L @12           L @5            W 25/25 1★      L @4            L @2
+i20             W 27/27 1★      W 10/22 2★      W 4/22 1★       L @11           L @9            L @8            W 23/25 1★      L @4            L @2
+i21             W 27/27 1★      W 12/22 2★      L @5            L @11           L @5            L @5            W 25/25 1★      L @5            L @2
+i22             W 27/27 1★      W 9/22 2★       L @13           L @13           L @11           L @9            W 14/25 1★      L @5            L @2
+i23             W 27/27 1★      W 10/22 2★      L @6            L @12           L @6            L @6            W 25/25 1★      L @5            L @2
+i27             W 27/27 1★      W 12/22 2★      W 11/22 2★      W 2/27 1★       L @12           L @10           W 25/25 1★      L @3            L @2
+i24             W 27/27 1★      W 12/22 2★      W 2/22 1★       L @13           L @11           L @8            W 16/25 1★      L @4            L @2
+i28             W 27/27 1★      W 13/22 2★      W 3/22 1★       W 27/27 1★      L @13           L @5            W 25/25 1★      L @4            L @2
+i29             W 27/27 1★      W 11/22 2★      L @8            W 27/27 1★      L @12           L @6            W 5/25 1★       L @2            L @2
+i30             W 27/27 1★      W 10/22 2★      L @8            W 27/27 1★      L @13           L @7            L @13           L @3            L @2
+i31             W 27/27 1★      W 8/22 2★       L @9            W 17/27 1★      L @14           L @6            W 5/25 1★       L @5            L @2
+i32             W 27/27 1★      W 7/22 1★       L @7            W 19/27 1★      L @14           L @6            W 14/25 1★      L @4            L @2
+i33             W 27/27 1★      W 6/22 1★       W 1/22 1★       W 17/27 1★      L @14           L @13           W 17/25 1★      L @3            L @2
+i34             W 27/27 1★      W 5/22 1★       L @8            W 27/27 1★      L @14           L @4            W 19/25 1★      L @4            L @2
+i35             W 27/27 1★      W 4/22 1★       L @8            W 17/27 1★      L @12           L @5            W 12/25 1★      L @3            L @2
+i36             W 27/27 1★      W 2/22 1★       L @15           W 11/27 1★      L @14           L @8            W 15/25 1★      L @5            L @2
+i37             W 27/27 1★      W 8/22 2★       L @14           W 23/27 1★      L @13           L @6            W 13/25 1★      L @7            L @2
+i38             W 27/27 1★      W 7/22 1★       L @14           W 25/27 1★      L @12           L @6            W 11/25 1★      L @4            L @2
+i39             W 25/27 1★      W 6/22 1★       L @5            W 17/27 1★      L @5            L @4            W 7/25 1★       L @3            L @2
+i40             W 27/27 1★      W 6/22 1★       L @9            W 15/27 1★      L @13           L @5            W 4/25 1★       L @3            L @2
+i41             W 27/27 1★      W 5/22 1★       W 12/22 2★      W 27/27 1★      L @8            L @7            W 7/25 1★       L @4            L @2
+i42             W 27/27 1★      W 4/22 1★       L @13           W 15/27 1★      L @13           L @5            L @15           L @4            L @2
+i43             W 25/27 1★      W 4/22 1★       W 2/22 1★       W 23/27 1★      L @15           L @6            W 13/25 1★      L @14           L @2
+i44             W 18/27 1★      W 3/22 1★       L @16           W 11/27 1★      L @14           L @16           W 9/25 1★       L @15           L @2
+i45             W 17/27 1★      W 2/22 1★       W 2/22 1★       W 3/27 1★       L @12           L @12           W 5/25 1★       L @14           L @2
+campaign wins   easy 46/46   normal 46/46   hard 20/46
+weak wins   easy 34/46   normal 5/46   hard 2/46
+bare wins   easy 44/46   normal 5/46   hard 0/46
+PASS  Easy campaign clears all 46 islands, each with ≥12 lives: 46/46 wins, 46/46 with ≥12
+PASS  Easy weak clears at least 14 chapter-one islands: 14/19
+PASS  Normal uses the island tuning and clears the campaign: 46/46
+PASS  Frostveil eases after Lastlight and rises on Normal: i24 12, i28 13, i29 11, i30 10, i31 8, i32 7, i33 6 lives
+PASS  Normal first clears tighten from Stillfall to the Citadel: 6 > 5 > 4 > 2 lives
+PASS  Eclipse eases after the Citadel and climbs to the throne: i36 2, then 8 ≥ 7 ≥ 6 ≥ 6 ≥ 5 ≥ 4 ≥ 4 ≥ 3 ≥ 2 lives
+PASS  Normal reaches its Eclipse peak at the throne with room at the top: 4 > 3 > 2 lives
+PASS  Normal first clears earn mostly 2★ and at most 40% 3★: 24 two-star, 9 three-star
+PASS  Hard campaign clears 9–11 islands in chapter one: 10/19
+PASS  Hard campaign clears about half of chapter two: 5/9
+PASS  Hard campaign loses lives and earns 1–2★ on every win: 20/20
+PASS  Hard campaign clears i24 with 1★ and ≤5 lives: W 2/22 1★
+PASS  Hard weak loses almost everywhere: 2/46 wins (at most 3)

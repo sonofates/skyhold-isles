@@ -1,0 +1,297 @@
+ RUN  v5.1.0 /root/skyhold-codex/wt-logic
+ ✓ tests/sim/qaBot.test.ts (6 tests) 32629ms
+   ✓ QA bot regression & invariant unit tests (6)
+     ✓ runs quick headless QA bot slice cleanly across all strategy families on l1c with 0 violations 32397ms
+ ✓ tests/sim/chapterEnemies.test.ts (40 tests) 40150ms
+   ✓ chapter two balance (31)
+     ✓ meets the campaign-kit and Workshop targets on every chapter two island 40085ms
+ ✓ tests/sim/campaignIslands2d.test.ts (88 tests) 14210ms
+   ✓ i01 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 954ms
+   ✓ i02 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 808ms
+   ✓ i03 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 790ms
+   ✓ i04 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 766ms
+   ✓ i05 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 998ms
+   ✓ i06 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 720ms
+   ✓ i07 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 587ms
+   ✓ i08 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 674ms
+   ✓ i09 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 551ms
+   ✓ i10 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 789ms
+   ✓ i11 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 965ms
+   ✓ i12 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 829ms
+   ✓ i13 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 849ms
+   ✓ i14 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 1055ms
+   ✓ i15 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 1014ms
+   ✓ i16 campaign plot map (5)
+     ✓ satisfies the bake rules for plot count, clearance, spacing and route coverage 1236ms
+ ✓ tests/render/keyFringe.test.ts (5 tests) 22559ms
+ ✓ tests/sim/silkLine.test.ts (4 tests) 4126ms
+   ✓ clears Emberglass Sanctum with both upgraded branches on normal 2558ms
+   ✓ clears Emberglass Sanctum with both upgraded branches on hard 1486ms
+ ✓ tests/platform/saveRobustnessV2.test.ts (16 tests) 3601ms
+   ✓ Save Robustness v2 — Corrupted / Partial Save Recovery (2)
+     ✓ salvages truncated 2D and 3D JSON across every cut offset without throwing and preserves forensic backups 421ms
+   ✓ Save Robustness v2 — Version Migration & Algebraic Merge Fuzz (9)
+     ✓ fuzzes 300 cross-version (v0/v1/v2/v3/v99) saves across 25 islands: migration, remap, save-code round-trip, commutativity & idempotence 3077ms
+ ✓ tests/render/resetFailure.dom.test.ts (7 tests) 3448ms
+   ✓ progress reset failure feedback (DOM) (7)
+     ✓ Settings reports a failed reset in en and lets the player retry 566ms
+     ✓ New game stays on the title after a failed reset in en, then retries 1380ms
+     ✓ New game stays on the title after a failed reset in tr, then retries 1393ms
+ ✓ tests/render/plotReach.test.ts (4 tests) 5969ms
+   ✓ every tower plot can be panned clear of the HUD (fullBleed.ts reachRange) (4)
+     ✓ each plot has a pan offset where its tap area is on screen and under no HUD piece 5873ms
+ ✓ tests/sim/enemyStress.test.ts (16 tests) 3041ms
+   ✓ enemy stress (seeded fuzz over all archetypes) (16)
+     ✓ Sunlit Meadow seed 11: invariants hold under random mixed waves 340ms
+ ✓ tests/sim/cloudbreak.test.ts (6 tests) 2748ms
+   ✓ holds Night Freight and clears Moonwell with Stone Petals on normal 1519ms
+   ✓ holds Night Freight and clears Moonwell with Stone Petals on hard 1156ms
+ ✓ tests/platform/robustnessFuzz.test.ts (21 tests) 2010ms
+   ✓ save/progress migrations, 2D wrapper edge cases & 500-case seeded fuzzing (4)
+     ✓ survives 500 seeded fuzzed v1/v2/2D/corrupted payloads with strict schema invariants and idempotence 1363ms
+     ✓ fuzzes 150 save-code encode/decode/merge pairs for monotonicity and idempotence 335ms
+ ✓ tests/render/mapFrame.test.ts (6 tests) 2129ms
+   ✓ backdrop placement (1)
+     ✓ covers the whole screen (+ shake overscan) and shares the map centre, on every island and screen 2121ms
+ ✓ tests/render/cloudHydrationRedraw.dom.test.ts (2 tests) 2124ms
+   ✓ redraw on Steam Cloud hydration (DOM) (2)
+     ✓ the world map redraws its stars when the cloud save lands 715ms
+     ✓ Play on a menu built before the save was known continues it (no "Start over?", no reset) 1365ms
+ ✓ tests/sim/teslaChains.test.ts (8 tests) 1461ms
+   ✓ holds the root roads and clears Lanternseed Fig with Live Wire on normal 707ms
+   ✓ holds the root roads and clears Lanternseed Fig with Live Wire on hard 596ms
+ ✓ tests/sim/dragChain.test.ts (3 tests) 1313ms
+   ✓ affords Anchor Winch and Drag Chain on the first Normal clear of Waxlight Orchard 1252ms
+ ✓ tests/sim/aftershock.test.ts (5 tests) 1508ms
+   ✓ clears Lantern Glassworks with Aftershock on normal 868ms
+   ✓ clears Lantern Glassworks with Aftershock on hard 570ms
+ ✓ tests/sim/level2d.test.ts (16 tests) 1623ms
+   ✓ l1c determinism and balance (2)
+     ✓ greedy and weak scripts meet the balance windows 1270ms
+ ✓ tests/render/marketUi.test.ts (11 tests) 1145ms
+   ✓ full-bleed fit with the item belt (1)
+     ✓ the row is kept only where it covers no more of the island than the pouch 1128ms
+ ✓ tests/sim/lanes.test.ts (22 tests) 1557ms
+   ✓ determinism with new archetypes (1)
+     ✓ replays Confluence Terraces (lanes, wardens, burrowers, mites, elites, boss) identically 1496ms
+ ✓ tests/audit/platform-title-cloud-hydration.dom.test.ts (1 test) 1310ms
+   ✓ title menu vs. Steam Cloud hydration (DOM) (1)
+     ✓ offers Continue once the cloud save has been pulled in 1284ms
+ ✓ tests/sim/deepDrifts.test.ts (4 tests) 1525ms
+   ✓ affords Deep Drifts on the first Normal clear of Amberstone Mesa 1414ms
+ ✓ tests/render/islandThemes.test.ts (81 tests) 882ms
+ ✓ tests/sim/chapterFourWaves.test.ts (5 tests) 1034ms
+   ✓ chapter four waves, i28–i30 (5)
+     ✓ beetle deaths slow the campaign-kit greedy towers on i29’s wave 2, and nothing is slowed before 1023ms
+ ✓ tests/sim/replayAndSpeed.test.ts (21 tests) 1027ms
+   ✓ Tick-stamped SimCommand recording & SimReplayPlayer (4)
+     ✓ records all player commands with tick+seq stamps, round-trips JSON, and replays to exact stateHash 406ms
+ ✓ tests/sim/simPerfAlloc.test.ts (3 tests) 846ms
+   ✓ Low-end sim performance & zero per-tick allocation invariants (3)
+     ✓ maintains sub-0.5ms per-tick sim cost and bounded scratch/pool state on Hard i16 & i24 boss with heroes + abilities spam 824ms
+ ✓ tests/sim/briarSweep.test.ts (4 tests) 1171ms
+   ✓ can afford both Briar purchases before Lastlight Head ends while preserving the autoplay order 1122ms
+ ✓ tests/sim/qaSweepN2.test.ts (5 tests) 1029ms
+   ✓ Overnight N2 QA Sweep: Difficulty × All Islands, Rally Respawn, Replays & Ch2 Endless (5)
+     ✓ maintains bit-exact replay determinism across Easy, Normal, and Hard with heroes, abilities, and Chapter 2 foes on i24 593ms
+ ✓ tests/render/frameCoverage.test.ts (81 tests) 1330ms
+ ✓ tests/sim/hexer.test.ts (9 tests) 1077ms
+   ✓ Gloam Hexer (9)
+     ✓ replays Lanternfall Hollow (hexers silencing scripted towers) identically 998ms
+ ✓ tests/render/flowUi2d.test.ts (27 tests) 1051ms
+   ✓ next-wave caves (7)
+     ✓ laneMarkSpot finds visible road past 18 world units on panned i04 and never vanishes on any legal pan 1016ms
+ ✓ tests/sim/chapterFiveWaves.test.ts (6 tests) 1038ms
+   ✓ chapter five waves, i37–i39 (6)
+     ✓ the campaign-kit greedy script sets every i38 pack howling, and the enrage costs it hounds on wave 2 1013ms
+ ✓ tests/sim/barracks.test.ts (26 tests) 718ms
+   ✓ determinism and isolation (8)
+     ✓ two L1c runs with barracks produce identical results 507ms
+ ✓ tests/render/replay2d.test.ts (5 tests) 622ms
+   ✓ run replay (replay2d.ts) (5)
+     ✓ records every command with its tick and replays to the identical world (l1c, with a hero) 306ms
+ ✓ tests/render/codexStunRule.dom.test.ts (2 tests) 375ms
+   ✓ codex states the stun rule (2)
+     ✓ healer, warden, Dreadnought and Tempest cards carry the rule (EN + TR) 326ms
+ ✓ tests/render/uiLayout2d.test.ts (23 tests) 370ms
+ ✓ tests/render/phoneCamera.test.ts (5 tests) 659ms
+   ✓ phone battle camera (phoneCamera.ts) (5)
+     ✓ initial framing contains the playable bbox centre, keeps first spawn, castle and majority of plots visible, and enlarges phone views 373ms
+ ✓ tests/render/mapPan.test.ts (9 tests) 545ms
+   ✓ gentle map pan (mapPan.ts) (9)
+     ✓ pans past the map art only by the reach a plot needs (mirrored edge, no frame) across aspect ratios (16:9, 21:9, 16:10, 4:3, phone landscape, portrait, ultrawide) 413ms
+ ✓ tests/sim/heroes.test.ts (26 tests) 500ms
+ ✓ tests/platform/steamAdapter.test.ts (29 tests) 552ms
+ ✓ tests/sim/chapterFourEnemies.test.ts (25 tests) 360ms
+ ✓ tests/render/ambientFx.test.ts (12 tests) 435ms
+   ✓ AmbientFxLayer runtime and mapAnimLayer integration (6)
+     ✓ does not throw when High effects density asks for more particles than the pool holds (every island) 332ms
+ ✓ tests/sim/items.test.ts (13 tests) 247ms
+ ✓ tests/sim/beaconOverlap.test.ts (7 tests) 263ms
+ ✓ tests/sim/chapterFiveEnemies.test.ts (36 tests) 319ms
+ ✓ tests/sim/newEnemies.test.ts (27 tests) 276ms
+ ✓ tests/sim/effectiveFireRate.test.ts (19 tests) 188ms
+ ✓ tests/render/hudDock.test.ts (13 tests) 481ms
+ ✓ tests/audit/progression-meta.test.ts (3 tests) 295ms
+ ✓ tests/sim/waves.test.ts (12 tests) 249ms
+ ✓ tests/sim/ironMantle.test.ts (4 tests) 243ms
+ ✓ tests/render/enemyGeometry.test.ts (30 tests) 180ms
+ ✓ tests/render/ui4Art.test.ts (10 tests) 191ms
+ ✓ tests/sim/rosterSmoke.test.ts (1 test) 252ms
+ ✓ tests/sim/l1cPlots.test.ts (6 tests) 307ms
+ ✓ tests/ui/contentUi.dom.test.ts (11 tests) 292ms
+ ✓ tests/data/workshopRateText.test.ts (10 tests) 171ms
+ ✓ tests/render/setPieceAnim.test.ts (5 tests) 224ms
+ ✓ tests/i18n/coverage.test.ts (15 tests) 120ms
+ ✓ tests/sim/towerSpecializations.test.ts (27 tests) 230ms
+ ✓ tests/render/seaLife.test.ts (19 tests) 88ms
+ ✓ tests/render/briefingUi.dom.test.ts (4 tests) 140ms
+ ✓ tests/data/newIslandMaps.test.ts (36 tests) 164ms
+ ✓ tests/sim/heroMovement.test.ts (11 tests) 172ms
+ ✓ tests/render/towerGeometries.test.ts (22 tests) 200ms
+ ✓ tests/audit/i18nCodexElite.dom.test.ts (1 test) 154ms
+ ✓ tests/platform/market.test.ts (12 tests) 103ms
+ ✓ tests/sim/determinism.test.ts (1 test) 156ms
+ ✓ tests/data/mapPaths.test.ts (92 tests) 154ms
+ ✓ tests/render/modifiers2d.test.ts (25 tests) 89ms
+ ✓ tests/platform/newFoeHints.test.ts (2 tests) 128ms
+ ✓ tests/audit/sim-firerate-quantization.test.ts (2 tests) 92ms
+ ✓ tests/render/cameraController.test.ts (5 tests) 103ms
+ ✓ tests/render/dailyPin2d.test.ts (5 tests) 101ms
+ ✓ tests/sim/meleeEvents.test.ts (5 tests) 134ms
+ ✓ tests/render/heroAnim.test.ts (6 tests) 106ms
+ ✓ tests/game/daily.test.ts (8 tests) 83ms
+ ✓ tests/audit/numbersUi.test.ts (11 tests) 81ms
+ ✓ tests/ui/ending.test.ts (19 tests) 95ms
+ ✓ tests/render/enemyRenderer.test.ts (1 test) 76ms
+ ✓ tests/sim/honeycombImpact.test.ts (3 tests) 71ms
+ ✓ tests/render/towerFit.test.ts (33 tests) 59ms
+ ✓ tests/game/workshop.test.ts (11 tests) 57ms
+ ✓ tests/data/chapters.test.ts (28 tests) 59ms
+ ✓ tests/render/mapLifeCells.test.ts (3 tests) 51ms
+ ✓ tests/render/shownBonuses.test.ts (2 tests) 49ms
+ ✓ tests/sim/endlessMutators.test.ts (13 tests) 57ms
+ ✓ tests/render/mapLifeMasks-b.test.ts (24 tests) 109ms
+ ✓ tests/sim/qaSovereignLifecycle.test.ts (3 tests) 57ms
+ ✓ tests/platform/saveImportPersistence.test.ts (7 tests) 61ms
+ ✓ tests/render/siteLines.test.ts (64 tests) 72ms
+ ✓ tests/render/difficulty2d.test.ts (24 tests) 55ms
+ ✓ tests/render/mapLifeWaterFx.test.ts (7 tests) 52ms
+ ✓ tests/platform/chapterReorderSaves.test.ts (7 tests) 51ms
+ ✓ tests/sim/rimeglassImpact.test.ts (3 tests) 48ms
+ ✓ tests/sim/waveCapacity.test.ts (2 tests) 45ms
+ ✓ tests/render/mapLifeMasks-c.test.ts (8 tests) 70ms
+ ✓ tests/sim/swallowVolley.test.ts (6 tests) 47ms
+ ✓ tests/audio/music.test.ts (21 tests) 53ms
+ ✓ tests/render/mapLifeLayer.test.ts (5 tests) 46ms
+ ✓ tests/render/bundleSplit.test.ts (6 tests) 53ms
+ ✓ tests/ui/waveHints.test.ts (7 tests) 29ms
+ ✓ tests/ui/codexData.test.ts (10 tests) 16ms
+ ✓ tests/sim/chapterTwoActivation.test.ts (13 tests) 52ms
+ ✓ tests/platform/resetSeenKeys.test.ts (3 tests) 21ms
+ ✓ tests/render/mapLifeMasks-a.test.ts (17 tests) 59ms
+ ✓ tests/render/omniDeaths.test.ts (61 tests) 24ms
+ ✓ tests/sim/newIslands.test.ts (43 tests) 49ms
+ ✓ tests/platform/resetPersistence3d.test.ts (7 tests) 27ms
+ ✓ tests/platform/dailyMergeStars.test.ts (8 tests) 45ms
+ ✓ tests/render/deathFx.test.ts (13 tests) 52ms
+ ✓ tests/render/specUi.test.ts (6 tests) 30ms
+ ✓ tests/platform/iap.test.ts (14 tests) 26ms
+ ✓ tests/game/challenges.test.ts (13 tests) 54ms
+ ✓ tests/render/occlusionFit.test.ts (9 tests) 59ms
+ ✓ tests/sim/combat.test.ts (11 tests) 39ms
+ ✓ tests/sim/tierSignatures.test.ts (7 tests) 27ms
+ ✓ tests/data/groundHpCurve.test.ts (46 tests) 56ms
+ ✓ tests/sim/economy.test.ts (2 tests) 61ms
+ ✓ tests/render/slotPool.test.ts (6 tests) 68ms
+ ✓ tests/render/ui6.test.ts (12 tests) 42ms
+ ✓ tests/sim/abilitiesAndSplitter.test.ts (9 tests) 46ms
+ ✓ tests/audit/platform-market-writer-reset.test.ts (1 test) 40ms
+ ✓ tests/sim/newTowers.test.ts (12 tests) 34ms
+ ✓ tests/render/qualityGovernor.test.ts (14 tests) 34ms
+ ✓ tests/render/turret.test.ts (25 tests) 33ms
+ ✓ tests/sim/stunHoldsAbilities.test.ts (7 tests) 44ms
+ ✓ tests/platform/desktopShell.test.ts (10 tests) 58ms
+ ✓ tests/render/omniUnits.test.ts (25 tests) 42ms
+ ✓ tests/platform/iapEntitlementSync.test.ts (7 tests) 28ms
+ ✓ tests/render/heroes2d.test.ts (6 tests) 30ms
+ ✓ tests/render/p3Ui2d.test.ts (24 tests) 19ms
+ ✓ tests/render/enemyArtSet.test.ts (3 tests) 46ms
+ ✓ tests/render/heroesUi.test.ts (16 tests) 24ms
+ ✓ tests/render/chapterCues.test.ts (4 tests) 25ms
+ ✓ tests/platform/resetPersistence.test.ts (6 tests) 41ms
+ ✓ tests/sim/targeting.test.ts (8 tests) 37ms
+ ✓ tests/render/renderResolution.test.ts (19 tests) 27ms
+ ✓ tests/render/modesUi2d.test.ts (17 tests) 25ms
+ ✓ tests/render/artResolve.test.ts (13 tests) 31ms
+ ✓ tests/ui/radialLayout.test.ts (10 tests) 45ms
+ ✓ tests/audit/sim-midwave-gold.test.ts (3 tests) 76ms
+ ✓ tests/render/specInline.test.ts (13 tests) 40ms
+ ✓ tests/render/ui4kScale.test.ts (14 tests) 30ms
+ ✓ tests/render/endBoardFit.test.ts (8 tests) 38ms
+ ✓ tests/render/n2Ui.test.ts (29 tests) 46ms
+ ✓ tests/platform/pwa.test.ts (10 tests) 15ms
+ ✓ tests/platform/saveCode.test.ts (12 tests) 60ms
+ ✓ tests/render/render2dPure.test.ts (15 tests) 18ms
+ ✓ tests/render/omniBosses.test.ts (8 tests) 15ms
+ ✓ tests/game/champions.test.ts (5 tests) 17ms
+ ✓ tests/audio/musicWiring.test.ts (4 tests) 16ms
+ ✓ tests/sim/nodeSmoke.test.ts (1 test) 21ms
+ ✓ tests/platform/mobileAdapter.test.ts (6 tests) 9ms
+ ✓ tests/render/cameraFit.test.ts (6 tests) 56ms
+ ✓ tests/audio/audio2d.test.ts (5 tests) 12ms
+ ✓ tests/game/progression.test.ts (14 tests) 12ms
+ ✓ tests/audit/sim-stun-abilities.test.ts (2 tests) 14ms
+ ✓ tests/render/raiderTouchdown.test.ts (1 test) 20ms
+ ✓ tests/render/mapGates.test.ts (20 tests) 29ms
+ ✓ tests/platform/contentStorage.test.ts (13 tests) 19ms
+ ✓ tests/platform/progressMigration.test.ts (7 tests) 10ms
+ ✓ tests/render/uiPolish.test.ts (9 tests) 17ms
+ ✓ tests/platform/inputTap.test.ts (4 tests) 11ms
+ ✓ tests/core/gameLoop.test.ts (6 tests) 5ms
+ ✓ tests/render/pcControls.test.ts (11 tests) 10ms
+ ✓ tests/sim/waveNames.test.ts (9 tests) 23ms
+ ✓ tests/audio/enemySounds.test.ts (4 tests) 14ms
+ ✓ tests/render/store2d.test.ts (6 tests) 23ms
+ ✓ tests/game/feats.test.ts (8 tests) 9ms
+ ✓ tests/sim/dayIslands.test.ts (7 tests) 11ms
+ ✓ tests/render/meleeAnim.test.ts (12 tests) 8ms
+ ✓ tests/platform/haptics.test.ts (6 tests) 8ms
+ ✓ tests/ui/onboardingMachine.test.ts (14 tests) 7ms
+ ✓ tests/sim/waveNamesNewIslands.test.ts (7 tests) 24ms
+ ✓ tests/platform/settingsMigration.test.ts (9 tests) 11ms
+ ✓ tests/platform/qualityController.test.ts (8 tests) 11ms
+ ✓ tests/render/towerPicking.test.ts (3 tests) 6ms
+ ✓ tests/render/textureWarmup.test.ts (1 test) 12ms
+ ✓ tests/platform/gestures.test.ts (7 tests) 9ms
+ ✓ tests/render/enemyFx.test.ts (1 test) 9ms
+ ✓ tests/game/runConfig.test.ts (6 tests) 9ms
+ ✓ tests/render/panLimits.test.ts (6 tests) 6ms
+ ✓ tests/ui/backGuard.test.ts (3 tests) 5ms
+ ✓ tests/game/share.test.ts (3 tests) 10ms
+ ✓ tests/render/itemFx.test.ts (4 tests) 5ms
+ ✓ tests/platform/tapResolution.test.ts (4 tests) 8ms
+ ✓ tests/render/xray.test.ts (3 tests) 7ms
+ ✓ tests/audit/platform-iap-entitlement-sync.test.ts (1 test) 12ms
+ ✓ tests/data/flightMarker.test.ts (1 test) 12ms
+ Test Files  189 passed (189)
+      Tests  2412 passed | 2 expected fail (2414)
+   Start at  18:41:54
+   Duration  144.09s (tests 69%, import 18%, transform 8%, setup 4%)
+    Isolate  189 workers spawned · ~155ms startup each (spawn + environment, per file)
+             at least ~14.49s faster with isolate: false — reuses workers across files instead of one per file

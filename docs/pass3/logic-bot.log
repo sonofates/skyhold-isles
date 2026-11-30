@@ -1,0 +1,14 @@
+> skyhold-isles-td@1.0.0 qa:bot
+> tsx qa/bot/index.ts --islands=l1c,i09,i16,i24,i36,i45 --jobs=2 --verbose
+=== Skyhold Isles Headless QA Bot ===
+Scenarios: 171/171 passed | Sim ticks: 4,063,130 | Determinism replays: 23 | Hero deaths/respawns: 254/242 | Save sweep: OK | Time: 81.45s
+By strategy:
+  [OK  ] greedy       6/  6
+  [OK  ] weak         6/  6
+  [OK  ] difficulty  21/ 21
+  [OK  ] abilities    6/  6
+  [OK  ] hero        98/ 98
+  [OK  ] challenge   12/ 12
+  [OK  ] daily       14/ 14
+  [OK  ] endless      8/  8
+QA bot PASSED: 0 invariant violations across all islands and strategies.

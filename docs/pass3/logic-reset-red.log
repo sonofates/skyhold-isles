@@ -1,0 +1,29 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/root/skyhold-codex/wt-logic[39m
+ [31m❯[39m tests/platform/resetPersistence.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 19[2mms[22m[39m
+   [31m❯[39m 2D reset persistence [2m(4)[22m
+[31m     [31m×[31m reports a failed backup reset, preserves progress and writer, and permits a retry[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m reports a failed remove reset, preserves progress and writer, and permits a retry[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m reports a failed receipts reset, preserves progress and writer, and permits a retry[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m reports a failed unavailable reset, preserves progress and writer, and permits a retry[39m[32m 1[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mreports a failed backup reset, preserves progress and writer, and permits a retry
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mreports a failed remove reset, preserves progress and writer, and permits a retry
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mreports a failed receipts reset, preserves progress and writer, and permits a retry
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mreports a failed unavailable reset, preserves progress and writer, and permits a retry
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+[32m- Expected:[39m
+false
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/platform/resetPersistence.test.ts:[2m59:33[22m[39m
+    [90m 57|[39m       if (failure === 'unavailable') vi.stubGlobal('localStorage', und…
+    [90m 58|[39m
+    [90m 59|[39m       [34mexpect[39m([34mresetProgress2D[39m())[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m 60|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([33mPROGRESS_2D_KEY[39m))[33m.[39m[34mtoBe[39m(raw)[33m;[39m
+    [90m 61|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([32m'skyhold_isles_market_writer'[39m))[33m.[39m[34mtoBe[39m(writer)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:26:43
+[2m   Duration [22m 1.15s[2m (transform 80%, import 14%, setup 3%, tests 2%, worker 1%)[22m

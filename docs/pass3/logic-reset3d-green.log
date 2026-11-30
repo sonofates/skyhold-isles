@@ -1,0 +1,14 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/root/skyhold-codex/wt-logic[39m
+ [32m✓[39m tests/platform/resetPersistence3d.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m tests/platform/steamAdapter.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 518[2mms[22m[39m
+ [32m✓[39m tests/platform/iap.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/platform/progressMigration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/render/resetFailure.dom.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 3794[2mms[22m[39m
+   [32m✓[39m progress reset failure feedback (DOM) [2m(7)[22m
+     [33m[2m✓[22m[39m Settings reports a failed reset in en and lets the player retry[33m 918[2mms[22m[39m
+     [33m[2m✓[22m[39m New game stays on the title after a failed reset in en, then retries[33m 1393[2mms[22m[39m
+     [33m[2m✓[22m[39m New game stays on the title after a failed reset in tr, then retries[33m 1388[2mms[22m[39m
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+[2m   Start at [22m 18:40:42
+[2m   Duration [22m 4.56s[2m (tests 61%, transform 20%, import 14%, setup 4%)[22m

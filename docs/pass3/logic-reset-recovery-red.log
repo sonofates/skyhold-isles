@@ -1,0 +1,42 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/root/skyhold-codex/wt-logic[39m
+ [31m❯[39m tests/platform/resetPersistence.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 22[2mms[22m[39m
+   [31m❯[39m 2D reset persistence [2m(6)[22m
+     [32m✓[39m reports a failed backup reset, preserves progress and writer, and permits a retry[32m 7[2mms[22m[39m
+     [32m✓[39m reports a failed remove reset, preserves progress and writer, and permits a retry[32m 3[2mms[22m[39m
+     [32m✓[39m reports a failed receipts reset, preserves progress and writer, and permits a retry[32m 2[2mms[22m[39m
+     [32m✓[39m reports a failed unavailable reset, preserves progress and writer, and permits a retry[32m 1[2mms[22m[39m
+[31m     [31m×[31m reports a failed read reset, preserves progress and writer, and permits a retry[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m keeps mirror-recovered progress and receipts if the replacement save cannot be written[39m[32m 5[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mreports a failed read reset, preserves progress and writer, and permits a retry
+[31m[1mAssertionError[22m: expected undefined to be '{"ids":["l1c","i01","i02","i03","i04"…' // Object.is equality[39m
+[32m- Expected:[39m
+"{\"ids\":[\"l1c\",\"i01\",\"i02\",\"i03\",\"i04\",\"i05\",\"i06\",\"i07\",\"i08\",\"i09\",\"i10\",\"i11\",\"i12\",\"i13\",\"i14\",\"i15\",\"i25\",\"i26\",\"i16\",\"i17\",\"i18\",\"i19\",\"i20\",\"i21\",\"i22\",\"i23\",\"i27\",\"i24\",\"i28\",\"i29\",\"i30\",\"i31\",\"i32\",\"i33\",\"i34\",\"i35\",\"i36\",\"i37\",\"i38\",\"i39\",\"i40\",\"i41\",\"i42\",\"i43\",\"i44\",\"i45\"],\"progress\":{\"version\":3,\"market\":{\"counters\":{},\"purchaseLedger\":{},\"winBonuses\":{},\"loadout\":[\"emberPot\",\"frostLantern\",\"heartstone\"],\"loadoutRevision\":0},\"unlockedLevelIndex\":0,\"bestStars\":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"bestEndlessWaves\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"bestLives\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"clears\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"workshop\":{},\"challengeClears\":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],\"daily\":{\"lastDay\":-1,\"streak\":0,\"bestStreak\":0,\"total\":0}}}"
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/platform/resetPersistence.test.ts:[2m66:41[22m[39m
+    [90m 64|[39m
+    [90m 65|[39m       [34mexpect[39m([34mresetProgress2D[39m())[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 66|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([33mPROGRESS_2D_KEY[39m))[33m.[39m[34mtoBe[39m(raw)[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m 67|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([32m'skyhold_isles_market_writer'[39m))[33m.[39m[34mtoBe[39m(writer)[33m;[39m
+    [90m 68|[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence.test.ts[2m > [22m2D reset persistence[2m > [22mkeeps mirror-recovered progress and receipts if the replacement save cannot be written
+[31m[1mAssertionError[22m: expected +0 to be 3 // Object.is equality[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 3[39m
+[31m+ 0[39m
+[36m [2m❯[22m tests/platform/resetPersistence.test.ts:[2m93:43[22m[39m
+    [90m 91|[39m     blockedKey [33m=[39m [33mPROGRESS_2D_KEY[39m[33m;[39m
+    [90m 92|[39m     [34mexpect[39m([34mresetProgress2D[39m())[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 93|[39m     [34mexpect[39m([34mloadProgress2D[39m()[33m.[39mbestStars[[34m0[39m])[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m   |[39m                                           [31m^[39m
+    [90m 94|[39m     expect(loadProgress2D().market!.purchaseLedger).toEqual({ receipt:…
+    [90m 95|[39m   })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 18:28:39
+[2m   Duration [22m 638ms[2m (transform 65%, import 26%, tests 4%, setup 4%, worker 1%)[22m

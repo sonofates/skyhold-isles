@@ -1,0 +1,1500 @@
+> skyhold-isles-td@1.0.0 sim:balance
+> node --import tsx scripts/balanceSim.ts
+=== Skyhold Isles Headless Balance Simulator (60 Hz Human-Paced) ===
+[L1 GREEDY] Sunlit Meadow (Breezy) -> WON | Lives: 20/20 | Stars: 3/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 185g | Earned: 1166g | Spent: 1145g | End Gold: 206g (17.7% of earned; 0.1% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          30% | -
+              2 |       39g |         0 |          36% | -
+              3 |        1g |         0 |          39% | -
+              4 |       78g |         0 |          57% | -
+              5 |       69g |         0 |          38% | -
+              6 |       24g |         0 |          82% | -
+              7 |       42g |         0 |          51% | -
+              8 |       48g |         0 |          41% | -
+              9 |       81g |         0 |          57% | -
+             10 |        1g |         0 |          82% | -
+[L1 WEAK  ] Sunlit Meadow (Breezy) -> WON | Lives: 15/20 | Stars: 2/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 185g | Earned: 1131g | Spent: 1215g | End Gold: 101g (8.9% of earned; 5.3% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          30% | -
+              2 |       39g |         0 |          36% | -
+              3 |        1g |         0 |          39% | -
+              4 |       78g |         0 |          57% | -
+              5 |       69g |         0 |          38% | -
+              6 |       24g |         0 |          82% | -
+              7 |       42g |         0 |          55% | -
+              8 |       13g |         0 |          40% | -
+              9 |       56g |         0 |          54% | -
+             10 |       51g |         5 |         100% | boss:1
+[L2 GREEDY] Twin-Bridge Cay (Challenging) -> WON | Lives: 13/20 | Stars: 2/3 | Towers: 13/13 (tgtSwaps: 2)
+           Start: 300g | Earned: 2341g | Spent: 2440g | End Gold: 201g (8.6% of earned; 1.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          16% | -
+             11 |       21g |         2 |         100% | healer:1
+             14 |       40g |         5 |         100% | boss:1
+[L2 WEAK  ] Twin-Bridge Cay (Challenging) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 9/9 (tgtSwaps: 0)
+           Start: 300g | Earned: 2160g | Spent: 1735g | End Gold: 725g (33.6% of earned; 30.1% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          16% | -
+              8 |       39g |         6 |         100% | brute:3
+             13 |      321g |         8 |         100% | brute:4
+             14 |      617g |         7 |         100% | runner:2, boss:1
+[L3 GREEDY] Highland Citadel (Heroic) -> WON | Lives: 10/20 | Stars: 2/3 | Towers: 16/17 (tgtSwaps: 6)
+           Start: 280g | Earned: 4454g | Spent: 4550g | End Gold: 184g (4.1% of earned; 2.7% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          80% | -
+             15 |      159g |        10 |         100% | boss:2
+             18 |      106g |         0 |          87% | -
+[L3 WEAK  ] Highland Citadel (Heroic) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 280g | Earned: 3765g | Spent: 2950g | End Gold: 1095g (29.1% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          80% | -
+             10 |      109g |         5 |         100% | boss:1
+             15 |       79g |        10 |         100% | boss:2
+             17 |      817g |         5 |         100% | boss:1
+[L4 GREEDY] Emerald Stepping Stones (Challenging) -> WON | Lives: 15/20 | Stars: 2/3 | Towers: 17/17 (tgtSwaps: 5)
+           Start: 265g | Earned: 3045g | Spent: 2970g | End Gold: 340g (11.2% of earned; 0.6% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          18% | -
+             14 |       15g |         5 |         100% | boss:1
+[L4 WEAK  ] Emerald Stepping Stones (Challenging) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 265g | Earned: 2733g | Spent: 2275g | End Gold: 723g (26.5% of earned; 21.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          18% | -
+              9 |       96g |         5 |         100% | splitter:1, healer:2
+             10 |       72g |         2 |         100% | brute:1
+             14 |      564g |        14 |         100% | flyer:8, brute:3
+[L5 GREEDY] Windmill Switchback (Challenging) -> WON | Lives: 14/20 | Stars: 2/3 | Towers: 16/16 (tgtSwaps: 5)
+           Start: 270g | Earned: 3259g | Spent: 3340g | End Gold: 189g (5.8% of earned; 3.5% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       30g |         0 |          56% | -
+              6 |       58g |         6 |         100% | brute:3
+             15 |       97g |         0 |          81% | -
+[L5 WEAK  ] Windmill Switchback (Challenging) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 11/11 (tgtSwaps: 0)
+           Start: 270g | Earned: 3081g | Spent: 2370g | End Gold: 981g (31.8% of earned; 23.2% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       30g |         0 |          56% | -
+              6 |       58g |        10 |         100% | brute:5
+             15 |      633g |        10 |         100% | boss:2
+[L6 GREEDY] Crescent Lagoon (Heroic) -> WON | Lives: 12/20 | Stars: 2/3 | Towers: 17/17 (tgtSwaps: 3)
+           Start: 280g | Earned: 3603g | Spent: 3550g | End Gold: 333g (9.2% of earned; 4.0% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          36% | -
+             10 |       42g |         8 |         100% | runner:4, healer:2
+             17 |      132g |         0 |          99% | -
+[L6 WEAK  ] Crescent Lagoon (Heroic) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 280g | Earned: 3403g | Spent: 2340g | End Gold: 1343g (39.5% of earned; 36.7% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          36% | -
+             16 |      776g |         7 |         100% | flyer:1, brute:3
+             17 |     1193g |        14 |         100% | flyer:2, runner:2, boss:2
+[L7 GREEDY] Skybridge Gauntlet (Heroic) -> WON | Lives: 10/20 | Stars: 2/3 | Towers: 18/18 (tgtSwaps: 6)
+           Start: 290g | Earned: 4796g | Spent: 4880g | End Gold: 206g (4.3% of earned; 1.4% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          47% | -
+             18 |       57g |        10 |         100% | boss:2
+[L7 WEAK  ] Skybridge Gauntlet (Heroic) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 290g | Earned: 3701g | Spent: 2715g | End Gold: 1276g (34.5% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          47% | -
+             10 |       36g |         5 |         100% | boss:1
+             15 |      380g |         5 |         100% | boss:1
+             16 |      701g |         6 |          89% | flyer:6
+             17 |     1127g |         4 |          79% | flyer:4
+[L8 GREEDY] Sunken Bastion (Master) -> WON | Lives: 9/20 | Stars: 2/3 | Towers: 25/25 (tgtSwaps: 3)
+           Start: 315g | Earned: 5923g | Spent: 6020g | End Gold: 218g (3.7% of earned; 1.2% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          94% | -
+              8 |       31g |         2 |          93% | flyer:2
+             11 |       68g |         9 |         100% | runner:2, healer:3, splitter:1
+             20 |       67g |         0 |          93% | -
+[L8 WEAK  ] Sunken Bastion (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 315g | Earned: 4614g | Spent: 3660g | End Gold: 1269g (27.5% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          94% | -
+              8 |       31g |         2 |          92% | flyer:2
+             10 |       46g |         5 |         100% | boss:1
+             15 |       90g |         5 |         100% | boss:1
+             18 |      993g |         8 |         100% | flyer:1, runner:2, boss:1
+[L9 GREEDY] Grand Skyhold (Master) -> WON | Lives: 7/20 | Stars: 2/3 | Towers: 25/25 (tgtSwaps: 7)
+           Start: 340g | Earned: 6533g | Spent: 6650g | End Gold: 223g (3.4% of earned; 0.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          85% | -
+             12 |       81g |         8 |         100% | healer:4
+             18 |       25g |         5 |         100% | boss:1
+             22 |       51g |         0 |          88% | -
+[L9 WEAK  ] Grand Skyhold (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 340g | Earned: 4317g | Spent: 4155g | End Gold: 502g (11.6% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          84% | -
+             14 |       50g |         5 |         100% | boss:1
+             16 |        9g |         2 |          72% | flyer:2
+             18 |      266g |        13 |         100% | flyer:6, boss:1, runner:2
+[L10 GREEDY] Confluence Terraces (Master) -> WON | Lives: 7/20 | Stars: 2/3 | Towers: 22/23 (tgtSwaps: 3)
+           Start: 360g | Earned: 4214g | Spent: 4435g | End Gold: 139g (3.3% of earned; 2.0% hoarded at final wave start) | RemainingSteps: 7 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       70g |         0 |          43% | -
+             19 |       25g |         1 |          88% | flyer:1
+             20 |       78g |        12 |         100% | flyer:1, brute:3, boss:1
+[L10 WEAK  ] Confluence Terraces (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 13/16 (tgtSwaps: 0)
+           Start: 360g | Earned: 888g | Spent: 1215g | End Gold: 33g (3.7% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 13 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          38% | -
+              2 |       51g |         0 |          42% | -
+              3 |       34g |         0 |          54% | -
+              4 |        0g |         0 |          48% | -
+              5 |       66g |         6 |         100% | brute:3
+              6 |       74g |         1 |         100% | burrower:1
+              7 |       33g |         3 |          54% | flyer:3
+              8 |       46g |        11 |         100% | grunt:1, healer:1, warden:1, brute:3
+[L11 GREEDY] Galewatch Spires (Master) -> WON | Lives: 8/20 | Stars: 2/3 | Towers: 22/22 (tgtSwaps: 5)
+           Start: 350g | Earned: 5857g | Spent: 5470g | End Gold: 737g (12.6% of earned; 3.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          35% | -
+             16 |       48g |         2 |         100% | grunt:2
+             17 |        1g |         4 |          93% | carrier:2
+             18 |      114g |         6 |         100% | grunt:4, carrier:1
+             20 |      156g |         0 |          96% | -
+[L11 WEAK  ] Galewatch Spires (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 15/15 (tgtSwaps: 0)
+           Start: 350g | Earned: 3743g | Spent: 3590g | End Gold: 503g (13.4% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          36% | -
+              3 |       69g |         4 |          75% | carrier:2
+             10 |        2g |         5 |         100% | boss:1
+             13 |       78g |         2 |          98% | flyer:2
+             16 |        6g |         4 |          93% | carrier:2
+             17 |      289g |         5 |         100% | grunt:1, carrier:2
+[L12 GREEDY] Lanternfall Hollow (Master) -> WON | Lives: 8/20 | Stars: 2/3 | Towers: 23/23 (tgtSwaps: 2)
+           Start: 360g | Earned: 4701g | Spent: 4935g | End Gold: 126g (2.7% of earned; 0.1% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          36% | -
+             20 |        5g |        12 |         100% | golem:4
+[L12 WEAK  ] Lanternfall Hollow (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 16/16 (tgtSwaps: 0)
+           Start: 360g | Earned: 1779g | Spent: 1730g | End Gold: 409g (23.0% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          40% | -
+              2 |       59g |         0 |          60% | -
+              3 |       24g |         0 |          60% | -
+              4 |       83g |         3 |          76% | flyer:3
+              5 |       30g |         0 |          59% | -
+              6 |       28g |         0 |          75% | -
+              7 |       69g |         2 |          59% | flyer:2
+              8 |       39g |         0 |          85% | -
+              9 |      111g |         3 |          58% | flyer:3
+             10 |        9g |         5 |         100% | boss:1
+             11 |       74g |         4 |          52% | flyer:4
+             12 |      250g |         3 |         100% | golem:1
+[L13 GREEDY] Stormcrown Citadel (Master) -> WON | Lives: 9/20 | Stars: 2/3 | Towers: 24/24 (tgtSwaps: 3)
+           Start: 360g | Earned: 6299g | Spent: 6345g | End Gold: 314g (5.0% of earned; 1.7% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       30g |         0 |          81% | -
+              8 |       89g |         1 |         100% | grunt:1
+             16 |       80g |         2 |         100% | grunt:2
+             17 |       70g |         4 |          98% | flyer:4
+             19 |      143g |         2 |         100% | grunt:2
+             21 |        7g |         2 |         100% | grunt:2
+             22 |       95g |         0 |          98% | -
+[L13 WEAK  ] Stormcrown Citadel (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 16/16 (tgtSwaps: 0)
+           Start: 360g | Earned: 2890g | Spent: 3210g | End Gold: 40g (1.4% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       45g |         0 |          79% | -
+              5 |        9g |         1 |         100% | grunt:1
+              7 |        8g |         3 |         100% | runner:1, healer:1
+              8 |        0g |         1 |         100% | grunt:1
+             11 |       47g |         5 |         100% | boss:1
+             12 |      125g |         7 |          99% | flyer:1, carrier:3
+             15 |       85g |         3 |          83% | flyer:3
+[L14 GREEDY] Amberstone Mesa (Master) -> WON | Lives: 7/20 | Stars: 2/3 | Towers: 24/24 (tgtSwaps: 3)
+           Start: 360g | Earned: 5997g | Spent: 6175g | End Gold: 182g (3.0% of earned; 0.5% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       45g |         0 |          95% | -
+              2 |       74g |         4 |         100% | grunt:4
+              3 |       15g |         2 |         100% | grunt:2
+              4 |       15g |         3 |          95% | flyer:3
+              5 |       76g |         4 |         100% | carrier:1, grunt:2
+             22 |       30g |         0 |          87% | -
+[L14 WEAK  ] Amberstone Mesa (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 360g | Earned: 5254g | Spent: 3060g | End Gold: 2554g (48.6% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       45g |         0 |          95% | -
+              5 |       22g |         2 |          98% | carrier:1
+             19 |     1302g |        14 |         100% | healer:6, warden:1
+             21 |     2214g |         5 |         100% | blinker:1, brute:2
+[L15 GREEDY] Moonwell Crossing (Master) -> WON | Lives: 8/20 | Stars: 2/3 | Towers: 24/24 (tgtSwaps: 4)
+           Start: 360g | Earned: 5647g | Spent: 5690g | End Gold: 317g (5.6% of earned; 0.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          77% | -
+              5 |       68g |         5 |         100% | flyer:3, runner:2
+             21 |      106g |         1 |         100% | blinker:1
+             22 |       43g |         6 |         100% | tempest:1
+[L15 WEAK  ] Moonwell Crossing (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 360g | Earned: 2441g | Spent: 2730g | End Gold: 71g (2.9% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          77% | -
+              5 |       68g |         2 |          98% | carrier:1
+              9 |       51g |         4 |         100% | carrier:1, grunt:2
+             11 |       63g |         5 |         100% | boss:1
+             14 |       27g |         4 |          79% | carrier:2
+             15 |       58g |         6 |         100% | healer:3
+[L16 GREEDY] Emberglass Sanctum (Master) -> WON | Lives: 9/20 | Stars: 2/3 | Towers: 24/24 (tgtSwaps: 6)
+           Start: 380g | Earned: 6341g | Spent: 5585g | End Gold: 1136g (17.9% of earned; 9.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         3 |         100% | grunt:3
+              2 |       62g |         1 |         100% | runner:1
+              5 |       83g |         2 |         100% | brute:1
+             24 |      564g |         5 |         100% | boss:1
+[L16 WEAK  ] Emberglass Sanctum (Master) -> LOST | Lives: 0/20 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 380g | Earned: 3466g | Spent: 2830g | End Gold: 1016g (29.3% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         3 |         100% | grunt:3
+              4 |        1g |         2 |          89% | flyer:2
+              8 |       62g |         2 |         100% | runner:2
+             10 |      156g |         3 |          83% | flyer:3
+             17 |      477g |         4 |         100% | runner:4
+             18 |      781g |         6 |          92% | flyer:6
+[l1c GREEDY] Meadow Crossing (Breezy) -> WON | Lives: 18/20 | Stars: 3/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 200g | Earned: 1115g | Spent: 1175g | End Gold: 140g (12.6% of earned; 7.0% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          46% | -
+              2 |       19g |         0 |          46% | -
+              3 |       27g |         0 |          46% | -
+              4 |       11g |         0 |          47% | -
+              5 |       37g |         0 |          18% | -
+              6 |       57g |         0 |          46% | -
+              7 |       13g |         0 |          46% | -
+              8 |       10g |         2 |         100% | brute:1
+              9 |       33g |         0 |          68% | -
+             10 |       62g |         0 |          69% | -
+[l1c WEAK  ] Meadow Crossing (Breezy) -> WON | Lives: 18/20 | Stars: 3/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 200g | Earned: 1115g | Spent: 950g | End Gold: 365g (32.7% of earned; 15.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          46% | -
+              2 |       19g |         0 |          46% | -
+              3 |       27g |         0 |          46% | -
+              4 |       11g |         0 |          47% | -
+              5 |       37g |         0 |          18% | -
+              6 |       57g |         0 |          46% | -
+              7 |        8g |         0 |          46% | -
+              8 |        0g |         2 |         100% | brute:1
+              9 |       28g |         0 |          61% | -
+             10 |      132g |         0 |          65% | -
+[i01 GREEDY] Sunlit Meadow (Breezy) -> WON | Lives: 18/20 | Stars: 3/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 215g | Earned: 1168g | Spent: 1265g | End Gold: 118g (10.1% of earned; 3.3% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          29% | -
+              2 |       19g |         0 |          46% | -
+              3 |       31g |         0 |          41% | -
+              4 |       18g |         2 |         100% | brute:1
+              5 |       25g |         0 |          22% | -
+              6 |       55g |         0 |          54% | -
+              7 |       73g |         0 |          28% | -
+              8 |       79g |         0 |          45% | -
+              9 |       12g |         0 |          42% | -
+             10 |       32g |         0 |          53% | -
+[i01 WEAK  ] Sunlit Meadow (Breezy) -> WON | Lives: 18/20 | Stars: 3/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 215g | Earned: 1168g | Spent: 1215g | End Gold: 168g (14.4% of earned; 8.5% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          29% | -
+              2 |       19g |         0 |          46% | -
+              3 |       31g |         0 |          41% | -
+              4 |       18g |         2 |         100% | brute:1
+              5 |       25g |         0 |          22% | -
+              6 |       55g |         0 |          54% | -
+              7 |       18g |         0 |          34% | -
+              8 |       44g |         0 |          45% | -
+              9 |       87g |         0 |          43% | -
+             10 |       82g |         0 |          53% | -
+[i02 GREEDY] Twin-Bridge Cay (Challenging) -> WON | Lives: 16/21 | Stars: 2/3 | Towers: 13/13 (tgtSwaps: 2)
+           Start: 310g | Earned: 2384g | Spent: 2440g | End Gold: 254g (10.7% of earned; 0.3% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          14% | -
+              2 |       77g |         0 |          53% | -
+              3 |       66g |         0 |          22% | -
+              4 |       43g |         0 |          51% | -
+              5 |       79g |         0 |          27% | -
+              6 |       82g |         0 |          27% | -
+              7 |       71g |         0 |          62% | -
+              8 |      109g |         0 |          60% | -
+              9 |       52g |         0 |          66% | -
+             10 |        7g |         5 |         100% | boss:1
+[i02 WEAK  ] Twin-Bridge Cay (Challenging) -> WON | Lives: 11/21 | Stars: 2/3 | Towers: 9/9 (tgtSwaps: 0)
+           Start: 310g | Earned: 2340g | Spent: 1735g | End Gold: 915g (39.1% of earned; 33.3% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          14% | -
+              2 |       77g |         0 |          53% | -
+              3 |       66g |         0 |          22% | -
+              4 |       73g |         0 |          51% | -
+              5 |       14g |         0 |          42% | -
+              6 |        7g |         0 |          27% | -
+              7 |       76g |         0 |          64% | -
+              8 |      149g |         0 |          29% | -
+              9 |      392g |         0 |          66% | -
+             10 |      712g |        10 |         100% | boss:2
+[i03 GREEDY] Highland Citadel (Heroic) -> WON | Lives: 16/21 | Stars: 3/3 | Towers: 17/17 (tgtSwaps: 6)
+           Start: 290g | Earned: 4567g | Spent: 4655g | End Gold: 202g (4.4% of earned; 2.1% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          54% | -
+              2 |        0g |         0 |          65% | -
+              3 |       33g |         0 |          88% | -
+              4 |       42g |         0 |          72% | -
+              5 |       24g |         5 |         100% | boss:1
+              6 |       92g |         0 |          65% | -
+              7 |       26g |         0 |          62% | -
+              8 |      166g |         0 |          81% | -
+              9 |      111g |         0 |          75% | -
+             10 |       87g |         0 |          82% | -
+[i03 WEAK  ] Highland Citadel (Heroic) -> LOST | Lives: 0/21 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 290g | Earned: 4063g | Spent: 2950g | End Gold: 1403g (34.5% of earned; 33.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          54% | -
+              2 |        0g |         0 |          65% | -
+              3 |       88g |         0 |          75% | -
+              4 |       17g |         0 |          72% | -
+              5 |      119g |         5 |         100% | boss:1
+              6 |       27g |         0 |          62% | -
+              7 |       96g |         0 |          65% | -
+              8 |      121g |         5 |         100% | boss:1
+              9 |      935g |         2 |          97% | flyer:2
+             10 |     1363g |         9 |          31% | flyer:9
+[i04 GREEDY] Emerald Stepping Stones (Challenging) -> WON | Lives: 16/21 | Stars: 2/3 | Towers: 17/17 (tgtSwaps: 5)
+           Start: 295g | Earned: 3135g | Spent: 2970g | End Gold: 460g (14.7% of earned; 0.5% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        0g |         0 |           7% | -
+              2 |       29g |         0 |          27% | -
+              3 |       74g |         0 |          24% | -
+              4 |        9g |         0 |          31% | -
+              5 |       78g |         0 |          48% | -
+              6 |       25g |         0 |          52% | -
+              7 |       46g |         0 |          45% | -
+              8 |       47g |         0 |          52% | -
+              9 |       16g |         0 |          72% | -
+             10 |       13g |         5 |         100% | boss:1
+[i04 WEAK  ] Emerald Stepping Stones (Challenging) -> WON | Lives: 6/21 | Stars: 1/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 295g | Earned: 3055g | Spent: 2275g | End Gold: 1075g (35.2% of earned; 26.3% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        0g |         0 |           7% | -
+              2 |       29g |         0 |          27% | -
+              3 |       74g |         0 |          24% | -
+              4 |       34g |         0 |          33% | -
+              5 |       28g |         0 |          43% | -
+              6 |       45g |         0 |          53% | -
+              7 |       76g |         0 |          52% | -
+              8 |       47g |         0 |          43% | -
+              9 |      346g |         0 |          53% | -
+             10 |      708g |        15 |         100% | boss:3
+[i05 GREEDY] Windmill Switchback (Challenging) -> WON | Lives: 16/21 | Stars: 2/3 | Towers: 16/16 (tgtSwaps: 5)
+           Start: 280g | Earned: 3290g | Spent: 3415g | End Gold: 155g (4.7% of earned; 1.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          45% | -
+              2 |       18g |         0 |          71% | -
+              3 |       25g |         0 |          53% | -
+              4 |       72g |         0 |          67% | -
+              5 |       25g |         0 |          57% | -
+              6 |       75g |         0 |          57% | -
+              7 |       25g |         0 |          67% | -
+              8 |       26g |         0 |          64% | -
+              9 |       74g |         0 |          65% | -
+             10 |       50g |         5 |         100% | boss:1
+[i05 WEAK  ] Windmill Switchback (Challenging) -> WON | Lives: 3/21 | Stars: 1/3 | Towers: 11/11 (tgtSwaps: 0)
+           Start: 280g | Earned: 3226g | Spent: 2370g | End Gold: 1136g (35.2% of earned; 24.7% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          45% | -
+              2 |       18g |         0 |          71% | -
+              3 |       25g |         0 |          53% | -
+              4 |       72g |         0 |          67% | -
+              5 |       25g |         0 |          70% | -
+              6 |       75g |         0 |          58% | -
+              7 |       80g |         6 |          64% | flyer:6
+              8 |      112g |         0 |          69% | -
+              9 |       20g |         0 |          71% | -
+             10 |      686g |        12 |         100% | runner:2, boss:2
+[i06 GREEDY] Crescent Lagoon (Heroic) -> WON | Lives: 15/21 | Stars: 2/3 | Towers: 17/17 (tgtSwaps: 3)
+           Start: 305g | Earned: 3378g | Spent: 3410g | End Gold: 273g (8.1% of earned; 3.6% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          53% | -
+              2 |        7g |         0 |          53% | -
+              3 |       39g |         0 |          53% | -
+              4 |       50g |         0 |          94% | -
+              5 |      118g |         0 |          55% | -
+              6 |        3g |         0 |          73% | -
+              7 |       33g |         0 |          90% | -
+              8 |      133g |         0 |          90% | -
+              9 |       81g |         0 |          53% | -
+             10 |        3g |         1 |          92% | flyer:1
+             11 |      110g |         5 |         100% | boss:1
+[i06 WEAK  ] Crescent Lagoon (Heroic) -> LOST | Lives: 0/21 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 305g | Earned: 3194g | Spent: 2340g | End Gold: 1159g (36.3% of earned; 32.5% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          53% | -
+              2 |       62g |         0 |          53% | -
+              3 |       94g |         0 |          52% | -
+              4 |       50g |         7 |         100% | runner:3, healer:2
+              5 |       38g |         1 |          52% | flyer:1
+              6 |       39g |         0 |          71% | -
+              7 |       44g |         0 |          73% | -
+              8 |       44g |         0 |          66% | -
+              9 |      107g |         1 |          52% | flyer:1
+             10 |      595g |         5 |          88% | flyer:5
+             11 |      981g |         7 |         100% | flyer:1, boss:2
+[i07 GREEDY] Skybridge Gauntlet (Heroic) -> WON | Lives: 16/21 | Stars: 3/3 | Towers: 18/18 (tgtSwaps: 6)
+           Start: 310g | Earned: 4836g | Spent: 4980g | End Gold: 166g (3.4% of earned; 1.1% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          22% | -
+              2 |       48g |         0 |          53% | -
+              3 |        7g |         0 |          53% | -
+              4 |       82g |         0 |          74% | -
+              5 |       10g |         0 |          53% | -
+              6 |        1g |         5 |         100% | boss:1
+              7 |       82g |         0 |          74% | -
+              8 |       82g |         0 |          72% | -
+              9 |       20g |         0 |          79% | -
+             10 |       67g |         0 |          83% | -
+             11 |       44g |         0 |          80% | -
+[i07 WEAK  ] Skybridge Gauntlet (Heroic) -> LOST | Lives: 0/21 | Stars: 0/3 | Towers: 12/12 (tgtSwaps: 0)
+           Start: 310g | Earned: 3927g | Spent: 2715g | End Gold: 1522g (38.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       70g |         0 |          21% | -
+              2 |       18g |         0 |          53% | -
+              3 |        7g |         0 |          53% | -
+              4 |       82g |         0 |          91% | -
+              5 |       65g |         0 |          70% | -
+              6 |       56g |         5 |         100% | boss:1
+              7 |       67g |         0 |          79% | -
+              8 |      132g |         0 |          78% | -
+              9 |      400g |         0 |          88% | -
+             10 |     1207g |        16 |         100% | brute:8
+[i08 GREEDY] Sunken Bastion (Master) -> WON | Lives: 16/21 | Stars: 3/3 | Towers: 25/25 (tgtSwaps: 3)
+           Start: 270g | Earned: 5993g | Spent: 6020g | End Gold: 243g (4.1% of earned; 1.6% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          61% | -
+              2 |        8g |         0 |          80% | -
+              3 |       40g |         0 |          93% | -
+              4 |       10g |         0 |          64% | -
+              5 |       33g |         0 |          99% | -
+              6 |       56g |         0 |          91% | -
+              7 |      184g |         0 |          53% | -
+              8 |      118g |         5 |         100% | boss:1
+              9 |      104g |         0 |          71% | -
+             10 |      102g |         0 |          98% | -
+             11 |       90g |         0 |          80% | -
+[i08 WEAK  ] Sunken Bastion (Master) -> LOST | Lives: 0/21 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 270g | Earned: 4647g | Spent: 3660g | End Gold: 1257g (27.0% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          61% | -
+              2 |        8g |         0 |          80% | -
+              3 |       40g |         0 |          89% | -
+              4 |       10g |         0 |          55% | -
+              5 |       33g |         5 |         100% | boss:1
+              6 |       85g |         0 |          67% | -
+              7 |       28g |         0 |          44% | -
+              8 |       77g |         5 |         100% | boss:1
+              9 |      593g |         0 |          77% | -
+             10 |      981g |        11 |         100% | flyer:2, runner:2, boss:2
+[i09 GREEDY] Grand Skyhold (Master) -> WON | Lives: 17/22 | Stars: 3/3 | Towers: 25/25 (tgtSwaps: 7)
+           Start: 356g | Earned: 6701g | Spent: 6650g | End Gold: 407g (6.1% of earned; 0.7% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       51g |         0 |          55% | -
+              2 |        0g |         0 |          52% | -
+              3 |       40g |         0 |          78% | -
+              4 |       72g |         0 |          75% | -
+              5 |        6g |         0 |          82% | -
+              6 |       58g |         0 |          80% | -
+              7 |      102g |         0 |          64% | -
+              8 |       92g |         0 |          64% | -
+              9 |       57g |         5 |         100% | boss:1
+             10 |       46g |         0 |          78% | -
+             11 |       43g |         0 |          86% | -
+[i09 WEAK  ] Grand Skyhold (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 356g | Earned: 6425g | Spent: 4155g | End Gold: 2626g (40.9% of earned; 37.5% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       51g |         0 |          53% | -
+              2 |        0g |         0 |          52% | -
+              3 |       95g |         0 |          71% | -
+              4 |        2g |         0 |          72% | -
+              5 |        6g |         0 |          82% | -
+              6 |       13g |         0 |          52% | -
+              7 |       47g |         0 |          96% | -
+              8 |       17g |         0 |          79% | -
+              9 |      422g |        12 |         100% | boss:2, runner:2
+             10 |     1696g |         2 |         100% | brute:1
+             11 |     2276g |         8 |         100% | flyer:6, boss:1
+[i10 GREEDY] Confluence Terraces (Master) -> WON | Lives: 14/22 | Stars: 2/3 | Towers: 22/23 (tgtSwaps: 3)
+           Start: 380g | Earned: 4234g | Spent: 4435g | End Gold: 179g (4.2% of earned; 2.1% hoarded at final wave start) | RemainingSteps: 7 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          32% | -
+              2 |       34g |         0 |          50% | -
+              3 |       45g |         0 |          47% | -
+              4 |       25g |         0 |          45% | -
+              5 |       16g |         0 |          48% | -
+              6 |       86g |         0 |          53% | -
+              7 |       13g |         2 |          63% | flyer:2
+              8 |       33g |         0 |          74% | -
+              9 |      140g |         1 |          83% | flyer:1
+             10 |       22g |         0 |          76% | -
+             11 |       82g |         5 |         100% | boss:1
+[i10 WEAK  ] Confluence Terraces (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 16/16 (tgtSwaps: 0)
+           Start: 380g | Earned: 3604g | Spent: 2225g | End Gold: 1759g (48.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          30% | -
+              2 |       54g |         0 |          48% | -
+              3 |       40g |         0 |          45% | -
+              4 |       30g |         0 |          45% | -
+              5 |       16g |         0 |          65% | -
+              6 |       71g |         0 |          74% | -
+              7 |       53g |         0 |          58% | -
+              8 |       21g |         0 |          64% | -
+              9 |      703g |         0 |         100% | -
+             10 |     1629g |        22 |         100% | burrower:9, warden:1, brute:6
+[i11 GREEDY] Galewatch Spires (Master) -> WON | Lives: 12/22 | Stars: 2/3 | Towers: 22/22 (tgtSwaps: 5)
+           Start: 285g | Earned: 5981g | Spent: 5470g | End Gold: 796g (13.3% of earned; 3.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       20g |         0 |          40% | -
+              2 |        9g |         0 |          36% | -
+              3 |       29g |         0 |          39% | -
+              4 |       81g |         0 |          37% | -
+              5 |        0g |         0 |          52% | -
+              6 |        8g |         0 |          41% | -
+              7 |       11g |         0 |          37% | -
+              8 |       84g |         0 |          99% | -
+              9 |       45g |         0 |          39% | -
+             10 |       70g |        10 |         100% | grunt:6, carrier:2
+             11 |      207g |         0 |          76% | -
+[i11 WEAK  ] Galewatch Spires (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 15/15 (tgtSwaps: 0)
+           Start: 285g | Earned: 5721g | Spent: 3590g | End Gold: 2416g (42.2% of earned; 38.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       20g |         0 |          51% | -
+              2 |       69g |         0 |          40% | -
+              3 |       49g |         0 |          53% | -
+              4 |       56g |         0 |          40% | -
+              5 |        5g |         0 |          52% | -
+              6 |       18g |         0 |          46% | -
+              7 |       31g |         0 |          44% | -
+              8 |       14g |         0 |          99% | -
+              9 |      430g |         0 |          70% | -
+             10 |     1555g |        20 |         100% | grunt:5, golem:5
+             11 |     2028g |         2 |         100% | boss:1
+[i12 GREEDY] Lanternfall Hollow (Master) -> WON | Lives: 13/22 | Stars: 2/3 | Towers: 23/23 (tgtSwaps: 2)
+           Start: 380g | Earned: 4733g | Spent: 4935g | End Gold: 178g (3.8% of earned; 0.5% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          36% | -
+              2 |       34g |         0 |          41% | -
+              3 |       43g |         0 |          50% | -
+              4 |      105g |         0 |          51% | -
+              5 |       64g |         0 |          60% | -
+              6 |       86g |         0 |          54% | -
+              7 |       69g |         0 |          53% | -
+              8 |       77g |         0 |          51% | -
+              9 |       85g |         0 |          59% | -
+             10 |       36g |         0 |          56% | -
+             11 |       37g |         4 |         100% | brute:2
+             12 |       22g |         5 |         100% | boss:1
+[i12 WEAK  ] Lanternfall Hollow (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 16/16 (tgtSwaps: 0)
+           Start: 380g | Earned: 3220g | Spent: 1730g | End Gold: 1870g (58.1% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          52% | -
+              2 |       79g |         0 |          53% | -
+              3 |       13g |         0 |          53% | -
+              4 |       10g |         0 |          69% | -
+              5 |       29g |         0 |          79% | -
+              6 |       61g |         5 |         100% | boss:1
+              7 |      318g |         0 |          63% | -
+              8 |     1066g |         0 |          92% | -
+              9 |     1614g |        12 |         100% | golem:4
+             10 |     1862g |         5 |          49% | flyer:5
+[i13 GREEDY] Stormcrown Citadel (Master) -> WON | Lives: 14/22 | Stars: 2/3 | Towers: 24/24 (tgtSwaps: 3)
+           Start: 380g | Earned: 6323g | Spent: 6485g | End Gold: 218g (3.4% of earned; 0.3% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          27% | -
+              2 |       43g |         0 |          68% | -
+              3 |       85g |         0 |          84% | -
+              4 |       21g |         0 |          83% | -
+              5 |       57g |         0 |          54% | -
+              6 |       15g |         0 |          78% | -
+              7 |       61g |         5 |         100% | boss:1
+              8 |       73g |         0 |          78% | -
+              9 |       42g |         0 |          77% | -
+             10 |       72g |         0 |          82% | -
+             11 |       25g |         3 |         100% | blinker:1, flyer:2
+             12 |       17g |         0 |          96% | -
+[i13 WEAK  ] Stormcrown Citadel (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 16/16 (tgtSwaps: 0)
+           Start: 380g | Earned: 4804g | Spent: 3560g | End Gold: 1624g (33.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          26% | -
+              2 |        8g |         0 |          68% | -
+              3 |       25g |         0 |          77% | -
+              4 |       31g |         3 |         100% | golem:1
+              5 |        2g |         0 |          83% | -
+              6 |       55g |         2 |         100% | burrower:2
+              7 |       94g |         5 |         100% | boss:1
+              8 |       31g |         0 |          95% | -
+              9 |      120g |         0 |          80% | -
+             10 |      380g |         4 |         100% | burrower:4
+             11 |     1444g |         8 |         100% | flyer:6, healer:1
+[i14 GREEDY] Amberstone Mesa (Master) -> WON | Lives: 16/22 | Stars: 3/3 | Towers: 24/24 (tgtSwaps: 3)
+           Start: 395g | Earned: 6003g | Spent: 6170g | End Gold: 228g (3.8% of earned; 0.8% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Tier IV purchases: snowbell, drifts
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          69% | -
+              2 |       66g |         0 |          95% | -
+              3 |       46g |         0 |          60% | -
+              4 |       42g |         0 |          66% | -
+              5 |       63g |         0 |          47% | -
+              6 |      111g |         0 |          70% | -
+              7 |      136g |         0 |          64% | -
+              8 |       61g |         0 |          53% | -
+              9 |       82g |         0 |          62% | -
+             10 |        0g |         0 |          63% | -
+             11 |       32g |         0 |          72% | -
+             12 |       43g |         6 |         100% | brute:3
+[i14 WEAK  ] Amberstone Mesa (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 395g | Earned: 5554g | Spent: 3060g | End Gold: 2889g (52.0% of earned; 51.6% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          69% | -
+              2 |        1g |         0 |          74% | -
+              3 |       56g |         0 |          64% | -
+              4 |       52g |         0 |          71% | -
+              5 |        3g |         0 |          50% | -
+              6 |       61g |         0 |          73% | -
+              7 |       41g |         0 |          67% | -
+              8 |       46g |         0 |          66% | -
+              9 |      682g |         0 |          75% | -
+             10 |     1450g |         0 |          83% | -
+             11 |     1862g |         0 |          85% | -
+             12 |     2838g |        22 |         100% | mite:7, flyer:13, healer:1
+[i15 GREEDY] Moonwell Crossing (Master) -> WON | Lives: 16/22 | Stars: 3/3 | Towers: 23/24 (tgtSwaps: 4)
+           Start: 405g | Earned: 5648g | Spent: 5910g | End Gold: 143g (2.5% of earned; 1.8% hoarded at final wave start) | RemainingSteps: 4 | Invalid: 0
+           Tier IV purchases: cloudbreak, stonepetals
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |      105g |         0 |          63% | -
+              2 |       99g |         0 |          47% | -
+              3 |        5g |         0 |          53% | -
+              4 |       54g |         0 |          45% | -
+              5 |       87g |         0 |          69% | -
+              6 |       93g |         0 |          66% | -
+              7 |       94g |         0 |          66% | -
+              8 |       69g |         0 |          43% | -
+              9 |       46g |         0 |          61% | -
+             10 |       26g |         0 |          60% | -
+             11 |       22g |         0 |          59% | -
+             12 |       94g |         6 |         100% | tempest:1
+[i15 WEAK  ] Moonwell Crossing (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 405g | Earned: 3934g | Spent: 2730g | End Gold: 1609g (40.9% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       70g |         0 |          60% | -
+              2 |       34g |         0 |          45% | -
+              3 |        0g |         1 |         100% | grunt:1
+              4 |       20g |         0 |          47% | -
+              5 |       28g |         2 |          66% | carrier:1
+              6 |       17g |         0 |          68% | -
+              7 |        3g |         0 |          69% | -
+              8 |      118g |         0 |          57% | -
+              9 |      460g |         0 |          63% | -
+             10 |     1395g |        19 |         100% | brute:10
+[i25 GREEDY] Galeglass Orrery (Master) -> WON | Lives: 13/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 395g | Earned: 2217g | Spent: 2405g | End Gold: 207g (9.3% of earned; 3.2% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       10g |         0 |          58% | -
+              2 |       99g |         0 |          68% | -
+              3 |      107g |         0 |          58% | -
+              4 |       45g |         0 |          56% | -
+              5 |       89g |         0 |          61% | -
+              6 |       22g |         0 |          83% | -
+              7 |       19g |         0 |          78% | -
+              8 |       70g |         0 |          72% | -
+              9 |       60g |         0 |          84% | -
+             10 |       37g |         0 |          69% | -
+             11 |       11g |         9 |         100% | flyer:3, burrower:4, hexer:1
+             12 |       57g |         0 |          76% | -
+[i25 WEAK  ] Galeglass Orrery (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 395g | Earned: 932g | Spent: 980g | End Gold: 347g (37.2% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       65g |         0 |          57% | -
+              2 |       79g |         1 |         100% | burrower:1
+              3 |        6g |         0 |          58% | -
+              4 |       24g |         0 |          74% | -
+              5 |       43g |         4 |         100% | mite:3, runner:1
+              6 |       37g |        11 |         100% | burrower:5, brute:3
+              7 |       86g |         2 |         100% | blinker:2
+              8 |      252g |         4 |         100% | flyer:2, golem:2
+[i26 GREEDY] Cinderlift Terraces (Master) -> WON | Lives: 14/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 410g | Earned: 2573g | Spent: 2880g | End Gold: 103g (4.0% of earned; 0.3% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          78% | -
+              8 |       36g |         4 |         100% | burrower:4
+             10 |       24g |         4 |         100% | grunt:2, carrier:1
+             13 |        7g |         0 |          71% | -
+[i26 WEAK  ] Cinderlift Terraces (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 410g | Earned: 599g | Spent: 980g | End Gold: 29g (4.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         2 |         100% | burrower:2
+              2 |       90g |         2 |         100% | runner:2
+              3 |       16g |         2 |         100% | runner:2
+              4 |       32g |        12 |         100% | golem:4
+              5 |       30g |         1 |         100% | burrower:1
+              6 |       37g |         3 |         100% | golem:2
+[i16 GREEDY] Emberglass Sanctum (Master) -> WON | Lives: 15/22 | Stars: 3/3 | Towers: 24/24 (tgtSwaps: 6)
+           Start: 380g | Earned: 6340g | Spent: 6080g | End Gold: 640g (10.1% of earned; 0.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Tier IV purchases: rimeglass, coldfracture, loom, silkline
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          64% | -
+              7 |       26g |         5 |         100% | boss:1
+             13 |       47g |         2 |          82% | flyer:2
+[i16 WEAK  ] Emberglass Sanctum (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 17/17 (tgtSwaps: 0)
+           Start: 380g | Earned: 4793g | Spent: 2810g | End Gold: 2363g (49.3% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          64% | -
+              2 |        4g |         0 |          63% | -
+              3 |       60g |         0 |          75% | -
+              4 |       39g |         1 |          83% | flyer:1
+              5 |       40g |         0 |          94% | -
+              6 |       30g |         0 |          63% | -
+              7 |       67g |         0 |          78% | -
+              8 |       10g |         0 |          79% | -
+              9 |      316g |         0 |          89% | -
+             10 |      626g |         0 |          89% | -
+             11 |     1239g |         6 |         100% | tempest:1
+             12 |     2317g |        15 |         100% | flyer:13, blinker:2
+[i17 GREEDY] Cloudbell Cloister (Heroic) -> WON | Lives: 15/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 340g | Earned: 1627g | Spent: 1835g | End Gold: 132g (8.1% of earned; 7.4% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        0g |         0 |          48% | -
+              2 |       66g |         0 |          56% | -
+              3 |       40g |         0 |          47% | -
+              4 |       79g |         0 |          53% | -
+              5 |       77g |         0 |          55% | -
+              6 |        2g |         0 |          51% | -
+              7 |       25g |         0 |          59% | -
+              8 |       72g |         2 |          97% | draftwing:2
+              9 |       45g |         0 |          74% | -
+             10 |       21g |         0 |          52% | -
+             11 |       25g |         4 |         100% | brute:2
+             12 |       92g |         1 |         100% | bellrunner:1
+[i17 WEAK  ] Cloudbell Cloister (Heroic) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 340g | Earned: 845g | Spent: 820g | End Gold: 365g (43.2% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          51% | -
+              2 |       41g |         0 |          52% | -
+              3 |      115g |         0 |          48% | -
+              4 |       29g |         0 |          66% | -
+              5 |        7g |         0 |          56% | -
+              6 |       42g |         0 |          45% | -
+              7 |       65g |         0 |          54% | -
+              8 |      202g |        14 |         100% | draftwing:10, carrier:1, grunt:2
+              9 |      295g |         8 |         100% | bellrunner:7, blinker:1
+[i18 GREEDY] Lantern Glassworks (Master) -> WON | Lives: 14/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 2)
+           Start: 345g | Earned: 2038g | Spent: 2240g | End Gold: 143g (7.0% of earned; 2.1% hoarded at final wave start) | RemainingSteps: 4 | Invalid: 0
+           Tier IV purchases: bellfoundry, aftershock
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          50% | -
+              2 |       83g |         0 |          53% | -
+              3 |       74g |         0 |          51% | -
+              4 |       48g |         0 |          84% | -
+              5 |       24g |         0 |          98% | -
+              6 |       16g |         0 |          70% | -
+              7 |       38g |         0 |          52% | -
+              8 |      124g |         0 |          51% | -
+              9 |       23g |         8 |         100% | kilnback:4
+             10 |      100g |         0 |          52% | -
+             11 |       49g |         0 |          71% | -
+             12 |       33g |         0 |          91% | -
+[i18 WEAK  ] Lantern Glassworks (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 345g | Earned: 1003g | Spent: 840g | End Gold: 508g (50.6% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       30g |         0 |          53% | -
+              2 |       58g |         0 |          54% | -
+              3 |       29g |         0 |          52% | -
+              4 |       68g |         0 |          98% | -
+              5 |       39g |        11 |          51% | draftwing:7, carrier:2
+              6 |       21g |         0 |          78% | -
+              7 |      118g |         0 |          57% | -
+              8 |      294g |         4 |          59% | draftwing:2, carrier:1
+              9 |      415g |         7 |         100% | blinker:2, kilnback:3
+[i19 GREEDY] Lanternseed Fig (Master) -> WON | Lives: 12/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 380g | Earned: 2051g | Spent: 2350g | End Gold: 81g (3.9% of earned; 1.8% hoarded at final wave start) | RemainingSteps: 4 | Invalid: 0
+           Tier IV purchases: relay, livewire
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       25g |         0 |          46% | -
+              2 |       84g |         1 |         100% | burrower:1
+              3 |       45g |         0 |          45% | -
+              4 |       21g |         0 |          55% | -
+              5 |       43g |         3 |          62% | draftwing:3
+              6 |       45g |         0 |          51% | -
+              7 |       97g |         1 |         100% | grunt:1
+              8 |      129g |         0 |          99% | -
+              9 |       50g |         0 |          52% | -
+             10 |      137g |         0 |          70% | -
+             11 |       39g |         0 |          63% | -
+             12 |       29g |         5 |         100% | burrower:3, runner:2
+[i19 WEAK  ] Lanternseed Fig (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 380g | Earned: 1661g | Spent: 840g | End Gold: 1201g (72.3% of earned; 69.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       15g |         0 |          47% | -
+              2 |       74g |         0 |          88% | -
+              3 |       16g |         0 |          56% | -
+              4 |       27g |         0 |          63% | -
+              5 |        4g |         0 |          66% | -
+              6 |       40g |         0 |          87% | -
+              7 |      257g |         0 |          73% | -
+              8 |      396g |         2 |         100% | burrower:2
+              9 |      577g |         5 |         100% | bellrunner:3, kilnback:1
+             10 |      786g |         8 |         100% | blinker:2, golem:2
+             11 |      952g |         2 |         100% | kilnback:1
+             12 |     1067g |         5 |         100% | draftwing:1, runner:2, burrower:2
+[i20 GREEDY] Three Pennants Head (Master) -> WON | Lives: 10/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 400g | Earned: 2230g | Spent: 2500g | End Gold: 130g (5.8% of earned; 4.6% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Tier IV purchases: stormheart, thunderbeat
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          65% | -
+              2 |       49g |         0 |          69% | -
+              3 |      103g |         0 |          42% | -
+              4 |        5g |         0 |          66% | -
+              5 |       26g |         0 |          65% | -
+              6 |       26g |         0 |          88% | -
+              7 |       76g |         0 |          66% | -
+              8 |       89g |         0 |          85% | -
+              9 |       26g |         0 |          89% | -
+             10 |       51g |         0 |          75% | -
+             11 |      149g |         0 |          89% | -
+             12 |       87g |        12 |         100% | runner:8, kilnback:2
+[i20 WEAK  ] Three Pennants Head (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 400g | Earned: 1123g | Spent: 840g | End Gold: 683g (60.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          64% | -
+              2 |        4g |         0 |          62% | -
+              3 |       53g |         2 |          56% | draftwing:2
+              4 |       14g |         0 |          84% | -
+              5 |       70g |         0 |          83% | -
+              6 |      130g |         2 |         100% | grunt:2
+              7 |      281g |         0 |          83% | -
+              8 |      454g |        13 |         100% | draftwing:3, blinker:2, kilnback:4
+              9 |      585g |         5 |         100% | runner:5
+[i21 GREEDY] Kitewright Down (Master) -> WON | Lives: 12/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 395g | Earned: 2408g | Spent: 2675g | End Gold: 128g (5.3% of earned; 6.7% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Tier IV purchases: farwatch, throughshot
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       55g |         0 |          52% | -
+              2 |        8g |         0 |          52% | -
+              3 |      118g |         0 |          51% | -
+              4 |        4g |         0 |          53% | -
+              5 |       21g |         6 |         100% | golem:2
+              6 |       90g |         4 |          52% | draftwing:4
+              7 |      120g |         0 |          84% | -
+              8 |       69g |         0 |          57% | -
+              9 |      124g |         0 |          54% | -
+             10 |        7g |         0 |          85% | -
+             11 |       35g |         0 |          82% | -
+             12 |      134g |         0 |          69% | -
+[i21 WEAK  ] Kitewright Down (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 395g | Earned: 503g | Spent: 840g | End Gold: 58g (11.5% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       30g |         0 |          56% | -
+              2 |       13g |         0 |          52% | -
+              3 |       68g |         0 |          50% | -
+              4 |       19g |         0 |          85% | -
+              5 |       71g |        22 |         100% | kilnback:6, golem:4
+[i22 GREEDY] Brineglass Ferry (Master) -> WON | Lives: 9/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 400g | Earned: 2399g | Spent: 2555g | End Gold: 244g (10.2% of earned; 5.6% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Tier IV purchases: honeycomb, waxcaps
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          57% | -
+              3 |      103g |         1 |          82% | draftwing:1
+              8 |      100g |         3 |         100% | bellrunner:3
+             13 |      116g |         9 |         100% | golem:3
+[i22 WEAK  ] Brineglass Ferry (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 400g | Earned: 1554g | Spent: 840g | End Gold: 1114g (71.7% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          51% | -
+              2 |        7g |         0 |          43% | -
+              3 |       53g |         3 |         100% | draftwing:2, burrower:1
+              4 |        3g |         0 |          64% | -
+              5 |       53g |         0 |          47% | -
+              6 |      130g |         0 |          53% | -
+              7 |      265g |         0 |          62% | -
+              8 |      466g |         7 |         100% | bellrunner:7
+              9 |      621g |         0 |          68% | -
+             10 |      844g |        10 |         100% | runner:6, carrier:1, splitter:2
+             11 |     1039g |         2 |         100% | kilnback:1
+[i23 GREEDY] Waxlight Orchard (Master) -> WON | Lives: 10/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 1)
+           Start: 400g | Earned: 2705g | Spent: 2885g | End Gold: 220g (8.1% of earned; 3.0% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Tier IV purchases: anchor, dragchain
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          42% | -
+              6 |       31g |        12 |         100% | golem:4
+             13 |       69g |         0 |          72% | -
+[i23 WEAK  ] Waxlight Orchard (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 400g | Earned: 779g | Spent: 960g | End Gold: 219g (28.1% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       35g |         0 |          43% | -
+              2 |       79g |         0 |          69% | -
+              3 |       67g |         0 |          43% | -
+              4 |       60g |         0 |          78% | -
+              5 |       38g |         0 |          76% | -
+              6 |       21g |        22 |         100% | draftwing:5, golem:6
+[i27 GREEDY] Wickweavers’ Strand (Master) -> WON | Lives: 12/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 425g | Earned: 2671g | Spent: 2880g | End Gold: 216g (8.1% of earned; 8.0% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          48% | -
+             13 |      182g |        10 |         100% | draftwing:1, golem:3
+[i27 WEAK  ] Wickweavers’ Strand (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 425g | Earned: 1969g | Spent: 980g | End Gold: 1414g (71.8% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       20g |         0 |          33% | -
+              2 |      115g |         0 |          66% | -
+              3 |       58g |         0 |          21% | -
+              4 |       80g |         0 |          66% | -
+              5 |        4g |         1 |         100% | burrower:1
+              6 |       40g |         0 |          85% | -
+              7 |      253g |         0 |          66% | -
+              8 |      474g |         6 |         100% | blinker:6
+              9 |      665g |         5 |         100% | burrower:4, draftwing:1
+             10 |      880g |         0 |          96% | -
+             11 |     1113g |         3 |          74% | draftwing:3
+             12 |     1334g |         7 |         100% | carrier:1, burrower:4, kilnback:1
+[i24 GREEDY] Lastlight Head (Master) -> WON | Lives: 12/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 2)
+           Start: 430g | Earned: 2846g | Spent: 3120g | End Gold: 156g (5.5% of earned; 3.8% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Tier IV purchases: briar, widesweep
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       90g |         0 |          44% | -
+             11 |       84g |         4 |          80% | draftwing:4
+             14 |       97g |         6 |         100% | tempest:1
+[i24 WEAK  ] Lastlight Head (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 430g | Earned: 1596g | Spent: 840g | End Gold: 1186g (74.3% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       65g |         0 |          60% | -
+              2 |       43g |         0 |          59% | -
+              3 |        5g |         0 |          45% | -
+              4 |       43g |         0 |          74% | -
+              5 |       57g |         0 |          64% | -
+              6 |      232g |         5 |         100% | bellrunner:1, carrier:2
+              7 |      383g |         0 |          93% | -
+              8 |      608g |         0 |          85% | -
+              9 |      811g |         7 |         100% | carrier:2, golem:1
+             10 |      957g |         6 |         100% | kilnback:3
+             11 |     1186g |         4 |          53% | draftwing:4
+[i28 GREEDY] Rimeharbor (Master) -> WON | Lives: 13/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 425g | Earned: 2111g | Spent: 2405g | End Gold: 131g (6.2% of earned; 5.8% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          33% | -
+              8 |       21g |         3 |         100% | flyer:1, burrower:2
+             13 |      106g |         6 |         100% | golem:2
+[i28 WEAK  ] Rimeharbor (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 425g | Earned: 1885g | Spent: 2165g | End Gold: 145g (7.7% of earned; 10.2% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        5g |         0 |          33% | -
+              8 |       16g |         4 |         100% | flyer:1, burrower:3
+             11 |       80g |         3 |         100% | burrower:3
+             12 |       93g |        11 |         100% | golem:3, kilnback:1
+             13 |      175g |         4 |         100% | bellrunner:1, kilnback:1, golem:1
+[i29 GREEDY] Hearthsmoke Hamlet (Master) -> WON | Lives: 11/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 425g | Earned: 2173g | Spent: 2405g | End Gold: 193g (8.9% of earned; 3.1% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          35% | -
+              8 |       72g |         3 |         100% | runner:3
+             12 |        1g |         8 |         100% | kilnback:4
+             13 |       60g |         0 |          40% | -
+[i29 WEAK  ] Hearthsmoke Hamlet (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 425g | Earned: 1788g | Spent: 2050g | End Gold: 163g (9.1% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          35% | -
+              2 |       40g |         0 |          44% | -
+              3 |        7g |         0 |          53% | -
+              4 |       29g |         0 |          36% | -
+              5 |       67g |         0 |          36% | -
+              6 |        0g |         2 |         100% | kilnback:1
+              7 |        4g |         0 |          41% | -
+              8 |       42g |         6 |         100% | runner:6
+              9 |      136g |         4 |         100% | reedpiper:2
+             10 |       57g |         0 |          37% | -
+             11 |       18g |         0 |          36% | -
+             12 |       54g |        10 |         100% | burrower:3, rimebeetle:2, kilnback:3
+[i30 GREEDY] Pinewhite Ridge (Master) -> WON | Lives: 10/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 425g | Earned: 2460g | Spent: 2720g | End Gold: 165g (6.7% of earned; 2.7% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          51% | -
+             10 |       65g |         2 |         100% | draftwing:1, burrower:1
+             12 |       75g |         6 |         100% | golem:2
+             13 |       58g |         4 |         100% | kilnback:2
+[i30 WEAK  ] Pinewhite Ridge (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 425g | Earned: 2331g | Spent: 2220g | End Gold: 536g (23.0% of earned; 15.7% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       40g |         0 |          51% | -
+             10 |      110g |         2 |         100% | burrower:2
+             12 |      123g |        10 |         100% | brute:2, golem:2
+             13 |      334g |        10 |         100% | kilnback:4, golem:1
+[i31 GREEDY] Crevasse Span (Master) -> WON | Lives: 8/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 455g | Earned: 2100g | Spent: 2405g | End Gold: 150g (7.1% of earned; 4.0% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       70g |         0 |          57% | -
+             12 |       66g |         6 |         100% | sledguard:3
+             14 |       75g |         8 |         100% | sledguard:4
+[i31 WEAK  ] Crevasse Span (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 455g | Earned: 1974g | Spent: 2020g | End Gold: 409g (20.7% of earned; 15.3% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |        0g |         0 |          48% | -
+              7 |       48g |         4 |         100% | grunt:2, sledguard:1
+              8 |       17g |         1 |         100% | rimebeetle:1
+              9 |       46g |         3 |         100% | burrower:1, kilnback:1
+             12 |      154g |         6 |         100% | sledguard:3
+             14 |      283g |         8 |         100% | sledguard:4
+[i32 GREEDY] Auroral Orrery (Master) -> WON | Lives: 7/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 435g | Earned: 2519g | Spent: 2880g | End Gold: 74g (2.9% of earned; 0.4% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          51% | -
+              3 |        3g |         1 |          51% | draftwing:1
+             12 |       90g |         6 |          72% | draftwing:6
+             14 |       10g |         8 |         100% | sledguard:4
+[i32 WEAK  ] Auroral Orrery (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 435g | Earned: 2382g | Spent: 2220g | End Gold: 597g (25.1% of earned; 20.6% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          51% | -
+              5 |       87g |         2 |          91% | carrier:1
+             11 |       85g |         4 |         100% | sledguard:2
+             12 |      128g |         6 |          90% | draftwing:6
+             14 |      463g |        10 |         100% | sledguard:3, golem:3
+[i33 GREEDY] Stillfall Cascade (Master) -> WON | Lives: 6/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 465g | Earned: 2507g | Spent: 2880g | End Gold: 92g (3.7% of earned; 8.5% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          61% | -
+             10 |       41g |         4 |          60% | draftwing:4
+             13 |       48g |         2 |         100% | sledguard:1
+             14 |      192g |        10 |         100% | kilnback:5
+[i33 WEAK  ] Stillfall Cascade (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 465g | Earned: 2356g | Spent: 2220g | End Gold: 601g (25.5% of earned; 20.8% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       80g |         0 |          61% | -
+              7 |       49g |         3 |         100% | rimebeetle:3
+             11 |       88g |         6 |         100% | brute:3
+             14 |      462g |        13 |         100% | kilnback:6, sledguard:1
+[i34 GREEDY] Steamvent Springs (Master) -> WON | Lives: 5/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 460g | Earned: 2397g | Spent: 2720g | End Gold: 137g (5.7% of earned; 4.7% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       75g |         0 |          52% | -
+             12 |       46g |         6 |         100% | sledguard:3
+             13 |       92g |         2 |         100% | sledguard:1
+             14 |      101g |         9 |         100% | golem:3
+[i34 WEAK  ] Steamvent Springs (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 460g | Earned: 2266g | Spent: 2220g | End Gold: 506g (22.3% of earned; 16.9% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       75g |         0 |          52% | -
+             12 |      131g |         9 |         100% | burrower:3, sledguard:3
+             13 |      117g |         4 |         100% | sledguard:2
+             14 |      357g |         9 |         100% | golem:2, sledguard:2
+[i35 GREEDY] Coldforge Delve (Master) -> WON | Lives: 4/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 475g | Earned: 2607g | Spent: 2880g | End Gold: 202g (7.7% of earned; 3.9% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       90g |         0 |          52% | -
+              7 |       67g |         2 |         100% | sledguard:1
+              8 |       45g |         4 |         100% | rimebeetle:3, burrower:1
+             15 |       90g |        12 |         100% | kilnback:6
+[i35 WEAK  ] Coldforge Delve (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 475g | Earned: 1742g | Spent: 2050g | End Gold: 167g (9.6% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       90g |         0 |          53% | -
+              2 |       28g |         0 |          80% | -
+              3 |       10g |         0 |          55% | -
+              4 |       28g |         0 |          57% | -
+              5 |       78g |         0 |          93% | -
+              6 |       30g |         0 |          54% | -
+              7 |       17g |         0 |          55% | -
+              8 |       19g |         7 |         100% | burrower:1, warden:3
+              9 |       22g |         0 |          51% | -
+             10 |       96g |         6 |         100% | kilnback:3
+             11 |       21g |         5 |         100% | burrower:5
+             12 |       53g |         4 |         100% | golem:2
+[i36 GREEDY] Frostveil Citadel (Master) -> WON | Lives: 2/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 480g | Earned: 2724g | Spent: 3050g | End Gold: 154g (5.7% of earned; 0.7% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       95g |         0 |          60% | -
+             14 |      166g |        10 |         100% | sledguard:5
+             15 |       18g |        10 |         100% | sledguard:5
+[i36 WEAK  ] Frostveil Citadel (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 480g | Earned: 2218g | Spent: 2220g | End Gold: 478g (21.6% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 0 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       95g |         0 |          63% | -
+              5 |       95g |         2 |         100% | blinker:2
+              9 |       35g |         8 |         100% | grunt:2, sledguard:3
+             10 |      104g |         5 |         100% | runner:4, rimebeetle:1
+             13 |      177g |         4 |         100% | kilnback:2
+             14 |      357g |         3 |         100% | sledguard:2
+[i37 GREEDY] Duskfall Landing (Master) -> WON | Lives: 8/22 | Stars: 2/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 435g | Earned: 1851g | Spent: 2135g | End Gold: 151g (8.2% of earned; 0.8% hoarded at final wave start) | RemainingSteps: 7 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          50% | -
+             12 |       49g |         6 |         100% | sledguard:3
+             13 |       71g |         2 |         100% | brute:1
+             14 |       14g |         6 |         100% | golem:2
+[i37 WEAK  ] Duskfall Landing (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 435g | Earned: 1491g | Spent: 1890g | End Gold: 36g (2.4% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          50% | -
+              7 |        3g |         4 |         100% | grunt:2, carrier:1
+              8 |      128g |         6 |         100% | brute:3
+             10 |       51g |         3 |         100% | golem:1
+             12 |       60g |         6 |         100% | sledguard:3
+             13 |       57g |         3 |         100% | brute:2
+[i38 GREEDY] Shardfloat Isles (Master) -> WON | Lives: 7/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 435g | Earned: 1961g | Spent: 2275g | End Gold: 121g (6.2% of earned; 3.7% hoarded at final wave start) | RemainingSteps: 6 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          49% | -
+              2 |       39g |         3 |         100% | duskhound:3
+             12 |      112g |         6 |         100% | golem:2
+             14 |       66g |         6 |         100% | sledguard:3
+[i38 WEAK  ] Shardfloat Isles (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 435g | Earned: 1472g | Spent: 1890g | End Gold: 17g (1.2% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          49% | -
+              2 |       39g |         4 |         100% | duskhound:4
+              3 |       56g |         0 |          49% | -
+              4 |       26g |         0 |          49% | -
+              5 |       53g |         0 |          60% | -
+              6 |       98g |         2 |         100% | sledguard:1
+              7 |       26g |         0 |          69% | -
+              8 |      151g |         8 |         100% | brute:4
+              9 |       30g |         0 |          64% | -
+             10 |       77g |         3 |         100% | splitter:3
+             11 |       70g |         0 |          79% | -
+             12 |       68g |         5 |         100% | golem:2
+[i39 GREEDY] Umbral Grove (Master) -> WON | Lives: 6/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 435g | Earned: 2074g | Spent: 2405g | End Gold: 104g (5.0% of earned; 3.5% hoarded at final wave start) | RemainingSteps: 5 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          41% | -
+              4 |       45g |         2 |         100% | burrower:2
+             12 |      149g |         6 |         100% | sledguard:3
+             14 |       67g |         8 |         100% | kilnback:2, sledguard:2
+[i39 WEAK  ] Umbral Grove (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 6/7 (tgtSwaps: 0)
+           Start: 435g | Earned: 396g | Spent: 815g | End Gold: 16g (4.0% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 11 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       50g |         0 |          41% | -
+              2 |       27g |         0 |          47% | -
+              3 |       73g |         1 |          40% | draftwing:1
+              4 |       47g |        16 |         100% | burrower:6, healer:2, kilnback:3
+              5 |        5g |         5 |         100% | duskhound:2, runner:2, rimebeetle:1
+[i40 GREEDY] Starfall Crater (Master) -> WON | Lives: 6/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 450g | Earned: 1940g | Spent: 2275g | End Gold: 115g (5.9% of earned; 6.3% hoarded at final wave start) | RemainingSteps: 6 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       65g |         0 |          43% | -
+             13 |      108g |         8 |         100% | sledguard:4
+             15 |      113g |         8 |         100% | sledguard:4
+[i40 WEAK  ] Starfall Crater (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 450g | Earned: 1438g | Spent: 1770g | End Gold: 118g (8.2% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 3 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       65g |         0 |          41% | -
+              3 |       76g |         2 |          65% | draftwing:2
+              7 |       64g |         4 |          49% | carrier:2
+              8 |       15g |         6 |         100% | kilnback:3
+             12 |       74g |         6 |         100% | golem:2
+             13 |       44g |         4 |         100% | reedpiper:1, sledguard:1
+[i41 GREEDY] Sundial Ruins (Master) -> WON | Lives: 5/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 445g | Earned: 1857g | Spent: 2135g | End Gold: 167g (9.0% of earned; 1.2% hoarded at final wave start) | RemainingSteps: 7 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          66% | -
+              4 |       70g |         1 |         100% | burrower:1
+              8 |       59g |         1 |         100% | runner:1
+             11 |       87g |         5 |         100% | runner:3, warden:1
+             12 |       69g |         4 |         100% | kilnback:2
+             15 |       21g |         6 |         100% | golem:2
+[i41 WEAK  ] Sundial Ruins (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 445g | Earned: 740g | Spent: 1170g | End Gold: 15g (2.0% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 8 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          73% | -
+              2 |       29g |         0 |          74% | -
+              3 |       83g |         0 |          27% | -
+              4 |       75g |        10 |         100% | healer:2, kilnback:3
+              5 |       60g |         0 |          52% | -
+              6 |       79g |         2 |         100% | sledguard:1
+              7 |        9g |         0 |          77% | -
+              8 |      125g |        10 |         100% | splitter:5, burrower:2, healer:2
+[i42 GREEDY] Chainward Bastion (Master) -> WON | Lives: 4/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 445g | Earned: 1953g | Spent: 2275g | End Gold: 123g (6.3% of earned; 4.8% hoarded at final wave start) | RemainingSteps: 6 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          47% | -
+              7 |       73g |         4 |          91% | carrier:2
+             12 |       70g |         6 |         100% | golem:2
+             13 |      104g |         6 |         100% | sledguard:3
+             15 |       85g |         2 |         100% | kilnback:1
+[i42 WEAK  ] Chainward Bastion (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 445g | Earned: 1493g | Spent: 1890g | End Gold: 48g (3.2% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          49% | -
+              3 |       79g |         4 |         100% | bellrunner:4
+              5 |        5g |         2 |         100% | burrower:2
+              7 |       31g |         6 |          56% | carrier:3
+             12 |       90g |         6 |         100% | golem:2
+             13 |       99g |         4 |         100% | sledguard:3
+[i43 GREEDY] The First Forge (Master) -> WON | Lives: 4/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 445g | Earned: 1824g | Spent: 2135g | End Gold: 134g (7.3% of earned; 0.8% hoarded at final wave start) | RemainingSteps: 7 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          48% | -
+             12 |       15g |         6 |         100% | golem:2
+             14 |       23g |         2 |         100% | kilnback:1
+             15 |       14g |        10 |         100% | sledguard:5
+[i43 WEAK  ] The First Forge (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 445g | Earned: 1734g | Spent: 2050g | End Gold: 129g (7.4% of earned; 4.1% hoarded at final wave start) | RemainingSteps: 1 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          51% | -
+             12 |       85g |         6 |         100% | golem:2
+             14 |      118g |         6 |         100% | kilnback:3
+             15 |       69g |        10 |         100% | sledguard:5
+[i44 GREEDY] Lumen Archive (Master) -> WON | Lives: 3/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 445g | Earned: 1956g | Spent: 2275g | End Gold: 126g (6.4% of earned; 0.5% hoarded at final wave start) | RemainingSteps: 6 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          46% | -
+              9 |       22g |         2 |          52% | draftwing:2
+             12 |       71g |         3 |         100% | duskhound:3
+             14 |      136g |         6 |         100% | golem:2
+             16 |       10g |         8 |         100% | sledguard:4
+[i44 WEAK  ] Lumen Archive (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 445g | Earned: 1539g | Spent: 1890g | End Gold: 94g (6.1% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 2 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          50% | -
+              3 |       39g |         6 |         100% | runner:6
+             11 |      153g |         9 |         100% | duskhound:3, veilcaster:3
+             12 |        2g |         4 |         100% | duskhound:4
+             14 |       16g |         3 |         100% | golem:1
+[i45 GREEDY] Eclipse Throne (Master) -> WON | Lives: 2/22 | Stars: 1/3 | Towers: 10/10 (tgtSwaps: 0)
+           Start: 445g | Earned: 2049g | Spent: 2275g | End Gold: 219g (10.7% of earned; 1.1% hoarded at final wave start) | RemainingSteps: 6 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          30% | -
+             12 |       72g |         9 |         100% | golem:3
+             14 |       31g |         6 |         100% | sledguard:3
+             16 |       20g |         5 |         100% | duskhound:5
+[i45 WEAK  ] Eclipse Throne (Master) -> LOST | Lives: 0/22 | Stars: 0/3 | Towers: 7/7 (tgtSwaps: 0)
+           Start: 445g | Earned: 1304g | Spent: 1640g | End Gold: 109g (8.4% of earned; 0.0% hoarded at final wave start) | RemainingSteps: 4 | Invalid: 0
+           Wave | StartGold | LivesLost | PeakProgress | Leaks
+              1 |       60g |         0 |          19% | -
+              2 |       37g |         0 |          56% | -
+              3 |       77g |         0 |          37% | -
+              4 |       77g |         0 |          35% | -
+              5 |        6g |         0 |          67% | -
+              6 |        4g |         4 |         100% | blinker:4
+              7 |       44g |         0 |          56% | -
+              8 |      145g |         0 |          21% | -
+              9 |       36g |         0 |          44% | -
+             10 |       69g |         5 |         100% | burrower:5
+             11 |        9g |         4 |         100% | duskhound:4
+             12 |       64g |         9 |         100% | golem:3
+=== Summary (lives left / stars / leaks by type over the whole run) ===
+L1 Breezy      greedy W 20L 3* leaks[-] | weak W 15L 2* (reached wave 10/10) leaks[boss:1]
+L2 Challenging greedy W 13L 2* leaks[healer:1 boss:1] | weak L  0L 0* (reached wave 14/14) leaks[brute:7 runner:2 boss:1]
+L3 Heroic      greedy W 10L 2* leaks[boss:2] | weak L  0L 0* (reached wave 17/18) leaks[boss:4]
+L4 Challenging greedy W 15L 2* leaks[boss:1] | weak L  0L 0* (reached wave 14/14) leaks[splitter:1 healer:2 brute:4 flyer:8]
+L5 Challenging greedy W 14L 2* leaks[brute:3] | weak L  0L 0* (reached wave 15/15) leaks[brute:5 boss:2]
+L6 Heroic      greedy W 12L 2* leaks[runner:4 healer:2] | weak L  0L 0* (reached wave 17/17) leaks[flyer:3 brute:3 runner:2 boss:2]
+L7 Heroic      greedy W 10L 2* leaks[boss:2] | weak L  0L 0* (reached wave 17/18) leaks[boss:2 flyer:10]
+L8 Master      greedy W  9L 2* leaks[flyer:2 runner:2 healer:3 splitter:1] | weak L  0L 0* (reached wave 18/20) leaks[flyer:3 boss:3 runner:2]
+L9 Master      greedy W  7L 2* leaks[healer:4 boss:1] | weak L  0L 0* (reached wave 18/22) leaks[boss:2 flyer:8 runner:2]
+L10 Master      greedy W  7L 2* leaks[flyer:2 brute:3 boss:1] | weak L  0L 0* (reached wave 8/20) leaks[brute:6 burrower:1 flyer:3 grunt:1 healer:1 warden:1]
+L11 Master      greedy W  8L 2* leaks[grunt:6 carrier:3] | weak L  0L 0* (reached wave 17/20) leaks[carrier:6 boss:1 flyer:2 grunt:1]
+L12 Master      greedy W  8L 2* leaks[golem:4] | weak L  0L 0* (reached wave 12/20) leaks[flyer:12 boss:1 golem:1]
+L13 Master      greedy W  9L 2* leaks[grunt:7 flyer:4] | weak L  0L 0* (reached wave 15/22) leaks[grunt:2 runner:1 healer:1 boss:1 flyer:4 carrier:3]
+L14 Master      greedy W  7L 2* leaks[grunt:8 flyer:3 carrier:1] | weak L  0L 0* (reached wave 21/22) leaks[carrier:1 healer:6 warden:1 blinker:1 brute:2]
+L15 Master      greedy W  8L 2* leaks[flyer:3 runner:2 blinker:1 tempest:1] | weak L  0L 0* (reached wave 15/22) leaks[carrier:4 grunt:2 boss:1 healer:3]
+L16 Master      greedy W  9L 2* leaks[grunt:3 runner:1 brute:1 boss:1] | weak L  0L 0* (reached wave 18/24) leaks[grunt:3 flyer:11 runner:6]
+l1c Breezy      greedy W 18L 3* leaks[brute:1] | weak W 18L 3* (reached wave 10/10) leaks[brute:1] | Bran L1, Workshop 0/0 stars spent
+    no kit (info): greedy 6 lost / 2★, weak 13 lost / 1★
+i01 Breezy      greedy W 18L 3* leaks[brute:1] | weak W 18L 3* (reached wave 10/10) leaks[brute:1] | Bran L3, Workshop 3/3 stars spent
+    no kit (info): greedy 13 lost / 1★, weak 13 lost / 1★
+i02 Challenging greedy W 16L 2* leaks[boss:1] | weak W 11L 2* (reached wave 10/10) leaks[boss:2] | Bran L4, Workshop 5/6 stars spent
+    no kit (info): greedy 11 lost / 1★, weak 20 lost / 0★
+i03 Heroic      greedy W 16L 3* leaks[boss:1] | weak L  0L 0* (reached wave 10/10) leaks[boss:2 flyer:11] | Bran L6, Workshop 7/8 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i04 Challenging greedy W 16L 2* leaks[boss:1] | weak W  6L 1* (reached wave 10/10) leaks[boss:3] | Bran L7, Workshop 11/11 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i05 Challenging greedy W 16L 2* leaks[boss:1] | weak W  3L 1* (reached wave 10/10) leaks[flyer:6 runner:2 boss:2] | Bran L8, Workshop 13/13 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i06 Heroic      greedy W 15L 2* leaks[flyer:1 boss:1] | weak L  0L 0* (reached wave 11/11) leaks[runner:3 healer:2 flyer:8 boss:2] | Bran L9, Workshop 15/15 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i07 Heroic      greedy W 16L 3* leaks[boss:1] | weak L  0L 0* (reached wave 10/11) leaks[boss:1 brute:8] | Bran L10, Workshop 15/17 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i08 Master      greedy W 16L 3* leaks[boss:1] | weak L  0L 0* (reached wave 10/11) leaks[boss:4 flyer:2 runner:2] | Bran L11, Workshop 18/20 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i09 Master      greedy W 17L 3* leaks[boss:1] | weak L  0L 0* (reached wave 11/11) leaks[boss:3 runner:2 brute:1 flyer:6] | Bran L12, Workshop 21/23 stars spent
+    no kit (info): greedy 12 lost / 2★, weak 20 lost / 0★
+i10 Master      greedy W 14L 2* leaks[flyer:3 boss:1] | weak L  0L 0* (reached wave 10/11) leaks[burrower:9 warden:1 brute:6] | Bran L13, Workshop 24/26 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i11 Master      greedy W 12L 2* leaks[grunt:6 carrier:2] | weak L  0L 0* (reached wave 11/11) leaks[grunt:5 golem:5 boss:1] | Bran L14, Workshop 27/28 stars spent
+    no kit (info): greedy 14 lost / 2★, weak 20 lost / 0★
+i12 Master      greedy W 13L 2* leaks[brute:2 boss:1] | weak L  0L 0* (reached wave 10/12) leaks[boss:1 golem:4 flyer:5] | Bran L14, Workshop 30/30 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i13 Master      greedy W 14L 2* leaks[boss:1 blinker:1 flyer:2] | weak L  0L 0* (reached wave 11/12) leaks[golem:1 burrower:6 boss:1 flyer:6 healer:1] | Bran L15, Workshop 30/32 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i14 Master      greedy W 16L 3* leaks[brute:3] | weak L  0L 0* (reached wave 12/12) leaks[mite:7 flyer:13 healer:1] | Bran L15, Workshop 33/34 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i15 Master      greedy W 16L 3* leaks[tempest:1] | weak L  0L 0* (reached wave 10/12) leaks[grunt:1 carrier:1 brute:10] | Bran L16, Workshop 33/37 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i25 Master      greedy W 13L 2* leaks[flyer:3 burrower:4 hexer:1] | weak L  0L 0* (reached wave 8/12) leaks[burrower:6 mite:3 runner:1 brute:3 blinker:2 flyer:2 golem:2] | Bran L17, Workshop 33/40 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i26 Master      greedy W 14L 2* leaks[burrower:4 grunt:2 carrier:1] | weak L  0L 0* (reached wave 6/13) leaks[burrower:3 runner:4 golem:6] | Bran L17, Workshop 33/42 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i16 Master      greedy W 15L 3* leaks[boss:1 flyer:2] | weak L  0L 0* (reached wave 12/13) leaks[flyer:14 tempest:1 blinker:2] | Bran L17, Workshop 33/44 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i17 Heroic      greedy W 15L 2* leaks[draftwing:2 brute:2 bellrunner:1] | weak L  0L 0* (reached wave 9/12) leaks[draftwing:10 carrier:1 grunt:2 bellrunner:7 blinker:1] | Bran L18, Workshop 33/47 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i18 Master      greedy W 14L 2* leaks[kilnback:4] | weak L  0L 0* (reached wave 9/12) leaks[draftwing:9 carrier:3 blinker:2 kilnback:3] | Bran L18, Workshop 33/49 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i19 Master      greedy W 12L 2* leaks[burrower:4 draftwing:3 grunt:1 runner:2] | weak L  0L 0* (reached wave 12/12) leaks[burrower:4 bellrunner:3 kilnback:2 blinker:2 golem:2 draftwing:1 runner:2] | Bran L19, Workshop 33/51 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i20 Master      greedy W 10L 2* leaks[runner:8 kilnback:2] | weak L  0L 0* (reached wave 9/12) leaks[draftwing:5 grunt:2 blinker:2 kilnback:4 runner:5] | Bran L19, Workshop 33/53 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i21 Master      greedy W 12L 2* leaks[golem:2 draftwing:4] | weak L  0L 0* (reached wave 5/12) leaks[kilnback:6 golem:4] | Bran L19, Workshop 33/55 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i22 Master      greedy W  9L 2* leaks[draftwing:1 bellrunner:3 golem:3] | weak L  0L 0* (reached wave 11/13) leaks[draftwing:2 burrower:1 bellrunner:7 runner:6 carrier:1 splitter:2 kilnback:1] | Bran L20, Workshop 33/57 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i23 Master      greedy W 10L 2* leaks[golem:4] | weak L  0L 0* (reached wave 6/13) leaks[draftwing:5 golem:6] | Bran L20, Workshop 33/59 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i27 Master      greedy W 12L 2* leaks[draftwing:1 golem:3] | weak L  0L 0* (reached wave 12/13) leaks[burrower:9 blinker:6 draftwing:4 carrier:1 kilnback:1] | Bran L20, Workshop 33/61 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i24 Master      greedy W 12L 2* leaks[draftwing:4 tempest:1] | weak L  0L 0* (reached wave 11/14) leaks[bellrunner:1 carrier:4 golem:1 kilnback:3 draftwing:4] | Bran L20, Workshop 33/63 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i28 Master      greedy W 13L 2* leaks[flyer:1 burrower:2 golem:2] | weak L  0L 0* (reached wave 13/13) leaks[flyer:1 burrower:6 golem:4 kilnback:2 bellrunner:1] | Bran L20, Workshop 33/65 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i29 Master      greedy W 11L 2* leaks[runner:3 kilnback:4] | weak L  0L 0* (reached wave 12/13) leaks[kilnback:4 runner:6 reedpiper:2 burrower:3 rimebeetle:2] | frost: greedy fire time lost 5.5% on beetle waves (13.8% inside a patch), 1.8% over the run | Bran L20, Workshop 33/67 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i30 Master      greedy W 10L 2* leaks[draftwing:1 burrower:1 golem:2 kilnback:2] | weak L  0L 0* (reached wave 13/13) leaks[burrower:2 brute:2 golem:3 kilnback:4] | frost: greedy fire time lost 5.0% on beetle waves (12.6% inside a patch), 3.3% over the run | Bran L20, Workshop 33/69 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i31 Master      greedy W  8L 2* leaks[sledguard:7] | weak L  0L 0* (reached wave 14/14) leaks[grunt:2 sledguard:8 rimebeetle:1 burrower:1 kilnback:1] | frost: greedy fire time lost 5.4% on beetle waves (13.6% inside a patch), 1.9% over the run | shield: greedy broke 30153 Sledge Warden shield pts (59% by tesla/mortar), 3 refreezes | Bran L20, Workshop 33/71 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i32 Master      greedy W  7L 1* leaks[draftwing:7 sledguard:4] | weak L  0L 0* (reached wave 14/14) leaks[carrier:1 sledguard:5 draftwing:6 golem:3] | frost: greedy fire time lost 5.2% on beetle waves (13.0% inside a patch), 2.0% over the run | shield: greedy broke 50195 Sledge Warden shield pts (59% by tesla/mortar), 21 refreezes | Bran L20, Workshop 33/73 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i33 Master      greedy W  6L 1* leaks[draftwing:4 sledguard:1 kilnback:5] | weak L  0L 0* (reached wave 14/14) leaks[rimebeetle:3 brute:3 kilnback:6 sledguard:1] | frost: greedy fire time lost 6.5% on beetle waves (16.4% inside a patch), 3.3% over the run | shield: greedy broke 17387 Sledge Warden shield pts (63% by tesla/mortar), 4 refreezes | Bran L20, Workshop 33/74 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i34 Master      greedy W  5L 1* leaks[sledguard:4 golem:3] | weak L  0L 0* (reached wave 14/14) leaks[burrower:3 sledguard:7 golem:2] | frost: greedy fire time lost 6.0% on beetle waves (14.9% inside a patch), 3.4% over the run | shield: greedy broke 56041 Sledge Warden shield pts (55% by tesla/mortar), 12 refreezes | Bran L20, Workshop 33/75 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i35 Master      greedy W  4L 1* leaks[sledguard:1 rimebeetle:3 burrower:1 kilnback:6] | weak L  0L 0* (reached wave 12/15) leaks[burrower:6 warden:3 kilnback:3 golem:2] | frost: greedy fire time lost 9.9% on beetle waves (24.7% inside a patch), 5.4% over the run | shield: greedy broke 25744 Sledge Warden shield pts (56% by tesla/mortar), 4 refreezes | Bran L20, Workshop 33/76 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i36 Master      greedy W  2L 1* leaks[sledguard:10] | weak L  0L 0* (reached wave 14/15) leaks[blinker:2 grunt:2 sledguard:5 runner:4 rimebeetle:1 kilnback:2] | frost: greedy fire time lost 8.1% on beetle waves (20.2% inside a patch), 4.8% over the run | shield: greedy broke 54173 Sledge Warden shield pts (53% by tesla/mortar), 6 refreezes | Bran L20, Workshop 33/77 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i37 Master      greedy W  8L 2* leaks[sledguard:3 brute:1 golem:2] | weak L  0L 0* (reached wave 13/14) leaks[grunt:2 carrier:1 brute:5 golem:1 sledguard:3] | shield: greedy broke 21387 Sledge Warden shield pts (62% by tesla/mortar), 0 refreezes | Bran L20, Workshop 33/78 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i38 Master      greedy W  7L 1* leaks[duskhound:3 golem:2 sledguard:3] | weak L  0L 0* (reached wave 12/14) leaks[duskhound:4 sledguard:1 brute:4 splitter:3 golem:2] | dusk: greedy 0 veils (0.0% veiled uptime on veil waves), 27 pack howls (124 mates enraged, 3 hounds leaked), eclipse 0, split 0, 0.0% of tower reach lost | shield: greedy broke 22503 Sledge Warden shield pts (52% by tesla/mortar), 6 refreezes | Bran L20, Workshop 33/80 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i39 Master      greedy W  6L 1* leaks[burrower:2 sledguard:5 kilnback:2] | weak L  0L 0* (reached wave 5/14) leaks[draftwing:1 burrower:6 healer:2 kilnback:3 duskhound:2 runner:2 rimebeetle:1] | frost: greedy fire time lost 10.7% on beetle waves (26.8% inside a patch), 3.2% over the run | dusk: greedy 0 veils (0.0% veiled uptime on veil waves), 42 pack howls (174 mates enraged, 0 hounds leaked), eclipse 0, split 0, 0.0% of tower reach lost | shield: greedy broke 24432 Sledge Warden shield pts (58% by tesla/mortar), 2 refreezes | Bran L20, Workshop 33/81 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i40 Master      greedy W  6L 1* leaks[sledguard:8] | weak L  0L 0* (reached wave 13/15) leaks[draftwing:2 carrier:2 kilnback:3 golem:2 reedpiper:1 sledguard:1] | dusk: greedy 26 veils (10.4% veiled uptime on veil waves), 33 pack howls (108 mates enraged, 0 hounds leaked), eclipse 0, split 0, 1.1% of tower reach lost | shield: greedy broke 29129 Sledge Warden shield pts (47% by tesla/mortar), 0 refreezes | Bran L20, Workshop 33/82 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i41 Master      greedy W  5L 1* leaks[burrower:1 runner:4 warden:1 kilnback:2 golem:2] | weak L  0L 0* (reached wave 8/15) leaks[healer:4 kilnback:3 sledguard:1 splitter:5 burrower:2] | dusk: greedy 29 veils (10.1% veiled uptime on veil waves), 34 pack howls (130 mates enraged, 0 hounds leaked), eclipse 0, split 0, 1.4% of tower reach lost | shield: greedy broke 2995 Sledge Warden shield pts (58% by tesla/mortar), 1 refreezes | Bran L20, Workshop 33/83 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i42 Master      greedy W  4L 1* leaks[carrier:2 golem:2 sledguard:3 kilnback:1] | weak L  0L 0* (reached wave 13/15) leaks[bellrunner:4 burrower:2 carrier:3 golem:2 sledguard:3] | dusk: greedy 25 veils (6.8% veiled uptime on veil waves), 33 pack howls (103 mates enraged, 0 hounds leaked), eclipse 0, split 0, 1.1% of tower reach lost | shield: greedy broke 16257 Sledge Warden shield pts (52% by tesla/mortar), 1 refreezes | Bran L20, Workshop 33/84 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i43 Master      greedy W  4L 1* leaks[golem:2 kilnback:1 sledguard:5] | weak L  0L 0* (reached wave 15/15) leaks[golem:2 kilnback:3 sledguard:5] | dusk: greedy 31 veils (6.2% veiled uptime on veil waves), 36 pack howls (105 mates enraged, 0 hounds leaked), eclipse 0, split 0, 0.9% of tower reach lost | shield: greedy broke 40125 Sledge Warden shield pts (51% by tesla/mortar), 2 refreezes | Bran L20, Workshop 33/85 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i44 Master      greedy W  3L 1* leaks[draftwing:2 duskhound:3 golem:2 sledguard:4] | weak L  0L 0* (reached wave 14/16) leaks[runner:6 duskhound:7 veilcaster:3 golem:1] | dusk: greedy 27 veils (6.6% veiled uptime on veil waves), 26 pack howls (68 mates enraged, 3 hounds leaked), eclipse 0, split 0, 1.1% of tower reach lost | shield: greedy broke 32953 Sledge Warden shield pts (50% by tesla/mortar), 0 refreezes | Bran L20, Workshop 33/86 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★
+i45 Master      greedy W  2L 1* leaks[golem:3 sledguard:3 duskhound:5] | weak L  0L 0* (reached wave 12/16) leaks[blinker:4 burrower:5 duskhound:4 golem:3] | dusk: greedy 19 veils (4.2% veiled uptime on veil waves), 43 pack howls (151 mates enraged, 5 hounds leaked), eclipse 1, split 1, 1.1% of tower reach lost | shield: greedy broke 22942 Sledge Warden shield pts (46% by tesla/mortar), 1 refreezes | Bran L20, Workshop 33/87 stars spent
+    no kit (info): greedy 20 lost / 0★, weak 20 lost / 0★ | Throne: eclipse 48.2 s and split 71.1 s after the Sovereign enters, split at 59.7% of the processional, 2 halves defeated by 85.0 s
+=== Endless sanity (greedy continues after the win; informational unless capped/pool-full) ===
+L1 Breezy      endless lost at wave 14 (3 endless waves cleared, peak 61 foes; mutators: Tailwind)
+L7 Heroic      endless lost at wave 23 (4 endless waves cleared, peak 105 foes; mutators: Thick Hide)
+L16 Master      endless lost at wave 28 (3 endless waves cleared, peak 124 foes; mutators: Vanguard)
+=== Workshop max (greedy, no hero or casts; compares Workshop alone) ===
+L1 Breezy      lives lost: base  0 -> maxed  0 (W, 3*)
+L2 Challenging lives lost: base  7 -> maxed  0 (W, 3*)
+L3 Heroic      lives lost: base 10 -> maxed  5 (W, 3*)
+L4 Challenging lives lost: base  5 -> maxed 12 (W, 1*)  (script timing noise: worse than base)
+L5 Challenging lives lost: base  6 -> maxed  0 (W, 3*)
+L6 Heroic      lives lost: base  8 -> maxed  4 (W, 3*)
+L7 Heroic      lives lost: base 10 -> maxed 19 (W, 1*)  (script timing noise: worse than base)
+L8 Master      lives lost: base 11 -> maxed  4 (W, 3*)
+L9 Master      lives lost: base 13 -> maxed  7 (W, 3*)
+L10 Master      lives lost: base 13 -> maxed  9 (W, 2*)
+L11 Master      lives lost: base 12 -> maxed  9 (W, 2*)
+L12 Master      lives lost: base 12 -> maxed  9 (W, 2*)
+L13 Master      lives lost: base 11 -> maxed  5 (W, 3*)
+L14 Master      lives lost: base 13 -> maxed  7 (W, 3*)
+L15 Master      lives lost: base 12 -> maxed 11 (W, 2*)
+L16 Master      lives lost: base 11 -> maxed  9 (W, 2*)
+l1c Breezy      lives lost: base  6 -> maxed  6 (W, 2*)
+i01 Breezy      lives lost: base 13 -> maxed  8 (W, 2*)
+i02 Challenging lives lost: base 11 -> maxed 10 (W, 2*)
+i03 Heroic      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i04 Challenging lives lost: base 20 -> maxed 12 (W, 1*)
+i05 Challenging lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i06 Heroic      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i07 Heroic      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i08 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i09 Master      lives lost: base 12 -> maxed 14 (W, 2*)  (script timing noise: worse than base)
+i10 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i11 Master      lives lost: base 14 -> maxed 13 (W, 2*)
+i12 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i13 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i14 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i15 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i25 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i26 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i16 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i17 Heroic      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i18 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i19 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i20 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i21 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i22 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i23 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i27 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i24 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i28 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i29 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i30 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i31 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i32 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i33 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i34 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i35 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i36 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i37 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i38 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i39 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i40 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i41 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i42 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i43 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i44 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+i45 Master      lives lost: base 20 -> maxed 22 (L, 0*)  (script timing noise: worse than base)
+=== Robustness (Normal campaign lives lost across HP, seeds, heroes and build orders) ===
+l1c default=2 lost / 3★ | HP×0.97=0 lost / 3★ | HP×0.985=0 lost / 3★ | HP×1.015=2 lost / 3★ | HP×1.03=2 lost / 3★ | seed 1=2 lost / 3★ | seed 727=2 lost / 3★
+i01 default=2 lost / 3★ | HP×0.97=2 lost / 3★ | HP×0.985=2 lost / 3★ | HP×1.015=2 lost / 3★ | HP×1.03=4 lost / 2★ | seed 1=2 lost / 3★ | seed 727=2 lost / 3★
+i02 default=5 lost / 2★ | HP×0.97=5 lost / 2★ | HP×0.985=5 lost / 2★ | HP×1.015=5 lost / 2★ | HP×1.03=5 lost / 2★ | seed 1=5 lost / 2★ | seed 727=5 lost / 2★ | wren=10 lost / 2★
+i03 default=5 lost / 3★ | HP×0.97=5 lost / 3★ | HP×0.985=5 lost / 3★ | HP×1.015=5 lost / 3★ | HP×1.03=5 lost / 3★ | seed 1=5 lost / 3★ | seed 727=5 lost / 3★ | wren=10 lost / 2★
+i04 default=5 lost / 2★ | HP×0.97=0 lost / 3★ | HP×0.985=5 lost / 2★ | HP×1.015=10 lost / 2★ | HP×1.03=10 lost / 2★ | seed 1=5 lost / 2★ | seed 727=5 lost / 2★ | wren=0 lost / 3★ | mira=15 lost / 1★
+i05 default=5 lost / 2★ | HP×0.97=5 lost / 2★ | HP×0.985=5 lost / 2★ | HP×1.015=10 lost / 2★ | HP×1.03=10 lost / 2★ | seed 1=5 lost / 2★ | seed 727=5 lost / 2★ | wren=5 lost / 2★ | mira=10 lost / 2★
+i06 default=6 lost / 2★ | HP×0.97=7 lost / 2★ | HP×0.985=11 lost / 2★ | HP×1.015=12 lost / 2★ | HP×1.03=10 lost / 2★ | seed 1=6 lost / 2★ | seed 727=6 lost / 2★ | wren=12 lost / 2★ | mira=10 lost / 2★
+i07 default=5 lost / 3★ | HP×0.97=5 lost / 3★ | HP×0.985=5 lost / 3★ | HP×1.015=15 lost / 1★ | HP×1.03=5 lost / 3★ | seed 1=5 lost / 3★ | seed 727=5 lost / 3★ | wren=5 lost / 3★ | mira=20 lost / 1★ | tobb=7 lost / 2★
+i08 default=5 lost / 3★ | HP×0.97=0 lost / 3★ | HP×0.985=10 lost / 2★ | HP×1.015=3 lost / 3★ | HP×1.03=17 lost / 1★ | seed 1=5 lost / 3★ | seed 727=5 lost / 3★ | wren=10 lost / 2★ | mira=0 lost / 3★ | tobb=18 lost / 1★
+i09 default=5 lost / 3★ | HP×0.97=5 lost / 3★ | HP×0.985=5 lost / 3★ | HP×1.015=5 lost / 3★ | HP×1.03=5 lost / 3★ | seed 1=5 lost / 3★ | seed 727=5 lost / 3★ | wren=10 lost / 2★ | mira=10 lost / 2★ | tobb=10 lost / 2★
+i10 default=8 lost / 2★ | HP×0.97=7 lost / 3★ | HP×0.985=7 lost / 3★ | HP×1.015=9 lost / 2★ | HP×1.03=11 lost / 2★ | seed 1=8 lost / 2★ | seed 727=8 lost / 2★ | wren=5 lost / 3★ | mira=5 lost / 3★ | tobb=5 lost / 3★ | sela=8 lost / 2★
+i11 default=10 lost / 2★ | HP×0.97=12 lost / 2★ | HP×0.985=12 lost / 2★ | HP×1.015=11 lost / 2★ | HP×1.03=9 lost / 2★ | seed 1=10 lost / 2★ | seed 727=10 lost / 2★ | wren=12 lost / 2★ | mira=10 lost / 2★ | tobb=11 lost / 2★ | sela=12 lost / 2★
+i12 default=9 lost / 2★ | HP×0.97=0 lost / 3★ | HP×0.985=12 lost / 2★ | HP×1.015=7 lost / 3★ | HP×1.03=1 lost / 3★ | seed 1=9 lost / 2★ | seed 727=9 lost / 2★ | wren=5 lost / 3★ | mira=16 lost / 1★ | tobb=10 lost / 2★ | sela=21 lost / 1★
+i13 default=8 lost / 2★ | HP×0.97=5 lost / 3★ | HP×0.985=6 lost / 3★ | HP×1.015=11 lost / 2★ | HP×1.03=9 lost / 2★ | seed 1=8 lost / 2★ | seed 727=8 lost / 2★ | wren=14 lost / 2★ | mira=9 lost / 2★ | tobb=14 lost / 2★ | sela=20 lost / 1★
+i14 default=6 lost / 3★ | HP×0.97=5 lost / 3★ | HP×0.985=9 lost / 2★ | HP×1.015=4 lost / 3★ | HP×1.03=6 lost / 3★ | seed 1=6 lost / 3★ | seed 727=6 lost / 3★ | wren=9 lost / 2★ | mira=14 lost / 2★ | tobb=21 lost / 1★ | sela=15 lost / 1★ | base towers=13 lost / 2★
+i15 default=6 lost / 3★ | HP×0.97=6 lost / 3★ | HP×0.985=6 lost / 3★ | HP×1.015=6 lost / 3★ | HP×1.03=7 lost / 3★ | seed 1=6 lost / 3★ | seed 727=6 lost / 3★ | wren=2 lost / 3★ | mira=14 lost / 2★ | tobb=15 lost / 1★ | sela=17 lost / 1★ | base towers=6 lost / 3★
+i25 default=9 lost / 2★ | HP×0.97=1 lost / 3★ | HP×0.985=11 lost / 2★ | HP×1.015=11 lost / 2★ | HP×1.03=11 lost / 2★ | seed 1=9 lost / 2★ | seed 727=9 lost / 2★ | wren=0 lost / 3★ | mira=4 lost / 3★ | tobb=5 lost / 3★ | sela=18 lost / 1★
+i26 default=8 lost / 2★ | HP×0.97=0 lost / 3★ | HP×0.985=1 lost / 3★ | HP×1.015=1 lost / 3★ | HP×1.03=0 lost / 3★ | seed 1=8 lost / 2★ | seed 727=8 lost / 2★ | wren=10 lost / 2★ | mira=8 lost / 2★ | tobb=7 lost / 3★ | sela=7 lost / 3★
+i16 default=7 lost / 3★ | HP×0.97=0 lost / 3★ | HP×0.985=8 lost / 2★ | HP×1.015=9 lost / 2★ | HP×1.03=7 lost / 3★ | seed 1=7 lost / 3★ | seed 727=7 lost / 3★ | wren=8 lost / 2★ | mira=5 lost / 3★ | tobb=21 lost / 1★ | sela=5 lost / 3★ | base towers=18 lost / 1★
+i17 default=7 lost / 2★ | HP×0.97=11 lost / 2★ | HP×0.985=4 lost / 3★ | HP×1.015=2 lost / 3★ | HP×1.03=2 lost / 3★ | seed 1=7 lost / 2★ | seed 727=7 lost / 2★ | wren=0 lost / 3★ | mira=0 lost / 3★ | tobb=0 lost / 3★ | sela=1 lost / 3★
+i18 default=8 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=2 lost / 3★ | HP×1.015=0 lost / 3★ | HP×1.03=0 lost / 3★ | seed 1=8 lost / 2★ | seed 727=8 lost / 2★ | wren=0 lost / 3★ | mira=0 lost / 3★ | tobb=0 lost / 3★ | sela=1 lost / 3★ | base towers=16 lost / 1★
+i19 default=10 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=6 lost / 3★ | HP×1.015=12 lost / 2★ | HP×1.03=8 lost / 2★ | seed 1=10 lost / 2★ | seed 727=10 lost / 2★ | wren=2 lost / 3★ | mira=0 lost / 3★ | tobb=1 lost / 3★ | sela=2 lost / 3★ | base towers=5 lost / 3★
+i20 default=12 lost / 2★ | HP×0.97=4 lost / 3★ | HP×0.985=0 lost / 3★ | HP×1.015=11 lost / 2★ | HP×1.03=10 lost / 2★ | seed 1=12 lost / 2★ | seed 727=12 lost / 2★ | wren=13 lost / 2★ | mira=13 lost / 2★ | tobb=18 lost / 1★ | sela=14 lost / 2★ | base towers=1 lost / 3★
+i21 default=10 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=7 lost / 3★ | HP×1.015=17 lost / 1★ | HP×1.03=3 lost / 3★ | seed 1=10 lost / 2★ | seed 727=10 lost / 2★ | wren=0 lost / 3★ | mira=0 lost / 3★ | tobb=0 lost / 3★ | sela=0 lost / 3★ | base towers=10 lost / 2★
+i22 default=13 lost / 2★ | HP×0.97=10 lost / 2★ | HP×0.985=10 lost / 2★ | HP×1.015=11 lost / 2★ | HP×1.03=9 lost / 2★ | seed 1=13 lost / 2★ | seed 727=13 lost / 2★ | wren=17 lost / 1★ | mira=9 lost / 2★ | tobb=17 lost / 1★ | sela=10 lost / 2★ | base towers=10 lost / 2★
+i23 default=12 lost / 2★ | HP×0.97=0 lost / 3★ | HP×0.985=0 lost / 3★ | HP×1.015=0 lost / 3★ | HP×1.03=4 lost / 3★ | seed 1=12 lost / 2★ | seed 727=12 lost / 2★ | wren=6 lost / 3★ | mira=5 lost / 3★ | tobb=6 lost / 3★ | sela=6 lost / 3★ | base towers=15 lost / 1★
+i27 default=10 lost / 2★ | HP×0.97=14 lost / 2★ | HP×0.985=11 lost / 2★ | HP×1.015=14 lost / 2★ | HP×1.03=6 lost / 3★ | seed 1=10 lost / 2★ | seed 727=10 lost / 2★ | wren=18 lost / 1★ | mira=13 lost / 2★ | tobb=18 lost / 1★ | sela=16 lost / 1★
+i24 default=10 lost / 2★ | HP×0.97=10 lost / 2★ | HP×0.985=10 lost / 2★ | HP×1.015=13 lost / 2★ | HP×1.03=12 lost / 2★ | seed 1=10 lost / 2★ | seed 727=10 lost / 2★ | wren=9 lost / 2★ | mira=13 lost / 2★ | tobb=20 lost / 1★ | sela=21 lost / 1★ | base towers=4 lost / 3★
+i28 default=9 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=13 lost / 2★ | HP×1.015=19 lost / 1★ | HP×1.03=21 lost / 1★ | seed 1=9 lost / 2★ | seed 727=9 lost / 2★ | wren=13 lost / 2★ | mira=0 lost / 3★ | tobb=15 lost / 1★ | sela=4 lost / 3★
+i29 default=11 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=12 lost / 2★ | HP×1.015=9 lost / 2★ | HP×1.03=10 lost / 2★ | seed 1=11 lost / 2★ | seed 727=11 lost / 2★ | wren=14 lost / 2★ | mira=14 lost / 2★ | tobb=18 lost / 1★ | sela=18 lost / 1★
+i30 default=12 lost / 2★ | HP×0.97=6 lost / 3★ | HP×0.985=10 lost / 2★ | HP×1.015=19 lost / 1★ | HP×1.03=12 lost / 2★ | seed 1=12 lost / 2★ | seed 727=12 lost / 2★ | wren=14 lost / 2★ | mira=14 lost / 2★ | tobb=19 lost / 1★ | sela=17 lost / 1★
+i31 default=14 lost / 2★ | HP×0.97=12 lost / 2★ | HP×0.985=12 lost / 2★ | HP×1.015=14 lost / 2★ | HP×1.03=12 lost / 2★ | seed 1=14 lost / 2★ | seed 727=14 lost / 2★ | wren=16 lost / 1★ | mira=16 lost / 1★ | tobb=14 lost / 2★ | sela=18 lost / 1★
+i32 default=15 lost / 1★ | HP×0.97=14 lost / 2★ | HP×0.985=12 lost / 2★ | HP×1.015=17 lost / 1★ | HP×1.03=20 lost / 1★ | seed 1=15 lost / 1★ | seed 727=15 lost / 1★ | wren=16 lost / 1★ | mira=13 lost / 2★ | tobb=14 lost / 2★ | sela=16 lost / 1★
+i33 default=16 lost / 1★ | HP×0.97=8 lost / 2★ | HP×0.985=10 lost / 2★ | HP×1.015=14 lost / 2★ | HP×1.03=12 lost / 2★ | seed 1=16 lost / 1★ | seed 727=16 lost / 1★ | wren=12 lost / 2★ | mira=12 lost / 2★ | tobb=17 lost / 1★ | sela=20 lost / 1★
+i34 default=17 lost / 1★ | HP×0.97=15 lost / 1★ | HP×0.985=14 lost / 2★ | HP×1.015=20 lost / 1★ | HP×1.03=19 lost / 1★ | seed 1=17 lost / 1★ | seed 727=17 lost / 1★ | wren=11 lost / 2★ | mira=12 lost / 2★ | tobb=12 lost / 2★ | sela=15 lost / 1★
+i35 default=18 lost / 1★ | HP×0.97=10 lost / 2★ | HP×0.985=11 lost / 2★ | HP×1.015=18 lost / 1★ | HP×1.03=16 lost / 1★ | seed 1=18 lost / 1★ | seed 727=18 lost / 1★ | wren=13 lost / 2★ | mira=16 lost / 1★ | tobb=15 lost / 1★ | sela=18 lost / 1★
+i36 default=20 lost / 1★ | HP×0.97=18 lost / 1★ | HP×0.985=20 lost / 1★ | HP×1.015=18 lost / 1★ | HP×1.03=18 lost / 1★ | seed 1=20 lost / 1★ | seed 727=20 lost / 1★ | wren=16 lost / 1★ | mira=18 lost / 1★ | tobb=15 lost / 1★ | sela=20 lost / 1★
+i37 default=14 lost / 2★ | HP×0.97=10 lost / 2★ | HP×0.985=10 lost / 2★ | HP×1.015=15 lost / 1★ | HP×1.03=14 lost / 2★ | seed 1=14 lost / 2★ | seed 727=14 lost / 2★ | wren=10 lost / 2★ | mira=8 lost / 2★ | tobb=4 lost / 3★ | sela=14 lost / 2★
+i38 default=15 lost / 1★ | HP×0.97=14 lost / 2★ | HP×0.985=14 lost / 2★ | HP×1.015=15 lost / 1★ | HP×1.03=15 lost / 1★ | seed 1=15 lost / 1★ | seed 727=15 lost / 1★ | wren=6 lost / 3★ | mira=6 lost / 3★ | tobb=17 lost / 1★ | sela=12 lost / 2★
+i39 default=16 lost / 1★ | HP×0.97=7 lost / 3★ | HP×0.985=11 lost / 2★ | HP×1.015=11 lost / 2★ | HP×1.03=17 lost / 1★ | seed 1=16 lost / 1★ | seed 727=16 lost / 1★ | wren=16 lost / 1★ | mira=16 lost / 1★ | tobb=14 lost / 2★ | sela=13 lost / 2★
+i40 default=16 lost / 1★ | HP×0.97=16 lost / 1★ | HP×0.985=14 lost / 2★ | HP×1.015=19 lost / 1★ | HP×1.03=18 lost / 1★ | seed 1=16 lost / 1★ | seed 727=16 lost / 1★ | wren=18 lost / 1★ | mira=16 lost / 1★ | tobb=19 lost / 1★ | sela=14 lost / 2★
+i41 default=17 lost / 1★ | HP×0.97=11 lost / 2★ | HP×0.985=16 lost / 1★ | HP×1.015=12 lost / 2★ | HP×1.03=17 lost / 1★ | seed 1=17 lost / 1★ | seed 727=17 lost / 1★ | wren=13 lost / 2★ | mira=15 lost / 1★ | tobb=14 lost / 2★ | sela=17 lost / 1★
+i42 default=18 lost / 1★ | HP×0.97=16 lost / 1★ | HP×0.985=16 lost / 1★ | HP×1.015=14 lost / 2★ | HP×1.03=16 lost / 1★ | seed 1=18 lost / 1★ | seed 727=18 lost / 1★ | wren=19 lost / 1★ | mira=18 lost / 1★ | tobb=16 lost / 1★ | sela=14 lost / 2★
+i43 default=18 lost / 1★ | HP×0.97=16 lost / 1★ | HP×0.985=16 lost / 1★ | HP×1.015=18 lost / 1★ | HP×1.03=15 lost / 1★ | seed 1=18 lost / 1★ | seed 727=18 lost / 1★ | wren=8 lost / 2★ | mira=13 lost / 2★ | tobb=8 lost / 2★ | sela=16 lost / 1★
+i44 default=19 lost / 1★ | HP×0.97=13 lost / 2★ | HP×0.985=16 lost / 1★ | HP×1.015=20 lost / 1★ | HP×1.03=21 lost / 1★ | seed 1=19 lost / 1★ | seed 727=19 lost / 1★ | wren=15 lost / 1★ | mira=15 lost / 1★ | tobb=14 lost / 2★ | sela=15 lost / 1★
+i45 default=20 lost / 1★ | HP×0.97=19 lost / 1★ | HP×0.985=20 lost / 1★ | HP×1.015=20 lost / 1★ | HP×1.03=20 lost / 1★ | seed 1=20 lost / 1★ | seed 727=20 lost / 1★ | wren=20 lost / 1★ | mira=20 lost / 1★ | tobb=20 lost / 1★ | sela=20 lost / 1★
+Balance check PASSED: Greedy & Weak targets met across 62 level(s)!

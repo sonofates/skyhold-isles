@@ -1,0 +1,62 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/root/skyhold-codex/wt-logic[39m
+ [31m❯[39m tests/sim/waveCapacity.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 29[2mms[22m[39m
+   [31m❯[39m wave queue at enemy pool capacity [2m(2)[22m
+[31m     [31m×[31m retains early-called foes until slots open (endless=false)[39m[32m 20[2mms[22m[39m
+[31m     [31m×[31m retains early-called foes until slots open (endless=true)[39m[32m 7[2mms[22m[39m
+ [31m❯[39m tests/platform/saveImportPersistence.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 50[2mms[22m[39m
+   [31m❯[39m save-code import persistence [2m(7)[22m
+     [32m✓[39m reports a quota failure in en without claiming the imported progress was saved, and can retry[32m 12[2mms[22m[39m
+     [32m✓[39m reports a quota failure in tr without claiming the imported progress was saved, and can retry[32m 4[2mms[22m[39m
+     [32m✓[39m reports failure when browser storage is unavailable[32m 2[2mms[22m[39m
+[31m     [31m×[31m keeps a 3D import transactional on storage failure (en, "could not be stored", unavailable=false)[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m keeps a 3D import transactional on storage failure (tr, "saklanamadı", unavailable=false)[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m keeps a 3D import transactional on storage failure (en, "could not be stored", unavailable=true)[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m does not publish a failed 3D write to Steam or promote it into the hydration snapshot[39m[32m 3[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/platform/saveImportPersistence.test.ts[2m > [22msave-code import persistence[2m > [22mkeeps a 3D import transactional on storage failure (en, "could not be stored", unavailable=false)
+[41m[1m FAIL [22m[49m tests/platform/saveImportPersistence.test.ts[2m > [22msave-code import persistence[2m > [22mkeeps a 3D import transactional on storage failure (tr, "saklanamadı", unavailable=false)
+[41m[1m FAIL [22m[49m tests/platform/saveImportPersistence.test.ts[2m > [22msave-code import persistence[2m > [22mkeeps a 3D import transactional on storage failure (en, "could not be stored", unavailable=true)
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- false[39m
+[31m+ true[39m
+[36m [2m❯[22m tests/platform/saveImportPersistence.test.ts:[2m126:25[22m[39m
+    [90m124|[39m       [35mif[39m (unavailable) vi[33m.[39m[34mstubGlobal[39m([32m'localStorage'[39m[33m,[39m undefined)[33m;[39m
+    [90m125|[39m       [35mconst[39m failed [33m=[39m session[33m.[39m[34mimportSaveCode[39m(code)[33m;[39m
+    [90m126|[39m       [34mexpect[39m(failed[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m127|[39m       [34mexpect[39m(failed[33m.[39mmessage)[33m.[39m[34mtoContain[39m(errorText)[33m;[39m
+    [90m128|[39m       [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(session[33m.[39mprogress))[33m.[39m[34mtoBe[39m(before)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/platform/saveImportPersistence.test.ts[2m > [22msave-code import persistence[2m > [22mdoes not publish a failed 3D write to Steam or promote it into the hydration snapshot
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+[32m- Expected:[39m
+false
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/platform/saveImportPersistence.test.ts:[2m171:37[22m[39m
+    [90m169|[39m
+    [90m170|[39m     refuseWrites [33m=[39m [35mtrue[39m[33m;[39m
+    [90m171|[39m     [34mexpect[39m([34msaveProgress[39m(candidate))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m172|[39m     [34mexpect[39m(cloudWrite)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m173|[39m     refuseWrites [33m=[39m [35mfalse[39m[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/sim/waveCapacity.test.ts[2m > [22mwave queue at enemy pool capacity[2m > [22mretains early-called foes until slots open (endless=false)
+[41m[1m FAIL [22m[49m tests/sim/waveCapacity.test.ts[2m > [22mwave queue at enemy pool capacity[2m > [22mretains early-called foes until slots open (endless=true)
+[31m[1mAssertionError[22m: expected 'allSpawned' to be 'spawning' // Object.is equality[39m
+Expected: [32m"spawning"[39m
+Received: [31m"allSpawned"[39m
+[36m [2m❯[22m tests/sim/waveCapacity.test.ts:[2m50:36[22m[39m
+    [90m 48|[39m     spawned[33m.[39mlength [33m=[39m [34m0[39m[33m;[39m
+    [90m 49|[39m     [35mfor[39m ([35mlet[39m i [33m=[39m [34m0[39m[33m;[39m i [33m<[39m [34m3[39m[33m;[39m i[33m++[39m) world[33m.[39m[34mfixedTick[39m([33mDT[39m)[33m;[39m
+    [90m 50|[39m     [34mexpect[39m(world[33m.[39mwaveSystem[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'spawning'[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m 51|[39m     [34mexpect[39m(spawned)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 52|[39m     [34mexpect[39m(completed)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 18:26:04
+[2m   Duration [22m 2.45s[2m (transform 85%, import 11%, setup 2%, tests 2%)[22m

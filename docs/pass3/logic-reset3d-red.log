@@ -1,0 +1,320 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/root/skyhold-codex/wt-logic[39m
+ [31m❯[39m tests/platform/resetPersistence3d.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[32m 67[2mms[22m[39m
+   [31m❯[39m legacy 3D reset persistence [2m(7)[22m
+[31m     [31m×[31m fails closed on a backup error without resetting the writer or publishing to Steam, then retries[39m[32m 50[2mms[22m[39m
+[31m     [31m×[31m fails closed on a write error without resetting the writer or publishing to Steam, then retries[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m fails closed on a mirror error without resetting the writer or publishing to Steam, then retries[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails closed on a read error without resetting the writer or publishing to Steam, then retries[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails closed on a unavailable error without resetting the writer or publishing to Steam, then retries[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m retains mirror-recovered progress and receipts if writing the replacement fails[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m keeps the live session, content and success UI unchanged after failure, then retries[39m[32m 7[2mms[22m[39m
+ [31m❯[39m tests/render/resetFailure.dom.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 4055[2mms[22m[39m
+   [31m❯[39m progress reset failure feedback (DOM) [2m(7)[22m
+     [33m[2m✓[22m[39m Settings reports a failed reset in en and lets the player retry[33m 1099[2mms[22m[39m
+     [32m✓[39m Settings reports a failed reset in tr and lets the player retry[32m 43[2mms[22m[39m
+     [33m[2m✓[22m[39m New game stays on the title after a failed reset in en, then retries[33m 1452[2mms[22m[39m
+     [33m[2m✓[22m[39m New game stays on the title after a failed reset in tr, then retries[33m 1402[2mms[22m[39m
+[31m     [31m×[31m the legacy reset row reports failure in en and keeps confirmation available for retry[39m[32m 40[2mms[22m[39m
+[31m     [31m×[31m the legacy reset row reports failure in tr and keeps confirmation available for retry[39m[32m 9[2mms[22m[39m
+     [32m✓[39m keeps legacy void reset callbacks compatible[32m 9[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mfails closed on a backup error without resetting the writer or publishing to Steam, then retries
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mfails closed on a write error without resetting the writer or publishing to Steam, then retries
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mfails closed on a mirror error without resetting the writer or publishing to Steam, then retries
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mfails closed on a read error without resetting the writer or publishing to Steam, then retries
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mfails closed on a unavailable error without resetting the writer or publishing to Steam, then retries
+[31m[1mAssertionError[22m: expected { version: 3, market: { …(5) }, …(8) } to be null[39m
+[32m- Expected:[39m
+null
+[31m+ Received:[39m
+{
+  "bestEndlessWaves": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "bestLives": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "bestStars": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "challengeClears": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+  ],
+  "clears": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "daily": {
+    "bestStreak": 0,
+    "lastDay": -1,
+    "streak": 0,
+    "total": 0,
+  },
+  "market": {
+    "counters": {},
+    "loadout": [
+      "emberPot",
+      "frostLantern",
+      "heartstone",
+    ],
+    "loadoutRevision": 0,
+    "purchaseLedger": {},
+    "winBonuses": {},
+  },
+  "unlockedLevelIndex": 0,
+  "version": 3,
+  "workshop": {},
+}
+[36m [2m❯[22m tests/platform/resetPersistence3d.test.ts:[2m83:48[22m[39m
+    [90m 81|[39m       if (failure === 'unavailable') vi.stubGlobal('localStorage', und…
+    [90m 82|[39m
+    [90m 83|[39m       [34mexpect[39m([34mresetProgressSave[39m([33mLEVELS[39m[33m.[39mlength))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 84|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([33mPRIMARY[39m))[33m.[39m[34mtoBe[39m(raw)[33m;[39m
+    [90m 85|[39m       [34mexpect[39m(disk[33m.[39m[35mget[39m([32m'skyhold_isles_market_writer'[39m))[33m.[39m[34mtoBe[39m(writer)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mretains mirror-recovered progress and receipts if writing the replacement fails
+[31m[1mAssertionError[22m: expected { version: 3, market: { …(5) }, …(8) } to be null[39m
+[32m- Expected:[39m
+null
+[31m+ Received:[39m
+{
+  "bestEndlessWaves": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "bestLives": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "bestStars": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "challengeClears": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+  ],
+  "clears": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ],
+  "daily": {
+    "bestStreak": 0,
+    "lastDay": -1,
+    "streak": 0,
+    "total": 0,
+  },
+  "market": {
+    "counters": {},
+    "loadout": [
+      "emberPot",
+      "frostLantern",
+      "heartstone",
+    ],
+    "loadoutRevision": 0,
+    "purchaseLedger": {},
+    "winBonuses": {},
+  },
+  "unlockedLevelIndex": 0,
+  "version": 3,
+  "workshop": {},
+}
+[36m [2m❯[22m tests/platform/resetPersistence3d.test.ts:[2m113:46[22m[39m
+    [90m111|[39m     disk[33m.[39m[35mset[39m([33mPRIMARY[39m[33m,[39m [32m'{corrupt'[39m)[33m;[39m
+    [90m112|[39m     blockedWrite [33m=[39m [33mPRIMARY[39m[33m;[39m
+    [90m113|[39m     [34mexpect[39m([34mresetProgressSave[39m([33mLEVELS[39m[33m.[39mlength))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m114|[39m     [34mexpect[39m([34mloadProgress[39m([33mLEVELS[39m[33m.[39mlength)[33m.[39mbestStars[[34m0[39m])[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m115|[39m     expect(loadProgress(LEVELS.length).market?.purchaseLedger).toEqual…
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/platform/resetPersistence3d.test.ts[2m > [22mlegacy 3D reset persistence[2m > [22mkeeps the live session, content and success UI unchanged after failure, then retries
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+[32m- Expected:[39m
+false
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/platform/resetPersistence3d.test.ts:[2m141:39[22m[39m
+    [90m139|[39m     blockedWrite [33m=[39m [33mPROGRESS_RESET_BACKUP_KEY[39m[33m;[39m
+    [90m140|[39m     [35mtry[39m {
+    [90m141|[39m       [34mexpect[39m(session[33m.[39m[34mresetProgress[39m())[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m142|[39m       [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(session[33m.[39mprogress))[33m.[39m[34mtoBe[39m(before)[33m;[39m
+    [90m143|[39m       [34mexpect[39m(session[33m.[39mcurrentLevelIndex)[33m.[39m[34mtoBe[39m(levelBefore)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/render/resetFailure.dom.test.ts[2m > [22mprogress reset failure feedback (DOM)[2m > [22mthe legacy reset row reports failure in en and keeps confirmation available for retry
+[31m[1mAssertionError[22m: expected undefined to be 'Reset failed. Check storage and try a…' // Object.is equality[39m
+[32m- Expected:[39m
+"Reset failed. Check storage and try again."
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/render/resetFailure.dom.test.ts:[2m159:65[22m[39m
+    [90m157|[39m     confirm[33m.[39m[34mclick[39m()[33m;[39m
+    [90m158|[39m     [34mexpect[39m(onConfirm)[33m.[39m[34mtoHaveBeenCalledOnce[39m()[33m;[39m
+    [90m159|[39m     expect(row.el.querySelector('[role="alert"]')?.textContent).toBe(t…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m160|[39m     expect(row.el.querySelector('.reset-confirm')?.classList.contains(…
+    [90m161|[39m     [34mexpect[39m(confirm[33m.[39mdisabled)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+[41m[1m FAIL [22m[49m tests/render/resetFailure.dom.test.ts[2m > [22mprogress reset failure feedback (DOM)[2m > [22mthe legacy reset row reports failure in tr and keeps confirmation available for retry
+[31m[1mAssertionError[22m: expected undefined to be 'Sıfırlanamadı. Kayıt alanını kontrol …' // Object.is equality[39m
+[32m- Expected:[39m
+"Sıfırlanamadı. Kayıt alanını kontrol edip yeniden dene."
+[31m+ Received:[39m
+undefined
+[36m [2m❯[22m tests/render/resetFailure.dom.test.ts:[2m159:65[22m[39m
+    [90m157|[39m     confirm[33m.[39m[34mclick[39m()[33m;[39m
+    [90m158|[39m     [34mexpect[39m(onConfirm)[33m.[39m[34mtoHaveBeenCalledOnce[39m()[33m;[39m
+    [90m159|[39m     expect(row.el.querySelector('[role="alert"]')?.textContent).toBe(t…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m160|[39m     expect(row.el.querySelector('.reset-confirm')?.classList.contains(…
+    [90m161|[39m     [34mexpect[39m(confirm[33m.[39mdisabled)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 18:37:45
+[2m   Duration [22m 5.49s[2m (tests 63%, transform 21%, import 14%, setup 1%)[22m
