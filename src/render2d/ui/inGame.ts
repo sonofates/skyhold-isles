@@ -25,6 +25,9 @@ import {
 import { storyBeats, type StoryPart } from './storyBeats.ts';
 import { showStory } from './storyPanels.ts';
 import { navigateWithVeil } from './transition2d.ts';
+import { showChapterTitle } from './chapterCards.ts';
+import { chapterStates, titleBeforeNextIsland } from './chapterState.ts';
+import { readCardsSeen, writeCardsSeen } from './chapterSeen.ts';
 
 /** The island after `levelId` on the world map route (undefined at the end / off the list). */
 export function nextIsland2D(levelId: string, levels: readonly LevelDef[] = LEVELS_2D): LevelDef | undefined {
@@ -62,6 +65,20 @@ export function islandHref(level: LevelDef): string {
   const firstPlay = i >= 0 && (p.clears[i] ?? 0) === 0;
   const diff = loadDifficultyPref();
   return `${location.pathname}?level=${encodeURIComponent(level.id)}${diff !== 'normal' ? `&diff=${diff}` : ''}${firstPlay ? '&intro=1' : ''}`;
+}
+
+/** Keeps the Prologue's direct Next Isle while giving Chapter 1 the title the skipped map owes. */
+export function goToNextIsland(from: LevelDef, next: LevelDef): void {
+  const go = (): void => navigateWithVeil(islandHref(next));
+  const seen = readCardsSeen();
+  const title = titleBeforeNextIsland(from.id, next.id, chapterStates(islandStates(loadProgress2D())), seen);
+  if (!title) {
+    go();
+    return;
+  }
+  // Like the map, mark a card when shown; do not consume any other pending chapter cards.
+  writeCardsSeen({ ...seen, title: [...seen.title, title.id] });
+  showChapterTitle(title, storyBeats(next, 'intro')[0]?.art ?? null, go);
 }
 
 export function recordRun(level: LevelDef, won: boolean, stars: number, lives: number): WinRecord | null {

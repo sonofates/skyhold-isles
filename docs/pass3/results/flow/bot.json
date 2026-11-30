@@ -1,0 +1,55 @@
+{
+  "totalScenarios": 1181,
+  "passedScenarios": 1181,
+  "failedScenarios": 0,
+  "totalTicks": 25018040,
+  "determinismReplays": 26,
+  "totalHeroDeaths": 1081,
+  "totalHeroRespawns": 994,
+  "saveSweepPassed": true,
+  "elapsedSec": 357.574239734,
+  "byFamily": {
+    "greedy": {
+      "total": 46,
+      "passed": 46,
+      "failed": 0
+    },
+    "weak": {
+      "total": 46,
+      "passed": 46,
+      "failed": 0
+    },
+    "difficulty": {
+      "total": 145,
+      "passed": 145,
+      "failed": 0
+    },
+    "abilities": {
+      "total": 46,
+      "passed": 46,
+      "failed": 0
+    },
+    "hero": {
+      "total": 702,
+      "passed": 702,
+      "failed": 0
+    },
+    "challenge": {
+      "total": 92,
+      "passed": 92,
+      "failed": 0
+    },
+    "daily": {
+      "total": 54,
+      "passed": 54,
+      "failed": 0
+    },
+    "endless": {
+      "total": 50,
+      "passed": 50,
+      "failed": 0
+    }
+  },
+  "violationsByKind": {},
+  "failedResults": []
+}

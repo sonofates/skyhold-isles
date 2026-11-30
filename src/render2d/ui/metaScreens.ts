@@ -346,7 +346,7 @@ export function openDaily(ctx: MetaContext, nowMs = Date.now()): Sheet {
   });
   start.addEventListener('click', () => {
     sheet.close();
-    navigateWithVeil(dailyHref2D(level.id));
+    navigateWithVeil(dailyHref2D(level.id, undefined, daily.day));
   });
   sheet.body.append(el('div', 'pu-daily-grid', {}, left, el('div', '', {}, rules)), el('div', 'pu-brief-actions', {}, start));
   return sheet;

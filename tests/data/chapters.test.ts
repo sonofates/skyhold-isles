@@ -21,7 +21,7 @@ import { TR } from '../../src/i18n/tr.ts';
 import { FREE_ISLANDS, isUnlocked } from '../../src/platform/iap.ts';
 import { encodeSaveCode } from '../../src/platform/saveCode.ts';
 import { createDefaultProgress } from '../../src/platform/storage.ts';
-import { cardsDue, chapterStates, frontierPage, parseCardsSeen } from '../../src/render2d/ui/chapterState.ts';
+import { cardsDue, chapterStates, frontierPage, parseCardsSeen, titleBeforeNextIsland } from '../../src/render2d/ui/chapterState.ts';
 import { nextIsland2D, nextIslandOpen } from '../../src/render2d/ui/inGame.ts';
 import {
   decodeSaveCode2D,
@@ -364,6 +364,16 @@ describe('chapter cards', () => {
     return chapterStates(islandStates(p, LEVELS_2D));
   };
   const none = { title: [], done: [] };
+
+  it('Prologue Next Isle shows the newly opened title without replaying it or changing other routes', () => {
+    const freshChapter = states('i01');
+    expect(titleBeforeNextIsland('l1c', 'i01', freshChapter, none)?.id).toBe('ch1');
+    expect(titleBeforeNextIsland('l1c', 'i01', freshChapter, { title: ['ch1'], done: [] })).toBeNull();
+    expect(titleBeforeNextIsland('l1c', 'i01', states('l1c'), none)).toBeNull();
+    expect(titleBeforeNextIsland('l1c', 'i01', states('i02'), none)).toBeNull();
+    expect(titleBeforeNextIsland('i01', 'i02', freshChapter, none)).toBeNull();
+    expect(titleBeforeNextIsland('i09', 'i10', states('i10'), none)).toBeNull();
+  });
 
   it('a fresh player sees nothing until the Prologue is won, then Chapter 1 title card once', () => {
     expect(cardsDue(states('l1c'), none)).toMatchObject({ done: null, title: null });

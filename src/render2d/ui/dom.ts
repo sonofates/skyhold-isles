@@ -150,6 +150,7 @@ export function openSheet(
   const close = (): void => {
     if (closed) return;
     closed = true;
+    disposeScrollEdges();
     openSheets--;
     const at = sheetStack.indexOf(entry);
     if (at >= 0) sheetStack.splice(at, 1);
@@ -183,7 +184,7 @@ export function openSheet(
   openSheets++;
   const entry = { close, modal: !!opts.modal };
   sheetStack.push(entry);
-  watchScrollEdges(body);
+  const disposeScrollEdges = watchScrollEdges(body);
   return { overlay, sheet, body, close };
 }
 
@@ -191,21 +192,41 @@ export function openSheet(
  * A board whose body scrolls fades its cut edge (`more-above` / `more-below`), so a row half under
  * the frame reads as "more this way" rather than as a clipped box.
  */
-export function watchScrollEdges(box: HTMLElement): void {
+export function watchScrollEdges(box: HTMLElement): () => void {
+  let disposed = false;
+  let raf = 0;
   const update = (): void => {
+    if (disposed) return;
     const max = box.scrollHeight - box.clientHeight;
     box.classList.toggle('more-above', max > 2 && box.scrollTop > 2);
     box.classList.toggle('more-below', max > 2 && box.scrollTop < max - 2);
   };
+  const schedule = (): void => {
+    if (disposed || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      update();
+    });
+  };
   box.addEventListener('scroll', update, { passive: true });
+  let ro: ResizeObserver | null = null;
+  let mo: MutationObserver | null = null;
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(update);
+    ro = new ResizeObserver(update);
     ro.observe(box);
     // Content changes (tabs, a picked node) resize the inner rows, not the box.
-    const mo = new MutationObserver(() => requestAnimationFrame(update));
+    mo = new MutationObserver(schedule);
     mo.observe(box, { childList: true, subtree: true });
   }
-  requestAnimationFrame(update);
+  schedule();
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    ro?.disconnect();
+    mo?.disconnect();
+    box.removeEventListener('scroll', update);
+    cancelAnimationFrame(raf);
+  };
 }
 
 export function anySheetOpen(): boolean {

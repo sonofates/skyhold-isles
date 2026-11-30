@@ -1,0 +1,48 @@
+FLOW final gate, 2026-11-30; production source bead8414
+Execution: Hermes only via ./.hrun; sequential commands, all observed exit code 0.
+npx tsc --noEmit: exit 0, no diagnostics
+npm run lint: exit 0, no diagnostics
+npx vitest run --maxWorkers=2: exit 0
+Test Files  187 passed (187)
+Tests  2397 passed | 2 expected fail (2399)
+Duration  120.01s (tests 73%, import 17%, transform 6%, setup 3%)
+Two expected failures are the existing deliberate fire-rate-quantization audit cases.
+npm run sim:balance: exit 0
+Balance check PASSED: Greedy & Weak targets met across 62 level(s)!
+npm run sim:difficulty: exit 0
+PASS  Easy campaign clears all 46 islands, each with ≥12 lives: 46/46 wins, 46/46 with ≥12
+PASS  Easy weak clears at least 14 chapter-one islands: 14/19
+PASS  Normal uses the island tuning and clears the campaign: 46/46
+PASS  Frostveil eases after Lastlight and rises on Normal: i24 12, i28 13, i29 11, i30 10, i31 8, i32 7, i33 6 lives
+PASS  Normal first clears tighten from Stillfall to the Citadel: 6 > 5 > 4 > 2 lives
+PASS  Eclipse eases after the Citadel and climbs to the throne: i36 2, then 8 ≥ 7 ≥ 6 ≥ 6 ≥ 5 ≥ 4 ≥ 4 ≥ 3 ≥ 2 lives
+PASS  Normal reaches its Eclipse peak at the throne with room at the top: 4 > 3 > 2 lives
+PASS  Normal first clears earn mostly 2★ and at most 40% 3★: 24 two-star, 9 three-star
+PASS  Hard campaign clears 9–11 islands in chapter one: 10/19
+PASS  Hard campaign clears about half of chapter two: 5/9
+PASS  Hard campaign loses lives and earns 1–2★ on every win: 20/20
+PASS  Hard campaign clears i24 with 1★ and ≤5 lives: W 2/22 1★
+PASS  Hard weak loses almost everywhere: 2/46 wins (at most 3)
+npm run sim:items -- --workers=2: exit 0
+PASS  Normal belt clears 46/46 on both profiles and retains ≥60% of net lives lost: 378/493 paired, 383/493 with its own XP and stars
+PASS  Selected Normal belt clears the campaign and retains ≥60% of net lives lost: 362/493
+PASS  Items turn struggling losses into wins: weak Normal 5/46 -> 15/46, weak Easy 34/46 -> 38/46
+PASS  Items help on Hard without clearing everything effortlessly: campaign Hard 20/46 -> 31/46 (Ch2 7/9)
+PASS  Hard stays non-trivial: Ch2 Hard 3★ = 0/7, total Hard 3★ = 3/31, i24 Hard = W 10/22 2★, weak Hard wins = 6/46
+PASS  No single item dominates (>2x next best per crystal): Val/CrysSpent ratio = 1.08x, TotVal/Price ratio = 1.27x, max/min spread = 1.34x
+PASS  Economy affords ~2–4 items/island without grinding: first-clears = 2.95/isle, typical = 3.59/isle
+npm run sim:heroes: exit 0
+=== Skyhold Isles Hero Balance Report (Informational) ===
+=== Unit Power Equivalence Benchmark (55s mixed ground/armored/flyer wave on l1c) ===
+=== Island l1c — Meadow Crossing (Breezy, 10 waves) ===
+=== Island i05 — Windmill Switchback (Challenging, 10 waves) ===
+=== Island i10 — Confluence Terraces (Master, 11 waves) ===
+=== Island i16 — Emberglass Sanctum (Master, 13 waves) ===
+=== Island i17 — Cloudbell Cloister (Heroic, 12 waves) ===
+=== Island i24 — Lastlight Head (Master, 14 waves) ===
+Hero report is informational; 702/702 separate bot hero scenarios passed.
+npm run build: exit 0
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 3.63s
+npm run --silent qa:bot -- --jobs=2 --json: exit 0
+1181/1181 scenarios; 0 failures; 25018040 ticks; 26 deterministic replays; save sweep passed.

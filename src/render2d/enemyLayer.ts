@@ -100,6 +100,8 @@ export class EnemyView {
   art: EnemyArtRuntime | null = null;
   tint = 0xffffff;
   scale = 1;
+  /** Death sheets use the walk figure's pixel scale, independent of attack-sheet fitting or pose squash. */
+  deathScale = 1;
   flying = false;
   nominalSpeed = 1;
   touchdownLeft = 0;
@@ -257,7 +259,9 @@ export class EnemyLayer {
     const anchor = clip.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
     body.anchor.set(anchor[0], anchor[1]);
     body.position.copyFrom(v.body.position);
-    body.scale.copyFrom(v.body.scale);
+    // Death clips face like the down walk, even when the outgoing up walk is authored the other way.
+    const deathFlip = (v.anim.facing > 0) !== ((art.spec.sheet?.facing ?? art.spec.facing) !== 'left');
+    body.scale.set(deathFlip ? -v.deathScale : v.deathScale, v.deathScale);
     body.zIndex = v.body.parent === v.shell ? v.shell.zIndex : v.body.zIndex;
     body.tint = v.tint;
     body.alpha = 1;
@@ -566,6 +570,8 @@ export class EnemyLayer {
 
     // Constant px scale per art (from the base sprite / sheet frame) so frames never change size.
     const heightPx = art.spec.height * ppu * v.scale * (w.scaleOverride || 1);
+    const deathReference = art.sheet?.seqs[0]?.[0] ?? art.base;
+    v.deathScale = heightPx / Math.max(1, art.mode === 'sheet' ? deathReference.height * 0.94 : art.base.height);
     // Attack frames use the walk sheet's px scale (same source framing), so the figure keeps its size.
     const s = (heightPx / Math.max(1, art.mode === 'sheet' ? walkTex.height * 0.94 : art.base.height)) * (attackFrame >= 0 && atk ? atk.figScale : 1);
     const liftPx = (iy * HEIGHT_TO_SCREEN + pose.lift * (1 - touchdown)) * ppu;

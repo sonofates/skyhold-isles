@@ -1,0 +1,79 @@
+{
+  "label": "flow-low",
+  "size": "1280x800@1",
+  "cpu": 1,
+  "level": "i42",
+  "speed": 3,
+  "setup": {
+    "built": 17,
+    "skipped": true
+  },
+  "frames": 498,
+  "ticks": 7142,
+  "paused": false,
+  "outcome": "ongoing",
+  "fps": 24.4,
+  "frameMs": [
+    33.4,
+    66.7,
+    83.4,
+    149.9
+  ],
+  "drawCalls": [
+    18,
+    30
+  ],
+  "enemiesMax": 30,
+  "enemiesNow": 28,
+  "projectiles": 2,
+  "towers": 17,
+  "wave": 15,
+  "tier": "low",
+  "veiled": 3,
+  "frosted": 0,
+  "heapMB": 24,
+  "gpu": {
+    "textures": 324,
+    "textureMB": 748,
+    "top": [
+      {
+        "label": "http://[::1]:4482/art2d/anim-towers/t3-crystal-3-attack.webp",
+        "mb": 27.9
+      },
+      {
+        "label": "http://[::1]:4482/art2d/anim-towers/t3-frost-2-attack.webp",
+        "mb": 23.4
+      },
+      {
+        "label": "http://[::1]:4482/art2d/anim-towers/t3-frost-1-attack.webp",
+        "mb": 18.7
+      },
+      {
+        "label": "http://[::1]:4482/art2d/anim-towers/t3-beacon-2-attack.webp",
+        "mb": 18.7
+      },
+      {
+        "label": "http://[::1]:4482/art2d/anim/splitter-death.webp",
+        "mb": 15.6
+      }
+    ],
+    "canvas": [
+      632,
+      395
+    ],
+    "canvasMB": 1
+  },
+  "glTextures": {
+    "textures": 324,
+    "MB": 748
+  },
+  "cpuMsPerFrame": {
+    "script": 5.67,
+    "task": 40.78,
+    "layout": 0.04,
+    "style": 0.74
+  },
+  "gcHeapMB": 21.6,
+  "ticksSampled": 3684,
+  "errors": []
+}

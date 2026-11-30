@@ -1,6 +1,7 @@
 import { EventBus } from '../../src/core/eventBus.ts';
 import { BALANCE } from '../../src/data/balance.ts';
 import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER_ENEMY_TYPES } from '../../src/data/enemies.ts';
+import type { LevelDef } from '../../src/data/levels/types.ts';
 import {
   ReplayCursor,
   runFingerprint,
@@ -49,6 +50,11 @@ export interface ScenarioResult {
 const CHAPTER_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER_ENEMY_TYPES);
 const CHAPTER4_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER4_ENEMY_TYPES);
 const CHAPTER5_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER5_ENEMY_TYPES);
+
+/** Later spotlight rotations take precedence even when the story also includes Chapter 2 foes. */
+export function expectsChapterTwoEndless(level: LevelDef): boolean {
+  return hasChapterTwoEnemies(level) && !hasChapterFourEnemies(level) && !hasChapterFiveEnemies(level);
+}
 
 function verifyUiReplayCursor(
   scenario: BotScenario,
@@ -342,7 +348,7 @@ function executeOnce(
   monitor.checkRunEnd(tick, expectTerminated);
   if (
     scenario.endlessWaves > 0 &&
-    hasChapterTwoEnemies(scenario.level) &&
+    expectsChapterTwoEndless(scenario.level) &&
     world.waveSystem.currentWaveOneBased >= scenario.level.waves.length + 2 &&
     endlessChapterFoesSpawned === 0
   ) {

@@ -257,6 +257,8 @@ export function buildRunHref2D(
   opts: {
     readonly challenges?: readonly ChallengeId[];
     readonly daily?: boolean;
+    /** UTC day shown by the Daily sheet, so crossing midnight preserves its rules. */
+    readonly dailyDay?: number;
     readonly endless?: boolean;
     readonly difficulty?: DifficultyId;
     readonly intro?: boolean;
@@ -267,6 +269,7 @@ export function buildRunHref2D(
   const params: string[] = [`level=${encodeURIComponent(levelId)}`];
   if (opts.daily) {
     params.push('daily=1');
+    if (Number.isSafeInteger(opts.dailyDay)) params.push(`dailyDay=${opts.dailyDay}`);
   } else if (opts.endless) {
     params.push('endless=1');
   } else {
@@ -280,9 +283,9 @@ export function buildRunHref2D(
   return `${base}?${params.join('&')}`;
 }
 
-/** URL that launches today's Daily Squall on `levelId` (`?level=<id>&daily=1`). */
-export function dailyHref2D(levelId: string, pathname?: string): string {
-  return buildRunHref2D(levelId, { daily: true, pathname });
+/** URL that launches the Daily shown by a sheet; its UTC day survives the midnight grace period. */
+export function dailyHref2D(levelId: string, pathname?: string, day?: number): string {
+  return buildRunHref2D(levelId, { daily: true, dailyDay: day, pathname });
 }
 
 const DAY_MS = 86_400_000;
@@ -350,11 +353,24 @@ export function resolveQueryRun2D(
     else warn(`[skyhold-2d] Unknown ?diff=${String(raw)}; expected easy, normal or hard. Playing Normal.`);
   }
 
-  let dailyToday = dailyReq ? dailyForToday(nowMs, progress, levels) : null;
+  const today = utcDayNumber(nowMs);
+  const inDailyGrace = nowMs - today * DAY_MS < DAILY_LINK_GRACE_MS;
+  let dailyMs = nowMs;
+  if (dailyReq && q.has('dailyDay')) {
+    const raw = q.get('dailyDay') ?? '';
+    const day = raw.trim() ? Number(raw) : NaN;
+    if (Number.isSafeInteger(day) && (day === today || (day === today - 1 && inDailyGrace))) {
+      dailyMs = day * DAY_MS;
+    } else {
+      warn('[skyhold-2d] Expired or invalid Daily date; playing the island without Daily rules.');
+      dailyReq = false;
+    }
+  }
+  let dailyToday = dailyReq ? dailyForToday(dailyMs, progress, levels) : null;
   // The Daily sheet picks its island when it opens; a link opened just after UTC midnight would
   // otherwise fall back to a plain run with no Daily rules. Yesterday's Daily still counts
   // (applyDailyWin's one-day grace), so play that one when the link names its island.
-  if (dailyToday && q.has('level') && q.get('level') !== dailyToday.levelId && nowMs - utcDayNumber(nowMs) * DAY_MS < DAILY_LINK_GRACE_MS) {
+  if (dailyToday && !q.has('dailyDay') && q.has('level') && q.get('level') !== dailyToday.levelId && inDailyGrace) {
     const yesterday = dailyForToday(nowMs - DAY_MS, progress, levels);
     if (yesterday && yesterday.levelId === q.get('level')) dailyToday = yesterday;
   }

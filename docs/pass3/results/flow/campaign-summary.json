@@ -1,0 +1,140 @@
+{
+  "method": "Real campaign routes and save; QA accelerated frames, extra gold and topped-up lives. Balance verified separately.",
+  "islands": 46,
+  "cleared": 46,
+  "stars": 138,
+  "campaignComplete": true,
+  "crystals": 2144,
+  "expectedCrystals": 2144,
+  "observedEnemyTypes": [
+    "bellrunner",
+    "blinker",
+    "boss",
+    "brute",
+    "burrower",
+    "carrier",
+    "draftwing",
+    "duskhound",
+    "eclipse_shade",
+    "eclipse_sovereign",
+    "flyer",
+    "glacier_warden",
+    "golem",
+    "grunt",
+    "healer",
+    "hexer",
+    "kilnback",
+    "mite",
+    "reedpiper",
+    "rimebeetle",
+    "runner",
+    "sledguard",
+    "splitter",
+    "tempest",
+    "veilcaster",
+    "warden"
+  ],
+  "chapterTitles": 5,
+  "chapterCompletions": 4,
+  "endingBeats": 3,
+  "credits": true,
+  "campaignCard": true,
+  "playableMs": {
+    "min": 1207,
+    "median": 1711,
+    "max": 2886
+  },
+  "finaleMemory": [
+    {
+      "wave": 2,
+      "heapMB": 14.261085510253906,
+      "listeners": 191,
+      "nodes": 454
+    },
+    {
+      "wave": 3,
+      "heapMB": 14.808883666992188,
+      "listeners": 220,
+      "nodes": 452
+    },
+    {
+      "wave": 4,
+      "heapMB": 14.92556381225586,
+      "listeners": 219,
+      "nodes": 452
+    },
+    {
+      "wave": 5,
+      "heapMB": 14.993244171142578,
+      "listeners": 218,
+      "nodes": 452
+    },
+    {
+      "wave": 6,
+      "heapMB": 15.222854614257812,
+      "listeners": 216,
+      "nodes": 452
+    },
+    {
+      "wave": 7,
+      "heapMB": 15.270332336425781,
+      "listeners": 209,
+      "nodes": 453
+    },
+    {
+      "wave": 8,
+      "heapMB": 15.381671905517578,
+      "listeners": 234,
+      "nodes": 453
+    },
+    {
+      "wave": 9,
+      "heapMB": 15.671977996826172,
+      "listeners": 233,
+      "nodes": 452
+    },
+    {
+      "wave": 10,
+      "heapMB": 15.838401794433594,
+      "listeners": 221,
+      "nodes": 453
+    },
+    {
+      "wave": 11,
+      "heapMB": 15.827735900878906,
+      "listeners": 216,
+      "nodes": 452
+    },
+    {
+      "wave": 12,
+      "heapMB": 16.152610778808594,
+      "listeners": 230,
+      "nodes": 452
+    },
+    {
+      "wave": 13,
+      "heapMB": 16.317142486572266,
+      "listeners": 226,
+      "nodes": 452
+    },
+    {
+      "wave": 14,
+      "heapMB": 16.437267303466797,
+      "listeners": 233,
+      "nodes": 452
+    },
+    {
+      "wave": 15,
+      "heapMB": 16.477394104003906,
+      "listeners": 221,
+      "nodes": 452
+    },
+    {
+      "wave": 16,
+      "heapMB": 16.7154541015625,
+      "listeners": 225,
+      "nodes": 464
+    }
+  ],
+  "failures": []
+}

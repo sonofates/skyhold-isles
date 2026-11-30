@@ -40,6 +40,7 @@ playwright/.cache/
 
 # local screenshot tooling
 .shots-tool/
+.qa-deps/
 qa-out/
 
 # 2D art: raw generator output stays local (large); keyed out/ is committed

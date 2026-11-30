@@ -1,12 +1,15 @@
 // Heavy-battle frame profile (docs/handoff-perf.md). ONE Chromium, run through qa/withPreview.py:
 //   python3 qa/withPreview.py --port=4392 node qa/perfBattle.mjs --size=932x430 --cpu=4
 // Options: --level=i42 --wave=8 --speed=3 --seconds=15 --warm=8 --waitWarm=1 --quality=low|medium|high
+//   --waitWarmBefore=1 (finish texture warmup before starting the sampled battle)
 //   --dpr=N (default 3 for phone sizes, 1 otherwise) --profile=N (print the N top self-time
 //   functions from a CPU profile of the sampled window; most useful against the dev server, whose
 //   code keeps its names) --alloc=N (top N allocating functions, sampled) --uploads=1 --texts=1
 //   --textures=N --shot=path.png --label=text --path=/2d.html
 // Prints one JSON line: fps, frame ms p50/p95/p99/max, draw calls, JS heap, GPU textures, enemies.
 import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 const arg = (k, d) => {
   const a = process.argv.find((x) => x.startsWith(`--${k}=`));
@@ -36,6 +39,8 @@ try {
   if (arg('reducedMotion', '') === '1') await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
@@ -138,6 +143,9 @@ try {
   if (quality) q.set('quality', quality);
   await page.goto(`${base}${path}?${q}`);
   await page.waitForFunction(() => window.__p0?.replay && window.__p0.state().towers, null, { timeout: 240000 });
+  if (arg('waitWarmBefore', '')) {
+    await page.waitForFunction(() => window.__p0.textureWarmup?.().pending === 0, null, { timeout: 240000 });
+  }
   // Every plot built (mixed families, some upgraded), then wave `wave` and the next ones called
   // early so several waves overlap: the late-island worst case at 3x.
   const setup = await page.evaluate(({ wave }) => {
@@ -152,7 +160,9 @@ try {
       if (t.plot % 3 === 0) p.replay.cmd({ k: 'upgrade', id: t.id });
     }
     const skipped = p.skipToWave(wave);
-    p.replay.cmd({ k: 'wave' });
+    // skipToWave already starts the target wave; another horn command is correctly rejected.
+    const state = p.state();
+    if (!built || !skipped || state.wave !== wave || state.waveState !== 'spawning' || state.paused) throw new Error('Performance probe failed to start combat');
     return { built, skipped };
   }, { wave });
   const keepUp = async () =>
@@ -180,6 +190,7 @@ try {
     await page.waitForTimeout(700);
   }
   const m0 = await cdp.send('Performance.getMetrics');
+  const ticksBefore = await page.evaluate(() => window.__p0.state().ticks);
   const allocTop = Number(arg('alloc', 0));
   if (allocTop > 0) {
     await cdp.send('HeapProfiler.enable');
@@ -196,11 +207,12 @@ try {
     window.__perf.frames.length = 0;
     window.__perf.draws.length = 0;
     window.__perf.last = 0;
+    window.__perf.enemiesMax = 0;
     window.__perf.on = true;
   });
   const end = Date.now() + seconds * 1000;
   while (Date.now() < end) {
-    await keepUp();
+    if (await keepUp() !== 'ongoing') throw new Error('Battle ended during the performance sample');
     await page.waitForTimeout(700);
   }
   if (arg('textures', '')) await page.evaluate((n) => { window.__perfTop = n; }, Number(arg('textures', '5')));
@@ -215,6 +227,9 @@ try {
     const mem = performance.memory;
     return {
       frames: f.length,
+      ticks: s.ticks,
+      paused: s.paused,
+      outcome: s.outcome,
       fps: r1((1000 * f.length) / f.reduce((a, b) => a + b, 0)),
       frameMs: [qt(f, 0.5), qt(f, 0.95), qt(f, 0.99), f.at(-1) ?? 0].map(r1),
       drawCalls: [qt(d, 0.5), qt(d, 0.95)],
@@ -271,8 +286,15 @@ try {
     res.alloc = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, allocTop)
       .map(([k, v]) => `${(v / 1024 / Math.max(1, res.frames)).toFixed(2)} KB/frame ${k}`);
   }
-  if (shot) await page.screenshot({ path: shot });
-  console.log(JSON.stringify({ label: arg('label', ''), size: `${w}x${h}@${dpr}`, cpu, level, speed, setup, ...res, errors }));
+  if (shot) await page.screenshot({ path: shot, ...(shot.endsWith('.jpg') ? { type: 'jpeg', quality: 65 } : {}) });
+  const result = { label: arg('label', ''), size: `${w}x${h}@${dpr}`, cpu, level, speed, setup, ...res, ticksSampled: res.ticks - ticksBefore, errors };
+  const outputPath = arg('out', '');
+  if (outputPath) {
+    mkdirSync(dirname(outputPath), { recursive: true });
+    writeFileSync(outputPath, JSON.stringify(result, null, 2));
+  }
+  console.log(JSON.stringify(result));
+  if (errors.length || res.paused || res.outcome !== 'ongoing' || res.frames < 10 || result.ticksSampled <= 0 || res.enemiesMax <= 0) process.exitCode = 1;
 } finally {
   await browser.close();
 }
