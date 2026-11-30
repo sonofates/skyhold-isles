@@ -1213,10 +1213,11 @@ html.pu-phone .pu-hero-node-foot {
   gap: var(--ui-gap);
 }
 
-/* Narrow phones at enlarged interface sizes: leave the reset text inside its plank and separate
-   branch names from their emblems. The selected portrait is already present in the roster. */
-@media (max-width: 740px) {
+/* Phone headers need their own row: beside the five roster tabs the name and XP collapse at
+   844px / 130%. The selected portrait is already present in the roster. */
+@media (max-width: 860px) {
   html.pu-phone .pu-hero-tree-head {
+    flex-basis: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(136px, 0.8fr);
     gap: 8px;
@@ -1232,7 +1233,10 @@ html.pu-phone .pu-hero-node-foot {
     padding-right: 6px;
     white-space: normal;
   }
+}
 
+/* Narrow phones: separate branch names from their emblems without changing the wider tree. */
+@media (max-width: 740px) {
   html.pu-phone .pu-hero-tree-main {
     grid-template-columns: minmax(0, 1fr) minmax(190px, 0.42fr);
   }
