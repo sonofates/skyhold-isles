@@ -531,6 +531,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'codex.elite.desc': 'Bazı dalgalar bir düşmanın Güçlenmiş halini yollar: daha iri, daha dayanıklı ve altın bir haleyle parlayan.',
   'codex.elite.counter': 'En güçlü kulelerinle üstlerine git (En güçlü hedeflemesi işe yarar); karşılığında daha büyük ödül bırakırlar.',
   'codex.elite.tile': 'Seçkinler',
+  'codex.stunKeeps': 'Sersemletme yürüyüşünü durdurur, yeteneğini durdurmaz: yeteneğin zamanlayıcısı işlemeye devam eder ve vakti gelince yine devreye girer.',
   'codex.specs': 'Uzmanlıklar (IV. seviye)',
   'codex.specsNote': 'III. seviyede bir dal seç. Kule satılana dek bu seçim kalıcıdır.',
 

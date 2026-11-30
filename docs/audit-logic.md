@@ -48,7 +48,7 @@ Each item below comes from code reading only, with no repro. The location given 
 
 | # | Area | Where | Note | Status |
 |---|---|---|---|---|
-| U1 | Stun scope | `enemySystem.ts:696-727` | The second pass skips only `frozenTimer`. A stunned healer still heals, a stunned warden still shields, and a stunned Dreadnought / Tempest still jams towers. Whether stun should silence these abilities is a design call (related to #3). | Open (design call). Implemented in a1839985, **reverted** in hermes/sky-fix-logic3: the boss-jam hold alone took i12 from 9 lives lost to 0. |
+| U1 | Stun scope | `enemySystem.ts:696-727` | The second pass skips only `frozenTimer`. A stunned healer still heals, a stunned warden still shields, and a stunned Dreadnought / Tempest still jams towers. Whether stun should silence these abilities is a design call (related to #3). | **Kept, rule stated** (hermes/sky-fix-u1u15). A defer like #3 (the pulse / jam waits out the stun, then fires) puts 9 Normal islands outside their windows (limit 6), and the jam part alone takes i14 from 6 lives lost to 0. See "U1 and U15 (round 3)". The codex cards of the healer, warden, Dreadnought and Tempest now say that a stun stops the foe walking but not its ability (EN + TR). |
 | U2 | World map after cloud pull | `src/render2d/ui/worldMap.ts:292` | When the title is skipped, the map keeps its first `loadProgress2D()` snapshot. The cloud pull updates the object in place, but nothing redraws the map. Same root cause as #1. | Fixed (04326e92): the map redraws on hydration. |
 | U3 | Newer-build saves | `progress2d.ts` loader | The 2D loader ignores `version`, drops unknown fields, rewrites the save as v3 and keeps no pre-migration backup. The pull then pushes the stripped copy to Steam Cloud. A beta-branch rollback could lose fields. No v4 format exists yet. | Open. |
 | U4 | Save-code format | `saveCode.ts` | 2D and 3D codes share the `SKY2-` prefix. A 2D code imported into the 3D web build maps stars by position. This only matters if the 3D build stays public. | Open. |
@@ -203,3 +203,33 @@ so the islands after it enter with the same kit.
 
 After these changes the Normal chain matches the pre-fix chain, apart from ±1 life on i19, i20, i26, i29
 and i30. That gives 24 two-star clears, 9 three-star clears and 13 one-star clears.
+
+## U1 and U15 (round 3, branch `hermes/sky-fix-u1u15`)
+
+The owner left both design calls to the lead. The lead decided: U1 = one stun rule (a stunned foe uses
+no ability, as a *defer*), shipped only if it moves at most 6 islands out of their windows; U15 = Workshop
+fire-rate ranks must give their stated gain.
+
+### U1: measured, not shipped
+
+The defer works like #3. While a healer, warden, Dreadnought or Tempest is stunned, its pulse or jam
+cannot fire. The charge keeps running, and the ability fires the tick the stun ends. Measured with the
+Normal chain probe (greedy + campaign kit). Each island entered with the current chain's kit, so these
+are direct shifts only:
+
+| Defer applied to | Islands moved | Out of window |
+|---|---|---|
+| heal / ward pulses + boss jams | 10 | 9: i05 5 → 10, i08 5 → 15, i14 6 → 0, i26 8 → 3, i16 7 → 5, i28 9 → 6, i37 14 → 12, i39 16 → 12, i40 16 → 14 (plus drop misses on i06 / i09 after i05 / i08) |
+| heal / ward pulses only | 9 | 8 (all of the above except i14) |
+| boss jams only | 2 | 1: i14 6 → 0 (Shield Bash timing cancels the Dreadnought's jam: trivial) |
+
+In the full chain, where each island enters with the kit the defer gives, 12 islands move and 13 miss.
+The pulse part moves the windows both ways. The deferred pulse lands while the foes bunch up at Bran's
+block, so it can be stronger than the on-clock pulse (i08 gets harder by 10 lives). That is more than
+"6 islands / ~6 knobs", so the current behaviour stays. The rule is now stated where players read about
+these foes: the codex cards of the healer, warden, Dreadnought and Tempest carry a "Watch out" note:
+"A stun stops it walking, not its ability: the pulse keeps its timer and still goes off on time"
+(TR: "Sersemletme yürüyüşünü durdurur, yeteneğini durdurmaz…"). Guarded by
+`tests/render/codexStunRule.dom.test.ts`. `tests/sim/stunHoldsAbilities.test.ts` pins the sim side for
+all four (warden and Tempest added). The Shield Bash tooltip is unchanged: it is already one of the
+longest skill lines, and the battle tooltip has no spare room for a second sentence.

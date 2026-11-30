@@ -51,6 +51,13 @@ type FoeEntry = CodexEnemyEntry | CodexEliteEntry;
 
 const ROMAN = ['I', 'II', 'III'] as const;
 
+/**
+ * Foes whose timed pulse keeps its clock while they are stunned (heal / ward pulse, Dreadnought and
+ * Tempest tower jams): a stun stops them walking, not the ability. A design rule, stated on their
+ * cards (docs/audit-logic.md U1); tests/sim/stunHoldsAbilities.test.ts pins the sim side.
+ */
+export const STUN_KEEPS_ABILITY: ReadonlySet<string> = new Set(['healer', 'warden', 'boss', 'tempest']);
+
 const SPEED_KEY: Record<ReturnType<typeof speedClass>, MsgKey> = {
   slow: 'codex.speed.slow',
   steady: 'codex.speed.steady',
@@ -216,6 +223,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       enemyStats(e),
       note('medal', t('codex.howToStop'), enemyCounter(e.id)),
     );
+    if (STUN_KEEPS_ABILITY.has(e.id)) detail.append(note('lock', t('codex.watchOut'), t('codex.stunKeeps'), 'warn'));
   };
 
   const towerDetail = (id: TowerType): void => {

@@ -5,7 +5,8 @@
  *
  * Heal / ward pulses and the Dreadnought / Tempest tower jams keep their clocks while stunned: that is
  * a design call (docs/audit-logic.md U1). Holding them moved the campaign windows a lot (the boss jam
- * alone took Lanternseed i12 from 9 lives lost to 0), so it stays as it was. Boss HP-phase triggers
+ * alone took Lanternseed i12 from 9 lives lost to 0), and a defer still put 9 islands out of their
+ * windows, so it stays as it was; the codex states the rule on those foes' cards. Boss HP-phase triggers
  * still fire while stunned, and bosses take half the stun duration.
  */
 import { describe, expect, it } from 'vitest';
@@ -80,6 +81,39 @@ describe('stun leaves pulse and jam clocks running (U1 design call)', () => {
     ticks(w, 1);
     expect(healer.stunTimer).toBeGreaterThan(0);
     expect(ally.hp).toBeGreaterThan(100);
+  });
+
+  it('a stunned warden still shields its allies', () => {
+    const { w } = setup();
+    const warden = spawnStill(w, 'warden');
+    const ally = spawnStill(w, 'grunt');
+    w.fixedTick(DT);
+    ally.shield = 0;
+    warden.abilityTimer = 0.05;
+    w.enemySystem.applyStun(warden, 3);
+    ticks(w, 1);
+    expect(warden.stunTimer).toBeGreaterThan(0);
+    expect(ally.shield).toBeGreaterThan(0);
+  });
+
+  it('a stunned Tempest still thunderclaps towers in its last phase', () => {
+    const { w, events } = setup();
+    const tower = w.placeTower(4, 3, 'archer')!;
+    const boss = spawnStill(w, 'tempest');
+    w.fixedTick(DT);
+    tower.x = boss.x + 1;
+    tower.z = boss.z;
+    boss.bossPhase = 2;
+    boss.hp = Math.floor(boss.maxHp * 0.2);
+    let jams = 0;
+    events.on('bossPulse', () => {
+      jams++;
+    });
+    boss.abilityTimer = 0.05;
+    w.enemySystem.applyStun(boss, 4);
+    ticks(w, 0.5);
+    expect(boss.stunTimer).toBeGreaterThan(0);
+    expect(jams).toBe(1);
   });
 
   it('a stunned Dreadnought still jams towers on its clock', () => {

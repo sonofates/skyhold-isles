@@ -525,6 +525,7 @@ export const EN = {
   'codex.elite.desc': 'Some waves send Empowered versions of a foe: bigger, tougher and carrying a golden aura.',
   'codex.elite.counter': 'Focus them with your strongest towers (Strongest targeting helps); they pay a bigger bounty.',
   'codex.elite.tile': 'Elites',
+  'codex.stunKeeps': 'A stun stops it walking, not its ability: the pulse keeps its timer and still goes off on time.',
   'codex.specs': 'Specializations (tier IV)',
   'codex.specsNote': 'At tier III, pick one branch. It is permanent until the tower is sold.',
 
