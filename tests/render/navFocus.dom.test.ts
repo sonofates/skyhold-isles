@@ -122,6 +122,29 @@ describe.skipIf(!WindowCtor)('painted menu input ownership (DOM)', () => {
     expect(go).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['islands', 'feats', 5],
+    ['feats', 'islands', 4],
+  ] as const)('controller tab switching from %s focuses the rebuilt %s tab', async (from, to, button) => {
+    const { installNav } = await import('../../src/render2d/ui/navFocus.ts');
+    const { openLogbook } = await import('../../src/render2d/ui/metaScreens.ts');
+    const { createDefaultProgress } = await import('../../src/platform/storage.ts');
+    installNav();
+    const sheet = openLogbook({ progress: createDefaultProgress(0), levels: [], thumb: () => null, onChange: () => undefined }, from);
+    const tab = (id: string): HTMLButtonElement => sheet.body.querySelector<HTMLButtonElement>(`[data-testid="lb2d-tab-${id}"]`)!;
+    const old = tab(from);
+    old.focus();
+    padPress(button);
+    expect(old.isConnected).toBe(false);
+    expect(document.activeElement).toBe(tab(to));
+    expect(tab(to).getAttribute('aria-selected')).toBe('true');
+    // A must keep the displayed section, not activate the previous tab retained during redraw.
+    padPress(0);
+    expect(tab(to).getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab(to));
+    sheet.close();
+  });
+
   it.each([[9, '.pu-replay-play'], [1, '.pu-replay-exit']] as const)('controller button %s controls a paused replay', async (button, target) => {
     const { installNav, navScope } = await import('../../src/render2d/ui/navFocus.ts');
     document.body.innerHTML = '<div class="pu-replay-bar"><button class="pu-replay-play">Play</button><button id="speed">2×</button><button class="pu-replay-exit">Leave</button></div>';

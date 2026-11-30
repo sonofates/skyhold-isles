@@ -300,10 +300,13 @@ export function navTab(step: 1 | -1): boolean {
   if (tabs.length < 2) return false;
   let i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true' || b.classList.contains('on'));
   if (i < 0) i = 0;
-  const next = tabs[(i + step + tabs.length) % tabs.length];
+  const nextIndex = (i + step + tabs.length) % tabs.length;
+  const next = tabs[nextIndex];
   next.click();
-  // The row may have been rebuilt: focus the tab now in its place.
-  const fresh = Array.from(row.querySelectorAll<HTMLElement>('button')).filter(visible)[(i + step + tabs.length) % tabs.length];
+  // Hero / Logbook tab changes rebuild the row, so look in the live scope, not the detached row.
+  const live = scope.querySelector<HTMLElement>('[role="tablist"]');
+  const freshTabs = live ? Array.from(live.querySelectorAll<HTMLElement>('button')).filter(visible) : [];
+  const fresh = (next.dataset.testid ? freshTabs.find((tab) => tab.dataset.testid === next.dataset.testid) : null) ?? freshTabs[nextIndex];
   if (fresh) focusEl(fresh);
   return true;
 }
