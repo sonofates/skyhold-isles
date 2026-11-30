@@ -232,6 +232,8 @@ export function computeSimStateHash(world: SimWorld): string {
     // Chapter-five state, likewise only while present.
     if ((t.veilTimer ?? 0) > 0) h.f64(t.veilTimer ?? 0);
     if ((t.rangeCut ?? 0) > 0) h.f64(t.rangeCut ?? 0);
+    // Workshop fire-rate credit (U15), likewise only while present.
+    if ((t.rateCredit ?? 0) > 0) h.f64(t.rateCredit ?? 0);
   }
   if (world.enemySystem.eclipseTimer > 0) {
     h.f64(world.enemySystem.eclipseTimer);

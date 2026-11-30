@@ -721,12 +721,17 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       clickPoint: (x, y) => game.padClickPoint(x, y),
     });
 
-    const codex = mountCodex2D(art, (open) => {
-      if (open) {
-        codexWasPaused = game.stepper.paused;
-        game.stepper.paused = true;
-      } else game.stepper.paused = codexWasPaused;
-    });
+    const codex = mountCodex2D(
+      art,
+      (open) => {
+        if (open) {
+          codexWasPaused = game.stepper.paused;
+          game.stepper.paused = true;
+        } else game.stepper.paused = codexWasPaused;
+      },
+      // Tier lines show this run's Workshop fire-rate ranks.
+      (type) => game.world.combatSystem.towerRateMul[type] ?? 1,
+    );
     codexRef = codex;
     // In-game Settings (HUD row + the Paused plate): pauses the run while open.
     const settings = mountSettings2D(

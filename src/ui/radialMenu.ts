@@ -479,8 +479,12 @@ export class RadialMenu {
     const st = getTowerTierStats(tower.type, tower.tier);
     const chips: Array<[string, string]> = [
       [String(st.damage), 'DMG'],
-      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste.
-      [effectiveFireRate(st.fireRate, 1 + tower.auraRate).toFixed(2), '/s'],
+      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste and
+      // its family's Workshop rank.
+      [
+        effectiveFireRate(st.fireRate, 1 + tower.auraRate, this.session.simWorld.combatSystem.towerRateMul[tower.type] ?? 1).toFixed(2),
+        '/s',
+      ],
       [st.range.toFixed(1), 'RNG'],
     ];
     if (st.splashRadius > 0) chips.push([`${st.splashRadius.toFixed(1)}m`, 'AoE']);

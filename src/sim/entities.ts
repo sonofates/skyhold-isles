@@ -210,6 +210,13 @@ export interface TowerEntity {
    * (the barracks rally range and the Beacon aura are untouched).
    */
   rangeCut?: number;
+  /**
+   * Workshop fire-rate credit, in ticks (docs/audit-logic.md U15). Towers reload on whole ticks, so a
+   * +1 % / +2 % speed-up would often save nothing. Instead each reload tick adds the Workshop share
+   * (`towerFireRateMul - 1`) here, and once it reaches one tick the reload runs a tick ahead (the
+   * credit drops by 1). Absent / 0 without Workshop fire-rate ranks.
+   */
+  rateCredit?: number;
 }
 
 export interface ProjectileEntity {
