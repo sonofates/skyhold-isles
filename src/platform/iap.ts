@@ -559,6 +559,8 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
 
   /** Bumped by every grant from purchase() / restore(); a sync that started earlier must not revoke. */
   let grantGen = 0;
+  let syncRequestId = 0;
+  let appliedSyncRequestId = 0;
   const persistEntitlements = (incoming: Iterable<string>): string[] => {
     grantGen++;
     for (const id of incoming) {
@@ -575,7 +577,11 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
    * revokes a non-consumable the store no longer lists (refund). `genAtFetch` is `grantGen` when the
    * CustomerInfo request started: if purchase() / restore() granted since, nothing is revoked.
    */
-  const syncEntitlements = (info: CustomerInfo, genAtFetch: number): void => {
+  const syncEntitlements = (info: CustomerInfo, genAtFetch: number, requestId: number): boolean => {
+    // Boot, store visits and Restore may finish out of order. Once a newer snapshot was applied,
+    // an older response must neither remove its unlocks nor resurrect refunded entitlements.
+    if (requestId < appliedSyncRequestId) return false;
+    appliedSyncRequestId = requestId;
     const active = new Set(extractEntitlementsFromCustomerInfo(info, catalogue));
     let changed = false;
     for (const id of active) {
@@ -595,6 +601,7 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
       }
     }
     if (changed) writeIdSetToKey(storage, IAP_SAVE_KEY, cachedEntitlements, now, catalogue);
+    return true;
   };
 
   const resolveCatalogueProduct = (idOrSku: string): IapProductDef | undefined =>
@@ -696,13 +703,14 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
   // first island lock check, without waiting for the player to open the store or press Restore.
   const getCustomerInfo = native.getCustomerInfo;
   if (getCustomerInfo) {
-    const gen = grantGen;
     void native
       .ensureConfigured()
       .then(async (cfg) => {
         if (!cfg.ok) return;
+        const gen = grantGen;
+        const requestId = ++syncRequestId;
         const { customerInfo } = await getCustomerInfo();
-        syncEntitlements(customerInfo, gen);
+        syncEntitlements(customerInfo, gen, requestId);
       })
       .catch(() => {
         // Offline / store error: keep the cached entitlements.
@@ -719,8 +727,9 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
         if (native.getCustomerInfo) {
           try {
             const gen = grantGen;
+            const requestId = ++syncRequestId;
             const { customerInfo } = await native.getCustomerInfo();
-            syncEntitlements(customerInfo, gen);
+            syncEntitlements(customerInfo, gen, requestId);
             canSellCrystals = await reconcile(customerInfo);
           } catch {
             canSellCrystals = false;
@@ -838,11 +847,13 @@ export function createIapStore(options: CreateIapStoreOptions = {}): IapStoreAda
       try {
         const before = new Set(cachedEntitlements);
         const gen = grantGen;
+        const requestId = ++syncRequestId;
         const { customerInfo } = await native.restorePurchases();
         if (!await reconcile(customerInfo)) return { ok: false, restored: [], entitlements: [...cachedEntitlements] };
         // Restore reads the store's full purchase list: grants and refunds both apply.
-        syncEntitlements(customerInfo, gen);
-        grantGen++; // an older in-flight sync must not undo what Restore just granted
+        if (syncEntitlements(customerInfo, gen, requestId)) {
+          grantGen++; // an older in-flight sync must not undo what Restore just granted
+        }
         const updated = [...cachedEntitlements];
         const restored = updated.filter((e) => !before.has(e));
         return { ok: true, restored, entitlements: updated };

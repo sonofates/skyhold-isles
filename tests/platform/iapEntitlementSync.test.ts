@@ -66,6 +66,46 @@ function bridge(state: { owned: boolean }, hooks: { infoGate?: Promise<void> } =
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('native IAP entitlement sync', () => {
+  it.each([false, true])('ignores an older boot response after a newer store sync (old owned=%s)', async (oldOwned) => {
+    const storage = memStorage();
+    let release!: (value: { customerInfo: CustomerInfo }) => void;
+    const bootInfo = new Promise<{ customerInfo: CustomerInfo }>((resolve) => { release = resolve; });
+    let requests = 0;
+    const nativeBridge: NativePurchasesBridge = {
+      ...bridge({ owned: !oldOwned }),
+      getCustomerInfo: () => ++requests === 1 ? bootInfo : Promise.resolve({ customerInfo: info(!oldOwned) }),
+    };
+    const store = createIapStore({ platform: platform(storage), mode: 'native', storage, nativeBridge });
+    await flush(); // boot request is still pending
+    await store.products();
+    expect(store.owned(FULL_UNLOCK_ENTITLEMENT)).toBe(!oldOwned);
+    release({ customerInfo: info(oldOwned) });
+    await flush();
+    expect(store.owned(FULL_UNLOCK_ENTITLEMENT)).toBe(!oldOwned);
+
+    const offline = bridge({ owned: oldOwned });
+    offline.getCustomerInfo = async () => { throw new Error('offline'); };
+    const relaunch = createIapStore({ platform: platform(storage), mode: 'native', storage, nativeBridge: offline });
+    await flush();
+    expect(relaunch.owned(FULL_UNLOCK_ENTITLEMENT)).toBe(!oldOwned);
+  });
+
+  it('a stale owned response cannot undo a refund found by Restore', async () => {
+    const storage = memStorage();
+    let release!: (value: { customerInfo: CustomerInfo }) => void;
+    const bootInfo = new Promise<{ customerInfo: CustomerInfo }>((resolve) => { release = resolve; });
+    const nativeBridge: NativePurchasesBridge = {
+      ...bridge({ owned: false }),
+      getCustomerInfo: () => bootInfo,
+    };
+    const store = createIapStore({ platform: platform(storage), mode: 'native', storage, nativeBridge });
+    await flush();
+    expect((await store.restore()).ok).toBe(true);
+    release({ customerInfo: info(true) });
+    await flush();
+    expect(store.owned(FULL_UNLOCK_ENTITLEMENT)).toBe(false);
+  });
+
   it('picks up an unlock owned elsewhere at store creation (no store visit needed)', async () => {
     const storage = memStorage();
     const store = createIapStore({ platform: platform(storage), mode: 'native', storage, nativeBridge: bridge({ owned: true }) });
