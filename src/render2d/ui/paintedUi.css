@@ -3078,7 +3078,8 @@ html.pu-phone .pu-gem {
 
 html.pu-phone .pu-loadout {
   gap: 8px 12px;
-  flex-wrap: nowrap;
+  /* A tablet can still have a narrow records column beside the island medal and run modes. */
+  flex-wrap: wrap;
   padding: 4px 8px;
   margin-top: 2px;
 }
