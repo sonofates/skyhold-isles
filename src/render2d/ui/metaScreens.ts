@@ -496,10 +496,18 @@ export function openSettings(ctx: SettingsContext): Sheet {
   const general = (): HTMLElement[] => {
     let armed = 0;
     const reset = plank(t('set.reset'), { kind: 'small', testid: 'set2d-reset' });
+    const resetRow = row(t('set.progress'), t('set.progressNote'), reset);
     reset.addEventListener('click', () => {
       if (performance.now() < armed) {
-        resetProgress2D();
         armed = 0;
+        if (!resetProgress2D()) {
+          reset.querySelector('span')!.textContent = t('set.reset');
+          const note = resetRow.querySelector('small')!;
+          note.textContent = t('set.resetFailed');
+          note.setAttribute('role', 'alert');
+          return;
+        }
+        resetRow.querySelector('small')!.textContent = t('set.progressNote');
         reset.querySelector('span')!.textContent = t('set.resetDone');
         reset.disabled = true;
         ctx.onChange();
@@ -578,7 +586,7 @@ export function openSettings(ctx: SettingsContext): Sheet {
       shop.addEventListener('click', () => openStore({ totalIslands: ctx.levels.length, onOwnedChange: () => ctx.onChange() }));
       rows.push(row(t('set.store'), ownsFullAdventure() ? t('set.storeOwned') : t('set.storeNote'), shop));
     }
-    rows.push(row(t('set.progress'), t('set.progressNote'), reset));
+    rows.push(resetRow);
     return rows;
   };
 

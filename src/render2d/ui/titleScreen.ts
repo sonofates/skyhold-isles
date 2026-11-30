@@ -245,7 +245,15 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
         buttons[1]?.focus({ preventScroll: true });
         return;
       }
-      resetProgress2D();
+      if (!resetProgress2D()) {
+        const note = menu.querySelector('.pu-title-note');
+        if (note) {
+          note.textContent = t('set.resetFailed');
+          note.setAttribute('role', 'alert');
+        }
+        buttons[1]?.focus({ preventScroll: true });
+        return;
+      }
     }
     phase = 'leaving';
     unhydrate();

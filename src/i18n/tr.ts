@@ -620,6 +620,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.reset': 'İlerlemeyi sıfırla',
   'set.resetArmed': 'Silmek için yine bas',
   'set.resetDone': 'İlerleme silindi',
+  'set.resetFailed': 'Sıfırlanamadı. Kayıt alanını kontrol edip yeniden dene.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Önsöz',

@@ -1557,31 +1557,55 @@ export const RESET_SEEN_2D_KEYS: readonly string[] = [
   'skyhold2d_daily_pin_v1', // modes2d.ts today's pinned Daily island
 ];
 
-export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): void {
-  resetGen2D++;
+export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): boolean {
   const platform = getPlatform();
-  pendingAutoHydrated2DByAdapter.delete(platform);
   const ls = storage();
+  if (!ls) return false;
   try {
+    // Unlike normal loading, reset must not treat unreadable storage as an empty save.
+    const primaryRaw = ls.getItem(PROGRESS_2D_KEY);
+    const mirrorRaw = ls.getItem(LOCAL_CLOUD_2D_MIRROR_KEY);
+    const primary = primaryRaw ? parseStored2DRaw(primaryRaw, levels) : null;
     const current = loadLocalProgress2DInternal(levels);
     if (worthBackingUp2D(current)) {
-      const raw = ls?.getItem(PROGRESS_2D_KEY) ?? null;
-      const validPrimary = raw ? parseStored2DRaw(raw, levels) : null;
       const backupJson =
-        raw && validPrimary && !validPrimary.repairedFromTruncated
-          ? raw
+        primaryRaw && primary && !primary.repairedFromTruncated
+          ? primaryRaw
           : serializeStored2D(current, levels);
-      ls?.setItem(PROGRESS_2D_RESET_BACKUP_KEY, backupJson);
+      ls.setItem(PROGRESS_2D_RESET_BACKUP_KEY, backupJson);
+      if (ls.getItem(PROGRESS_2D_RESET_BACKUP_KEY) !== backupJson) return false;
     }
+    // Recovery may depend on the mirror. Secure that recovered state in the primary before
+    // removing its source, so a later failed reset write cannot discard progress or receipts.
+    if (mirrorRaw && primaryRaw && (!primary || primary.repairedFromTruncated)) {
+      const recoveredRaw = serializeStored2D(current, levels);
+      ls.setItem(PROGRESS_2D_KEY, recoveredRaw);
+      if (ls.getItem(PROGRESS_2D_KEY) !== recoveredRaw) return false;
+    }
+    // A stale mirror must not restore the erased save on the next load. Clear it before the
+    // primary, so a storage failure still leaves the primary and its writer intact.
+    ls.removeItem(LOCAL_CLOUD_2D_MIRROR_KEY);
+    if (ls.getItem(LOCAL_CLOUD_2D_MIRROR_KEY) !== null) return false;
     const receipts = Object.keys(current.market?.purchaseLedger ?? {});
     if (receipts.length) {
       const fresh = createDefaultProgress(levels.length);
       fresh.market = sanitizeMarket({ purchaseLedger: Object.fromEntries(receipts.map(id => [id, 0])) });
-      saveLocalProgress2D(fresh, levels);
+      const raw = serializeStored2D(fresh, levels);
+      ls.setItem(PROGRESS_2D_KEY, raw);
+      if (ls.getItem(PROGRESS_2D_KEY) !== raw) return false;
     } else {
-      ls?.removeItem(PROGRESS_2D_KEY);
+      ls.removeItem(PROGRESS_2D_KEY);
+      if (ls.getItem(PROGRESS_2D_KEY) !== null) return false;
     }
-    ls?.removeItem(LOCAL_CLOUD_2D_MIRROR_KEY);
+  } catch {
+    // Keep the old save/receipts if its backup or replacement could not be stored.
+    return false;
+  }
+  resetGen2D++;
+  pendingAutoHydrated2DByAdapter.delete(platform);
+  // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.
+  resetMarketWriter();
+  try {
     ls?.removeItem(STORY_SEEN_KEY);
     ls?.removeItem(COACH_2D_KEY);
     ls?.removeItem(FOES_SEEN_2D_KEY);
@@ -1590,10 +1614,8 @@ export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): void {
     // too, so a reset plays like a new install.
     for (const key of RESET_SEEN_2D_KEYS) ls?.removeItem(key);
   } catch {
-    // ignore
+    // The progress reset succeeded; seen marks are best-effort cosmetic cleanup.
   }
-  // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.
-  resetMarketWriter();
   if (platform.isSteam && !isMockLevelRoster(levels)) {
     autoHydrated2DAdapters.add(platform);
     completedHydrated2DAdapters.add(platform);
@@ -1601,4 +1623,5 @@ export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): void {
     fresh.heroes = createDefaultHeroSave();
     void platform.cloudSave.write(CLOUD_PROGRESS_2D_SLOT, readLocalProgress2DRaw() ?? serializeStored2D(fresh, levels));
   }
+  return true;
 }

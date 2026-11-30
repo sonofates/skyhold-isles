@@ -614,6 +614,7 @@ export const EN = {
   'set.reset': 'Reset progress',
   'set.resetArmed': 'Press again to erase',
   'set.resetDone': 'Progress erased',
+  'set.resetFailed': 'Reset failed. Check storage and try again.',
 
   // --- chapters (world map pages, title / complete cards) --------------------------------------
   'chapter.prologue.name': 'Prologue',
