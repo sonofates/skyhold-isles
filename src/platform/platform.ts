@@ -459,12 +459,16 @@ export function createPlatformAdapter(options: CreatePlatformOptions = {}): Plat
             return ok;
           } catch {
             return false;
-          } finally {
-            inFlightUnlocks.delete(clean);
           }
         })();
         inFlightUnlocks.set(clean, task);
-        return task;
+        try {
+          return await task;
+        } finally {
+          // Register first: a synchronous bridge throw otherwise clears the map before set(),
+          // leaving a failed promise cached and preventing all retries for this achievement.
+          inFlightUnlocks.delete(clean);
+        }
       },
     },
     cloudSave: {

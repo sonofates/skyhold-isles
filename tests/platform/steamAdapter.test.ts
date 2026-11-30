@@ -123,6 +123,24 @@ describe('platform adapter: web fallback & Steam offline fallback', () => {
 });
 
 describe('platform adapter: mocked Steam bridge', () => {
+  it('retries an achievement after a synchronous IPC throw', async () => {
+    let calls = 0;
+    const bridge: SteamBridge = {
+      isSteam: true,
+      unlockAchievement: () => {
+        if (++calls === 1) throw new Error('IPC bridge temporarily unavailable');
+        return Promise.resolve(true);
+      },
+      cloudRead: async () => null,
+      cloudWrite: async () => true,
+    };
+    const adapter = createPlatformAdapter({ bridge, storage: createMemStorage() });
+    expect(await adapter.achievements.unlock('FEAT_FIRST_LANDING')).toBe(false);
+    expect(await adapter.achievements.unlock('FEAT_FIRST_LANDING')).toBe(true);
+    expect(await adapter.achievements.unlock('FEAT_FIRST_LANDING')).toBe(true);
+    expect(calls).toBe(2);
+  });
+
   it('routes achievement unlocks (with in-session deduplication and retry on failure)', async () => {
     const calls: string[] = [];
     let shouldSucceed = false;
