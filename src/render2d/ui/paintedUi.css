@@ -3652,7 +3652,8 @@ html.pu-phone .pu-tabs.pu-choice .pu-plank {
 }
 
 html.pu-phone .pu-key-grid {
-  column-width: 240px;
+  /* Keep columns wide enough for the enlarged controller caps and their localized labels. */
+  column-width: calc(240px * var(--ui-scale, 1));
   column-gap: 16px;
 }
 
@@ -3664,6 +3665,11 @@ html.pu-phone .pu-key-row {
   font-size: var(--ui-font-body);
   gap: var(--ui-gap);
   padding: 5px 0;
+}
+
+html.pu-phone .pu-key-row > .pu-ink {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 html.pu-phone .pu-key {
