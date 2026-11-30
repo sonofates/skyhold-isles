@@ -52,7 +52,8 @@ import { heroChip, heroesButton, openHeroSelect, openSkillTree } from './heroScr
 import { needsFullAdventure, openStore, storeEnabled } from './store2d.ts';
 import { mountSea } from './seaLife.ts';
 import { chapterPages, nextChapter, pageOfIsland, PROLOGUE, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
-import { cardsDue, chapterStates, firstIsland, parseCardsSeen, type CardsSeen, type ChapterState } from './chapterState.ts';
+import { cardsDue, chapterStates, firstIsland, type ChapterState } from './chapterState.ts';
+import { readCardsSeen, writeCardsSeen } from './chapterSeen.ts';
 import { showChapterDone, showChapterTitle } from './chapterCards.ts';
 import { storyBeats } from './storyBeats.ts';
 import './worldChapters.css';
@@ -257,25 +258,6 @@ function writeUnveilSeen(n: number): void {
     localStorage.setItem(UNVEIL_KEY, String(n));
   } catch {
     /* private mode: no unveil next time, nothing else */
-  }
-}
-
-/** localStorage: chapter cards already shown (chapterState.ts `cardsDue`). */
-const CARDS_KEY = 'skyhold2d_chapter_cards_v1';
-
-function readCardsSeen(): CardsSeen {
-  try {
-    return parseCardsSeen(localStorage.getItem(CARDS_KEY)) ?? { title: [], done: [] };
-  } catch {
-    return { title: [], done: [] };
-  }
-}
-
-function writeCardsSeen(seen: CardsSeen): void {
-  try {
-    localStorage.setItem(CARDS_KEY, JSON.stringify(seen));
-  } catch {
-    /* private mode: the cards may show again next visit */
   }
 }
 

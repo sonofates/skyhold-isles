@@ -633,7 +633,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     },
     get onNext() {
       const next = routing.nextIslandOpen(level.id, gameRef?.world.outcome === 'won');
-      return next ? () => navigateWithVeil(routing.islandHref(next)) : undefined;
+      return next ? () => routing.goToNextIsland(level, next) : undefined;
     },
   };
   bootPhase('game-hooks');

@@ -7,7 +7,7 @@
  * what opens the next chapter's first island. A chapter counts as open as soon as any of its own
  * islands is unlocked; nothing here can lock an island the save already reached.
  */
-import { chapterPages, nextChapter, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
+import { chapterOf, chapterPages, nextChapter, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
 import type { IslandState } from './progress2d.ts';
 
 export interface ChapterState {
@@ -122,6 +122,13 @@ export function cardsDue(chapters: readonly ChapterState[], seen: CardsSeen, cam
     campaign,
     seen: { title: [...title], done: [...done], ...(campaignComplete || seen.campaign ? { campaign: true } : {}) },
   };
+}
+
+/** The Prologue's Next Isle skips the map, so show its newly opened chapter title before sailing. */
+export function titleBeforeNextIsland(from: string, to: string, chapters: readonly ChapterState[], seen: CardsSeen): ChapterDef | null {
+  if (chapterOf(from)?.id !== 'prologue' || chapterOf(to)?.n !== 1) return null;
+  const title = cardsDue(chapters, seen).title;
+  return title?.id === chapterOf(to)?.id ? title : null;
 }
 
 export function parseCardsSeen(raw: string | null): CardsSeen | null {
