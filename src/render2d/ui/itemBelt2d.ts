@@ -173,7 +173,13 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
   };
 
   // --- layout (the dock's item group: row or pouch) -----------------------------------------------
+  let placedFor = '';
+  const dockKey = (): string => {
+    const k = game.dock;
+    return `${k.items.mode}|${k.items.d}|${k.items.gap}|${k.tray.x}|${k.tray.y}|${k.tray.w}|${k.tray.h}|${window.innerWidth}|${window.innerHeight}`;
+  };
   const layout = (): void => {
+    placedFor = dockKey();
     const k = game.dock.items;
     mode = k.mode;
     group.style.setProperty('--di', `${k.d}px`);
@@ -185,6 +191,10 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
       if (row.parentElement !== group) group.insertBefore(row, pouch);
       setPop(false);
     }
+    // A resize can move the tray while both its button size and pouch mode stay unchanged.
+    if (popOpen) setPop(true);
+    placeHint();
+    if (tipFor) showTip(tipFor);
   };
   const setPop = (open: boolean): void => {
     popOpen = open && mode === 'pouch';
@@ -491,7 +501,7 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
     frame(dt: number): void {
       lastDt = dt;
       if (game.events !== bound) bind();
-      if (game.dock.items.mode !== mode || group.style.getPropertyValue('--di') !== `${game.dock.items.d}px`) layout();
+      if (dockKey() !== placedFor) layout();
       need = game.world.itemSystem.livesUntilNextUse(game.world);
       const views = currentView();
       views.forEach((v, i) => sync(slots[i], v));
