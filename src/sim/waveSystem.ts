@@ -717,7 +717,9 @@ export class WaveSystem {
         this.state === 'spawning' &&
         this.currentWaveIndex === activeWaveIdx &&
         this.spawnCursor < this.spawnQueue.length &&
-        this.spawnQueue[this.spawnCursor].spawnTime <= this.waveElapsed
+        this.spawnQueue[this.spawnCursor].spawnTime <= this.waveElapsed &&
+        // Early-called waves can overlap a full pool: retain the queued foe until a slot opens.
+        getActiveEnemiesCount() < BALANCE.pools.maxEnemies
       ) {
         const queued = this.spawnQueue[this.spawnCursor++];
         onSpawn(queued.enemyType, hpScale, queued.elite, queued.lane, queued.hpScale);
