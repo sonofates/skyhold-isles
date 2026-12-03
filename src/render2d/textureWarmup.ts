@@ -112,7 +112,6 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
   let gpuConfirmed = false;
   let fence: WebGLSync | null = null;
   let tickerActive = true;
-  let slowSkip = 0;
 
   const tick = (): void => {
     if (document.hidden || input?.isInputPending() || gl?.isContextLost()) return;
@@ -125,15 +124,9 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
     }
     const curSrc = cursor < queue.length ? queue[cursor] : null;
     const isLazy = curSrc !== null && (allResidentAt !== null || lazySources.has(curSrc));
-    // Lazily loaded tower upgrades & wave-ahead prefetches must never starve active combat:
-    // upload at most one 64K-pixel strip per tick, and only every 4th tick while frames are slow.
-    if (isLazy && ticker.deltaMS > 24) {
-      slowSkip = (slowSkip + 1) & 3;
-      if (slowSkip !== 0) return;
-    } else {
-      slowSkip = 0;
-    }
-    const maxPixels = isLazy ? STRIP_PIXELS : SLICE_PIXELS;
+    // Lazily loaded upgrades & wave-ahead prefetches step down to a single 64K-pixel strip when
+    // frames are busy (>40 ms) so they never starve active combat, while finishing quickly when calm.
+    const maxPixels = isLazy && ticker.deltaMS > 40 ? STRIP_PIXELS : SLICE_PIXELS;
     const start = performance.now();
     let pixels = 0;
     while (cursor < queue.length) {
