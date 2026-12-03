@@ -90,6 +90,8 @@ const sturdy = (page, on) =>
         ? (w) => {
             for (const e of w.enemyPool.items) {
               if (!e.active || e.hp <= 0) continue;
+              // Padded: a Solar Flare pulse (40 × up to 4.6) one-shots a 75-HP grunt long before full heat.
+              if (e.maxHp < 4000) e.maxHp = 4000;
               e.hp = e.maxHp;
               // Slowed hard, like a frost-and-barracks choke point: the beam gets time to heat up.
               e.slowRatio = 0.6;
@@ -152,7 +154,8 @@ if (!PHONE_ONLY) {
   await page.click('[data-testid="codex-tile-sunlens"]', { force: true }).catch(() => problems.push('no Sun Lens codex tile'));
   await page.waitForTimeout(500);
   const codexText = await page.evaluate(() => document.querySelector('[data-testid="codex-detail"]')?.textContent ?? '');
-  note({ step: 'codex', hasHeat: /×3/.test(codexText), len: codexText.length });
+  note({ step: 'codex', hasHeat: /\+200%/.test(codexText), len: codexText.length });
+  if (!/\+200%/.test(codexText)) problems.push('codex page lacks the T1 heat line (+200%)');
   await shot(page, '10-codex-page');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
@@ -190,6 +193,7 @@ if (!PHONE_ONLY) {
       }
     }
     note({ step: 't3', hot });
+    if (!hot) problems.push('T3 never reached full heat');
     await sturdy(page, false);
     await cmd(page, { k: 'spec', id: built.id, spec: 'prism' });
     let prism = null;
@@ -281,6 +285,7 @@ for (const quality of PHONE_ONLY ? [] : ['high', 'low']) {
     }
   }
   note({ step: `flare-${quality}`, got, tier: (await state(page)).quality ?? null });
+  if (!got) problems.push(`${quality}: the lens never reached full heat`);
   await ctx.close();
 }
 
