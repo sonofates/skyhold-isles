@@ -1127,16 +1127,20 @@ export function collectArtTextureSources(
     if (!list) return;
     for (let i = 0; i < list.length; i++) add(list[i]);
   };
-  const addEnemy = (en: EnemyArtRuntime): void => {
+  const addEnemyCore = (en: EnemyArtRuntime): void => {
     if (en.sheet) for (const seq of en.sheet.seqs) addList(seq);
     add(en.base);
     addList(en.frames);
     add(en.back);
     add(en.mound);
-    addList(en.attack?.frames);
     addList(en.death?.frames);
   };
-  for (const key of enemyKeys) if (art.enemies[key]) addEnemy(art.enemies[key]);
+  const addEnemyAttack = (en: EnemyArtRuntime): void => {
+    addList(en.attack?.frames);
+  };
+  // Upload walk + death sheets of early-wave enemies first (every wave draws them right away);
+  // melee attack sheets warm right after T1 towers so they never delay early death clips.
+  for (const key of enemyKeys) if (art.enemies[key]) addEnemyCore(art.enemies[key]);
   // Cover every build choice at tier I before warming upgrades.
   for (let tier = 0; tier < 3; tier++) {
     for (const tw of Object.values(art.towers)) {
@@ -1150,7 +1154,11 @@ export function collectArtTextureSources(
     }
   }
   addList(combatTextures);
-  for (const en of Object.values(art.enemies)) addEnemy(en);
+  for (const key of enemyKeys) if (art.enemies[key]) addEnemyAttack(art.enemies[key]);
+  for (const en of Object.values(art.enemies)) {
+    addEnemyCore(en);
+    addEnemyAttack(en);
+  }
   add(art.map.texture);
   add(art.plot?.texture);
   for (const t of Object.values(art.map.overlays)) add(t);
