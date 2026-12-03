@@ -23,17 +23,23 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
 - No new Steam achievement IDs (owner-gated) — proposal only in docs.
 - Island files i46–i54 are NOT on this branch (codex/ch6-isles) → foe introduction documented, not wired.
 
-## Done
-- (nothing committed yet)
+## Done (commits on hermes/sky6-foes)
+- 9f637dbd ch6 chapter entry + flow (ENDING_CHAPTER_ID=ch5, isPastEnding, new-horizon kicker, campaign
+  card horizon nudge, campaign tally = story campaign only), story i46–i54 TR/EN (storyBeats, no art),
+  tests/ui/chapterSixFlow.test.ts; chapter/ending/steam tests tolerate ch6 slots w/o islands;
+  desktop/achievements.json STARS_ALL_ISLANDS "46" -> "55".
+- 5657c86d foes: data/types/melee/events/entity link fields, src/sim/sunspireFoes.ts (+hooks in
+  enemySystem), hash, codex/icons/TR/hints/sound/3D shard colours, endless ch6 spotlight (waveSystem
+  3-line hook), manifest placeholders, tests/sim/chapterSixEnemies.test.ts.
+- 8d3e2db4 3D figurines, QA-bot invariants + ch6 endless check, saveSweep pending-slot tolerance,
+  enemyUnblocked on silent release. Full vitest was green after this (2529 tests) except fixed items.
 
 ## Next (ordered)
-1. ch6 chapter entry + i18n (byte-exact) + ChapterId; chapter flow (ending stays i45, new-horizon card), tests.
-2. Foes data/types/entities/events + sim mechanics + tests.
-3. Registration: dataTr, codexData, icons, waveHints, soundManager, effectsRenderer, enemyMeshes,
-   meleeLook, enemyArtSet, champions/endlessMutators, waveSystem endless ch6 spotlight, QA bot.
-4. 2D visuals (enemySpecials/specialFx) + manifest placeholder art (fallback).
-5. Story TR/EN i46–i54 (storyBeats PLACEHOLDER_STORY, no art → map vignette).
-6. docs/sky6/sky6-foes.md + docs/sky6/foe-art-needs.md; zoo shot; full gate.
+4. 2D visuals (enemySpecials/specialFx): mirage shimmer/alpha, cast trail, fade puff; glass glance
+   spark; wyrm coil guard glint + molt burst + crumble dust; debugScenes zoo specials; debugState fx.
+5. docs/sky6/sky6-foes.md + docs/sky6/foe-art-needs.md; zoo shot (qa/ch6zoo.mjs, port 4611).
+6. Full gate (tsc, lint, vitest, sim:balance, sim:difficulty, sim:items --workers=2, sim:heroes, build).
+7. Extra value: wave-intro docs for i47/i50/i54, sim:balance ch6 metrics line (informational).
 
 ## Known issues / blockers
 - none yet
