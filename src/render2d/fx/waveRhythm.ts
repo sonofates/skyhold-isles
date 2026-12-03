@@ -13,7 +13,7 @@
  *
  * Only one per wave (air > horde > half); never on Endless waves, the first wave (its own
  * wave-start beat already plays), boss waves or the final wave (those have their own call-outs);
- * and never right after a boss wave or another call-out (`rhythmPlan`).
+ * never right after a boss wave, and at least RHYTHM_GAP waves apart (`rhythmPlan`).
  * Counts are the wave data's group counts (Cloud Hauler cargo comes on top; it is a flyer wave's
  * passenger, so the share is a little low there — the rule stays conservative).
  */
@@ -40,6 +40,8 @@ export const AIR_GAP = 2;
 export const HORDE_RATIO = 1.5;
 export const HORDE_MIN = 24;
 export const HORDE_FROM = 3;
+/** Rhythm call-outs are at least this many waves apart (3 = two quiet waves between). */
+export const RHYTHM_GAP = 3;
 /** Islands with at least this many story waves mark their halfway wave. */
 export const HALF_MIN_WAVES = 12;
 
@@ -94,16 +96,19 @@ export function rhythmCallout(waves: readonly RhythmWave[], waveIndex: number): 
 }
 
 /**
- * The whole island's rhythm call-outs, one entry per story wave (null = none). A beat needs a quiet
- * wave before it: a wave right after a boss wave or another call-out stays quiet.
+ * The whole island's rhythm call-outs, one entry per story wave (null = none). A beat needs room:
+ * never right after a boss wave, and at least RHYTHM_GAP waves after the previous rhythm call-out
+ * (so a long island with many sky waves still gets at most one beat every RHYTHM_GAP waves).
  */
 export function rhythmPlan(waves: readonly RhythmWave[]): RhythmCallout[] {
   const out: RhythmCallout[] = [];
-  let loudBefore = false;
+  let lastBeat = -Infinity;
+  let bossBefore = false;
   for (let i = 0; i < waves.length; i++) {
-    const c: RhythmCallout = loudBefore ? null : rhythmCallout(waves, i);
+    const c: RhythmCallout = bossBefore || i - lastBeat < RHYTHM_GAP ? null : rhythmCallout(waves, i);
     out.push(c);
-    loudBefore = c !== null || isBossWave(waves[i]);
+    if (c) lastBeat = i;
+    bossBefore = isBossWave(waves[i]);
   }
   return out;
 }
