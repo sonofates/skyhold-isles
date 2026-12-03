@@ -695,6 +695,14 @@ export class SoundManager {
     this.tone('sine', 1568, 1568, 0.26, 0.04, 0.14);
   }
 
+  /** The end board's hero XP bar bursts into a new level: a quick bright run up and a sparkle. */
+  playHeroLevelUp(): void {
+    if (!this.canPlay('hero_level', 1500)) return;
+    const notes = [523, 659, 784, 1046];
+    for (let i = 0; i < notes.length; i++) this.tone('triangle', notes[i], notes[i], 0.14, 0.13, i * 0.07);
+    this.tone('sine', 2093, 2637, 0.4, 0.05, 0.28);
+  }
+
   /** The hero's health just fell into the low band: two quick low pulses (fx/heroCue.ts decides when). */
   playHeroDanger(): void {
     if (!this.canPlay('hero_danger', 4000)) return;

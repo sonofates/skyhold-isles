@@ -188,6 +188,9 @@ export class EndPanel {
   private heroBarW = 100;
   private heroBarH = 8;
   private t = 0;
+  /** [sky6-feel] Stars stamped in so far / the hero's level burst has started (fx/endChimes.ts voices them). */
+  starsLanded = 0;
+  levelBurst = false;
   private w = 1;
   private h = 1;
   insets: Insets = NO_INSETS;
@@ -737,20 +740,24 @@ export class EndPanel {
     const pop = easeOutBack((t - 0.08) / 0.38);
     this.board.scale.set(Math.max(0.001, 0.6 + 0.4 * pop));
     this.board.alpha = Math.min(1, Math.max(0, (t - 0.05) / 0.2));
+    this.levelBurst = false;
     if (this.heroRow.visible) {
       const k = (t - STAR_DELAY - 3 * STAR_STEP) / 1.1;
       this.drawHeroBar(easeOutCubic(Math.max(0, Math.min(1, k))));
       this.heroLvl.alpha = Math.max(0, Math.min(1, (k - 0.7) / 0.3));
       const h = this.hero;
       this.drawLevelBurst(h && h.toLevel > h.fromLevel && !reducedMotion() ? (k - 0.85) / 0.75 : -1);
+      this.levelBurst = !!h && h.toLevel > h.fromLevel && k >= 0.85;
     }
     const n = this.summary?.stars ?? 0;
+    this.starsLanded = 0;
     for (let i = 0; i < 3; i++) {
       const st = this.stars[i];
       const base = (this.lay.starR * (i === 1 ? 2.3 : 2)) / Math.max(1, st.full.texture.width);
       const p = (t - STAR_DELAY - i * STAR_STEP) / 0.32;
       st.full.visible = i < n && p > 0 && st.empty.visible;
       if (st.full.visible) {
+        this.starsLanded++;
         const k = easeOutBack(p);
         st.full.scale.set(base * Math.max(0.001, 0.3 + 0.7 * k) * (1 + 0.6 * Math.max(0, 1 - p * 2.5)));
         st.full.rotation = (1 - Math.min(1, p)) * -0.6;

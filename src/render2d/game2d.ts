@@ -92,6 +92,7 @@ import { GoldPops2D } from './ui/goldPops2d.ts';
 import { FeelFx } from './fx/feelFx.ts';
 import { UiTickWatch } from './fx/uiTicks.ts';
 import { uiCues } from './fx/uiCue.ts';
+import { EndChimes, END_LEVEL_UP } from './fx/endChimes.ts';
 import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
 import { applyRunCommand, ReplayCursor, RunRecorder, runFingerprint, sameFingerprint, type RunCommand, type RunReplay } from './ui/replay2d.ts';
 
@@ -206,6 +207,8 @@ export class Game2D {
   private readonly feelScreen = new Container();
   /** [sky6-feel] Pause / speed / ring-open UI ticks (fx/uiTicks.ts). */
   readonly uiTicks = new UiTickWatch();
+  /** [sky6-feel] End-board star / level-up bells. */
+  readonly endChimes = new EndChimes();
   readonly soldiers: SoldierLayer;
   /** Melee fight state shared by the enemy and soldier layers (swings, facing, spacing, flash). */
   readonly melee: MeleeDirector;
@@ -1327,6 +1330,13 @@ export class Game2D {
       }
     }
     this.end.update(dtSec);
+    // [sky6-feel] The board's stars and the hero's level burst get their bells (fx/endChimes.ts).
+    const chime = this.endChimes.observe(this.end.visible ? this.end.starsLanded : 0, this.end.visible && this.end.levelBurst);
+    if (chime >= 0 && audio) {
+      audio.sound.setScreenPan(0);
+      if (chime === END_LEVEL_UP) audio.sound.playHeroLevelUp();
+      else audio.sound.playStarChime(chime);
+    }
   }
 
   /** Replay ended / left: the recorded run's own end board (hero XP, mode notes) comes back. */
@@ -2404,6 +2414,7 @@ export class Game2D {
       shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
       feel: this.feel.debug(),
       uiTicks: this.uiTicks.count,
+      endChimes: this.endChimes.count,
       damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned },
     };
   }

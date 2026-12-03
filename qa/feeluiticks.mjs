@@ -94,6 +94,20 @@ try {
   const abBtn = page.locator('[data-testid="ab2d-bar"] button').first();
   if ((await abBtn.count()) === 0) problems.push('no ability button');
   else await step('ability pressed while paused (nope)', () => abBtn.click({ force: true }), 1);
+  // End board: one bell per star as it stamps in (fx/endChimes.ts), no UI ticks under the board.
+  await tapPiece('pause');
+  await page.waitForTimeout(200);
+  const ticksBefore = await ticks();
+  await page.evaluate(() => window.__p0.forceEnd('won'));
+  await page.waitForFunction(() => window.__p0.state().end?.stars >= 0 && window.__p0.state().end !== null, null, { timeout: 20_000 }).catch(() => {});
+  await page.waitForTimeout(3000);
+  const endRes = await page.evaluate(() => ({ stars: window.__p0.state().end?.stars ?? -1, chimes: window.__p0.state().endChimes }));
+  console.log(`end board: ${JSON.stringify(endRes)}`);
+  if (endRes.stars < 1) problems.push(`forced win showed ${endRes.stars} stars`);
+  else if (endRes.chimes !== endRes.stars) problems.push(`star bells ${endRes.chimes} != stars ${endRes.stars}`);
+  const ticksAfter = await ticks();
+  // Counted after the resume tap: the board itself must add no UI tick.
+  if (ticksAfter - ticksBefore !== 0) problems.push(`UI ticks under the end board: ${ticksAfter - ticksBefore}`);
 } finally {
   await browser.close();
 }
