@@ -51,16 +51,22 @@ Branch: `hermes/sky6-simperf` (base `7154008b` on `art-2d`)
     - Converted `SoldierSystem.spreadOrder`/`extraHoldOrder` and `ProjectileSystem.burnTickOrder` to `Int32Array` + insertion sort, switched hot `queryInto` / `sampleWithHint` / `cellIndex` / `updatePos` / `insert` sites to zero-boxing variants, and guarded hot event emits with `hasListeners`.
   - **Commit `6a7b0290`** (`tests/sim/simCapacityStress.test.ts`):
     - Added synthetic **22-wave Ch6-scale** dense multi-lane overlapping stress & determinism test (with Eclipse Sovereign split, >200 peak live foes, exact spawn/kill/leak/split accounting) and `CompiledPath.nearestPointInto` / `GroundGraph` reachability cache bit-parity test.
+- **Round 3 profiling & targeting / movement / spread pass (`cdeaa151`):**
+  - CPU profiling on `i16-overlap-w40` identified `SpatialHashGrid.pickTarget` as the #1 remaining hotspot (~34% of sim CPU), followed by `EnemySystem.stepMovementPass`, `CompiledPath.sampleEntityPose`, and `SoldierSystem.applyBlockedSpread`.
+  - Added `SpatialHashGrid.insertEnemy(e)` caching per-slot `progress`/`flying` and per-cell min/max progress bounds (`cellMaxProgress`, `cellMaxGroundProgress`, `cellMinProgress`, `cellMinGroundProgress`), plus 2-pass tight-bound cell pruning for `'first'`/`'last'`, open-border cell-vs-circle AABB rejection, distance-pruned `'closest'`, and flyer-only cell skipping for ground towers — preserving exact `(cz, cx)` and linked-list tie-breaking.
+  - Precomputed `CompiledPath.segAby`, wrote `path.sampleEntityPose(e, e)` directly into `EnemyEntity` in `stepMovementPass` (with hoisted `BURROW_SPEED_MUL`), and replaced the full 360-enemy scan in `SoldierSystem.applyBlockedSpread` with sparse `activeSpreadSlots` tracking.
+  - Added `SpatialHashGrid.pickTarget` 2-pass bit-parity test across ties, flyers, `minRange`, border clamping, and compact/wide grids in `tests/sim/simCapacityStress.test.ts`.
 - **Final before/after `npm run bench:sim` (all 8/8 state hashes 100% bit-identical to `7154008b` baseline):**
-  - Live-like (312,791 ticks): `16,911.6 ms → 4,636.1 ms` (**3.65× faster**), worst `p95 0.326 → 0.089 ms` (**3.66× faster**, 0.53% of 60 Hz frame), `alloc 11,447.2 → 870.2 MB` (**-92.4%, 13.2× less**), `835 → 52 GCs` (**-93.8%**, GC pause `490.2 → 31.4 ms` **-93.6%**).
-  - `i16-endless-w40`: `8,760.4 → 1,836.5 ms` (**4.77× faster**), `p50 0.048 → 0.011 ms`, `p95 0.225 → 0.043 ms` (**5.23× faster**), `alloc 5,635.0 → 301.9 MB` (**-94.6%, 18.7× less**), `GCs 403 → 19`.
-  - `i16-overlap-w40` (peak 360 foes / 23 projs): `3,121.9 → 855.0 ms` (**3.65× faster**), `p50 0.239 → 0.064 ms` (**3.73×**), `p95 0.326 → 0.089 ms` (**3.66×**), `alloc 2,387.6 → 64.6 MB` (**-97.3%, 37.0× less**), `GCs 203 → 4`.
-  - Muted (`--muted`): `18,300.6 → 4,605.4 ms` (**3.97× faster**), worst `p95 0.343 → 0.093 ms` (**3.69× faster**), `alloc 11,382.7 → 739.3 MB` (**-93.5%, 15.4× less**); `i16-overlap-w40` muted alloc `2,380.3 → 42.8 MB` (**-98.2%, 55.6× less**, `202 → 2 GCs`).
-- **All 8 gates PASSED on `hermes/sky6-simperf` (at `6a7b0290`):**
+  - Live-like (312,791 ticks): `16,911.6 ms → 4,007.6 ms` (**4.22× faster**), worst `p95 0.326 → 0.075 ms` (**4.35× faster**, 0.45% of 60 Hz frame), `alloc 11,447.2 → 868.3 MB` (**-92.4%, 13.2× less**), `835 → 53 GCs` (**-93.7%**, GC pause `490.2 → 26.4 ms` **-94.6%**).
+  - `i16-endless-w40`: `8,760.4 → 1,630.6 ms` (**5.37× faster**), `p50 0.048 → 0.010 ms`, `p95 0.225 → 0.037 ms` (**6.08× faster**), `alloc 5,635.0 → 297.8 MB` (**-94.7%, 18.9× less**), `GCs 403 → 19`.
+  - `i45-endless-w40`: `2,743.9 → 792.7 ms` (**3.46× faster**), `p50 0.023 → 0.008 ms`, `p95 0.110 → 0.027 ms` (**4.07× faster**), `alloc 2,466.1 → 153.0 MB` (**-93.8%, 16.1× less**), `GCs 168 → 9`.
+  - `i16-overlap-w40` (peak 360 foes / 23 projs): `3,121.9 → 668.9 ms` (**4.67× faster**), `p50 0.239 → 0.050 ms` (**4.78×**), `p95 0.326 → 0.075 ms` (**4.35×**), `alloc 2,387.6 → 64.8 MB` (**-97.3%, 36.8× less**), `GCs 203 → 4`.
+  - Muted (`--muted`): `18,300.6 → 3,873.4 ms` (**4.72× faster**), worst `p95 0.343 → 0.073 ms` (**4.70× faster**), `GC 444.2 → 23.4 ms` (**-94.7%**), `alloc 11,382.7 → 720.8 MB` (**-93.7%, 15.8× less**); `i16-overlap-w40` muted alloc `2,380.3 → 43.5 MB` (**-98.2%, 54.7× less**, `202 → 2 GCs`).
+- **All 8 gates PASSED on `hermes/sky6-simperf` (at `cdeaa151`):**
   - `npx tsc --noEmit`: PASS
   - `npm run lint`: PASS
-  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2410 passed | 2 expected fail | 67 skipped (2479)` tests)
-  - `npm run build`: PASS (`built in 3.48s`)
+  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2411 passed | 2 expected fail | 67 skipped (2480)` tests in `84.95s`)
+  - `npm run build`: PASS (`built in 3.54s`)
   - `npm run sim:balance`: PASS (`Greedy & Weak targets met across 62 level(s)`)
   - `npm run sim:difficulty`: PASS
   - `npm run sim:heroes`: PASS
@@ -68,7 +74,7 @@ Branch: `hermes/sky6-simperf` (base `7154008b` on `art-2d`)
 - **Final report updated:** [`docs/sky6/sky6-simperf.md`](../sky6/sky6-simperf.md).
 
 ## Next
-- All `sky6-simperf` deliverables, Round 2 deep optimizations, 22-wave Ch6-scale stress coverage, and all 8 verification gates are complete. No remaining high-value backlog items in owned `src/sim/**` files without changing wave data or `src/sim/waveSystem.ts` (owned by `codex/waves`).
+- All `sky6-simperf` deliverables, Round 2 & Round 3 deep optimizations (4.22×–4.72× total speedup, 0.075 ms worst p95 at 360-enemy saturation, -92.4% to -98.2% allocations), 22-wave Ch6-scale stress & parity coverage, and all 8 verification gates are complete. Remaining CPU is flatly distributed across irreducible per-enemy movement and combat state updates. No remaining high-value backlog items in owned `src/sim/**` files without touching `src/sim/waveSystem.ts` or wave data (owned by `codex/waves`).
 
 ## Decisions & Notes
 - Did **not** touch `src/sim/waveSystem.ts`, wave data, or `BALANCE.pools.maxEnemies` (changing `maxEnemies` alters `buildEndlessWaveDef` budget in `waveSystem.ts` and would break `sim:balance` / `endlessMutators.test.ts`). Exact proposal for raising caps / capping `scaleFactor` alongside Ch6's 18–22 wave campaigns is documented in `docs/sky6/sky6-simperf.md`.
