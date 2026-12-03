@@ -104,6 +104,10 @@ Coil was ever made in that world (`SunspireFoes.linking`): islands without these
 (present-but-zero fields keep old hashes; tested). A Mirage / Coil that leaves the pool while held emits
 `enemyUnblocked` (found by the monitored run).
 
+**sim:balance.** On islands with chapter-six foes only, the summary line gets `| dunes: greedy N mirages
+(D dmg spent on them), glass cap turned aside X% of glasswing damage (G glances), wyrm molt M, coils
+broken B / crumbled C` (informational, no pass/fail). Nothing prints on today's islands.
+
 **Code layout.** All mechanics live in the new `src/sim/sunspireFoes.ts`; `enemySystem.ts` has small
 hooks only (constructor, `spawnEnemy`, `initEnemyAt` resets, `applyDamage`, the movement pass, the
 ability pass), to keep merges with sky6-simperf easy.
@@ -157,7 +161,7 @@ budget:
   before and after; it would have become i54 otherwise).
 
 ## 6. Tests and QA
-- New `tests/sim/chapterSixEnemies.test.ts` (44 tests): roster wiring (defs/melee/order, lore ≤ 90,
+- New `tests/sim/chapterSixEnemies.test.ts` (44 tests, incl. the `sim:balance` dunes tally): roster wiring (defs/melee/order, lore ≤ 90,
   badges, glyphs, TR, manifest + fallback chain, parts have no codex tile / sighting card, boss-class,
   spawns, pool weights), Mirage (timing, ahead, 35 % HP, no reward/lives, fade clock, max 2, stun holds,
   struck = no kill/gold/credit, dancer death fades its mirages, goal fade costs no lives, "first"
@@ -181,7 +185,18 @@ budget:
 ![molt](shots/sky6-foes/zoo-molt-1280x800.jpg)
 
 ## 7. Gate (hermes, Node 22, final tree)
-GATE_RESULTS
+Run 2026-12-03 ~04:10–04:45 UTC on hermes through `sky-heavy`, one step at a time:
+- `npx tsc --noEmit` ✔ · `npm run lint` ✔
+- `npx vitest run --maxWorkers=2`: **201 files passed, 2528 tests passed, 2 expected fail** (with the
+  dev-only `happy-dom` installed `--no-save`, so the DOM card tests ran too).
+- `npm run sim:balance`: **PASSED (62 levels)**; its stdout (1498 lines without npm/limiter headers,
+  SHA-256 `253500e8…14256`) is **byte-identical to the base revision 7154008b** run the same way
+  (base tree extracted with `git archive` into /tmp, same node_modules).
+- `npm run sim:difficulty`: 13 PASS / 0 FAIL.
+- `npm run sim:items -- --workers=2`: 7 PASS / 0 FAIL.
+- `npm run sim:heroes`: exit 0.
+- `npm run build` ✔ (the usual chunk-size advisory).
+- Browser: `qa/ch6zoo.mjs` OK (see section 6).
 
 ## 8. Open / doubtful
 1. **Balance** is first-guess (no island uses the foes). The biggest risk is the wyrm: towers on "first"
