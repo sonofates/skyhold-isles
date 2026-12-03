@@ -1,0 +1,90 @@
+# sky6-feel — game feel / juice (branch `hermes/sky6-feel`, base `7154008b`)
+
+## What already existed (kept, not redone)
+Tower recoil + muzzle flash per kind, build dust, upgrade sparks, tier-IV flourish, sell puff +
+refund pop, kill puffs + coin + "+N" gold pop, painted death clips, hit tint flash, screen shake on
+mortar / cannon / ballista / meteor / boss phase / boss kill, wave-start camera ease, HUD bumps,
+lives vignette + low-lives pulse, boss / final-wave call-out banner, new-foe toast, boss music
+stinger, and a sound cue for nearly every sim event.
+
+## What felt flat (play survey, l1c / i33 / i45)
+1. **Wave cleared** — nothing happened except the music changing; the wave bonus arrived silently.
+2. **Castle hit** — only the screen-edge vignette; nothing at the keep itself, no sound weight.
+3. **Boss arrival on the field** — the banner shows, but the boss just walks out of the cave.
+4. **Armour** — a 2-damage hit on an armoured foe looked and sounded like any other hit.
+5. **Island won** — the last foe died like any grunt and the board slammed in.
+6. **Busy late waves** — every kill spent the same 7 puffs + coin; in crowded waves the 360-slot
+   particle pool filled and dropped the *newest* effects (boss hits, tier-IV flourishes lost to the
+   hundredth grunt's smoke).
+7. **Shake** — on/off only, always full strength, also on struggling low-tier phones.
+
+## What I built (all render-side; the sim, saves, replays and hashes never see it)
+New modules in `src/render2d/fx/`:
+
+| module | what | tested |
+|---|---|---|
+| `feelBudget.ts` | FX budget director: token buckets per kill detail (`full` 7 puffs+coin / `lite` 3+coin / `trace` 1), refill shrinking with load (foes on the road 60→200, particle-pool occupancy 50→90 %), bosses always full, multi-kill "mass" detector (6 kills in 0.6 s → one ring + chime, 1.6 s cooldown), armour-clink rate limit. Per-tier rates (high 10/18/6 per s, med 6/12/4, low 2/6/0). No allocation per call. | yes |
+| `feelPrefs.ts` | shake strength (Gentle 0.55× default / Strong 1×), Battle moments toggle; never shakes with Screen shake off, Reduced motion, or a phone on the Low tier. | yes |
+| `slowMo.ts` | render-side time dilation: eases to a floor, holds, smoothsteps back; re-triggers only extend (cap 1.6 s, floor ≥ 0.2). Applied to the real dt fed to the fixed-step stepper, so the same ticks run in the same order. | yes |
+| `textPops.ts` | pooled rising painted text (6 slots, round-robin, re-rasterises only when the string changes) — the red "−N" over the keep. | via QA |
+| `feelFx.ts` | the moments, wired to the run's EventBus by `game2d.ts`. | via QA |
+
+The moments (`feelFx.ts`):
+- **Kills** go through the budget (above). Volleys get one gold ring + glow + rising arpeggio.
+- **Armour clink**: a hit where what got through ≤ half the foe's armour (armour ≥ 3) throws two grey
+  sparks and a metallic tick (rate-limited; none on Low).
+- **Castle hit**: red ring + dust + flash at the keep, red "−N" pop, low wooden thud (heavier for 2+
+  lives), small nudge (moments on).
+- **Boss arrival**: two shock rings, dust, a scorch (ground bosses), deep rumble + falling horn, nudge.
+- **Wave start**: dust puffs at each cave mouth the wave marches from.
+- **Wave cleared** (not the last wave): two soft bells, "Wave N cleared!" lettering (pops in, fades;
+  calm with Reduced motion), the wave bonus rises from the horn as a coin + gold "+N".
+- **Final blow** (island won by a kill within 0.75 s): gold rings, glow, spark burst, low swell; with
+  moments on a 1.1 s slow-motion beat at 0.3× and the end board waits for it.
+- **Boss down** mid-island: a short 0.55 s beat at 0.5×.
+
+Sound (`src/audio/soundManager.ts`): six new procedural cues — `playWaveClear`, `playCastleHit`,
+`playBossArrive`, `playArmorClink`, `playMultiKill`, `playFinalBlow` — all via the existing
+`tone`/`noiseBurst` voices and `canPlay` throttles, panned to the event's screen x.
+
+Settings → Graphics (`ui/graphicsSettings.ts`, `ui/metaScreens.ts`): **Shake strength** (Gentle /
+Strong) and **Battle moments** (on/off), stored in the existing `graphics` object; old saves without
+the fields load Gentle + on. Both rows dim with Reduced motion; strength dims with Screen shake off.
+`graphicsEngineState().feel` → `setFeelPrefs` in `battle2d.ts`.
+
+Hooks in shared files (small, local):
+- `game2d.ts`: one `FeelFx`, a screen-space container under the HUD, `kick()` (every old
+  `triggerShake2D` call now goes through the strength / phone-low gate), the slow-mo scale on the
+  stepper dt, the end board waits on `feel.holdingEnd`, the kill handler's fixed burst moved into the
+  budget, `feel` in the QA state.
+- `battle2d.ts`: `setFeelPrefs(engine.feel)` next to `setFxPrefs`.
+- i18n `en.ts` / `tr.ts`: one `// [sky6-feel]` block after the shake keys (7 keys).
+
+## Numbers changed (old → new)
+- Screen shake default amplitude: 1× → **0.55× (Gentle)**; Strong = the old 1×. Phones on Low: shake → none.
+- Kill FX under full load (220 foes, 30 kills/s, high tier): **240 → ~71 particles/s** steady state
+  (−70 %); calm play (≤ 60 foes, ≤ 10 kills/s) unchanged: every kill still gets the full burst.
+  (`tests/render/feelPure.test.ts`, "busy late wave".)
+- No balance numbers, tower stats, sim code, wave data or save formats touched.
+
+## Screens (`docs/sky6/shots/sky6-feel/`, before = base build, after = this branch)
+`qa/feelshots.mjs` (port 4631, frozen ticker, frame-exact): busy late wave, wave-cleared frame,
+boss's first steps, first leak — on l1c (ch1), i33 (ch4), i45 (ch5 finale).
+- `before-i33-clear.jpg` → `after-i33-clear.jpg`: "Wave 13 cleared!" lettering + "+46" bonus at the horn.
+- `before-i45-leak.jpg` → `after-i45-leak.jpg`: red "−1" + ring + dust at the keep.
+- `before-i45-boss.jpg` → `after-i45-boss.jpg`: shock ring / scorch under the arriving boss.
+- `after-l1c-clear.jpg`: the final-blow frame (slow-mo active, scale 0.3, end board held).
+
+QA state lines (after): l1c final blow fired (`finalBlows 1`, `slowMo.scale 0.3`, `holdingEnd true`);
+castle hits / heart pops on all three; i45 boss arrival counted; no page errors; particle pool
+dropped 0 during the 30 s busy-wave pressure window on all three islands.
+
+## Still open / why
+- The QA waves on these islands peak at ~30 foes, so the load-based thinning never kicked in in the
+  browser; it is covered by the pure test with a synthetic 220-foe stream. A real 200+ foe check
+  needs the longer ch6 waves (other branches) — worth a rerun after merge.
+- Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
+  motion in exactly the busy case the budget is trying to calm.
+
+## Gate
+(see bottom — filled in after the gate run)
