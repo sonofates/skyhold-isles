@@ -73,7 +73,7 @@ export interface SeaStats {
 
 export interface SeaHandle {
   /** After every map layout: world size, island positions, the free band's top, the hint element. */
-  layout(L: WorldMapLayout, h: number, top: number, hint: HTMLElement | null): void;
+  layout(L: WorldMapLayout, h: number, top: number, hint: HTMLElement | null, hintRect?: DOMRect): void;
   /** Adds the bob phase (and the ripple ring on the frontier island) to an island button. */
   decorateNode(b: HTMLElement, i: number, frontier: boolean): void;
   /** The frontier ship (hull + fluttering pennant and sail, or the painted sail strip). */
@@ -178,7 +178,9 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   // ---- layout state
   let L: WorldMapLayout | null = null;
   let worldW = 0;
+  let viewW = 0;
   let viewH = 0;
+  let frameSl = 0;
   let topBand = 0;
   let hintEl: HTMLElement | null = null;
   const hintScreen: [number, number, number, number] = [-1e4, -1e4, -1e4, -1e4];
@@ -187,6 +189,10 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   let cw = 0;
   let ws = 1;
   let ls = 1;
+  let calmCanvas: HTMLCanvasElement | null = null;
+  let calmCtx: CanvasRenderingContext2D | null = null;
+  const viewScratch: { -readonly [K in keyof SeaView]: SeaView[K] } = { x0: 0, x1: 0, top: 0, bottom: 0 };
+  const cloudFieldScratch = { field: 0, maxW: 0 };
 
   // ---- time / life state
   let clock = 0;
@@ -229,7 +235,8 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   // ---- sizes
   const sizeCanvases = (): void => {
     if (!L || viewH <= 0) return;
-    const vw = scroll.clientWidth || window.innerWidth;
+    viewW = scroll.clientWidth || window.innerWidth;
+    const vw = viewW;
     const margin = Math.round(vw * 0.2);
     cw = Math.min(worldW, vw + margin * 2);
     const dpr = window.devicePixelRatio || 1;
@@ -248,9 +255,8 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   };
 
   /** Moves the layer when the view left it; true when it moved (a still sea must redraw). */
-  const ensureAnchor = (): boolean => {
-    const sl = scroll.scrollLeft;
-    const vw = scroll.clientWidth || window.innerWidth;
+  const ensureAnchor = (sl = frameSl): boolean => {
+    const vw = viewW || scroll.clientWidth || window.innerWidth;
     if (anchor >= 0 && sl >= anchor - 0.5 && sl + vw <= anchor + cw + 0.5) return false;
     const margin = (cw - vw) / 2;
     anchor = Math.round(Math.max(0, Math.min(worldW - cw, sl - margin)));
@@ -264,22 +270,32 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   };
 
   const view = (): SeaView => {
-    const sl = scroll.scrollLeft;
-    const vw = scroll.clientWidth || window.innerWidth;
-    return { x0: sl, x1: sl + vw, top: topBand, bottom: Math.min(viewH, hintScreen[1] > 0 ? hintScreen[1] : viewH) - 8 };
+    const vw = viewW || scroll.clientWidth || window.innerWidth;
+    viewScratch.x0 = frameSl;
+    viewScratch.x1 = frameSl + vw;
+    viewScratch.top = topBand;
+    viewScratch.bottom = Math.min(viewH, hintScreen[1] > 0 ? hintScreen[1] : viewH) - 8;
+    return viewScratch;
   };
 
   // ---- calm mask: white = open sea; dark around islands, labels and (lightly) the route
   const buildCalm = (): void => {
     if (!L) return;
     const k = 1 / 8;
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.ceil(worldW * k));
-    c.height = Math.max(1, Math.ceil(viewH * k));
-    const m = c.getContext('2d');
+    const w = Math.max(1, Math.ceil(worldW * k));
+    const h = Math.max(1, Math.ceil(viewH * k));
+    if (!calmCanvas) {
+      calmCanvas = document.createElement('canvas');
+      calmCtx = calmCanvas.getContext('2d');
+    }
+    const c = calmCanvas;
+    const m = calmCtx;
     if (!m) return;
+    if (c.width !== w) c.width = w;
+    if (c.height !== h) c.height = h;
+    m.setTransform(1, 0, 0, 1, 0, 0);
     m.fillStyle = '#fff';
-    m.fillRect(0, 0, c.width, c.height);
+    m.fillRect(0, 0, w, h);
     m.scale(k, k);
     const d = L.nodeD;
     m.strokeStyle = 'rgba(0,0,0,0.45)';
@@ -326,14 +342,16 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   };
 
   const cloudField = (): { field: number; maxW: number } => {
-    const vw = scroll.clientWidth || window.innerWidth;
+    const vw = viewW || scroll.clientWidth || window.innerWidth;
     const maxW = Math.min(380 * windowGrowth(), Math.max(96, viewH * 0.3)) + (L?.nodeD ?? 0);
-    return { field: vw + maxW * 2, maxW };
+    cloudFieldScratch.field = vw + maxW * 2;
+    cloudFieldScratch.maxW = maxW;
+    return cloudFieldScratch;
   };
 
   /** Is a point (with a margin) under one of the clouds right now? */
   const underCloud = (p: Pt, margin: number): boolean => {
-    const sl = scroll.scrollLeft;
+    const sl = frameSl;
     const { field, maxW } = cloudField();
     for (const c of clouds) {
       const x = sl + ((((c.sx + c.speed * life - sl * CLOUD_PARALLAX) % field) + field) % field) - maxW;
@@ -432,7 +450,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     if (!g || !L) return;
     g.setTransform(ls, 0, 0, ls, -anchor * ls, 0);
     dirtyNext.length = 0;
-    const sl = scroll.scrollLeft;
+    const sl = frameSl;
     const d = L.nodeD;
 
     // painted foam / sparkles
@@ -575,7 +593,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       const f = cfg.still ? 0 : Math.floor(life * sail.info.fps) % sail.info.count;
       if (f !== lastShipFrame) {
         lastShipFrame = f;
-        for (const s of shipEls) if (s.strip) setStripFrame(s.strip, sail, f);
+        for (const s of shipEls) if (s.strip) setStripPos(s.strip, sail, f);
       }
     }
     const rp = sprites.ripple?.[0];
@@ -583,7 +601,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       const f = cfg.still ? 0 : Math.floor(life * rp.info.fps) % rp.info.count;
       if (f !== lastRippleFrame) {
         lastRippleFrame = f;
-        for (const r of rippleEls) setStripFrame(r.firstElementChild as HTMLElement, rp, f);
+        for (const r of rippleEls) setStripPos(r.firstElementChild as HTMLElement, rp, f);
       }
     }
   };
@@ -602,7 +620,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     wf.foam = sprites.foam ? 0 : 1;
     wf.glint = sprites.sparkle ? 0 : cfg.density;
     wf.shadow = sprites.cloudShadow ? 0 : 1;
-    const sl = scroll.scrollLeft;
+    const sl = frameSl;
     wf.hint[0] = hintScreen[0] + sl;
     wf.hint[1] = hintScreen[1];
     wf.hint[2] = hintScreen[2] + sl;
@@ -614,13 +632,14 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   let lastWater = -1e9;
   const frame = (dtMs: number): void => {
     const t0 = performance.now();
+    frameSl = scroll.scrollLeft;
     if (!cfg.still) {
       clock = advanceClock(clock, dtMs);
       life += Math.min(Math.max(dtMs, 0), 100) / 1000;
     }
     // The water moves slowly: 30 fps is enough for it on every tier (half the GPU work on a 60 Hz
     // screen); gulls and clouds keep the display's rate. A moved layer must redraw at once.
-    if (ensureAnchor() || cfg.still || t0 - lastWater >= WATER_MIN_MS - 3) {
+    if (ensureAnchor(frameSl) || cfg.still || t0 - lastWater >= WATER_MIN_MS - 3) {
       lastWater = t0;
       drawWater();
     }
@@ -718,7 +737,10 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   scroll.addEventListener(
     'scroll',
     () => {
-      if (!running && L && ensureAnchor()) requestStill();
+      if (!running && L) {
+        frameSl = scroll.scrollLeft;
+        if (ensureAnchor(frameSl)) requestStill();
+      }
     },
     { passive: true },
   );
@@ -781,7 +803,8 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     const sail = sprites.shipSail?.[0];
     if (!sail || sh.strip) return;
     const strip = el('span', 'pu-ship-strip');
-    setStripFrame(strip, sail, 0);
+    initStripBg(strip, sail);
+    setStripPos(strip, sail, 0);
     sh.root.append(strip);
     sh.root.classList.add('painted-sail');
     sh.strip = strip;
@@ -790,7 +813,10 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     const rp = sprites.ripple?.[0];
     if (!rp) return;
     r.classList.add('painted', rp.info.count > 1 ? 'strip' : 'still-art');
-    for (const ring of Array.from(r.children) as HTMLElement[]) setStripFrame(ring, rp, 0);
+    for (const ring of Array.from(r.children) as HTMLElement[]) {
+      initStripBg(ring, rp);
+      setStripPos(ring, rp, 0);
+    }
   };
 
   window.__sea = {
@@ -825,13 +851,13 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   };
 
   return {
-    layout(layout, h, top, hint) {
+    layout(layout, h, top, hint, hintRect) {
       L = layout;
       worldW = layout.worldW;
       viewH = h;
       topBand = top;
       hintEl = hint;
-      const r = hintEl?.getBoundingClientRect();
+      const r = hintRect ?? hintEl?.getBoundingClientRect();
       if (r && r.width > 0) {
         hintScreen[0] = r.left;
         hintScreen[1] = r.top;
@@ -885,13 +911,20 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   };
 }
 
-/** Shows frame `f` of a painted strip as an element's background (any grid). */
-function setStripFrame(e: HTMLElement, s: SeaSprite, f: number): void {
-  const [sx, sy, sw, sh] = frameRect(s.info, f);
+/** Sets a painted strip's static background image & size once when mounted. */
+function initStripBg(e: HTMLElement, s: SeaSprite): void {
+  const [, , sw, sh] = frameRect(s.info, 0);
   const iw = s.img.width;
   const ih = s.img.height;
   e.style.backgroundImage = `url("${s.url}")`;
   e.style.backgroundSize = `${((iw / sw) * 100).toFixed(3)}% ${((ih / sh) * 100).toFixed(3)}%`;
+}
+
+/** Advances a mounted painted strip to frame `f` (updates backgroundPosition only). */
+function setStripPos(e: HTMLElement, s: SeaSprite, f: number): void {
+  const [sx, sy, sw, sh] = frameRect(s.info, f);
+  const iw = s.img.width;
+  const ih = s.img.height;
   const px = iw > sw ? (sx / (iw - sw)) * 100 : 0;
   const py = ih > sh ? (sy / (ih - sh)) * 100 : 0;
   e.style.backgroundPosition = `${px.toFixed(3)}% ${py.toFixed(3)}%`;
