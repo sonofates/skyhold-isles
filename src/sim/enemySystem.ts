@@ -10,6 +10,7 @@ import type { CompiledPath } from './path.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
 const _sampleVec = { x: 0, y: 0, z: 0 };
+const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
 const _healCandidates: number[] = [];
 const _blinkFrom = { x: 0, y: 0, z: 0 };
 /** Scratch copy of a downed Cloud Hauler (its pool slot is released before raiders spawn). */
@@ -482,7 +483,7 @@ export class EnemySystem {
     const path = this.getPath(def.flying, lane);
     const totalDist = Math.max(0.01, path.totalLength);
     const clampedDist = Math.max(0, Math.min(totalDist, dist));
-    const yaw = path.sample(clampedDist, _sampleVec);
+    const segIdx = path.sampleWithHint(clampedDist, 0, _samplePose);
 
     entity.uid = this.nextUid++;
     entity.lane = def.flying ? 0 : lane;
@@ -501,14 +502,15 @@ export class EnemySystem {
 
     entity.dist = clampedDist;
     entity.totalDist = totalDist;
-    entity.x = _sampleVec.x;
-    entity.y = _sampleVec.y;
-    entity.z = _sampleVec.z;
+    entity.pathSeg = segIdx;
+    entity.x = _samplePose.x;
+    entity.y = _samplePose.y;
+    entity.z = _samplePose.z;
     entity.prevX = entity.x;
     entity.prevY = entity.y;
     entity.prevZ = entity.z;
-    entity.yaw = yaw;
-    entity.prevYaw = yaw;
+    entity.yaw = _samplePose.yaw;
+    entity.prevYaw = _samplePose.yaw;
 
     entity.frozenTimer = 0;
     entity.slowTimer = 0;
@@ -855,10 +857,11 @@ export class EnemySystem {
       }
 
       const path = this.getPath(e.flying, e.lane);
-      e.yaw = path.sample(e.dist, _sampleVec);
-      e.x = _sampleVec.x;
-      e.y = _sampleVec.y;
-      e.z = _sampleVec.z;
+      e.pathSeg = path.sampleWithHint(e.dist, e.pathSeg, _samplePose);
+      e.yaw = _samplePose.yaw;
+      e.x = _samplePose.x;
+      e.y = _samplePose.y;
+      e.z = _samplePose.z;
 
       if (!e.burrowed) {
         // Burrowed enemies stay out of the hash: no targeting, splash, chains, meteors or heals.

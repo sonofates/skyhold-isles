@@ -90,6 +90,8 @@ export interface EnemyEntity {
   /** Dusk Hound pack enrage: stacks (0..maxStacks, +30 % speed each) and seconds left of them. */
   enrageStacks: number;
   enrageTimer: number;
+  /** Internal monotonic segment hint for O(1) CompiledPath sampling (not part of gameplay state). */
+  pathSeg: number;
 }
 
 export function createEnemyEntity(poolIndex: number): EnemyEntity {
@@ -151,6 +153,7 @@ export function createEnemyEntity(poolIndex: number): EnemyEntity {
     heroMeleeTimer: 0,
     enrageStacks: 0,
     enrageTimer: 0,
+    pathSeg: 0,
   };
 }
 
