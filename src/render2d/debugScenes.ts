@@ -145,12 +145,12 @@ function force(world: SimWorld, e: EnemyEntity, slot: ZooSlot, age: number): voi
       // (a coil grows back, two Mirage Dancers join). Late: the wyrm is slow and L1c's road starts
       // along the top edge.
       const pool = world.enemyPool;
-      if (step(1, 20)) {
+      if (step(1, 36)) {
         for (let i = 0; i < pool.getActiveCount(); i++) {
           const c = pool.items[pool.getActiveIndex(i)];
           if (c.type === 'wyrm_coil' && c.linkUid === e.uid && c.linkIndex === 1) c.hp = 0;
         }
-      } else if (step(2, 26)) e.hp = Math.min(e.hp, e.maxHp * 0.48);
+      } else if (step(2, 42)) e.hp = Math.min(e.hp, e.maxHp * 0.48);
       break;
     }
     case 'rimebeetle':
