@@ -112,6 +112,11 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   f64962ac (218/2574, build); merge check = only known damageNumbers2d x perf. Calibration script
   `.tune/rhythm.ts` (python3 .tune/run.py npx tsx .tune/rhythm.ts). Report "Round 15 addition".
 - round 15 FULL gate GREEN at 3276cf71 (vitest 218/2575, all 4 sims PASS, build) ~11:20 UTC.
+- round 17: boss footfalls (fx/bossSteps.ts a9470c0b + own-trail exclusion c6ff4236: Glacier
+  Warden, ch6 dune_wyrm/wyrm_coil by string): dust per stride paced by road walked, thud every 2nd
+  step (playBossStep, 420 ms). QA `sky-heavy timeout 1500 python3 .tune/dev.py qa/feelsteps.mjs`
+  (i24 0.67 s/step, i45 0.89, 0 frozen) — NOTE `__p0.replay.step(1)` = one 0.1 s frame, count
+  ticks with replay.probe. Merge check: only known damageNumbers2d x perf. Report "Round 17".
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 

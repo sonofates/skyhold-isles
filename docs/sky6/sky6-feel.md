@@ -404,6 +404,29 @@ only boss and final waves got a centre call-out, so the waves between had no bea
   450 ms after the call-out): i01 EN → `7:Flyers, 10:Final`, i25 TR → `7:yarısı, 12:Son`, both ok.
   Stills `after-i01-rhythm-air-en.jpg`, `after-i25-rhythm-half-tr.jpg`.
 
+## Round 17 addition — boss footfalls
+A boss arrived with a shock ring and a rumble, then walked the road as lightly as a grunt.
+- **What:** each footfall of a ground boss kicks pale dust (`0xc9b596`, reads on grass, sand and
+  snow) out from the landing foot, left / right alternating; every second footfall lands with a soft
+  low thud (`SoundManager.playBossStep`: 66→42 Hz sine 0.18 s + a short low noise, panned to the
+  boss, at most one per 420 ms however many bosses walk).
+- **Paced by road walked** (`fx/bossSteps.ts`, pure): one step per `0.35 + 0.35 × radius` road units,
+  so a boss held by soldiers, stunned, frozen or paused takes no steps and a fast one steps faster; a
+  jump along the road (> 2.5 units in a frame) re-syncs without a step; at most one step per frame
+  (3× speed never stamps twice). Measured live: Tempest Colossus 0.67 s/step, Eclipse Sovereign
+  0.89 s/step (slowed by the defence), 0 steps while frozen.
+- **Who:** ground bosses on foot. Not flyers, not burrowed, and not the bosses that leave a trail of
+  their own (Glacier Warden's ice flakes; the ch6 Dune Wyrm and its coils plough a sand furrow on the
+  foes branch — listed by string so it holds before ch6 merges).
+- **Budget:** rides the boss bar's existing scan (≤ 4 tracked uids, fixed typed-array slots, no
+  allocation). Dust per step: 2 puffs; 1 still puff with reduced motion or FX load ≥ 0.7; none on
+  low tier (the thud stays: it is sound, not motion).
+- Tests `tests/render/bossSteps.test.ts` (8: pace + alternating feet, step time for the shipped
+  bosses' radius / speed, no steps standing still, re-sync on first sight / jumps, one step per long
+  frame, slot reuse, who walks, puffs per tier) + the cue in `tests/audio/feelCues.test.ts`. QA
+  `qa/feelsteps.mjs` (frame-stepped autoplay to the boss wave, counts sim ticks via `replay.probe`):
+  i24 + i45 ok. Stills `after-i24-steps.jpg`, `after-i45-steps.jpg`.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:
