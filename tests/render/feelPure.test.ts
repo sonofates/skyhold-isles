@@ -148,6 +148,40 @@ describe('FX budget (sky6-feel)', () => {
     expect(fb.stats.clinksSkipped).toBeGreaterThan(0);
   });
 
+  it('a busy late wave (200+ foes, 30 kills/s) spends far fewer kill particles than the old fixed burst', () => {
+    // Old: every kill = 7 puffs + 1 coin. New: the budget's detail per kill (coin dropped on trace).
+    const spend = (tier: 'high' | 'med' | 'low', foes: number, occupancy: number): { perSec: number; old: number } => {
+      const b = new FeelBudget();
+      b.setTier(tier);
+      const dt = 1 / 60;
+      let particles = 0;
+      let kills = 0;
+      for (let f = 0; f < 60 * 10; f++) {
+        b.observe(dt, foes, occupancy);
+        if (f % 2 === 0) {
+          const d = b.killDetail(false);
+          particles += KILL_PUFFS[d] + (d === 'trace' ? 0 : 1);
+          kills++;
+        }
+      }
+      return { perSec: particles / 10, old: (kills * 8) / 10 };
+    };
+    const busy = spend('high', 220, 0.9);
+    expect(busy.old).toBe(240);
+    // Full load: 2 full + 9 lite + the rest trace per second (after the opening bucket drains).
+    expect(busy.perSec).toBeLessThan(busy.old * 0.35);
+    // Calm play still gets the full burst for every kill at a normal kill rate (10/s).
+    const calm = new FeelBudget();
+    let full = 0;
+    for (let f = 0; f < 600; f++) {
+      calm.observe(1 / 60, 20, 0.2);
+      if (f % 6 === 0 && calm.killDetail(false) === 'full') full++;
+    }
+    expect(full).toBe(100);
+    // Low tier spends least.
+    expect(spend('low', 220, 0.9).perSec).toBeLessThan(busy.perSec);
+  });
+
   it('a clink needs real armour that turned most of the blow', () => {
     expect(resistedHit(0, 1)).toBe(false);
     expect(resistedHit(2, 1)).toBe(false);

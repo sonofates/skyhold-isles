@@ -22,14 +22,17 @@ G. Shake policy: default gentle strength, never on phone low tier, strength sett
 H. Wave start: dust burst at cave mouths used by the wave (cheap).
 
 ## Done
-(nothing yet)
+- before shots (docs/sky6/shots/sky6-feel/before-*.jpg: l1c, i33, i45 — busy/clear/leak/boss)
+- fx/feelPrefs.ts, fx/feelBudget.ts, fx/slowMo.ts (pure, tests/render/feelPure.test.ts) — 026dd323
+- fx/feelFx.ts + fx/textPops.ts glue, game2d hooks (kick() shake gate, slow-mo on stepper dt, end board waits for the final beat), SoundManager cues (waveClear, castleHit, bossArrive, armorClink, multiKill, finalBlow), i18n blocks — 4bc15c25
+- Settings → Graphics rows: shake strength + Battle moments (graphicsSettings fields, engine.feel → setFeelPrefs in battle2d) + tests — 91cd92a0
 
 ## Next
-1. before shots (qa/feelshots.mjs, port 4631) from base build
-2. fx/feelPrefs.ts + fx/feelBudget.ts + fx/slowMo.ts (pure, tested)
-3. fx/feelFx.ts glue + game2d hooks; SoundManager cues
-4. settings rows + i18n `// [sky6-feel]` blocks
-5. after shots, report, gate
+1. after shots with qa/feelshots.mjs (PREFIX after) on port 4631 → compare with before; check stinger/heart pop/boss ring visually
+2. perf check: busy late wave FX budget numbers (debug().feel.budget) i33/i45
+3. docs/sky6/sky6-feel.md report
+4. full gate (tsc, lint, vitest, sim:balance, sim:difficulty, sim:items, sim:heroes, build) via sky-heavy
+5. extras if time: final-wave horn variation, tier-IV unlock moment check
 
 ## Decisions
 - New code under `src/render2d/fx/`; hooks in game2d.ts (the run scene; battle2d.ts is the lazy loader).
