@@ -46,6 +46,9 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
 - 5b4002c9 qa/ch6cards.mjs: horizon + campaign cards EN/TR desktop/phone → 0 audit problems; shots.
 - 5cd93252 balance probe (.tune/ch6probe.ts, gitignored) numbers in the doc (section 7b).
 
+- ffa32a6a doc: suggested briefing subtitles. FINAL GATE on ffa32a6a (~05:35 UTC) ALL GREEN:
+  vitest 2529 passed, sim:balance byte-identical to base, difficulty 13/0, items 7/0, heroes 0, build ok.
+
 ## Next (ideas, in value order)
 1. If anything in src changes again: re-run the gate (`python3 /tmp/sky6foes_gate.py` = all steps) and
    update section 7 of docs/sky6/sky6-foes.md. /tmp scripts may vanish: recreate (simple subprocess loop
