@@ -56,17 +56,23 @@ Branch: `hermes/sky6-simperf` (base `7154008b` on `art-2d`)
   - Added `SpatialHashGrid.insertEnemy(e)` caching per-slot `progress`/`flying` and per-cell min/max progress bounds (`cellMaxProgress`, `cellMaxGroundProgress`, `cellMinProgress`, `cellMinGroundProgress`), plus 2-pass tight-bound cell pruning for `'first'`/`'last'`, open-border cell-vs-circle AABB rejection, distance-pruned `'closest'`, and flyer-only cell skipping for ground towers — preserving exact `(cz, cx)` and linked-list tie-breaking.
   - Precomputed `CompiledPath.segAby`, wrote `path.sampleEntityPose(e, e)` directly into `EnemyEntity` in `stepMovementPass` (with hoisted `BURROW_SPEED_MUL`), and replaced the full 360-enemy scan in `SoldierSystem.applyBlockedSpread` with sparse `activeSpreadSlots` tracking.
   - Added `SpatialHashGrid.pickTarget` 2-pass bit-parity test across ties, flyers, `minRange`, border clamping, and compact/wide grids in `tests/sim/simCapacityStress.test.ts`.
+- **Round 4 V8 deopt & megamorphic allocation pass (`51c835d9`, `e4aed849`):**
+  - Subsystem-level steady-state allocation + `--trace-deopt-verbose` profiling uncovered two major hidden bottlenecks:
+    1. `CombatSystem.update` was stuck in a recurring TurboFan eager-deopt loop (20–30+ recompilations per run) caused by inlining the `EnemySystem.frostPatchCount` getter inside `applyFrostPatches`.
+    2. Megamorphic `TowerTierStats` (`stats.range`, `stats.minRange` across 20+ hidden classes: `~625 B/tick`) and string-keyed `this.towerRateMul[tower.type]` (`~369 B/tick`) were responsible for ~95% of remaining steady-state sim allocations, while the 650-line monolithic `SpatialHashGrid.pickTarget` prevented clean per-mode TurboFan codegen.
+  - Replaced `CombatSystem.applyFrostPatches` getter call with direct `es.activeFrostPatchCount === 0 && !es.frostPatches[0].active` check (and made `clearFrostPatches()` clear all 24 slots unconditionally for test-mutation safety), added a monomorphic flat typed per-tower-ID cache in `CombatSystem` (cutting non-firing `combatSystem.update` allocations from `5,050 B/call → 1.83 B/call`), split `SpatialHashGrid.pickTargetFromBuf` into 4 tight zero-float-arg per-mode methods (`pickFirst`, `pickStrongest`, `pickClosest`, `pickLast`) with pure signed `Int32Array` row/column bitmasks (`pickTargetFromBuf x24`: `864 → 1.81 B/call`), hoisted `EnemySystem` pass-2 ability constants & removed float64 arg boxing / unlistened `applyBossPulse` array allocations, and cached per-barracks flat stats & `towerRateMul.barracks` in `SoldierSystem`.
+  - Extended `tests/sim/simCapacityStress.test.ts` (now 9 tests) with exact 32-column signed bit-31 `SpatialHashGrid` mask coverage and `CombatSystem` tower stat cache invalidation coverage (upgrades, T4 specializations, `towerRateMul` swaps, synthetic out-of-range IDs).
 - **Final before/after `npm run bench:sim` (all 8/8 state hashes 100% bit-identical to `7154008b` baseline):**
-  - Live-like (312,791 ticks): `16,911.6 ms → 4,007.6 ms` (**4.22× faster**), worst `p95 0.326 → 0.075 ms` (**4.35× faster**, 0.45% of 60 Hz frame), `alloc 11,447.2 → 868.3 MB` (**-92.4%, 13.2× less**), `835 → 53 GCs` (**-93.7%**, GC pause `490.2 → 26.4 ms` **-94.6%**).
-  - `i16-endless-w40`: `8,760.4 → 1,630.6 ms` (**5.37× faster**), `p50 0.048 → 0.010 ms`, `p95 0.225 → 0.037 ms` (**6.08× faster**), `alloc 5,635.0 → 297.8 MB` (**-94.7%, 18.9× less**), `GCs 403 → 19`.
-  - `i45-endless-w40`: `2,743.9 → 792.7 ms` (**3.46× faster**), `p50 0.023 → 0.008 ms`, `p95 0.110 → 0.027 ms` (**4.07× faster**), `alloc 2,466.1 → 153.0 MB` (**-93.8%, 16.1× less**), `GCs 168 → 9`.
-  - `i16-overlap-w40` (peak 360 foes / 23 projs): `3,121.9 → 668.9 ms` (**4.67× faster**), `p50 0.239 → 0.050 ms` (**4.78×**), `p95 0.326 → 0.075 ms` (**4.35×**), `alloc 2,387.6 → 64.8 MB` (**-97.3%, 36.8× less**), `GCs 203 → 4`.
-  - Muted (`--muted`): `18,300.6 → 3,873.4 ms` (**4.72× faster**), worst `p95 0.343 → 0.073 ms` (**4.70× faster**), `GC 444.2 → 23.4 ms` (**-94.7%**), `alloc 11,382.7 → 720.8 MB` (**-93.7%, 15.8× less**); `i16-overlap-w40` muted alloc `2,380.3 → 43.5 MB` (**-98.2%, 54.7× less**, `202 → 2 GCs`).
-- **All 8 gates PASSED on `hermes/sky6-simperf` (at `cdeaa151`):**
+  - Live-like (312,791 ticks): `16,911.6 ms → 3,745.5 ms` (**4.52× faster**), worst `p95 0.326 → 0.074 ms` (**4.41× faster**, 0.44% of 60 Hz frame), `alloc 11,447.2 → 655.6 MB` (**-94.3%, 17.5× less**), `835 → 38 GCs` (**-95.4%**, GC pause `490.2 → 18.9 ms` **-96.1%**).
+  - `i16-endless-w40`: `8,760.4 → 1,511.4 ms` (**5.80× faster**), `p50 0.048 → 0.009 ms`, `p95 0.225 → 0.035 ms` (**6.43× faster**), `alloc 5,635.0 → 209.8 MB` (**-96.3%, 26.9× less**), `GCs 403 → 13`.
+  - `i45-endless-w40`: `2,743.9 → 771.8 ms` (**3.56× faster**), `p50 0.023 → 0.008 ms`, `p95 0.110 → 0.027 ms` (**4.07× faster**), `alloc 2,466.1 → 135.0 MB` (**-94.5%, 18.3× less**), `GCs 168 → 8`.
+  - `i16-overlap-w40` (peak 360 foes / 23 projs): `3,121.9 → 655.7 ms` (**4.76× faster**), `p50 0.239 → 0.050 ms` (**4.78×**), `p95 0.326 → 0.074 ms` (**4.41×**), `alloc 2,387.6 → 49.6 MB` (**-97.9%, 48.1× less**), `GCs 203 → 3`.
+  - Muted (`--muted`): `18,300.6 → 3,815.4 ms` (**4.80× faster**), worst `p95 0.343 → 0.073 ms` (**4.70× faster**), `GC 444.2 → 14.1 ms` (**-96.8%**), `alloc 11,382.7 → 518.8 MB` (**-95.4%, 21.9× less**); `i16-overlap-w40` muted alloc `2,380.3 → 28.0 MB` (**-98.8%, 85.0× less**, `202 → 1 GC` / `0.6 ms`, `max 0.98 ms`).
+- **All 8 gates PASSED on `hermes/sky6-simperf` (at `e4aed849`):**
   - `npx tsc --noEmit`: PASS
   - `npm run lint`: PASS
-  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2411 passed | 2 expected fail | 67 skipped (2480)` tests in `84.95s`)
-  - `npm run build`: PASS (`built in 3.54s`)
+  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2412 passed | 2 expected fail | 67 skipped (2481)` tests in `77.12s`)
+  - `npm run build`: PASS (`built in 4.18s`)
   - `npm run sim:balance`: PASS (`Greedy & Weak targets met across 62 level(s)`)
   - `npm run sim:difficulty`: PASS
   - `npm run sim:heroes`: PASS
@@ -74,7 +80,7 @@ Branch: `hermes/sky6-simperf` (base `7154008b` on `art-2d`)
 - **Final report updated:** [`docs/sky6/sky6-simperf.md`](../sky6/sky6-simperf.md).
 
 ## Next
-- All `sky6-simperf` deliverables, Round 2 & Round 3 deep optimizations (4.22×–4.72× total speedup, 0.075 ms worst p95 at 360-enemy saturation, -92.4% to -98.2% allocations), 22-wave Ch6-scale stress & parity coverage, and all 8 verification gates are complete. Remaining CPU is flatly distributed across irreducible per-enemy movement and combat state updates. No remaining high-value backlog items in owned `src/sim/**` files without touching `src/sim/waveSystem.ts` or wave data (owned by `codex/waves`).
+- All `sky6-simperf` deliverables, Rounds 1–4 deep CPU/GC/deopt optimizations (4.52×–4.80× total speedup, 0.074 ms worst p95 at 360-enemy saturation, -94.3% to -98.8% allocations, all steady-state subsystems down to ~0 B/call), 22-wave Ch6-scale stress & parity coverage, and all 8 verification gates are complete. Remaining allocations are in `waveSystem.ts` (owned by `codex/waves`) and infrequent projectile/spawn events. No high-value backlog items remain in owned `src/sim/**` files.
 
 ## Decisions & Notes
 - Did **not** touch `src/sim/waveSystem.ts`, wave data, or `BALANCE.pools.maxEnemies` (changing `maxEnemies` alters `buildEndlessWaveDef` budget in `waveSystem.ts` and would break `sim:balance` / `endlessMutators.test.ts`). Exact proposal for raising caps / capping `scaleFactor` alongside Ch6's 18–22 wave campaigns is documented in `docs/sky6/sky6-simperf.md`.
