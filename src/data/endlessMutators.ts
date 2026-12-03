@@ -120,7 +120,7 @@ export function mutatedGroupCount(
 }
 
 /** Types that are boss-class: mutators never multiply their counts. */
-export const ENDLESS_UNSCALED_TYPES: readonly EnemyType[] = ['boss', 'tempest', 'glacier_warden', 'eclipse_sovereign', 'eclipse_shade'];
+export const ENDLESS_UNSCALED_TYPES: readonly EnemyType[] = ['boss', 'tempest', 'glacier_warden', 'eclipse_sovereign', 'eclipse_shade', 'dune_wyrm', 'wyrm_coil'];
 
 /**
  * Units a single spawn can bring along mid-wave (split children, escorts, raiders, mites), used to
@@ -135,6 +135,9 @@ export const ENDLESS_POOL_EXTRA: Readonly<Partial<Record<EnemyType, number>>> = 
   glacier_warden: 6,
   // Eclipse Sovereign: splits into 2 Shadow Halves and calls 4 Dusk Hounds (it frees its own slot).
   eclipse_sovereign: 6,
+  // Chapter six: a dancer keeps up to 2 mirages; the wyrm brings 3 coils, regrows 1, calls 2 dancers (+4 mirages).
+  mirage: 2,
+  dune_wyrm: 10,
 };
 
 export function poolWeight(type: EnemyType): number {

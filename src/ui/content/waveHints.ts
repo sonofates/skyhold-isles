@@ -35,12 +35,17 @@ export function airTowerNames(): string {
 /** Hint per enemy type, most urgent first. The first type present in the wave wins. */
 const HINT_ORDER: readonly EnemyType[] = [
   'boss',
+  'dune_wyrm',
+  'wyrm_coil',
   'eclipse_sovereign',
   'eclipse_shade',
   'glacier_warden',
   'tempest',
   'hexer',
   'veilcaster',
+  'mirage',
+  'mirage_double',
+  'glasswing',
   'sledguard',
   'rimebeetle',
   'reedpiper',
@@ -114,6 +119,14 @@ function hintFor(type: EnemyType): string {
       return 'Veilcasters shorten a tower\'s range. Long-reach towers hit them first.';
     case 'duskhound':
       return 'Hounds speed up when a pack mate falls. Splash or slow the whole pack.';
+    case 'mirage':
+    case 'mirage_double':
+      return 'Mirage Dancers cast decoys. Strike the dancer and its mirages fade.';
+    case 'glasswing':
+      return `Glasswings shrug off big hits. Quick shots and beams work; ${airTowerNames()} hit air.`;
+    case 'dune_wyrm':
+    case 'wyrm_coil':
+      return 'Final boss. Its coils shield the head: break them first, then burst the head.';
   }
 }
 

@@ -468,6 +468,31 @@ export const DATA_TR: DataTr = {
       desc: 'Bölünen Tutulma Hükümdarı’nın bir yarısı. İki yarı da düşmeden savaş bitmez.',
       counter: 'Yarıları teker teker hedef al; sığınağa varan her yarı bir elebaşı gibi can götürür.',
     },
+    mirage: {
+      name: 'Serap Dansçısı',
+      desc: 'Birkaç saniyede bir, yolun ilerisine titreşen bir eşini dans ederek çıkarır. Kuleler serap sönene kadar atışlarını boşa harcar.',
+      counter: 'Patlama ve zincir, dansçıyı ve serabını birlikte vurur. Dansçı düşünce serapları da söner.',
+    },
+    glasswing: {
+      name: 'Camkanat',
+      desc: 'Kanatları çöl camından bir gök uçurtması. Ağır atışlar sekip gider: tek bir vuruş canının onda birinden fazlasını alamaz.',
+      counter: 'Hızlı, sık atışlar ve ışınlar kullan. Balista okları gibi büyük tekil vuruşlar ona çoğunlukla boşa gider.',
+    },
+    dune_wyrm: {
+      name: 'Kum Ejderi',
+      desc: 'Ardında sürüklediği üç halkayla zırhlanan bir kum ejderi: yaşayan her halka başa gelen her vuruşun dörtte birini savuşturur. Canı yarıya inince deri değiştirir, bir halkasını geri büyütür ve Serap Dansçıları çağırır.',
+      counter: 'Önce halkaları kır, sonra başa yüklen. Deri değiştirip halka büyüttüğü an için biraz hasar sakla.',
+    },
+    mirage_double: {
+      name: 'Serap',
+      desc: 'Bir Serap Dansçısı’nın titreşen eşi. Gerçekte orada değil: birkaç saniyede söner, altın vermez ve can götürmez.',
+      counter: 'Elinden gelirse aldırma. Dansçıyı vurursan serapları söner.',
+    },
+    wyrm_coil: {
+      name: 'Ejder Halkası',
+      desc: 'Kum Ejderi’nin zırhlı halkalarından biri. O yaşadıkça baş, her vuruşun dörtte birini savuşturur.',
+      counter: 'Başı açığa çıkarmak için halkaları kır.',
+    },
   },
   tags: {
     Ground: 'Kara',
@@ -486,6 +511,9 @@ export const DATA_TR: DataTr = {
     Shielded: 'Kalkanlı',
     Pack: 'Av sürüsü',
     'Range cut': 'Menzil kısaltır',
+    Decoys: 'Serap atar',
+    'Hit cap': 'Darbe sınırı',
+    Coils: 'Halkalı',
     'Air + Ground': 'Hava + Kara',
     'Single target': 'Tek hedef',
     'Ground only': 'Yalnız kara',

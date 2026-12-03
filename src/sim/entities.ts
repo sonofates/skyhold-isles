@@ -90,6 +90,20 @@ export interface EnemyEntity {
   /** Dusk Hound pack enrage: stacks (0..maxStacks, +30 % speed each) and seconds left of them. */
   enrageStacks: number;
   enrageTimer: number;
+  /**
+   * Chapter six links (0 = none): the uid of the foe this one belongs to — a Mirage's Mirage Dancer,
+   * a Wyrm Coil's Dune Wyrm. `linkIndex` = a coil's place in the wyrm (1 = next to the head); on a Dune
+   * Wyrm, the last coil index it has grown.
+   */
+  linkUid: number;
+  linkIndex: number;
+  /** On a Mirage Dancer / Dune Wyrm: its living Mirages / Wyrm Coils (refreshed every tick). */
+  linkedAlive: number;
+  /**
+   * Scratch (not state, not hashed): the furthest a Wyrm Coil may walk this tick (its leader's
+   * distance minus the spacing); -Infinity = its owner is gone (the coil crumbles / the mirage fades).
+   */
+  linkLimit: number;
 }
 
 export function createEnemyEntity(poolIndex: number): EnemyEntity {
@@ -151,6 +165,10 @@ export function createEnemyEntity(poolIndex: number): EnemyEntity {
     heroMeleeTimer: 0,
     enrageStacks: 0,
     enrageTimer: 0,
+    linkUid: 0,
+    linkIndex: 0,
+    linkedAlive: 0,
+    linkLimit: Infinity,
   };
 }
 

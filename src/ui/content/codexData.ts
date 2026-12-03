@@ -1,5 +1,5 @@
 import type { EnemyType, TowerType } from '../../core/types.ts';
-import { CHAPTER4_ENEMY_DEFS, CHAPTER5_ENEMY_DEFS, CHAPTER_ENEMY_DEFS, type ChapterEnemyType, ELITE_MODIFIERS, ENEMY_DEFS, ENEMY_TYPES } from '../../data/enemies.ts';
+import { CHAPTER4_ENEMY_DEFS, CHAPTER5_ENEMY_DEFS, CHAPTER6_ENEMY_DEFS, CHAPTER_ENEMY_DEFS, type ChapterEnemyType, ELITE_MODIFIERS, ENEMY_DEFS, ENEMY_TYPES } from '../../data/enemies.ts';
 import {
   effectiveFireRate,
   effectiveRateGainRange,
@@ -81,6 +81,31 @@ export const ENEMY_LORE: Record<EnemyType | ChapterEnemyType, EnemyLore> = {
     blurb: 'Half of the split Sovereign, with 55% of the health it had left.',
     counter: CHAPTER5_ENEMY_DEFS.eclipse_shade.counterHint,
     tags: ['Ground', 'Boss'],
+  },
+  mirage: {
+    blurb: 'Every 6 s casts a mirage ahead of itself. Mirages draw fire, then fade.',
+    counter: CHAPTER6_ENEMY_DEFS.mirage.counterHint,
+    tags: ['Ground', 'Support', 'Decoys'],
+  },
+  glasswing: {
+    blurb: 'No hit takes more than 10% of its health: it always needs ten hits or more.',
+    counter: CHAPTER6_ENEMY_DEFS.glasswing.counterHint,
+    tags: ['Air', 'Hit cap'],
+  },
+  dune_wyrm: {
+    blurb: 'Each of its 3 coils blocks 25% of hits on the head. At 50% it regrows one.',
+    counter: CHAPTER6_ENEMY_DEFS.dune_wyrm.counterHint,
+    tags: ['Ground', 'Boss', 'Coils'],
+  },
+  mirage_double: {
+    blurb: 'A Mirage Dancer’s double: no reward, no lives, gone in 4 s.',
+    counter: CHAPTER6_ENEMY_DEFS.mirage_double.counterHint,
+    tags: ['Ground', 'Decoys'],
+  },
+  wyrm_coil: {
+    blurb: 'A coil of the Dune Wyrm. While it lives, the head takes 25% less damage.',
+    counter: CHAPTER6_ENEMY_DEFS.wyrm_coil.counterHint,
+    tags: ['Ground', 'Armored'],
   },
   grunt: {
     blurb: 'Balanced foot soldier marching the road.',

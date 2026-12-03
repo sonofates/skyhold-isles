@@ -191,6 +191,12 @@ export function hashWorldState(world: SimWorld): string {
       h.f64(e.enrageStacks);
       h.f64(e.enrageTimer);
     }
+    // Chapter six links (Mirage -> dancer, Wyrm Coil -> wyrm), only on foes that have them.
+    if (e.linkUid > 0 || e.linkIndex > 0) {
+      h.f64(e.linkUid);
+      h.f64(e.linkIndex);
+    }
+    if (e.linkedAlive > 0) h.f64(e.linkedAlive);
   }
 
   const pp = world.projectilePool;

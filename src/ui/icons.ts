@@ -168,6 +168,11 @@ export const ENEMY_BADGE_META: Record<EnemyType, { label: string; color: string 
   veilcaster: { label: 'Veil', color: '#7a4fa8' },
   eclipse_sovereign: { label: 'Sovereign', color: '#2a1f45' },
   eclipse_shade: { label: 'Shade', color: '#4a3878' },
+  mirage: { label: 'Mirage', color: '#c98a2e' },
+  glasswing: { label: 'Glass', color: '#3f8f8a' },
+  dune_wyrm: { label: 'Wyrm', color: '#8a5a22' },
+  mirage_double: { label: 'Double', color: '#d9a441' },
+  wyrm_coil: { label: 'Coil', color: '#7a5226' },
 };
 
 /** Tiny faceted enemy glyphs for the wave preview strip (24px grid, ink outline, flat fills). */
@@ -288,5 +293,28 @@ export const ENEMY_ICON_SVGS: Record<EnemyType, string> = {
   eclipse_shade: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 20.5L5 9L9 12L12 4.5V20.5H4Z" fill="#4a3878" stroke="${PALETTE.gold}" stroke-width="1.8" stroke-linejoin="round"/>
     <path d="M14 20.5V4.5L16 12L19 9L20 20.5H14Z" fill="#4a3878" stroke="${PALETTE.gold}" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="2 1.6"/>
+  </svg>`,
+  mirage: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3L16.5 9L15 21H9L7.5 9L12 3Z" fill="#c98a2e" stroke="${PALETTE.indigo}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M3.5 12C5 10.5 6 13.5 7.5 12M16.5 12C18 10.5 19 13.5 20.5 12" stroke="${PALETTE.gold}" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12" cy="9.5" r="1.6" fill="${PALETTE.cream}"/>
+  </svg>`,
+  glasswing: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 7L21 4L17.5 13L12 11L6.5 13L3 4L12 7Z" fill="#9fd6d2" stroke="${PALETTE.indigo}" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M12 7V18.5M10 20.5H14" stroke="${PALETTE.indigo}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M7.5 6.5L9.5 9.5M16.5 6.5L14.5 9.5" stroke="${PALETTE.cream}" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>`,
+  dune_wyrm: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="6" cy="16.5" r="3.2" fill="#7a5226" stroke="${PALETTE.indigo}" stroke-width="1.6"/>
+    <circle cx="11" cy="14.5" r="3.6" fill="#8a5a22" stroke="${PALETTE.indigo}" stroke-width="1.6"/>
+    <path d="M13.5 13.5L16.5 6L21 9.5L19 15.5H14.5Z" fill="#b9853f" stroke="${PALETTE.gold}" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="18" cy="9.8" r="1.1" fill="${PALETTE.gold}"/>
+  </svg>`,
+  mirage_double: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3L16.5 9L15 21H9L7.5 9L12 3Z" fill="#f3d79a" stroke="${PALETTE.gold}" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="2.2 1.6"/>
+  </svg>`,
+  wyrm_coil: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="13" r="7" fill="#7a5226" stroke="${PALETTE.indigo}" stroke-width="1.8"/>
+    <path d="M6.5 11C9 9.5 15 9.5 17.5 11M6 15C9 13.5 15 13.5 18 15" stroke="${PALETTE.gold}" stroke-width="1.4" stroke-linecap="round"/>
   </svg>`,
 };
