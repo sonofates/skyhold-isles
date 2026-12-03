@@ -43,6 +43,16 @@ The moments (`feelFx.ts`):
   moments on a 1.1 s slow-motion beat at 0.3× and the end board waits for it.
 - **Boss down** mid-island: a short 0.55 s beat at 0.5×.
 
+Also (round 5):
+- **Armour-turned damage numbers** (`damageNumbers2d.ts`, `fx/feelBudget.ts damageTint`): a floating
+  number whose every merged hit was mostly turned by armour reads steel-grey and a size smaller;
+  it turns normal / gold again once a clean hit merges in or it grows past the heavy threshold.
+  Two typed arrays per pool slot, no allocation. Shot: `after-i33-armor.jpg` (grey "5" on a lava
+  golem next to white numbers).
+- **Final-wave war horn** (`playFinalWaveHorn`): a low two-note horn under the usual triad when the
+  island's last wave starts (not endless, not one-wave islands); the existing call-out banner
+  already shows "Final wave". Test `tests/audio/feelCues.test.ts`.
+
 Sound (`src/audio/soundManager.ts`): six new procedural cues — `playWaveClear`, `playCastleHit`,
 `playBossArrive`, `playArmorClink`, `playMultiKill`, `playFinalBlow` — all via the existing
 `tone`/`noiseBurst` voices and `canPlay` throttles, panned to the event's screen x.
@@ -98,3 +108,6 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
 - `npm run sim:items -- --workers=2`: all 6 PASS
 - `npm run sim:heroes`: ok
 - `npm run build`: built
+- Re-run after the round-5 extras (grey numbers, final horn; ~08:00 UTC): tsc ok, lint ok, vitest
+  201 files / 2491 passed | 2 expected fail, build ok. The sims do not import the changed render /
+  audio files (`grep` of `scripts/`), so the sim results above stand.

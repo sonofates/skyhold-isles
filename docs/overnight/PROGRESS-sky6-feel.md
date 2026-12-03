@@ -31,9 +31,10 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - full gate GREEN (round 5, ~07:30 UTC) — gate driver /tmp/sky6feel_gate.py (python, sequential, sky-heavy)
 - qa/feelsettings.mjs settings QA EN/TR desktop+phone all ok, shots settings-*.jpg
 
-## Next (optional extras; core deliverable is complete)
-1. final-wave horn variation (deeper horn on the island's last wave start) — small, audio only
-2. re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live
+- grey "armour held" damage numbers (322241fe) + final-wave war horn (d93e1854); tsc/lint/vitest/build re-run green
+
+## Next (optional; core deliverable complete)
+- re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.
 
 ## Decisions
