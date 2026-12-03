@@ -727,11 +727,15 @@ export class SoundManager {
   /**
    * Battle UI ticks (render2d/fx/uiTicks.ts decides when): pause = a falling blip, resume = rising,
    * speed = one blip per step (1×–4×, higher each step), ring open = a soft wooden tick, token
-   * preview (first tap) = a lighter tick, refused tap (too dear / banned) = a short low buzz.
+   * preview (first tap) = a lighter tick, refused press (too dear / cooldown / banned) = a short
+   * low buzz, an ability or hero skill ready again = a soft high bell.
    */
-  playUiTick(kind: 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny', speed = 1): void {
-    if (!this.canPlay(`ui_${kind}`, 60)) return;
-    if (kind === 'deny') {
+  playUiTick(kind: 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny' | 'ready', speed = 1): void {
+    if (!this.canPlay(`ui_${kind}`, kind === 'ready' ? 400 : 60)) return;
+    if (kind === 'ready') {
+      this.tone('sine', 1318, 1318, 0.2, 0.05, 0);
+      this.tone('sine', 1976, 1976, 0.26, 0.03, 0.06);
+    } else if (kind === 'deny') {
       this.tone('square', 150, 130, 0.07, 0.05, 0);
       this.tone('square', 150, 130, 0.07, 0.05, 0.09);
     } else if (kind === 'select') this.tone('sine', 1500, 1300, 0.03, 0.04);

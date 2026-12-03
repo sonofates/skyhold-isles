@@ -23,6 +23,7 @@ import { haptics } from '../../platform/haptics.ts';
 import { AbilityFx, ABILITY_ART_KEYS, type AbilityArt, type AbilityArtKey, type FxTower } from '../abilityFx.ts';
 import type { Game2D } from '../game2d.ts';
 import { addHudKeepOut } from '../uiKit.ts';
+import { cueNope, cueReady } from '../fx/uiCue.ts';
 import type { Rect } from '../uiLayout.ts';
 import { TRAY_PAD } from '../hudDock.ts';
 import {
@@ -382,6 +383,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
       s.btn.classList.remove('nope');
       void s.btn.offsetWidth;
       s.btn.classList.add('nope');
+      cueNope();
       if (!opts.desktop) {
         showTip(id);
         window.setTimeout(() => {
@@ -542,6 +544,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
       s.btn.classList.remove('ready-pop');
       void s.btn.offsetWidth;
       s.btn.classList.add('ready-pop');
+      cueReady();
     }
     if (tipFor === s.id) showTip(s.id);
   };

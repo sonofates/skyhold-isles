@@ -22,6 +22,7 @@ import { haptics } from '../../platform/haptics.ts';
 import type { EventBus } from '../../core/eventBus.ts';
 import type { Game2D } from '../game2d.ts';
 import { ItemFx } from '../itemFx.ts';
+import { cueNope } from '../fx/uiCue.ts';
 import type { Rect } from '../uiLayout.ts';
 import { anySheetOpen, el, img, KIT } from './dom.ts';
 import { readMarket2D } from './market2d.ts';
@@ -323,6 +324,7 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
     s.btn.classList.remove('nope');
     void s.btn.offsetWidth;
     s.btn.classList.add('nope');
+    cueNope();
     if (!opts.desktop) {
       showTip(s.id);
       window.setTimeout(() => {

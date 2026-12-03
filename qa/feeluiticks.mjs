@@ -89,6 +89,11 @@ try {
     console.log(`after the refused tap: ${n} tick(s) total`);
     if (n !== 7) problems.push(`refused tap: want 7 ticks total, got ${n}`);
   }
+  // DOM ability bar: a press while paused is refused ("nope" shake) and now buzzes too.
+  await step('pause (HUD; also closes the ring)', () => tapPiece('pause'), 1);
+  const abBtn = page.locator('[data-testid="ab2d-bar"] button').first();
+  if ((await abBtn.count()) === 0) problems.push('no ability button');
+  else await step('ability pressed while paused (nope)', () => abBtn.click({ force: true }), 1);
 } finally {
   await browser.close();
 }

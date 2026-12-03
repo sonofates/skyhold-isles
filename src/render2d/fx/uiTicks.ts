@@ -2,10 +2,10 @@
  * Soft UI ticks for the battle screen. Pause / speed / the build ring can change from a HUD button,
  * a key, the tray or a menu, so instead of hooking every source this watches the resulting state
  * once per frame and reports the change. One tick per frame at most (pause / resume, then a
- * refused ring tap, speed, ring open, token preview). While `live` is false (end board, replay seek, first frame of a run) changes are
+ * refused press, speed, ring open, token preview, a cooldown ending). While `live` is false (end board, replay seek, first frame of a run) changes are
  * only recorded, never voiced. Pure.
  */
-export type UiTick = 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny';
+export type UiTick = 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny' | 'ready';
 
 /** How long a refused ring token shakes its head (s). */
 export const DENY_WIGGLE_S = 0.32;
@@ -27,29 +27,33 @@ export class UiTickWatch {
   private ring = -1;
   private selects = 0;
   private denies = 0;
+  private readies = 0;
   /** Ticks reported so far (QA / tests). */
   count = 0;
 
   /**
-   * `ringPlot` = the plot the build/tower ring is open on, or -1 when closed; `ringSelects` /
-   * `ringDenies` = the ring's running counts of first-tap previews and refused taps.
+   * `ringPlot` = the plot the build/tower ring is open on, or -1 when closed; `ringSelects` = the
+   * ring's running count of first-tap previews; `denies` = refused presses (ring + DOM "nope",
+   * summed); `readies` = cooldowns that ended (fx/uiCue.ts).
    */
-  observe(paused: boolean, speed: number, ringPlot: number, live: boolean, ringSelects = 0, ringDenies = 0): UiTick | null {
+  observe(paused: boolean, speed: number, ringPlot: number, live: boolean, ringSelects = 0, denies = 0, readies = 0): UiTick | null {
     const first = this.paused === null;
     const pauseChanged = !first && paused !== this.paused;
     const speedChanged = !first && speed !== this.speed;
     const opened = !first && ringPlot >= 0 && ringPlot !== this.ring;
     const selected = !first && ringSelects !== this.selects;
-    const denied = !first && ringDenies !== this.denies;
+    const denied = !first && denies !== this.denies;
+    const ready = !first && readies !== this.readies;
     this.paused = paused;
     this.speed = speed;
     this.ring = ringPlot;
     this.selects = ringSelects;
-    this.denies = ringDenies;
+    this.denies = denies;
+    this.readies = readies;
     if (!live) return null;
     const tick: UiTick | null = pauseChanged
       ? paused ? 'pause' : 'resume'
-      : denied ? 'deny' : speedChanged ? 'speed' : opened ? 'open' : selected ? 'select' : null;
+      : denied ? 'deny' : speedChanged ? 'speed' : opened ? 'open' : selected ? 'select' : ready ? 'ready' : null;
     if (tick) this.count++;
     return tick;
   }

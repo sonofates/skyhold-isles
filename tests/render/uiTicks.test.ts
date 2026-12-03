@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SoundManager } from '../../src/audio/soundManager.ts';
 import { DENY_WIGGLE_S, denyWiggle, UiTickWatch } from '../../src/render2d/fx/uiTicks.ts';
+import { cueNope, cueReady, uiCues } from '../../src/render2d/fx/uiCue.ts';
 
 describe('battle UI ticks (fx/uiTicks.ts)', () => {
   it('stays quiet on the first frame and reports pause, resume, speed and ring opens', () => {
@@ -44,6 +45,22 @@ describe('battle UI ticks (fx/uiTicks.ts)', () => {
     expect(w.observe(false, 2, 3, true, 6, 4)).toBeNull();
   });
 
+  it('turns the DOM UI "nope" and "ready-pop" counters into deny / ready ticks', () => {
+    const w = new UiTickWatch();
+    const base = uiCues.nope;
+    const baseReady = uiCues.ready;
+    const look = () => w.observe(false, 1, -1, true, 0, uiCues.nope, uiCues.ready);
+    look();
+    cueReady();
+    expect(look()).toBe('ready');
+    cueNope();
+    cueReady();
+    expect(look()).toBe('deny');
+    expect(look()).toBeNull();
+    expect(uiCues.nope - base).toBe(1);
+    expect(uiCues.ready - baseReady).toBe(2);
+  });
+
   it('the refused token shakes three damped swings within the window, never with Reduced motion', () => {
     expect(denyWiggle(-0.01, false)).toBe(0);
     expect(denyWiggle(DENY_WIGGLE_S, false)).toBe(0);
@@ -66,9 +83,9 @@ describe('battle UI ticks (fx/uiTicks.ts)', () => {
   it('the sound manager accepts every tick kind without an audio context', () => {
     const sound = new SoundManager({ muted: false, masterVolume: 1 });
     const spy = vi.spyOn(sound, 'playUiTick');
-    for (const k of ['pause', 'resume', 'speed', 'open', 'select', 'deny'] as const) sound.playUiTick(k, 3);
+    for (const k of ['pause', 'resume', 'speed', 'open', 'select', 'deny', 'ready'] as const) sound.playUiTick(k, 3);
     sound.playOrder();
-    expect(spy).toHaveBeenCalledTimes(6);
+    expect(spy).toHaveBeenCalledTimes(7);
     sound.dispose();
   });
 });

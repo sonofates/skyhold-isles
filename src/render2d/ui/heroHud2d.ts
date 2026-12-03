@@ -22,6 +22,7 @@ import { num, t } from '../../i18n/index.ts';
 import { haptics } from '../../platform/haptics.ts';
 import type { Game2D } from '../game2d.ts';
 import { clampToReach, heroAimShape, overhaulPicks } from '../heroInput.ts';
+import { cueNope, cueReady } from '../fx/uiCue.ts';
 import type { HeroAimSpec } from '../heroLayer.ts';
 import { anySheetOpen, el, img, KIT } from './dom.ts';
 import { secsLabel } from './abilities2d.ts';
@@ -331,6 +332,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
     b.classList.remove('nope');
     void b.offsetWidth;
     b.classList.add('nope');
+    cueNope();
     flashTip(slot);
   };
   const castAt = (slot: HeroSkillSlot, x: number, z: number): boolean => {
@@ -369,6 +371,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       port.classList.remove('nope');
       void port.offsetWidth;
       port.classList.add('nope');
+      cueNope();
       flashTip('hero');
       return;
     }
@@ -515,6 +518,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       s.btn.classList.remove('ready-pop');
       void s.btn.offsetWidth;
       s.btn.classList.add('ready-pop');
+      cueReady();
     }
     if (tipFor === s.slot) showTip(s.slot);
   };

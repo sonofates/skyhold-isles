@@ -91,6 +91,7 @@ import type { HornPlacement } from './hornSpot.ts';
 import { GoldPops2D } from './ui/goldPops2d.ts';
 import { FeelFx } from './fx/feelFx.ts';
 import { UiTickWatch } from './fx/uiTicks.ts';
+import { uiCues } from './fx/uiCue.ts';
 import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
 import { applyRunCommand, ReplayCursor, RunRecorder, runFingerprint, sameFingerprint, type RunCommand, type RunReplay } from './ui/replay2d.ts';
 
@@ -1214,7 +1215,7 @@ export class Game2D {
     this.ring.reducedMotion = this.reducedMotion;
     const uiTick = this.uiTicks.observe(this.stepper.paused, this.stepper.speed, this.ring.isOpen ? this.ring.plot : -1,
       !this.end.visible && (world.outcome === 'ongoing' || !!this.hooks.endless) && !document.hidden,
-      this.ring.selects, this.ring.denied);
+      this.ring.selects, this.ring.denied + uiCues.nope, uiCues.ready);
     if (uiTick && audio) {
       audio.sound.setScreenPan(0);
       audio.sound.playUiTick(uiTick, this.stepper.speed);
