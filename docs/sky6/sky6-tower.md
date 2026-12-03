@@ -216,6 +216,8 @@ Throwaway trees (`git merge-tree` + `git archive` into /tmp, node_modules symlin
 | tower + foes + sky6-feel (026dd323) + sky6-perf (84a22215) | clean | 0 | 208 files, 2587 passed, 2 expected fail |
 | tower + sky6-simperf (b98a8ba5), before 2ab4a149 | clean | **TS2552** `stats` | — |
 | tower + sky6-simperf, after 2ab4a149 | clean | 0 | 204 files + 1 skipped (ch6 foes), 2508 passed, 2 expected fail |
+| tower + newer sky6-perf (00dda9c4) | clean | 0 | 204 files + 1 skipped, 2512 passed, 2 expected fail |
+| tower + foes + newer sky6-feel (6407c7db) | clean | 0 | — |
 
 Browser QA (`qa/sunlensshots.mjs`, one headless Chromium, port 4621) on tower + foes + feel (026dd323)
 + perf (84a22215): every step OK. The tip, the 9-token ring, the codex heat line, T1 heating, T3 and
