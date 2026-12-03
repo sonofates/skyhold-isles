@@ -52,8 +52,12 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   merge re-check .tune/mergecheck.py → 0 conflicts. Report section "Round 7 additions".
   Checks without bash env vars: `python3 .tune/run.py npx tsc --noEmit` (sets node22 PATH).
 
+- round 7: white (not gold = elite) last-ones ring 6e2b0176; top-centre boss health bar
+  (fx/bossBar.ts, 8ae6b462, QA qa/feelbossbar.mjs desktop + phone). vitest full 205 files green
+  after hit squash; tests/i18n + tests/render green after the boss bar.
+
 ## Next (optional; core deliverable complete)
-- full gate re-run after round 7 (vitest/build; sims don't import render code)
+- full gate re-run at the end of round 7 (vitest/build/lint; sims don't import render code)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.
 

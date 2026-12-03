@@ -31,6 +31,7 @@ New modules in `src/render2d/fx/`:
 | `popMerge.ts` | sums a volley's kill bounties into one "+N" under load (round 6). | yes |
 | `stragglers.ts` | "last ones" ground ring + ping under a wave's last 1–2 foes (round 7). | yes + QA |
 | `hitPulse.ts` | the brief hit squash curve `enemyLayer` applies (round 7). | yes |
+| `bossBar.ts` | top-centre boss name + health bar with a damage trail (round 7). | yes + QA |
 
 The moments (`feelFx.ts`):
 - **Kills** go through the budget (above). Volleys get one gold ring + glow + rising arpeggio.
@@ -69,7 +70,7 @@ Hooks in shared files (small, local):
 - `game2d.ts`: one `FeelFx`, a screen-space container under the HUD, `kick()` (every old
   `triggerShake2D` call now goes through the strength / phone-low gate), the slow-mo scale on the
   stepper dt, the end board waits on `feel.holdingEnd`, the kill handler's fixed burst moved into the
-  budget, `feel` in the QA state.
+  budget, `feel` in the QA state; round 7: `feel.update(..., alpha)` and `feel.layoutTop(...)`.
 - `battle2d.ts`: `setFeelPrefs(engine.feel)` next to `setFxPrefs`.
 - `enemyLayer.ts` (round 7): one import + the hit squash factor on the body scale (3 lines).
 - i18n `en.ts` / `tr.ts`: one `// [sky6-feel]` block after the shake keys (7 keys).
@@ -183,6 +184,18 @@ map-px sizing; they are left to their owner (sky6-perf rewrote both onto the dig
   it is smooth), on top of the existing warm tint. Bosses at half strength so a big figure under
   constant fire does not wobble; none with Reduced motion. Zero cost beyond two multiplies per foe.
   Tests `tests/render/hitPulse.test.ts` (4, incl. a check that the sim still sets 0.12).
+- **Boss health bar** (`fx/bossBar.ts`, hook in `feelFx.ts` + one `feel.layoutTop(dock.info,
+  dock.buttons, top)` line in `game2d.ts` resize): while a boss is on the road, its (translated)
+  name and a wide red health bar sit at the top centre, centred between the info cards and the
+  buttons (≤ 360 × `--ux` px, hidden if < 170 fits). A pale trail shows the last chunk of damage
+  and slides down after 0.35 s (none with Reduced motion). Bosses are tracked by uid from
+  `enemySpawned` (≤ 4; the pool is scanned only while one lives); the Eclipse Sovereign's split
+  halves show under the Sovereign's name as a summed second bar. Under the HUD, `eventMode
+  'none'` (taps go through), nothing created per frame. The over-head bar is ~34 px and lost in a
+  crowd; the finales (i36, i45, i54) now read at a glance. QA `qa/feelbossbar.mjs`: bar shows
+  only with a boss (0 early frames), fraction follows its health; shots `after-i36-bossbar.jpg`,
+  `after-i45-bossbar.jpg`, phone `after-i45-bossbar-phone.jpg` (fits between the new-foe card and
+  the buttons). Tests `tests/render/bossBar.test.ts` (4).
 - Merge re-check (round 7, `.tune/mergecheck.py` = `git merge-file` on blobs): `enemyLayer.ts`,
   `game2d.ts`, `battle2d.ts`, `en.ts`, `tr.ts` × perf / simperf / foes / tower → 0 conflicts.
 
