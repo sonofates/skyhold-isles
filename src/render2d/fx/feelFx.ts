@@ -17,6 +17,8 @@
  *  - Final blow (the island won by a kill): a gold burst at the last foe, a low swell and a short
  *    slow-motion beat; the end board waits for the beat (`holdingEnd`).
  *  - Boss down (not the final blow): a shorter slow-motion beat.
+ *  - Boss bar: while a boss is on the road, its name and a wide health bar sit at the top centre
+ *    (bossBar.ts), with a pale trail for the last chunk of damage.
  *  - Last ones: once a wave has marched out and only one or two foes remain, a white ring with a
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *
@@ -29,6 +31,7 @@ import type { SoundManager } from '../../audio/soundManager.ts';
 import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
 import { BALANCE } from '../../data/balance.ts';
 import { ENEMY_DEFS } from '../../data/enemies.ts';
+import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
 import type { SimWorld } from '../../sim/world.ts';
 import type { FxLayer } from '../fxLayer.ts';
@@ -36,7 +39,10 @@ import { paintedText, setFontSize, setText } from '../hudText.ts';
 import { waveEntranceCounts } from '../lanePath.ts';
 import type { MapView } from '../mapView.ts';
 import type { QualityTier } from '../renderResolution.ts';
+import { screenGrowth } from '../uiGrowth.ts';
+import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
+import { BossBar, BossTrack } from './bossBar.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
 import { PopMerger } from './popMerge.ts';
@@ -90,6 +96,7 @@ export interface FeelDebug {
   readonly hearts: number;
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
+  readonly bossBar: { shown: boolean; frac: number; tracked: number };
 }
 
 export interface FeelCounts {
@@ -111,6 +118,11 @@ export class FeelFx {
   private readonly hearts: TextPops;
   private readonly stragglerWatch = new StragglerWatch();
   private readonly stragglers: StragglerMarks;
+  private readonly bosses = new BossTrack();
+  private readonly bossBar: BossBar;
+  /** The type whose name the bar shows (enemyName is looked up only when it changes). */
+  private bossLabelType = '';
+  private bossLabel = '';
   private readonly stinger: Text;
   private stingerT = -1;
   private stingerCalm = false;
@@ -130,6 +142,7 @@ export class FeelFx {
     this.popMerge = new PopMerger((amount, x, y) => deps.goldPops.spawn(amount, x, y));
     this.hearts = new TextPops(deps.fxParent, HEART_FONT_PX, '#ff8f7e', 6, 1.15, 58);
     this.stragglers = new StragglerMarks(deps.fxParent);
+    this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
     this.stinger.visible = false;
@@ -148,6 +161,8 @@ export class FeelFx {
     this.hearts.clear();
     this.stragglerWatch.reset();
     this.stragglers.clear();
+    this.bosses.reset();
+    this.bossBar.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
     this.lastKillAt = -Infinity;
@@ -208,6 +223,7 @@ export class FeelFx {
     this.hearts.baseScale = minScreenScale(HEART_FONT_PX, this.deps.fxParent.worldTransform.a, HEART_MIN_SCREEN_PX);
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
+    this.updateBossBar(realDt);
     if (this.stingerT >= 0) {
       this.stingerT += realDt;
       const k = this.stingerT / STINGER_SEC;
@@ -249,6 +265,51 @@ export class FeelFx {
       }
     }
     marks.end(realDt, used);
+  }
+
+  /** Top-centre slot for the boss bar, between the info cards and the buttons (game2d, on layout). */
+  layoutTop(info: Rect, buttons: Rect, top: number): void {
+    this.bossBar.layout(this.screenW, this.screenH, info, buttons, top, screenGrowth(this.screenW, this.screenH));
+  }
+
+  /** The boss bar: sum the tracked bosses' health (≤ 4 uids; the pool is scanned only while one lives). */
+  private updateBossBar(realDt: number): void {
+    const track = this.bosses;
+    const calm = this.deps.reducedMotion();
+    const w = this.deps.world();
+    if (track.count === 0 || this.deps.bench || w.outcome !== 'ongoing') {
+      this.bossBar.update(realDt, null, 0, calm);
+      return;
+    }
+    const pool = w.enemyPool;
+    let seen = 0;
+    let hp = 0;
+    let max = 0;
+    let lead = -1;
+    let leadType = '';
+    for (let i = 0; i < pool.getActiveCount(); i++) {
+      const en = pool.items[pool.getActiveIndex(i)];
+      if (!en.active) continue;
+      const k = track.indexOf(en.uid);
+      if (k < 0) continue;
+      seen |= 1 << k;
+      hp += Math.max(0, en.hp);
+      max += Math.max(1, en.maxHp);
+      if (lead < 0 || k < lead) {
+        lead = k;
+        leadType = ENEMY_DEFS[en.type].partOf ?? en.type;
+      }
+    }
+    track.keep(seen);
+    if (lead < 0) {
+      this.bossBar.update(realDt, null, 0, calm);
+      return;
+    }
+    if (leadType !== this.bossLabelType) {
+      this.bossLabelType = leadType;
+      this.bossLabel = enemyName(leadType);
+    }
+    this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm);
   }
 
   private onKill(e: GameEventMap['enemyKilled']): void {
@@ -306,6 +367,7 @@ export class FeelFx {
   }
 
   private onSpawn(e: GameEventMap['enemySpawned']): void {
+    if (ENEMY_DEFS[e.enemyType].isBoss === true) this.bosses.add(e.enemyId);
     if (this.deps.bench || ENEMY_DEFS[e.enemyType].isBoss !== true || ENEMY_DEFS[e.enemyType].partOf) return;
     // Bosses are rare: one scan of the pool for the newcomer's spot.
     const pool = this.deps.world().enemyPool;
@@ -402,6 +464,7 @@ export class FeelFx {
       hearts: this.hearts.active,
       goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
       stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },
+      bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }
 }

@@ -1176,6 +1176,7 @@ export class Game2D {
     this.hornScore = Object.values(dockPieces(this.dock)).reduce((n, rect) => n + hardOverlaps(shapes, this.map.fit, rect).length, 0);
     this.end.layout(w, h, this.insets);
     this.feel.resize(w, h);
+    this.feel.layoutTop(this.dock.info, this.dock.buttons, this.dock.info.y);
     this.ring.close();
     this.rangeDisc.visible = false;
   }
