@@ -1130,7 +1130,10 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     if (!manual) game.frame(t.deltaMS / 1000);
     const smallBake = game.map.texelScale <= 1;
     const lifeOn = game.qualityTier !== 'low' && !gfx.reducedMotion;
-    ambient?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier);
+    // Software WebGL (SwiftShader/llvmpipe) stalls 100–350 ms per HTMLVideoElement texSubImage2D;
+    // skip the video track in Auto mode on software renderers while honoring explicit quality locks.
+    const videoOn = !softwareWebGL || explicitQuality !== null || engine.prefs.lock !== null;
+    ambient?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier, videoOn);
     life?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier);
     if (life) {
       if (!lifeOn) {
