@@ -181,8 +181,14 @@ budget:
 - Browser: `qa/ch6zoo.mjs` (one Chromium, preview port 4611): 0 page/console errors (404s of the pending
   art filtered as before), mirage casts/fades, glass glances, the molt; shots below.
 
+- Browser: `qa/ch6cards.mjs` (same port): the Chapter 6 title card ("A new horizon" / "Yeni bir ufuk") and
+  the campaign card, EN + TR, 1280×800 and 932×430 phone landscape: **0 UI-audit problems** (text fit,
+  frames, overlaps). The title card's painting area is empty on this branch only (no i46 yet; after the
+  merge it shows i46's intro painting or its map).
+
 ![coils](shots/sky6-foes/zoo-coils-1280x800.jpg)
 ![molt](shots/sky6-foes/zoo-molt-1280x800.jpg)
+![horizon card TR](shots/sky6-foes/card-horizon-tr-1280x800.jpg)
 
 ## 7. Gate (hermes, Node 22, final tree)
 Run 2026-12-03 ~04:10–04:45 UTC on hermes through `sky-heavy`, one step at a time:
