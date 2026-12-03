@@ -205,6 +205,34 @@ map-px sizing; they are left to their owner (sky6-perf rewrote both onto the dig
   `game2d.ts`, `battle2d.ts`, `en.ts`, `tr.ts`, `soundManager.ts` × perf / simperf / foes / tower
   → 0 conflicts.
 
+## Round 8 additions — sounds that were missing
+A pass over every sim event against `SoundManager.bindEvents` / `bindAudio2D` showed that the
+hero, the soldiers' deaths, ward-soaked blows, the player's orders and every battle UI button made
+no sound at all. All procedural (oscillator + filtered noise), throttled, through the existing SFX
+volume / mute / background suspend, and panned at the event like the other 2D cues.
+- **Hero** (`bindAudio2D`, `fx/heroCue.ts`): melee blow = low thwack (110 ms throttle), ranged
+  shot = string twang (120 ms), crit adds a bright ting (200 ms); a cleave's second hit is the same
+  swing (no extra sound). Skill cast = airy whoosh under a rising call (slot 2 a fourth higher).
+  Fall = thud + falling minor third; respawn = quick rising major arpeggio. **One "in danger"
+  warning** (two low pulses) on the hit that takes the hero below 30 % — not again while low;
+  re-armed only once the hero was above 60 % before a blow (regen emits no event, so the pre-hit
+  health `hp + damage` is used) or respawns. Tests `tests/render/heroCue.test.ts` (5).
+- **Soldier falls** (dropping grunt + soft thud, 220 ms), **ward / shield soaked a blow** (dull
+  glassy "tunk", quieter than the armour clink, 160 ms), **move orders**: the hero's move
+  (`heroMoved` is only emitted by the player's command) and the rally flag (only when the `rally`
+  command succeeds; `rallyMoved` also fires on build, so it is not used) get a two-note
+  acknowledgement.
+- **Battle UI ticks** (`fx/uiTicks.ts`, 6 lines in `game2d.ts`): pause / resume (falling / rising
+  blip), speed (one blip per step, 1× = 1 … 3× = 3), build / tower ring opened (soft wooden tick).
+  Pause and speed change from HUD buttons, keys, the pad cursor and menus, so the *state* is
+  watched once per frame instead of hooking every source — one tick per frame at most, none on a
+  run's first frame, none while the end board shows or the tab is hidden. Tests
+  `tests/render/uiTicks.test.ts` (4). Live QA `qa/feeluiticks.mjs` (dev server :4631, i01, real
+  HUD taps through `__p0.hero.tap`): first frames 0, speed +1, speed +1, pause +1, resume +1, ring
+  open +1, idle 0 — ok, no page errors. `state().uiTicks` counts them.
+- Merge re-check incl. `audio2d.ts`: soundManager × foes / tower, game2d × perf / foes / tower →
+  0 conflicts.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:

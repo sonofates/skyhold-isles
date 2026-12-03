@@ -59,6 +59,11 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 7: low-lives heartbeat cue (fx/lowLivesCue.ts + playLowLives, c68d78be); merge check incl.
   soundManager clean.
 
+- round 8: missing sounds — hero cues (b068fcd1, fx/heroCue.ts), soldier fall / ward soak / move
+  order (070ccc15), battle UI ticks pause/speed/ring + rally ack (fc6eb3e4, fx/uiTicks.ts, QA
+  qa/feeluiticks.mjs via `.tune/dev.py` = vite dev :4631 + node script, wrap in sky-heavy).
+  Report section "Round 8 additions". `__p0.hero.tap(x,y)` is the tap hook (not `__p0.tap`).
+
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
 - remaining ideas are marginal (boss bar shield overlay, damage-type colours need a sim event field
