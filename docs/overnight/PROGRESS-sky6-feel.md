@@ -56,6 +56,9 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   (fx/bossBar.ts, 8ae6b462, QA qa/feelbossbar.mjs desktop + phone). vitest full 205 files green
   after hit squash; tests/i18n + tests/render green after the boss bar.
 
+- round 7: low-lives heartbeat cue (fx/lowLivesCue.ts + playLowLives, c68d78be); merge check incl.
+  soundManager clean.
+
 ## Next (optional; core deliverable complete)
 - full gate re-run at the end of round 7 (vitest/build/lint; sims don't import render code)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone

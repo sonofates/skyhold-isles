@@ -57,7 +57,7 @@ Also (round 5):
   island's last wave starts (not endless, not one-wave islands); the existing call-out banner
   already shows "Final wave". Test `tests/audio/feelCues.test.ts`.
 
-Sound (`src/audio/soundManager.ts`): six new procedural cues — `playWaveClear`, `playCastleHit`,
+Sound (`src/audio/soundManager.ts`): six new procedural cues (+ `playLowLives`, round 7) — `playWaveClear`, `playCastleHit`,
 `playBossArrive`, `playArmorClink`, `playMultiKill`, `playFinalBlow` — all via the existing
 `tone`/`noiseBurst` voices and `canPlay` throttles, panned to the event's screen x.
 
@@ -196,8 +196,14 @@ map-px sizing; they are left to their owner (sky6-perf rewrote both onto the dig
   only with a boss (0 early frames), fraction follows its health; shots `after-i36-bossbar.jpg`,
   `after-i45-bossbar.jpg`, phone `after-i45-bossbar-phone.jpg` (fits between the new-foe card and
   the buttons). Tests `tests/render/bossBar.test.ts` (4).
+- **Low-lives heartbeat** (`fx/lowLivesCue.ts`, `playLowLives` in `soundManager.ts`): two slow
+  "lub-dub" beats (sine 62→44 Hz / 54→40 Hz) the frame lives drop *into* the low band — the same
+  `livesLow` rule (≤ 25 % of the start or ≤ 3) as the red edge pulse, so sound and picture agree.
+  Not for a run that starts low, not again while lives stay low, again only after leaving the
+  band; 8 s throttle. Tests `tests/render/lowLivesCue.test.ts` (3).
 - Merge re-check (round 7, `.tune/mergecheck.py` = `git merge-file` on blobs): `enemyLayer.ts`,
-  `game2d.ts`, `battle2d.ts`, `en.ts`, `tr.ts` × perf / simperf / foes / tower → 0 conflicts.
+  `game2d.ts`, `battle2d.ts`, `en.ts`, `tr.ts`, `soundManager.ts` × perf / simperf / foes / tower
+  → 0 conflicts.
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
