@@ -21,7 +21,7 @@ Branch `hermes/sky6-tower` (base `7154008b` art-2d). Deadline 16:00 TR. Final re
 - [x] TR QA shots, codex QA step, codex 'New in Chapter 6' note, full-heat flash, heat as +% text, kit fallback
 - [x] final full gate green on 57323f62 (see report); independent code review: no defects
 
-## Ideas if time is left
-- Gamepad/keyboard walk of the 9-token ring in browser (padCursor).
-- Endless: does the kit/endless sanity spender ever build a lens? (scripts only)
-- Beam heat visual: clearer full-heat cue (e.g. white core flash on reaching full heat).
+## Remaining / for the merge
+- All deliverables done; report `docs/sky6/sky6-tower.md` is final (numbers, decisions, gate, art names, shots).
+- Not done on purpose: ch6 chapter entry (chapter-flow branch), painted art (codex/ch6-isles), ch6 wave tuning.
+- Pad: ring navigation is generic over token positions (game2d.ts padTargets), so the 9th token is reachable; not browser-tested with a pad.
