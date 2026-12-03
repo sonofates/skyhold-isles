@@ -145,7 +145,8 @@ The island files are not on this branch, so I did not add waves. Suggested, in t
 budget:
 - **i47 — introduce `mirage`**: first in wave 4 as 2 dancers (`spawnInterval` ≥ 2.5 s) behind a grunt
   file, so the first mirage appears ahead of a known foe; then a pair in about every third wave, mixed
-  with healers/sledges late. Island intro story already teaches it.
+  with healers/sledges late. Island intro story already teaches it. Keep dancers to 2–4 per wave: the
+  probe (§7b) shows a whole Dusk-Hound-pack's worth of dancers breaking even a maxed kit on i44.
 - **i50 — introduce `glasswing`**: first in wave 5 as a flight of 4 (`spawnInterval` 0.8); later flights
   of 5–7 with duskhound packs or draftwings. The island needs a few anti-air plots near the air lane.
 - **i54 — `dune_wyrm`** once, in the last wave, lane 0 (main road), with a glasswing escort; give the
