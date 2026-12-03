@@ -293,3 +293,7 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
   lint ok · vitest 206 files / 2514 passed | 2 expected fail · build ok. After the heartbeat cue
   (`08fa62bc`): vitest 207 files / 2517 passed | 2 expected fail, lint ok. Render-only changes; the
   balance sims (`scripts/sim*`) import no render code, so the round-6 sim results stand.
+- Round 8 (hero / soldier / order sounds, UI ticks, refused-press buzz + token wiggle, ready bell,
+  clean streak; commit after `2f7548dc`, ~09:00 UTC): tsc ok · lint ok · vitest 210 files / 2531
+  passed | 2 expected fail · build ok. Render / audio / UI-only; no `scripts/sim*` imports any
+  touched file, so the round-6 sim results stand.
