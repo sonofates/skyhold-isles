@@ -53,6 +53,8 @@ export interface SpecHint2D {
    */
   update(towers: readonly HintTower[], target: (id: number) => { x: number; y: number } | null, hidden: boolean): void;
   readonly done: boolean;
+  /** Zero-allocation visibility check (avoids building debug objects per frame). */
+  readonly isShown: boolean;
   debug(): { done: boolean; shown: boolean; tower: number; arrow: { x: number; y: number } | null };
 }
 
@@ -69,6 +71,9 @@ export function mountSpecHint(touch: boolean, force = false): SpecHint2D {
   let shown = false;
   let tower = -1;
   let arrowAt: { x: number; y: number } | null = null;
+  let arrowShown = false;
+  let lastArrowX = NaN;
+  let lastArrowY = NaN;
   const dropKeepOut = addHudKeepOut(() => {
     if (!shown) return null;
     const b = card.getBoundingClientRect();
@@ -78,6 +83,7 @@ export function mountSpecHint(touch: boolean, force = false): SpecHint2D {
     if (done) return;
     done = true;
     shown = false;
+    arrowShown = false;
     markDone();
     dropKeepOut();
     card.remove();
@@ -88,6 +94,9 @@ export function mountSpecHint(touch: boolean, force = false): SpecHint2D {
     get done() {
       return done;
     },
+    get isShown() {
+      return shown;
+    },
     update(towers, target, hidden) {
       if (done) return;
       if (anySpecialized(towers)) {
@@ -96,16 +105,30 @@ export function mountSpecHint(touch: boolean, force = false): SpecHint2D {
       }
       tower = specHintTower(towers);
       const show = tower !== -1 && !hidden;
-      if (show && !shown) {
-        card.classList.remove('pop');
-        void card.offsetWidth;
-        card.classList.add('pop');
+      if (show !== shown) {
+        if (show) {
+          card.classList.remove('pop');
+          void card.offsetWidth;
+          card.classList.add('pop');
+        }
+        shown = show;
+        card.style.display = show ? '' : 'none';
       }
-      shown = show;
-      card.style.display = show ? '' : 'none';
       arrowAt = show ? target(tower) : null;
-      arrow.style.display = arrowAt ? '' : 'none';
-      if (arrowAt) arrow.style.transform = `translate(${Math.round(arrowAt.x)}px, ${Math.round(arrowAt.y)}px)`; // i18n-ignore (css)
+      const wantArrow = arrowAt !== null;
+      if (wantArrow !== arrowShown) {
+        arrowShown = wantArrow;
+        arrow.style.display = wantArrow ? '' : 'none';
+      }
+      if (arrowAt) {
+        const ax = Math.round(arrowAt.x);
+        const ay = Math.round(arrowAt.y);
+        if (ax !== lastArrowX || ay !== lastArrowY) {
+          lastArrowX = ax;
+          lastArrowY = ay;
+          arrow.style.transform = `translate(${ax}px, ${ay}px)`; // i18n-ignore (css)
+        }
+      }
     },
     debug: () => ({ done, shown, tower, arrow: arrowAt }),
   };

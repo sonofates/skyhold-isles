@@ -1046,8 +1046,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             banner: dk.banner,
             tray: dk.tray,
             hasDiffBadge: !!diffBadge,
-            coachKey: coach?.debug().shown ? coach.step : '',
-            specHintShown: !!specHint?.debug().shown,
+            coachKey: coach?.isShown ? coach.step : '',
+            specHintShown: !!specHint?.isShown,
             keepOutsVersion: hudKeepOutsVersion(),
             layoutGen: hudLayoutGen,
           });
@@ -1147,10 +1147,11 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       fpsShownAt = t0;
       fpsChip.show(stats.snapshot(t0).fps);
     }
-    pauseMenu?.setPlate(storyOpen || anySheetOpen() || game.replaying ? null : game.hud.pausePlate);
+    const sheetOpen = anySheetOpen();
+    pauseMenu?.setPlate(storyOpen || sheetOpen || game.replaying ? null : game.hud.pausePlate);
     if (foeCard) {
       const foe = game.inspectedEnemy;
-      const showFoe = game.inspecting && !game.end.visible && !anySheetOpen();
+      const showFoe = game.inspecting && !game.end.visible && !sheetOpen;
       // Docked in the info slot (it takes it over from the next-wave card while it is open).
       const dk = game.dock;
       foeCard.update(showFoe ? foe : null, showFoe, dk.info, dk.info.w, false);
@@ -1209,7 +1210,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // (While the meteor is being aimed the arrow goes: the button is pressed and the aim hint sits
       // right there — audit #12.)
       // Hidden under the pause menu too (the card and its arrow cluttered it on phones).
-      coach.update(obs, target, game.end.visible || storyOpen || anySheetOpen() || game.replaying || game.stepper.paused);
+      coach.update(obs, target, game.end.visible || storyOpen || sheetOpen || game.replaying || game.stepper.paused);
     }
     if (specGate?.isOpen) {
       // The card only makes sense for this run's tier-III tower without a branch, live play.
@@ -1217,7 +1218,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       specGate.frame(!!tw && tw.tier === 3 && !tw.specialization && !game.end.visible && !game.replaying);
     }
     if (specHint && !specHint.done) {
-      const busy = game.end.visible || storyOpen || anySheetOpen() || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.debug().shown;
+      const busy = game.end.visible || storyOpen || sheetOpen || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.isShown;
       specHint.update(game.world.towers, (id) => game.towerTopScreen(id), busy);
     }
     hudTipsFrame?.();
@@ -1230,7 +1231,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         for (let w = lastWaveSeen; w < n; w++) {
           if (game.replaying) continue;
           const fresh = foesSeen.mark(waveTypesOf(w));
-          if (fresh.length > 0 && !coach?.debug().shown) newFoeToast.show(fresh);
+          if (fresh.length > 0 && !coach?.isShown) newFoeToast.show(fresh);
         }
         // The newest wave that marched: a boss or the final wave gets the big call-out.
         if (calloutFor && !game.end.visible) waveBanner?.show(calloutFor(n - 1));
@@ -1239,7 +1240,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // In the dock's info slot: a tapped foe's card has it first, the next-wave card waits for it.
       const dk = game.dock;
       const unit = uiUnit(app.screen.width, app.screen.height);
-      newFoeToast.update(t.deltaMS / 1000, game.end.visible || anySheetOpen() || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
+      newFoeToast.update(t.deltaMS / 1000, game.end.visible || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();

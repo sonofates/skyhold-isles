@@ -112,6 +112,8 @@ export class EnemyView {
   lastPy = 0;
   fresh = true;
   seen = -1;
+  /** Index inside `EnemyLayer.activeViews` (-1 when not active). */
+  activeIdx = -1;
 
   constructor(index: number, shadowTex: Texture) {
     this.anim = createAnimState(index * 1.37);
@@ -135,6 +137,7 @@ export class EnemyView {
  */
 export class EnemyLayer {
   private readonly views: (EnemyView | undefined)[] = [];
+  private readonly activeViews: EnemyView[] = [];
   private readonly viewsByUid = new Map<number, EnemyView>();
   private frameNo = 0;
   private readonly deaths: DeathView[] = [];
@@ -213,6 +216,10 @@ export class EnemyLayer {
     const art = this.art.enemies[entry.art] ?? this.art.enemies[this.art.manifest.enemyMap['*'].art];
     v.uid = w.uid;
     this.viewsByUid.set(w.uid, v);
+    if (v.activeIdx < 0) {
+      v.activeIdx = this.activeViews.length;
+      this.activeViews.push(v);
+    }
     v.art = art;
     v.tint = mulTint((entry as { tint?: number }).tint ?? 0xffffff, art.tintMul);
     v.scale = ((entry as { scale?: number }).scale ?? 1) * art.scaleMul;
@@ -252,7 +259,13 @@ export class EnemyLayer {
     const clip = art?.death;
     if (!v?.body.visible || !art || !clip?.frames.length || !v.body.parent) return;
 
-    let d = this.deaths.find(view => !view.clip);
+    let d: DeathView | undefined;
+    for (let i = 0; i < this.deaths.length; i++) {
+      if (!this.deaths[i].clip) {
+        d = this.deaths[i];
+        break;
+      }
+    }
     if (!d) {
       if (this.deaths.length >= 32) return;
       d = {
@@ -412,13 +425,13 @@ export class EnemyLayer {
       d.carriedP.length = 0;
       d.carriedGen.length = 0;
     }
-    for (let i = 0; i < this.views.length; i++) {
-      const v = this.views[i];
-      if (v) {
-        v.uid = -1;
-        this.setVisible(v, false);
-      }
+    for (let i = 0; i < this.activeViews.length; i++) {
+      const v = this.activeViews[i];
+      v.uid = -1;
+      v.activeIdx = -1;
+      this.setVisible(v, false);
     }
+    this.activeViews.length = 0;
   }
 
   /** Draws every active enemy of a sim pool. `dt` is sim time (0 while paused). */
@@ -453,12 +466,19 @@ export class EnemyLayer {
   }
 
   private hideStale(): void {
-    for (let i = 0; i < this.views.length; i++) {
-      const v = this.views[i];
-      if (v && v.seen !== this.frameNo && v.uid !== -1) {
-        if (this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
+    const active = this.activeViews;
+    for (let i = active.length - 1; i >= 0; i--) {
+      const v = active[i];
+      if (v.seen !== this.frameNo) {
+        if (v.uid !== -1 && this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
         this.setVisible(v, false);
         v.uid = -1;
+        v.activeIdx = -1;
+        const last = active.pop()!;
+        if (i < active.length) {
+          active[i] = last;
+          last.activeIdx = i;
+        }
       }
     }
   }
@@ -508,7 +528,9 @@ export class EnemyLayer {
       this.culledCount++;
       return;
     }
-    let moved = Math.hypot(ix - v.lastX, iz - v.lastZ);
+    const dwx = ix - v.lastX;
+    const dwz = iz - v.lastZ;
+    let moved = Math.sqrt(dwx * dwx + dwz * dwz);
     let dxImg = px - v.lastPx;
     let dyImg = py - v.lastPy;
     if (moved > TELEPORT_UNITS) {
@@ -594,16 +616,15 @@ export class EnemyLayer {
     }
     if (v.body.texture !== tex) {
       v.body.texture = tex;
+      let a: readonly [number, number];
       if (attackFrame >= 0) {
-        const a = atk!.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
-        v.body.anchor.set(a[0], a[1]);
+        a = atk!.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
       } else if (art.mode !== 'sheet') {
-        const a = backView ? art.backAnchor : (art.frameAnchors[pose.frame] ?? art.spec.anchor);
-        v.body.anchor.set(a[0], a[1]);
+        a = backView ? art.backAnchor : (art.frameAnchors[pose.frame] ?? art.spec.anchor);
       } else {
-        const a = art.sheet?.anchor ?? art.spec.anchor;
-        v.body.anchor.set(a[0], a[1]);
+        a = art.sheet?.anchor ?? art.spec.anchor;
       }
+      if (v.body.anchor.x !== a[0] || v.body.anchor.y !== a[1]) v.body.anchor.set(a[0], a[1]);
     }
 
     const touchdown = v.touchdownLeft / RAIDER_TOUCHDOWN_SEC;

@@ -96,6 +96,12 @@ export class HeroLayer {
   private readonly ground = new Graphics();
   private readonly top = new Graphics();
   private readonly bars = new Graphics();
+  /** Sprite-batched living HP bar (zero Graphics triangulation on HP ticks; batches with enemy/soldier bars). */
+  private readonly hpBarBg = new Sprite(Texture.WHITE);
+  private readonly hpBarFill = new Sprite(Texture.WHITE);
+  private readonly hpBarSheen = new Sprite(Texture.WHITE);
+  private readonly hpBarGem = new Graphics();
+  private hpBarGemHero: HeroId | null = null;
   private readonly respawnText: Text;
   private readonly wisp: Sprite;
   private readonly iconPop = new Sprite();
@@ -169,16 +175,36 @@ export class HeroLayer {
     this.wisp.blendMode = 'add';
     this.iconPop.anchor.set(0.5);
     this.respawnText = paintedText(30, 'center');
+    this.hpBarBg.tint = 0x2a1a0c;
+    this.hpBarBg.alpha = 0.85;
+    this.hpBarBg.width = BAR_W + 4;
+    this.hpBarBg.height = BAR_H + 4;
+    this.hpBarFill.height = BAR_H;
+    this.hpBarSheen.tint = 0xffffff;
+    this.hpBarSheen.alpha = 0.25;
+    this.hpBarSheen.height = BAR_H * 0.4;
     layers.groundFx.addChild(this.road, this.ground);
     layers.shadows.addChild(this.shadow, this.baseRing, this.selRing);
     layers.actors.addChild(this.body);
     layers.fx.addChild(this.top, this.wisp);
-    layers.bars.addChild(this.bars, this.iconPop, this.respawnText);
+    layers.bars.addChild(this.hpBarBg, this.hpBarFill, this.hpBarSheen, this.hpBarGem, this.bars, this.iconPop, this.respawnText);
     this.hideAll();
   }
 
   private hideAll(): void {
-    for (const d of [this.body, this.shadow, this.baseRing, this.selRing, this.wisp, this.iconPop, this.respawnText]) d.visible = false;
+    for (const d of [
+      this.body,
+      this.shadow,
+      this.baseRing,
+      this.selRing,
+      this.wisp,
+      this.iconPop,
+      this.respawnText,
+      this.hpBarBg,
+      this.hpBarFill,
+      this.hpBarSheen,
+      this.hpBarGem,
+    ]) d.visible = false;
     this.road.clear();
     if (this.groundHasContent) {
       this.ground.clear();
@@ -190,7 +216,10 @@ export class HeroLayer {
       this.topHasContent = false;
     }
     this.top.visible = false;
-    this.bars.clear();
+    if (this.bars.visible) {
+      this.bars.clear();
+      this.bars.visible = false;
+    }
   }
 
   /** Map px per world unit. */
@@ -607,10 +636,12 @@ export class HeroLayer {
 
   private drawBars(h: HeroEntity, px: number, py: number, heightPx: number, a: number, dead: boolean, world: SimWorld): void {
     const g = this.bars;
-    const hp = Math.ceil(h.hp);
-    const needs = hp !== this.lastHp || h.maxHp !== this.lastMax || dead;
     const t = this.respawnText;
     if (dead) {
+      this.hpBarBg.visible = false;
+      this.hpBarFill.visible = false;
+      this.hpBarSheen.visible = false;
+      this.hpBarGem.visible = false;
       // Respawn countdown over the castle (spawn point), with a ring that fills up.
       const sx = this.map.pxX(h.spawnX);
       const sy = this.map.pxY(h.spawnZ) - 1.7 * this.ppu;
@@ -638,29 +669,48 @@ export class HeroLayer {
     }
     this.lastRespawnQ = -1;
     t.visible = false;
-    if (!needs && g.visible) {
-      g.alpha = a;
-      this.barAt(px, py, heightPx);
-      return;
+    if (g.visible) {
+      g.clear();
+      g.visible = false;
     }
-    this.lastHp = hp;
-    this.lastMax = h.maxHp;
-    g.clear();
-    const frac = Math.max(0, Math.min(1, h.hp / Math.max(1, h.maxHp)));
-    const col = frac > 0.55 ? 0x7bd04a : frac > 0.28 ? 0xf2c23a : 0xe0503a;
-    g.roundRect(-BAR_W / 2 - 2, -2, BAR_W + 4, BAR_H + 4, 3).fill({ color: 0x2a1a0c, alpha: 0.85 });
-    g.roundRect(-BAR_W / 2, 0, BAR_W * frac, BAR_H, 2).fill({ color: col });
-    g.roundRect(-BAR_W / 2, 0, BAR_W * frac, BAR_H * 0.4, 1).fill({ color: 0xffffff, alpha: 0.25 });
-    // Hero tag: a small diamond in the hero's colour at the bar's left end.
-    g.poly([-BAR_W / 2 - 8, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 - 5, -BAR_W / 2 + 2, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 + 5]).fill({ color: this.colors().main }).stroke({ width: 1.5, color: 0x3a2412 });
-    g.alpha = a;
-    g.visible = true;
+    const hid = this.heroId ?? 'bran';
+    if (this.hpBarGemHero !== hid) {
+      this.hpBarGemHero = hid;
+      this.hpBarGem
+        .clear()
+        .poly([-BAR_W / 2 - 8, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 - 5, -BAR_W / 2 + 2, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 + 5])
+        .fill({ color: this.colors().main })
+        .stroke({ width: 1.5, color: 0x3a2412 });
+    }
+    const hp = Math.ceil(h.hp);
+    if (hp !== this.lastHp || h.maxHp !== this.lastMax) {
+      this.lastHp = hp;
+      this.lastMax = h.maxHp;
+      const frac = Math.max(0, Math.min(1, h.hp / Math.max(1, h.maxHp)));
+      const fillW = BAR_W * frac;
+      this.hpBarFill.tint = frac > 0.55 ? 0x7bd04a : frac > 0.28 ? 0xf2c23a : 0xe0503a;
+      this.hpBarFill.width = fillW;
+      this.hpBarSheen.width = fillW;
+    }
+    this.hpBarBg.visible = true;
+    this.hpBarFill.visible = this.hpBarFill.width > 0;
+    this.hpBarSheen.visible = this.hpBarSheen.width > 0;
+    this.hpBarGem.visible = true;
+    this.hpBarBg.alpha = 0.85 * a;
+    this.hpBarFill.alpha = a;
+    this.hpBarSheen.alpha = 0.25 * a;
+    this.hpBarGem.alpha = a;
     void world;
     this.barAt(px, py, heightPx);
   }
 
   private barAt(px: number, py: number, heightPx: number): void {
-    this.bars.position.set(px, py - heightPx - 10);
+    const top = py - heightPx - 10;
+    const left = px - BAR_W / 2;
+    this.hpBarBg.position.set(left - 2, top - 2);
+    this.hpBarFill.position.set(left, top);
+    this.hpBarSheen.position.set(left, top);
+    this.hpBarGem.position.set(px, top);
   }
 
   private syncIconPop(px: number, py: number, heightPx: number, simDt: number, dt: number): void {

@@ -23,6 +23,7 @@ interface ProjView {
   startX: number;
   startZ: number;
   lastProgress: number;
+  activeIdx: number;
 }
 
 interface TrailSpec {
@@ -54,6 +55,7 @@ const SHELL = 0x9a8f80;
  */
 export class ProjectileLayer {
   private readonly views: (ProjView | undefined)[] = [];
+  private readonly activeViews: ProjView[] = [];
   private frameNo = 0;
   private readonly map: MapView;
   private readonly parent: Container;
@@ -93,7 +95,7 @@ export class ProjectileLayer {
       sprite.anchor.set(0.5);
       sprite.visible = false;
       this.parent.addChild(sprite);
-      v = { sprite, shadow: null, seen: -1, trail: 0, lastX: 0, lastY: 0, offX: 0, offY: 0, startX: NaN, startZ: NaN, lastProgress: 0 };
+      v = { sprite, shadow: null, seen: -1, trail: 0, lastX: 0, lastY: 0, offX: 0, offY: 0, startX: NaN, startZ: NaN, lastProgress: 0, activeIdx: -1 };
       this.views[i] = v;
     }
     return v;
@@ -185,6 +187,10 @@ export class ProjectileLayer {
         continue;
       }
       s.visible = true;
+      if (v.activeIdx < 0) {
+        v.activeIdx = this.activeViews.length;
+        this.activeViews.push(v);
+      }
       s.position.set(sx, sy);
       if (fresh) {
         v.trail = 0;
@@ -243,7 +249,9 @@ export class ProjectileLayer {
       }
       const trail = TRAILS[type];
       if (trail && this.fx) {
-        v.trail += Math.hypot(sx - v.lastX, sy - v.lastY);
+        const tdx = sx - v.lastX;
+        const tdy = sy - v.lastY;
+        v.trail += Math.sqrt(tdx * tdx + tdy * tdy);
         const step = trail.step / this.fx.density;
         let guard = 0;
         while (v.trail >= step && guard++ < 3) {
@@ -255,11 +263,18 @@ export class ProjectileLayer {
       v.lastX = sx;
       v.lastY = sy;
     }
-    for (let i = 0; i < this.views.length; i++) {
-      const v = this.views[i];
-      if (v && v.seen !== this.frameNo && v.sprite.visible) {
+    const active = this.activeViews;
+    for (let i = active.length - 1; i >= 0; i--) {
+      const v = active[i];
+      if (v.seen !== this.frameNo) {
         v.sprite.visible = false;
         if (v.shadow) v.shadow.visible = false;
+        v.activeIdx = -1;
+        const last = active.pop()!;
+        if (i < active.length) {
+          active[i] = last;
+          last.activeIdx = i;
+        }
       }
     }
   }
