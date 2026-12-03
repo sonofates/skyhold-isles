@@ -520,7 +520,7 @@ describe('Eclipse Sovereign', () => {
     const encounters = LEVELS_2D.flatMap(level => level.waves.flatMap((wave, i) =>
       wave.groups.filter(g => g.enemyType === 'eclipse_sovereign' || g.enemyType === 'eclipse_shade')
         .map(g => [level.id, i + 1, g.enemyType, g.count, g.lane])));
-    expect(encounters).toEqual([['i45', 16, 'eclipse_sovereign', 1, 0]]);
+    expect(encounters).toEqual([['i45', 20, 'eclipse_sovereign', 1, 0]]);
     const world = new SimWorld(getLevelById('i45')!, new EventBus());
     expect(world.extraGroundPaths).toHaveLength(2);
     for (const spur of world.extraGroundPaths) expect(world.groundPath.totalLength).toBeGreaterThan(spur.totalLength);
@@ -529,10 +529,11 @@ describe('Eclipse Sovereign', () => {
 
   it.each(['eclipse_sovereign', 'eclipse_shade'] as const)('a %s breach ends the Throne story, even at full lives', type => {
     const events = new EventBus();
-    const world = new SimWorld(getLevelById('i45')!, events);
+    const level = getLevelById('i45')!;
+    const world = new SimWorld(level, events);
     let breachCost = 0;
     events.on('enemyLeaked', e => { breachCost = e.livesLost; });
-    world.debugSkipToWave(16);
+    expect(world.debugSkipToWave(level.waves.length)).toBe(true);
     const foe = world.enemySystem.spawnEnemy(type)!;
     foe.dist = foe.totalDist;
     world.fixedTick(DT);

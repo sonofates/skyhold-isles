@@ -38,8 +38,12 @@ export function islandSubtitle(l: Pick<LevelDef, 'id' | 'subtitle'>): string {
 
 /** Wave titles are shown on the painted card when the island supplies bilingual copy. */
 export function islandWaveTitle(level: Pick<LevelDef, 'id' | 'waves'>, index: number): string | undefined {
-  const translated = DATA_TR.islands[level.id]?.waves?.[index];
-  return translated && (tr() ? translated : level.waves[index]?.name);
+  const wave = level.waves[index];
+  const rhythm = wave?.rhythm;
+  if (rhythm?.extra) return t(`wave.rhythm.${rhythm.kind}`, { gold: wave.clearBonus });
+  const translated = DATA_TR.islands[level.id]?.waves?.[rhythm?.sourceIndex ?? index];
+  return translated ? (tr() ? translated : wave?.name)
+    : rhythm ? t(`wave.rhythm.${rhythm.kind}`, { gold: wave.clearBonus }) : undefined;
 }
 
 export function difficultyName(d: LevelDef['difficulty']): string {

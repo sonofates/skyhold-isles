@@ -60,7 +60,7 @@ export const I17 = {
       group('healer', 2, 1.4, 2.0, 1),
     ] },
     { name: 'Two Choirs', clearBonus: 24, groups: [
-      { ...group('brute', 6, 0.7), elite: true, hpScale: 1.42 }, group('brute', 5, 0.7, 0.4, 1),
+      { ...group('brute', 6, 0.7), elite: true, hpScale: 2.15 }, group('brute', 5, 0.7, 0.4, 1),
       group('draftwing', 7, 0.5, 2.4), group('healer', 3, 1.3, 3.3, 1),
     ] },
     { name: 'The Cloister Rings', clearBonus: 60, groups: [

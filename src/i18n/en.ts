@@ -366,6 +366,15 @@ export const EN = {
   'wave.laneCount': '×{n}',
   'wave.chip': '{n} × {name}',
   'wave.elite': '{n} empowered',
+  // [codex-waves]
+  'wave.rhythm.build': 'Vanguard',
+  'wave.rhythm.breather': 'Resupply · +{gold} gold',
+  'wave.rhythm.rush': 'Raider rush',
+  'wave.rhythm.elite': 'Heavy column',
+  'wave.rhythm.air': 'Air raid',
+  'wave.rhythm.split': 'Multiple gates',
+  'wave.rhythm.captain': 'Elite captain',
+  'wave.rhythm.finale': 'Final stand',
 
   // --- build ring + tooltip ------------------------------------------------------------------
   'ring.max': 'MAX',

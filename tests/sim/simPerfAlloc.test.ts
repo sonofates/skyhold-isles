@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { BALANCE } from '../../src/data/balance.ts';
+import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { defaultLevel20Skills, HERO_IDS } from '../../src/data/heroes.ts';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { maxedWorkshopRanks } from '../../src/data/workshop.ts';
@@ -28,29 +29,31 @@ describe('Low-end sim performance & zero per-tick allocation invariants', () => 
     expect(w2a!.waveOneBased).toBe(2);
     expect(w2b).toBe(w2a);
 
-    // At the final story wave (wave 14), story mode returns null, while entering endless switches to wave 15
+    // At the final story wave, story mode returns null; Endless previews the next wave.
     world.debugSkipToWave(i24.waves.length);
     expect(ws.getNextWavePreview()).toBeNull();
     expect(ws.getNextWavePreview()).toBeNull();
 
     ws.enterEndlessMode();
-    const e15a = ws.getNextWavePreview();
-    const e15b = ws.getNextWavePreview();
-    expect(e15a).not.toBeNull();
-    expect(e15a!.waveOneBased).toBe(15);
-    expect(e15b).toBe(e15a);
+    const endlessA = ws.getNextWavePreview();
+    const endlessB = ws.getNextWavePreview();
+    expect(endlessA).not.toBeNull();
+    expect(endlessA!.waveOneBased).toBe(i24.waves.length + 1);
+    expect(endlessB).toBe(endlessA);
     world.dispose();
   });
 
   it('maintains sub-0.5ms per-tick sim cost and bounded scratch/pool state on Hard i16 & i24 boss with heroes + abilities spam', () => {
     const hardMods = composeRunModifiers2D(maxedWorkshopRanks(), [], 'hard');
 
-    for (const [levelId, targetWave, heroId] of [
-      ['i16', 16, 'mira'],
-      ['i24', 14, 'sela'],
-      ['i24', 14, 'tobb'],
+    for (const [levelId, heroId] of [
+      ['i16', 'mira'],
+      ['i24', 'sela'],
+      ['i24', 'tobb'],
     ] as const) {
       const level = getLevelById(levelId)!;
+      const targetWave = level.waves.length;
+      expect(level.waves[targetWave - 1].groups.some((group) => ENEMY_DEFS[group.enemyType].isBoss)).toBe(true);
       const bus = new EventBus();
       // Mute listener dispatch to isolate pure sim tick execution & verify zero listener churn
       bus.muted = true;

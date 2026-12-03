@@ -5,6 +5,7 @@ import '@fontsource-variable/fredoka';
 import './ui/fredokaTr.css';
 import { Application, isWebGLSupported, UPDATE_PRIORITY } from 'pixi.js';
 import { getLevelById, LEVELS_2D } from '../data/levels2d/index.ts';
+import { storyPressureCount } from '../data/levels/types.ts';
 import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
 import { AbScene } from './abScene.ts';
 import { artCheckSummary, mountArtCheck } from './artCheck.ts';
@@ -603,6 +604,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             result,
             wave: w.waveSystem.currentWaveOneBased,
             storyWaves: level.waves.length,
+            recordStoryWaves: storyPressureCount(level),
             masteredNow: !masteredBefore && routing.isMastered(level.id),
           }),
         );

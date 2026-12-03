@@ -3,6 +3,7 @@ import { challengesForLevel } from '../data/challenges.ts';
 import { ENDLESS_TIERS, endlessWavesCleared } from '../data/endlessMutators.ts';
 import type { LevelDef } from '../data/levels/index.ts';
 import { LEVELS } from '../data/levels/index.ts';
+import { storyPressureCount } from '../data/levels/types.ts';
 import { isIslandMastered, totalCampaignStars } from './progression.ts';
 
 /**
@@ -50,7 +51,7 @@ function badgeCount(p: ProgressData, levels: readonly LevelDef[]): number {
 function bestEndlessCleared(p: ProgressData, levels: readonly LevelDef[]): number {
   let best = 0;
   for (let i = 0; i < levels.length; i++) {
-    best = Math.max(best, endlessWavesCleared(p.bestEndlessWaves[i] ?? 0, levels[i].waves.length));
+    best = Math.max(best, endlessWavesCleared(p.bestEndlessWaves[i] ?? 0, storyPressureCount(levels[i])));
   }
   return best;
 }

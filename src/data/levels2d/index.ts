@@ -33,6 +33,7 @@ import { CHAPTER5_ISLANDS } from './chapter5.ts';
 import { NEW_ISLANDS } from './newIslands.ts';
 import type { ChapterIsland } from './chapterIsland.ts';
 import { orderByChapters } from '../chapters.ts';
+import { withCampaignRhythm } from './campaignRhythm.ts';
 
 const chapterTwo: readonly ChapterIsland[] = [I17, I18, I19, I20, I21, I22, I23, I24];
 
@@ -64,7 +65,7 @@ const ISLAND_POOL: readonly LevelDef[] = [
  * the 16-island campaign list (`LEVELS`), so campaign progression, saves and every UI that
  * iterates `LEVELS` stay untouched; load these by id.
  */
-export const LEVELS_2D: readonly LevelDef[] = orderByChapters(ISLAND_POOL);
+export const LEVELS_2D: readonly LevelDef[] = orderByChapters(ISLAND_POOL).map(withCampaignRhythm);
 
 /** Any island by id: campaign islands first, then the 2D side entries. */
 export function getLevelById(id: string): LevelDef | null {

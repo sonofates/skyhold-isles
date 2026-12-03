@@ -8,6 +8,8 @@ import { CAMPAIGN_ORDER } from '../../src/data/chapters.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { LEVELS, groundLaneCount } from '../../src/data/levels/index.ts';
 import { adjustWaveCount } from '../../src/data/levels2d/campaignIsland.ts';
+import { CAMPAIGN_RHYTHMS } from '../../src/data/levels2d/campaignRhythm.ts';
+import { arrangeWaveRhythm } from '../../src/data/levels2d/waveRhythm.ts';
 import { getLevelById, LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { parseLevel2D, type Level2DJson } from '../../src/data/levels2d/loader.ts';
 import { entranceFacing } from '../../src/data/levels2d/gates.ts';
@@ -149,9 +151,9 @@ describe.each(ids)('%s campaign plot map', (id) => {
         });
         expected = adjustWaveCount(expected, targetWaves, pinned);
       }
-      expect(level.waves).toEqual(expected);
+      expect(level.waves).toEqual(arrangeWaveRhythm(expected, CAMPAIGN_RHYTHMS[id]));
     } else {
-      expect(level.waves).toBe(source.waves);
+      expect(level.waves).toEqual(arrangeWaveRhythm(source.waves, CAMPAIGN_RHYTHMS[id]));
     }
     expect(level.name).toBe(source.name);
     expect(level.difficulty).toBe(source.difficulty);
@@ -317,15 +319,11 @@ describe('per-chapter wave-count curve and adjustWaveCount', () => {
   it('keeps l1c at 10 and grows story wave counts monotonically within each chapter band', () => {
     expect(getLevelById('l1c')!.waves).toHaveLength(10);
     const chapters = [
-      { ids: ['i01', 'i02', 'i03', 'i04', 'i05', 'i06', 'i07', 'i08', 'i09'], min: 8, max: 11 },
-      { ids: ['i10', 'i11', 'i12', 'i13', 'i14', 'i15', 'i16'], min: 11, max: 13 },
-      { ids: ['i17', 'i18', 'i19', 'i20', 'i21', 'i22', 'i23', 'i24'], min: 12, max: 14 },
-      { ids: ['i28', 'i29', 'i30'], min: 13, max: 13 },
-      { ids: ['i31', 'i32', 'i33', 'i34'], min: 14, max: 14 },
-      { ids: ['i35', 'i36'], min: 15, max: 15 },
-      { ids: ['i37', 'i38', 'i39'], min: 14, max: 14 },
-      { ids: ['i40', 'i41', 'i42'], min: 15, max: 15 },
-      { ids: ['i43', 'i44', 'i45'], min: 15, max: 16 },
+      { ids: ['i01', 'i02', 'i03', 'i04', 'i05', 'i06', 'i07', 'i08', 'i09'], min: 12, max: 14 },
+      { ids: ['i10', 'i11', 'i12', 'i13', 'i14', 'i15', 'i25', 'i26', 'i16'], min: 13, max: 15 },
+      { ids: ['i17', 'i18', 'i19', 'i20', 'i21', 'i22', 'i23', 'i27', 'i24'], min: 14, max: 16 },
+      { ids: ['i28', 'i29', 'i30', 'i31', 'i32', 'i33', 'i34', 'i35', 'i36'], min: 15, max: 18 },
+      { ids: ['i37', 'i38', 'i39', 'i40', 'i41', 'i42', 'i43', 'i44', 'i45'], min: 16, max: 20 },
     ] as const;
     for (const { ids: chapterIds, min, max } of chapters) {
       const counts = chapterIds.map((id) => getLevelById(id)!.waves.length);

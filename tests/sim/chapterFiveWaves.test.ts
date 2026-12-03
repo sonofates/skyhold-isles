@@ -26,8 +26,8 @@ const seedBefore = (id: string) => {
 };
 
 describe('chapter five waves, i37–i39', () => {
-  it('keep 14 waves; i37 opens without new foes, i38 and i39 field only the Dusk Hound', () => {
-    for (const id of ['i37', 'i38', 'i39']) expect(island(id).waves).toHaveLength(14);
+  it('expand to 16–17 waves; i37 opens without new foes, i38 and i39 field only the Dusk Hound', () => {
+    for (const id of ['i37', 'i38', 'i39']) expect(island(id).waves).toHaveLength(id === 'i39' ? 17 : 16);
     expect(chapterFiveFoes(island('i37')).size).toBe(0);
     expect([...chapterFiveFoes(island('i38'))]).toEqual(['duskhound']);
     expect([...chapterFiveFoes(island('i39'))]).toEqual(['duskhound']);
@@ -59,7 +59,7 @@ describe('chapter five waves, i37–i39', () => {
   it('i39 uses packs as a regular threat on both lanes, always mixed with the older roster', () => {
     const level = island('i39');
     const waves = houndWaves(level);
-    expect(waves.length).toBeGreaterThanOrEqual(level.waves.length / 2);
+    expect(waves.length).toBeGreaterThanOrEqual(level.waves.filter(w => !w.rhythm?.extra).length / 2);
     for (const i of waves) expect(waveTypes(level, i).filter(t => t !== 'duskhound').length).toBeGreaterThanOrEqual(1);
     // Most hound waves bring at least two older groups along.
     expect(waves.filter(i => waveTypes(level, i).length >= 3).length).toBeGreaterThan(waves.length / 2);

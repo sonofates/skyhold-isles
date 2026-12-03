@@ -23,7 +23,7 @@ import type { WorkshopRanks } from '../../data/workshop.ts';
 import { STAR_RULES } from '../../data/stars.ts';
 import { challengeDesc, challengeName, difficultyName, islandName, islandSubtitle } from '../../i18n/data.ts';
 import { lower, t } from '../../i18n/index.ts';
-import type { LevelDef } from '../../data/levels/types.ts';
+import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { el, gemUrl, glyph, img, KIT, medal, openSheet, plank, sealBadge, starsRow, watchScrollEdges, type Sheet } from './dom.ts';
 import { endlessRecordText, tierColour } from './modeBits.ts';
 import { briefingStartGold2D, type AvailableChallenge2D } from './modes2d.ts';
@@ -195,13 +195,14 @@ export function showBriefing(
       }
     }
     if (modes.endless) {
-      const rec = endlessRecordText(st.bestEndlessWave, lvl.waves.length);
+      const recordStoryWaves = storyPressureCount(lvl);
+      const rec = endlessRecordText(st.bestEndlessWave, lvl.waves.length, recordStoryWaves);
       const medalTag = el('span', 'pu-mode-medal', {}, rec.tierName ? t('brief.tierMedal', { tier: rec.tierName }) : t('brief.noMedal'));
       if (rec.tier > 0) medalTag.style.setProperty('--tier', tierColour(rec.tier));
       const state = el('span', `pu-mode-state pu-ink${rec.tier > 0 ? ' done' : ''}`, {}, medalTag, rec.next ? el('small', 'pu-ink-soft', {}, rec.next) : null);
       endlessSwitch = modeSwitch(endlessSeal(), t('brief.endlessName'), t('brief.endlessRule', { n: lvl.waves.length }), state, 'brief2d-endless');
       endlessSwitch.classList.add('endless');
-      modesBox.append(el('div', 'pu-modes-head pu-letter', {}, t('brief.endless'), el('small', '', {}, rec.tier > 0 || st.bestEndlessWave > lvl.waves.length ? t('brief.endlessBest', { best: lower(rec.best) }) : rec.best)), endlessSwitch);
+      modesBox.append(el('div', 'pu-modes-head pu-letter', {}, t('brief.endless'), el('small', '', {}, rec.tier > 0 || st.bestEndlessWave > recordStoryWaves ? t('brief.endlessBest', { best: lower(rec.best) }) : rec.best)), endlessSwitch);
     }
   }
 

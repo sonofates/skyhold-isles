@@ -34,7 +34,7 @@ import {
 import { rankOf, sanitizeRanks, WORKSHOP_UPGRADES, workshopStarsSpent } from '../../data/workshop.ts';
 import { campaignFinaleId, LEGACY_2D_ORDER } from '../../data/chapters.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
-import type { LevelDef } from '../../data/levels/types.ts';
+import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { applyEndlessRecord, applyWin, isIslandMastered, starWallet, type WinRecord } from '../../game/progression.ts';
 import { badgesForWin, PLAIN_RUN, type RunConfig } from '../../game/runConfig.ts';
 import { t } from '../../i18n/index.ts';
@@ -896,6 +896,7 @@ export interface IslandState {
   readonly stars: number;
   readonly clears: number;
   readonly bestLives: number;
+  /** Saved one-based wave on the authored story baseline. */
   readonly bestEndlessWave: number;
   readonly challengeClears: readonly string[];
   readonly mastered: boolean;
@@ -1101,6 +1102,7 @@ export function recordDailyWin2D(
   return res;
 }
 
+/** Best waves use the authored story baseline, excluding inserted rhythm beats. */
 export interface EndlessRecord2D {
   readonly best: number;
   readonly previousBest: number;
@@ -1109,7 +1111,7 @@ export interface EndlessRecord2D {
 }
 
 /**
- * Records an Endless run's furthest one-based wave on `levelId` (`applyEndlessRecord`).
+ * Accepts a live one-based wave on `levelId` and records it on the authored story baseline.
  * Matches the 3D rule: falling during the island's story waves (`waveOneBased <= waves.length`)
  * does not write an endless record.
  */
@@ -1126,7 +1128,8 @@ export function recordEndless2D(
     const best = p.bestEndlessWaves[i] ?? 0;
     return { best, previousBest: best, isNewBest: false, reachedEndless: false };
   }
-  const rec = applyEndlessRecord(p, i, wave);
+  const recordWave = wave - levels[i].waves.length + storyPressureCount(levels[i]);
+  const rec = applyEndlessRecord(p, i, recordWave);
   if (rec.best !== rec.previousBest) saveProgress2D(p, levels);
   return { ...rec, reachedEndless: true };
 }
@@ -1257,7 +1260,8 @@ export function applyRunResult2D(
         const best = progress.bestEndlessWaves[i] ?? 0;
         endless = { best, previousBest: best, isNewBest: false, reachedEndless: false };
       } else {
-        const rec = applyEndlessRecord(progress, i, wave);
+        const recordWave = wave - levels[i].waves.length + storyPressureCount(levels[i]);
+        const rec = applyEndlessRecord(progress, i, recordWave);
         endless = { ...rec, reachedEndless: true };
       }
     }
