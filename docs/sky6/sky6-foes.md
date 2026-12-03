@@ -204,6 +204,21 @@ Run 2026-12-03 ~04:10–04:45 UTC on hermes through `sky-heavy`, one step at a t
 - `npm run build` ✔ (the usual chunk-size advisory).
 - Browser: `qa/ch6zoo.mjs` OK (see section 6).
 
+## 7b. Balance probe (informational, `.tune/ch6probe.ts`, gitignored)
+Saturated late Normal kit (Bran L20, Workshop max), greedy script, existing ch5 islands with foes
+swapped in one for one (lives lost of 20; the ch5 islands are tuned to lose 16–20 on purpose):
+
+| island / swap | lives lost | notes |
+|---|---|---|
+| i45 as is | 20 | Sovereign finale |
+| i45 Sovereign → Dune Wyrm (×1.35 HP) | 20 | the wyrm never leaks: molt played, 4 coils broken; losses come from the same earlier waves. Guard 0.2 / 0.15 change nothing here. |
+| i40 / i42 / i44 Veilcaster → Mirage Dancer | 16→12 / 18→16 / 19→16 | a dancer is softer than a Veilcaster per unit; ~25 casts per island, 4.5–6.8 k damage spent on mirages |
+| i40 / i42 / i44 Dusk Hound → Mirage Dancer | 16→13 / 18→13 / 19→20 | many dancers: up to 18 k damage spent on mirages |
+| i40 / i42 / i44 Slipstream Moth → Glasswing | 16→19 / 18→20 / 19→18 | a Glasswing is a much tougher flyer (130 HP, cap) than a moth (47): 2–5 leak; the cap turned aside 8–34 % of the damage aimed at them |
+
+Reading: the boss is fair under a maxed kit (its threat is the long fight, not leaks), dancers are mid-tier
+support (use them in pairs/trios with tough walkers), Glasswings should come in smaller flights than moths.
+
 ## 8. Open / doubtful
 1. **Balance** is first-guess (no island uses the foes). The biggest risk is the wyrm: towers on "first"
    aim at the head (75 % guarded) while coils live; splash, chains and the hero reach the coils. If it
