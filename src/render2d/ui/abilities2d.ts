@@ -82,7 +82,7 @@ export function abilitySlotView(w: AbilityWorld, id: AbilityId): AbilitySlotView
 /** Meteor at a ground point (world units). True when it was cast. */
 export function castMeteor2D(w: AbilityWorld, x: number, z: number): boolean {
   if (w.castMeteor(x, z)) return true;
-  return abilityGate(w) === 'ok' && w.abilitySystem.castMeteor(x, z, Math.max(1, w.waveSystem.currentWaveOneBased));
+  return abilityGate(w) === 'ok' && w.abilitySystem.castMeteor(x, z, w.waveSystem.currentCombatWaveOneBased);
 }
 
 /** Overcharge (every tower; the tapped one only picks where the surge starts). */
@@ -94,7 +94,7 @@ export function castOvercharge2D(w: AbilityWorld): boolean {
 
 /** Meteor damage for the wave being fought (the tooltip number). */
 export function meteorDamageNow(w: Pick<AbilityWorld, 'waveSystem'>): number {
-  return computeMeteorDamage(Math.max(1, w.waveSystem.currentWaveOneBased));
+  return computeMeteorDamage(w.waveSystem.currentCombatWaveOneBased);
 }
 
 export function abilityName(id: AbilityId): string {

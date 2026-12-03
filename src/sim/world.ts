@@ -493,7 +493,7 @@ export class SimWorld {
     if (!this.canUseAbilities()) return false;
     if (!Number.isFinite(x) || !Number.isFinite(z) || !this.abilitySystem.canCast('meteor')) return false;
     this.recordCommand({ kind: 'castAbility', id: 'meteor', x, z });
-    return this.abilitySystem.castMeteor(x, z, Math.max(1, this.waveSystem.currentWaveOneBased));
+    return this.abilitySystem.castMeteor(x, z, this.waveSystem.currentCombatWaveOneBased);
   }
 
   castOvercharge(): boolean {
