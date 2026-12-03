@@ -115,6 +115,12 @@ for (const island of ISLANDS) {
       // A few more seconds of fighting so kills and their FX are on screen.
       await stepUntil(page, 25, 'false');
       if (SCENES.includes('busy')) await shoot(page, island, 'busy', { targetWave: late, reached: r });
+      if (SCENES.includes('armor')) {
+        // The next armour clink: grey damage numbers + sparks on a hit armour turned.
+        const c0 = await page.evaluate(() => window.__p0.state().feel?.counts.clinks ?? 0);
+        const a = await stepUntil(page, 400, `(s.feel?.counts.clinks ?? 0) > ${c0} && s.enemies >= 3`);
+        await shoot(page, island, 'armor', { reached: a });
+      }
       // Pool pressure over the next 30 s of the fight.
       const pressure = await page.evaluate(() => {
         const p = window.__p0;

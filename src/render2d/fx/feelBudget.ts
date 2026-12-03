@@ -206,3 +206,15 @@ export class FeelBudget {
 export function resistedHit(armor: number, damage: number): boolean {
   return armor >= 3 && damage > 0 && damage * 2 <= armor;
 }
+
+export type DamageTint = 'normal' | 'heavy' | 'resisted';
+
+/**
+ * The colour of a floating damage number. A number whose every merged hit was turned by armour
+ * reads steel-grey ("armour held") unless it still grew big; otherwise heavy (boss / big) is gold.
+ * `heavyAt` = the heavy-number threshold (settings2d.ts HEAVY_DAMAGE_THRESHOLD).
+ */
+export function damageTint(allResisted: boolean, heavy: boolean, amount: number, heavyAt: number): DamageTint {
+  if (allResisted && amount < heavyAt) return 'resisted';
+  return heavy ? 'heavy' : 'normal';
+}

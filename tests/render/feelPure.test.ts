@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  damageTint,
   FeelBudget,
   fxLoad,
   KILL_PUFFS,
@@ -180,6 +181,16 @@ describe('FX budget (sky6-feel)', () => {
     expect(full).toBe(100);
     // Low tier spends least.
     expect(spend('low', 220, 0.9).perSec).toBeLessThan(busy.perSec);
+  });
+
+  it('tints a damage number grey only while armour turned every hit and it stayed small', () => {
+    expect(damageTint(true, false, 4, 55)).toBe('resisted');
+    // A boss number is heavy, but a fully turned blow on it still reads grey (that is the news).
+    expect(damageTint(true, true, 8, 55)).toBe('resisted');
+    // Merged hits that grew big are gold again; anything with a clean hit is not grey.
+    expect(damageTint(true, true, 60, 55)).toBe('heavy');
+    expect(damageTint(false, true, 8, 55)).toBe('heavy');
+    expect(damageTint(false, false, 8, 55)).toBe('normal');
   });
 
   it('a clink needs real armour that turned most of the blow', () => {
