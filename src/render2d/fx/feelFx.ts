@@ -17,7 +17,7 @@
  *  - Final blow (the island won by a kill): a gold burst at the last foe, a low swell and a short
  *    slow-motion beat; the end board waits for the beat (`holdingEnd`).
  *  - Boss down (not the final blow): a shorter slow-motion beat.
- *  - Last ones: once a wave has marched out and only one or two foes remain, a gold ring with a
+ *  - Last ones: once a wave has marched out and only one or two foes remain, a white ring with a
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns

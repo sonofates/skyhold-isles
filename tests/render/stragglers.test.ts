@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PING_GROW, PING_PERIOD, pingAt, STRAGGLER_HOLD_SEC, STRAGGLER_MAX, STRAGGLER_MIN_PEAK, StragglerWatch, waveDoneSpawning } from '../../src/render2d/fx/stragglers.ts';
+import { PING_GROW, PING_PERIOD, pingAt, STRAGGLER_HOLD_SEC, STRAGGLER_MAX, STRAGGLER_MIN_PEAK, STRAGGLER_RING, StragglerWatch, waveDoneSpawning } from '../../src/render2d/fx/stragglers.ts';
 
 const DT = 1 / 60;
 
@@ -63,6 +63,15 @@ describe('straggler marks (fx/stragglers.ts)', () => {
     expect(pingAt(PING_PERIOD + 0.05).alpha).toBeGreaterThan(0.7);
     expect(pingAt(-0.2).alpha).toBe(0);
     expect(pingAt(Number.NaN).alpha).toBe(0);
+  });
+
+  it('the ring is not the elite gold (elite foes wear a gold foot ring)', async () => {
+    const fs = await import('node:fs');
+    const m = /const GOLD = (0x[0-9a-f]+)/i.exec(fs.readFileSync('src/render2d/enemySpecials.ts', 'utf8'));
+    expect(m).not.toBeNull();
+    const gold = Number(m![1]);
+    const hueDist = (a: number, b: number) => Math.abs((a & 0xff) - (b & 0xff)) + Math.abs(((a >> 8) & 0xff) - ((b >> 8) & 0xff)) + Math.abs(((a >> 16) & 0xff) - ((b >> 16) & 0xff));
+    expect(hueDist(STRAGGLER_RING, gold)).toBeGreaterThan(150);
   });
 
   it('a wave still marching out never marks, whatever is left on the road', () => {

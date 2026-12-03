@@ -1,6 +1,6 @@
 /**
  * "Last ones" marker: when a wave has finished marching out and only one or two of its foes are
- * still on the road, a gold ring marks the ground under each and sends out a slow "ping" so the
+ * still on the road, a white ring marks the ground under each and sends out a slow "ping" so the
  * player can find the straggler in a long wave (the last foe of a 20-wave island is often a lone
  * flyer or a slow tank far down a lane). On the ground, not over the head: the head space belongs
  * to the health bar and the damage numbers.
@@ -18,6 +18,8 @@ export const STRAGGLER_MIN_PEAK = 6;
 export const STRAGGLER_HOLD_SEC = 1.4;
 /** Fade in / out (real s). */
 const FADE_SEC = 0.25;
+/** Ring colour: a white "spotlight" (gold means elite, see enemySpecials.ts). */
+export const STRAGGLER_RING = 0xf4fbff;
 /** The ping: one every PING_PERIOD real s, growing to PING_GROW × the ring while it fades. */
 export const PING_PERIOD = 1.3;
 export const PING_GROW = 2.3;
@@ -79,7 +81,7 @@ export class StragglerWatch {
   }
 }
 
-/** Two pooled gold foot rings + pings in map px (they ride the map fit, pan and shake). */
+/** Two pooled white foot rings + pings in map px (they ride the map fit, pan and shake). */
 export class StragglerMarks {
   private readonly rings: Graphics[] = [];
   private readonly pings: Graphics[] = [];
@@ -91,10 +93,11 @@ export class StragglerMarks {
   constructor(parent: Container) {
     for (let i = 0; i < STRAGGLER_MAX; i++) {
       const r = new Graphics();
-      r.ellipse(0, 0, 22, 9).stroke({ width: 4.5, color: 0x3a2a12, alpha: 0.5 });
-      r.ellipse(0, 0, 22, 9).stroke({ width: 2.4, color: 0xffd45e, alpha: 1 });
+      // White, not gold: elite foes already wear a gold foot ring (enemySpecials.ts).
+      r.ellipse(0, 0, 22, 9).stroke({ width: 4.5, color: 0x1d2633, alpha: 0.55 });
+      r.ellipse(0, 0, 22, 9).stroke({ width: 2.4, color: STRAGGLER_RING, alpha: 1 });
       const p = new Graphics();
-      p.ellipse(0, 0, 22, 9).stroke({ width: 2, color: 0xffe9a8, alpha: 1 });
+      p.ellipse(0, 0, 22, 9).stroke({ width: 2, color: STRAGGLER_RING, alpha: 1 });
       p.visible = r.visible = false;
       p.alpha = r.alpha = 0;
       parent.addChild(p);

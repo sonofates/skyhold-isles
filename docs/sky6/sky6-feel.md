@@ -168,7 +168,7 @@ map-px sizing; they are left to their owner (sky6-perf rewrote both onto the dig
 ## Round 7 additions
 - **"Last ones" marks** (`fx/stragglers.ts`, hook in `feelFx.ts`): once a wave has nothing left
   to send (`WaveSystem.state` `clearing` / `allSpawned`, read only) and at most 2 of its foes are
-  still on the road for 1.4 sim s (the wave must have had ≥ 6 alive at once), a gold ring sits on
+  still on the road for 1.4 sim s (the wave must have had ≥ 6 alive at once), a white ring sits on
   the ground under each, with a slow ping (one every 1.3 s, grows to 2.3×, fades). It follows the
   interpolated position `enemyLayer` draws (`feel.update(..., alpha)`), fades in/out in 0.25 s and
   goes the moment the road is empty. On the ground, not over the head: a first try with a chevron
