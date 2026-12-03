@@ -1,0 +1,28 @@
+{
+  "island": "i54",
+  "maxParticles": 6,
+  "glows": [
+    {
+      "id": "west-sanctum-brazier",
+      "x": 620,
+      "y": 174,
+      "rx": 35,
+      "ry": 19,
+      "color": "#ffc877",
+      "minAlpha": 0.04,
+      "maxAlpha": 0.12,
+      "speed": 0.8
+    },
+    {
+      "id": "east-sanctum-brazier",
+      "x": 1230,
+      "y": 174,
+      "rx": 35,
+      "ry": 19,
+      "color": "#ffc877",
+      "minAlpha": 0.04,
+      "maxAlpha": 0.12,
+      "speed": 0.9
+    }
+  ]
+}

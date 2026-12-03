@@ -1,0 +1,39 @@
+{
+  "island": "i53",
+  "maxParticles": 8,
+  "glows": [
+    {
+      "id": "solar-furnace",
+      "x": 930,
+      "y": 135,
+      "rx": 95,
+      "ry": 26,
+      "color": "#ffad4d",
+      "minAlpha": 0.04,
+      "maxAlpha": 0.13,
+      "speed": 0.8
+    }
+  ],
+  "zones": [
+    {
+      "id": "glass-embers",
+      "kind": "ember",
+      "rect": [
+        875,
+        110,
+        90,
+        18
+      ],
+      "rate": 0.7,
+      "color": "#ffd17d",
+      "color2": "#f09846",
+      "size": 4,
+      "drift": [
+        5,
+        -12
+      ],
+      "life": 2.2,
+      "alpha": 0.4
+    }
+  ]
+}

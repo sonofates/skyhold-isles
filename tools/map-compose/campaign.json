@@ -1106,6 +1106,7 @@
     "cave-h": 1.2, "castle-h": 1.5
   },
   "i52": {
+    "seedPlots": [[1400, 240], [1200, 630]],
     "assetsDir": "design/ch6/assets",
     "plots": 17, "seed": 1952, "biome": "sunspire",
     "dressingMask": "land-i52.webp", "roadMaterial": "tex-road.webp",
@@ -1114,6 +1115,7 @@
     "cave-h": 1.2, "castle-h": 1.5
   },
   "i53": {
+    "seedPlots": [[820, 490], [730, 530]],
     "assetsDir": "design/ch6/assets",
     "plots": 17, "seed": 1953, "biome": "sunspire",
     "dressingMask": "land-i53.webp", "roadMaterial": "tex-road.webp",
@@ -1122,6 +1124,7 @@
     "cave-h": 1.2, "castle-h": 1.5
   },
   "i54": {
+    "seedPlots": [[1270, 280], [1480, 480], [1410, 530], [1325, 575]],
     "assetsDir": "design/ch6/assets",
     "plots": 17, "seed": 1954, "biome": "sunspire",
     "dressingMask": "land-i54.webp", "roadMaterial": "tex-road.webp",

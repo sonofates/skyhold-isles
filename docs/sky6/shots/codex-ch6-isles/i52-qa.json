@@ -1,0 +1,185 @@
+[
+  {
+    "id": "i52",
+    "size": "1920x1080",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i52",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": false,
+      "tier": "high",
+      "time": 0.75,
+      "swayReady": true,
+      "waterReady": false,
+      "hazeReady": false,
+      "surfaceCells": {
+        "active": 274,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i53",
+    "size": "1920x1080",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i53",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": false,
+      "tier": "high",
+      "time": 0.683,
+      "swayReady": false,
+      "waterReady": false,
+      "hazeReady": true,
+      "surfaceCells": {
+        "active": 248,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i54",
+    "size": "1920x1080",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i54",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": false,
+      "tier": "high",
+      "time": 0.633,
+      "swayReady": false,
+      "waterReady": false,
+      "hazeReady": true,
+      "surfaceCells": {
+        "active": 219,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i52",
+    "size": "932x430",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i52",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": true,
+      "tier": "high",
+      "time": 0.667,
+      "swayReady": true,
+      "waterReady": false,
+      "hazeReady": false,
+      "surfaceCells": {
+        "active": 274,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i53",
+    "size": "932x430",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i53",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": true,
+      "tier": "high",
+      "time": 0.7,
+      "swayReady": false,
+      "waterReady": false,
+      "hazeReady": true,
+      "surfaceCells": {
+        "active": 248,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i54",
+    "size": "932x430",
+    "errors": [],
+    "plotsCovered": 0,
+    "life": {
+      "island": "i54",
+      "built": true,
+      "enabled": true,
+      "paused": false,
+      "smallBake": true,
+      "tier": "high",
+      "time": 0.667,
+      "swayReady": false,
+      "waterReady": false,
+      "hazeReady": true,
+      "surfaceCells": {
+        "active": 219,
+        "total": 1056
+      },
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 4,
+      "flocksSpawned": 0
+    }
+  },
+  {
+    "id": "i52",
+    "lowReducedMotion": {
+      "island": "i52",
+      "built": false,
+      "enabled": false,
+      "paused": false,
+      "smallBake": false,
+      "tier": "high",
+      "time": 0,
+      "swayReady": false,
+      "waterReady": false,
+      "hazeReady": false,
+      "surfaceCells": null,
+      "activeClouds": 0,
+      "activeBirds": 0,
+      "activeButterflies": 0,
+      "activeDust": 0,
+      "flocksSpawned": 0
+    }
+  }
+]

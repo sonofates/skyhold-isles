@@ -13,9 +13,13 @@ import manifest from '../../public/art2d/manifest.json';
 
 describe('Sunspire island delivery', () => {
   it('uses different roads and a rising 18–22 wave campaign of registered foes', () => {
+    expect(CHAPTER6_ISLANDS.map(l => l.id)).toEqual(['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54']);
     const roads = CHAPTER6_ISLANDS.map(l => JSON.stringify(l.layout2d.paths));
     expect(new Set(roads).size).toBe(roads.length);
-    expect(CHAPTER6_ISLANDS.map(l => l.waves.length)).toEqual([18, 18, 19, 19, 20, 20, 21, 21, 22].slice(0, roads.length));
+    expect(CHAPTER6_ISLANDS.map(l => l.waves.length)).toEqual([18, 18, 19, 19, 20, 20, 21, 21, 22]);
+    expect(CHAPTER6_ISLANDS.filter(l => l.layout2d.entrances.length === 3).length).toBeGreaterThanOrEqual(2);
+    expect(CHAPTER6_ISLANDS.some(l => l.layout2d.paths.some(path =>
+      new Set(path.map(p => `${p.x},${p.z}`)).size < path.length))).toBe(true);
     for (const l of CHAPTER6_ISLANDS) {
       expect(l.waves.some(w => w.groups.some(g => g.startDelay >= 11))).toBe(true);
       for (const wave of l.waves) for (const g of wave.groups) {
@@ -63,12 +67,12 @@ describe('Sunspire island delivery', () => {
     const layout = level.layout2d;
     const shapes = hardShapes(layout);
     const spawn = firstSpawnPointPx(layout, layout.paths[0]);
-    for (const [w, h] of [[844, 390], [932, 430]]) {
+    for (const [w, h] of [[844, 390], [932, 430]]) for (const items of [0, 3]) {
       const { fit } = phoneCameraFit(w, h, layout, mode => hudDock(w, h, NO_INSETS, {
         plaqueAspect: 1024 / 294, plaqueSlots: KIT_PLAQUE_SLOTS, bannerAspect: 512 / 152,
-        hero: true, items: 3, itemMode: mode,
+        hero: true, items, itemMode: mode,
       }), shapes, spawn);
-      expect(fit.clear).toBe(true);
+      expect(fit.clear, `${w}×${h}, ${items} items`).toBe(true);
     }
   });
 });

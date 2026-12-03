@@ -589,6 +589,9 @@ function islandLossWindow(index: number, id: string): readonly [number, number] 
   if (id === 'i49') return [9, 16];
   if (id === 'i50') return [9, 16];
   if (id === 'i51') return [9, 16];
+  if (id === 'i52') return [10, 17];
+  if (id === 'i53') return [10, 17];
+  if (id === 'i54') return [11, 18];
   if (index <= 1) return [1, 3];
   if (index <= 5) return [2, 6];
   if (index === 6) return [6, 8]; // Three bosses, five lives apiece.
