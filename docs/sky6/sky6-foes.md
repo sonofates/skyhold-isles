@@ -152,6 +152,11 @@ budget:
   level `defeatOnStoryLeak: ['dune_wyrm']` like i45's Sovereign (the coils crumble when the head leaks,
   so they need no entry). `hpScale` 1.0–1.35 as balance allows.
 - All three are registered (defs + melee), so `registeredChapterIslands`-style checks accept them.
+- Suggested briefing subtitles (island data `subtitle`, TR in `dataTr.ts` islands), if the island agent
+  wants the foe in the briefing:
+  - i47: "Heat shimmers on the road. Strike the dancers, not their mirages." / "Yolda sıcak titriyor. Seraplara değil, dansçılara vur."
+  - i50: "Glass kites ride the hot wind. Quick shots crack what heavy bolts cannot." / "Cam uçurtmalar sıcak rüzgârla geliyor. Ağır okların kıramadığını hızlı atışlar çatlatır."
+  - i54: "Break the Dune Wyrm's coils, then its head. If the wyrm reaches the keep, Skyhold falls." / "Önce Kum Ejderi’nin halkalarını, sonra başını kır. Ejder kaleye varırsa Skyhold düşer."
 
 ## 5. Numbers changed (old → new)
 - No ch1–ch5 numbers, waves or tower stats changed. Story waves of every existing island are untouched.
