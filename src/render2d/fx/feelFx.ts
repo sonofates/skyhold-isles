@@ -19,6 +19,8 @@
  *  - Boss down (not the final blow): a shorter slow-motion beat.
  *  - Boss bar: while a boss is on the road, its name and a wide health bar sit at the top centre
  *    (bossBar.ts), with a pale trail for the last chunk of damage.
+ *  - Low lives: two slow heartbeats the moment lives drop into the low band (lowLivesCue.ts),
+ *    under the red edge pulse the HUD already shows.
  *  - Last ones: once a wave has marched out and only one or two foes remain, a white ring with a
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *
@@ -45,6 +47,7 @@ import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { BossBar, BossTrack } from './bossBar.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
+import { LowLivesCue } from './lowLivesCue.ts';
 import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
 import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from './stragglers.ts';
@@ -97,6 +100,7 @@ export interface FeelDebug {
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
   readonly bossBar: { shown: boolean; frac: number; tracked: number };
+  readonly lowLivesCues: number;
 }
 
 export interface FeelCounts {
@@ -119,6 +123,7 @@ export class FeelFx {
   private readonly stragglerWatch = new StragglerWatch();
   private readonly stragglers: StragglerMarks;
   private readonly bosses = new BossTrack();
+  private readonly lowLives = new LowLivesCue();
   private readonly bossBar: BossBar;
   /** The type whose name the bar shows (enemyName is looked up only when it changes). */
   private bossLabelType = '';
@@ -162,6 +167,7 @@ export class FeelFx {
     this.stragglerWatch.reset();
     this.stragglers.clear();
     this.bosses.reset();
+    this.lowLives.reset();
     this.bossBar.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
@@ -224,6 +230,10 @@ export class FeelFx {
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
     this.updateBossBar(realDt);
+    if (this.lowLives.observe(w.lives, w.startingLives, !this.deps.bench && w.outcome === 'ongoing')) {
+      this.deps.sound()?.setScreenPan(0);
+      this.deps.sound()?.playLowLives();
+    }
     if (this.stingerT >= 0) {
       this.stingerT += realDt;
       const k = this.stingerT / STINGER_SEC;
@@ -464,6 +474,7 @@ export class FeelFx {
       hearts: this.hearts.active,
       goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
       stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },
+      lowLivesCues: this.lowLives.fired,
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }

@@ -624,6 +624,16 @@ export class SoundManager {
     this.tone('sine', 110, 104, 0.85, 0.18, 0.55);
   }
 
+  /** Lives just dropped into the low band: two slow heartbeats ("lub-dub" ×2), once per drop. */
+  playLowLives(): void {
+    if (!this.canPlay('low_lives', 8000)) return;
+    for (let i = 0; i < 2; i++) {
+      const at = i * 0.62;
+      this.tone('sine', 62, 44, 0.16, 0.34, at);
+      this.tone('sine', 54, 40, 0.18, 0.24, at + 0.17);
+    }
+  }
+
   /** The island's final blow: a low swell under the victory fanfare. */
   playFinalBlow(): void {
     if (!this.canPlay('final_blow', 1000)) return;
