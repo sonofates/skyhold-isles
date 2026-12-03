@@ -25,6 +25,12 @@ Branch `hermes/sky6-tower` (base `7154008b` art-2d). Deadline 16:00 TR. Final re
       trial merges (python /tmp driver: git merge-tree + archive into /tmp, node_modules symlink):
       tower+foes+feel+perf → tsc 0, vitest 208 files green. tower+simperf → text clean but tsc TS2552
       (`stats` local gone) → fixed in 2ab4a149 (hook keys on type, SunBeamSystem reads towerStats).
+      tower+simperf after fix: vitest green. Browser QA on tower+foes+feel(026dd323)+perf(84a22215): all OK
+      after fixing the QA (flare step silently missed full heat: pulses one-shot l1c grunts → pad HP).
+      Newer perf (00dda9c4) / feel (6407c7db): tower merges clean + tsc 0 with each; feel↔perf conflict
+      (damageNumbers2d.ts) is theirs. Drivers: /tmp/sky6tower_combo.py, /tmp/sky6tower_mergecheck.py.
+- Considered, not changed: Strongest ties go to the foe nearest the goal (shortest dwell for a beam);
+  rare after first damage, shared targeting code, ch1–ch5 untouched → left as is.
 
 ## Remaining / for the merge
 - All deliverables done; report `docs/sky6/sky6-tower.md` is final (numbers, decisions, gate, art names, shots).
