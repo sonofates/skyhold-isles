@@ -71,6 +71,8 @@ export const FIRE_PROFILES: Readonly<Partial<Record<TowerType, FireProfile>>> = 
   mortar: { dur: 0.42, recoilPx: 2, squashY: 0.15, stretchX: 0.06, pulse: 0, press: 4, wobble: 0, flash: 'mortar', accent: 0xffa24a },
   ballista: { dur: 0.32, recoilPx: 6, squashY: 0.03, stretchX: 0.1, pulse: 0, press: 0, wobble: 0.05, flash: 'bolt', accent: 0xffe9b0 },
   beacon: { dur: 0.6, recoilPx: 0, squashY: 0, stretchX: 0, pulse: 0.1, press: 0, wobble: 0, flash: 'none', accent: 0xffd45a },
+  // [sky6-tower] Sun Lens: a soft swell when the beam locks on a new foe (the beam itself is sunBeamLayer.ts).
+  sunlens: { dur: 0.35, recoilPx: 0, squashY: 0, stretchX: 0, pulse: 0.07, press: 0, wobble: 0, flash: 'none', accent: 0xffd36a },
 };
 
 export function fireProfile(type: string): FireProfile {

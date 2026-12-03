@@ -20,6 +20,8 @@ const DEATH_PITCH: Record<EnemyType, number> = {
 
 const FIRE_INTERVAL_MS: Partial<Record<TowerType, number>> = {
   archer: 65, cannon: 90, frost: 80, tesla: 85, mortar: 140, ballista: 110,
+  // [sky6-tower] Sun Lens: the lock-on hum (one per new target, not per pulse).
+  sunlens: 140,
 };
 
 /** Pre-baked white-noise samples (xorshift32) copied into AudioBuffers off the gesture hot path. */
@@ -366,6 +368,10 @@ export class SoundManager {
         break;
       case 'beacon':
         break;
+      case 'sunlens':
+        this.tone('sine', 520, 880, 0.18, 0.09);
+        this.tone('triangle', 1040, 1480, 0.12, 0.045, 0.03);
+        break;
     }
   }
 
@@ -581,6 +587,7 @@ export class SoundManager {
       events.on('beaconPulse', () => this.playBeaconPulse()),
       events.on('brittleCrack', () => this.playBrittleCrack()),
       events.on('groundZone', () => this.playIgnite()),
+      events.on('sunFlare', () => this.playIgnite()),
       events.on('towerFired', (e) => this.playFire(e.type, e.tier, e.special === true)),
       events.on('projectileImpact', (e) => this.playImpact(e.towerType)),
       events.on('enemyKilled', e => onDeath(e.enemyType)),

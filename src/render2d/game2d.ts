@@ -40,13 +40,14 @@ import { DamageNumbers2D } from './damageNumbers2d.ts';
 import { EndPanel, endStars } from './endPanel.ts';
 import { starsAwarded, type DifficultyId } from '../data/difficulty.ts';
 import { EnemyLayer } from './enemyLayer.ts';
-import { FxLayer } from './fxLayer.ts';
+import { FxLayer, fxPrefsNow } from './fxLayer.ts';
+import { SunBeamLayer } from './sunBeamLayer.ts';
 import { GateLayer } from './gateLayer.ts';
 import { HeroLayer } from './heroLayer.ts';
 import { HERO_TAP_SLACK, heroHitBox, inBox, resolveHeroTap } from './heroInput.ts';
 import { HERO_RULES } from '../data/heroes.ts';
 import { Hud, type HudState } from './hud.ts';
-import { WorldLayers } from './layers.ts';
+import { HEIGHT_TO_SCREEN, WorldLayers } from './layers.ts';
 import { MapView } from './mapView.ts';
 import { PlotLayer, type PlotState } from './plotLayer.ts';
 import { createProcTextures, type ProcTextures } from './procTextures.ts';
@@ -194,6 +195,18 @@ export class Game2D {
   private readonly eclipse = new EclipseLayer();
   readonly projectiles: ProjectileLayer;
   readonly fx: FxLayer;
+  /** Sun Lens beams (procedural, sunBeamLayer.ts). */
+  readonly sunBeams: SunBeamLayer;
+  private readonly lensMuzzlePt = { x: 0, y: 0 };
+  /** Where a Sun Lens's light leaves, map px (the drawn muzzle, else its height over the plot). */
+  private readonly lensMuzzleFn = (t: TowerEntity): { x: number; y: number } => {
+    const drawn = this.towers.muzzlePointOf(t.id);
+    if (drawn) return drawn;
+    const ppu = this.level.layout2d!.pxPerUnit;
+    this.lensMuzzlePt.x = this.map.pxX(t.x);
+    this.lensMuzzlePt.y = this.map.pxY(t.z) - this.towers.muzzleOf(t.id, t.type) * HEIGHT_TO_SCREEN * ppu;
+    return this.lensMuzzlePt;
+  };
   readonly damageNumbers: DamageNumbers2D;
   /** "+N" gold rising from fallen foes. */
   readonly goldPops: GoldPops2D;
@@ -403,6 +416,7 @@ export class Game2D {
       (p) => this.towers.muzzlePointOf(p.towerId),
     );
     this.soldiers = new SoldierLayer(art, this.map, this.layers, this.tex, this.fx);
+    this.sunBeams = new SunBeamLayer(this.map, this.layers.projectiles);
     this.melee = new MeleeDirector(meleeLookFor(art));
     this.enemies.setMelee(this.melee);
     this.soldiers.setMelee(this.melee);
@@ -543,6 +557,7 @@ export class Game2D {
       this.world = live;
       this.enemies.reset();
       this.fx.clear();
+      this.sunBeams.clear();
       this.damageNumbers.clear();
       this.goldPops.clear();
       this.soldiers.reset();
@@ -628,6 +643,7 @@ export class Game2D {
     this.inspectRing.visible = false;
     this.enemies.reset();
     this.fx.clear();
+    this.sunBeams.clear();
     this.damageNumbers.clear();
     this.goldPops.clear();
     resetShakeState2D(this.shake);
@@ -696,6 +712,16 @@ export class Game2D {
       if (e.type === 'mortar') triggerShake2D(this.shake, 0.02, this.currentSettings());
       else if (e.type === 'cannon') triggerShake2D(this.shake, 0.012, this.currentSettings());
       else if (e.type === 'ballista') triggerShake2D(this.shake, 0.008, this.currentSettings());
+    });
+    // Sun Lens Solar Flare: a sun-gold ring of the flare's reach, a flash and sparks at the target.
+    ev.on('sunFlare', (e) => {
+      const m = this.map;
+      const ppu = this.level.layout2d!.pxPerUnit;
+      const px = m.pxX(e.x);
+      const py = m.pxY(e.z);
+      this.fx.spawn('wring', px, py, e.radius * ppu, 0, 0, 0.55, 0xffc24a);
+      this.fx.spawn('flash', px, py - 0.6 * ppu, 46, 0, 0, 0.2, 0xfff2c2);
+      this.fx.burst('spark', px, py - 0.5 * ppu, 8, 9, 70, 0.45, 0xffd36a);
     });
     ev.on('projectileImpact', (e) => {
       if (!this.hooks.endless && e.towerType === 'mortar') {
@@ -1200,6 +1226,9 @@ export class Game2D {
     this.melee.update(world.soldierSystem, world.enemyPool, alpha, simDt);
     this.enemies.syncPool(world.enemyPool, alpha, simDt);
     this.projectiles.sync(world.projectilePool, alpha);
+    this.sunBeams.tier = this.quality.tier;
+    this.sunBeams.calm = fxPrefsNow().reduceFlashes;
+    this.sunBeams.sync(world.towers, world.enemyPool, alpha, simDt > 0 ? dtSec : 0, this.lensMuzzleFn);
     this.soldiers.sync(world.soldierSystem, alpha, simDt, dtSec, this.selectedTower, this.rallyTower);
     if (this.heroSel && (world.outcome !== 'ongoing' || !world.hero || world.hero.state === 'dead')) this.setHeroSelected(false);
     this.heroes.sync(world, alpha, simDt, dtSec);
@@ -2327,6 +2356,7 @@ export class Game2D {
         return out;
       })(),
       barracks: { ...this.soldiers.debug(w.soldierSystem), rallyMode: this.rallyTower, melee: { ...this.melee.stats } },
+      sunBeams: this.sunBeams.stats(),
       heroView: { ...this.heroes.debug(), screen: this.heroScreen() },
       turrets: { shots: this.towers.turretShots, views: this.towers.turretReport() },
       plots: {
