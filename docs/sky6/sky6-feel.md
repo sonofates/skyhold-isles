@@ -283,6 +283,8 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
 - Tests `tests/render/coinFlight.test.ts` (6: counts by amount / tier, arc ends + clamp, fan sides,
   ordered landings, pause + pool cap, clear without landings); `tests/audio/feelCues.test.ts` +
   `playCoinLand` safe before unlock.
+- Fast gate after this (3aea2fd2): tsc 0, lint 0, vitest 212 files / 2542 passed (+2 expected
+  fail), build ok. Sims unaffected (no `scripts/sim*` imports hud / game2d / soundManager / fx).
 - QA `qa/feelcoins.mjs` (i01 autoplay, frame-stepped): wave 1 clear → 4 coins, all 4 land; at the
   wave 2 clear an early call through the command layer pays and sends its own 3 (7 in the air);
   reduced motion → 0 flights. Stills `after-i01-coins-midflight.jpg`, `-landing.jpg`, `-earlycall.jpg`.

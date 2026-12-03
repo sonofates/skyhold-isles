@@ -87,6 +87,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   `sky-heavy timeout 1200 python3 .tune/dev.py qa/feelcoins.mjs` (ok: 4 coins land, early call 3,
   reduced motion 0) 4a8d7ad7. Merge check: only the known damageNumbers2d x perf conflict.
   Shots dir 7.1 MB of 8 — little room left for more stills.
+  Fast gate green at 3aea2fd2 (tsc, lint, vitest 212/2542, build). Round 12 closed; backlog
+  otherwise done (same verdict as round 9).
 
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
