@@ -85,8 +85,14 @@ const pools = (page) =>
 async function shoot(page, island, scene, extra = {}) {
   await page.waitForTimeout(150);
   const path = `${OUT}/${PREFIX}-${island}-${scene}.jpg`;
-  await page.screenshot({ path, type: 'jpeg', quality: 80 });
-  console.log(JSON.stringify({ island, scene, path, ...(await pools(page)), ...extra }));
+  try {
+    // One rendered frame first: the ticker is frozen, and a page with no new frame can stall the capture.
+    await page.evaluate(() => window.__p0.replay.step(0));
+    await page.screenshot({ path, type: 'jpeg', quality: 80, timeout: 90_000 });
+    console.log(JSON.stringify({ island, scene, path, ...(await pools(page)), ...extra }));
+  } catch (e) {
+    problems.push(`${island}/${scene}: ${String(e).split('\n')[0]}`);
+  }
 }
 
 for (const island of ISLANDS) {

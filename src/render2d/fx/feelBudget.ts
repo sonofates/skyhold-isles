@@ -198,9 +198,11 @@ export class FeelBudget {
 
 /**
  * Was this hit mostly turned by armour? `armor` is the foe's base armour, `damage` what got through.
- * The sim takes `max(minArmorDamage, raw − armor)`, so what got through ≤ armour means at least half
- * of the raw blow was turned. Unarmoured or lightly armoured foes (armour < 3) never clink.
+ * The sim takes `max(minArmorDamage, raw − armor)`, so what got through ≤ armour / 2 means at least
+ * two thirds of the raw blow was turned. (The event does not say whether a hit ignored armour; the
+ * strict ratio keeps such hits — they land for more — from clinking.) Unarmoured or lightly
+ * armoured foes (armour < 3) never clink.
  */
 export function resistedHit(armor: number, damage: number): boolean {
-  return armor >= 3 && damage > 0 && damage <= armor;
+  return armor >= 3 && damage > 0 && damage * 2 <= armor;
 }

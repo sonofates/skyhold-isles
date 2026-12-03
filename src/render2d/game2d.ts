@@ -89,6 +89,8 @@ import {
 } from './phoneCamera.ts';
 import type { HornPlacement } from './hornSpot.ts';
 import { GoldPops2D } from './ui/goldPops2d.ts';
+import { FeelFx } from './fx/feelFx.ts';
+import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
 import { applyRunCommand, ReplayCursor, RunRecorder, runFingerprint, sameFingerprint, type RunCommand, type RunReplay } from './ui/replay2d.ts';
 
 /** Replay viewer speeds (the live game cycles 1× / 2× / 3×). */
@@ -196,6 +198,10 @@ export class Game2D {
   readonly damageNumbers: DamageNumbers2D;
   /** "+N" gold rising from fallen foes. */
   readonly goldPops: GoldPops2D;
+  /** Game-feel moments + the busy-wave FX budget (fx/feelFx.ts). */
+  readonly feel: FeelFx;
+  /** Screen-space layer under the HUD for the feel lettering. */
+  private readonly feelScreen = new Container();
   readonly soldiers: SoldierLayer;
   /** Melee fight state shared by the enemy and soldier layers (swings, facing, spacing, flash). */
   readonly melee: MeleeDirector;
@@ -411,8 +417,27 @@ export class Game2D {
     this.ring.desktop = this.quality.isDesktop;
     this.hud.desktop = this.quality.isDesktop;
     this.end = new EndPanel(art);
-    this.screen.addChild(this.eclipse.root, this.hud.root, this.ring.root, this.end.root);
+    this.screen.addChild(this.eclipse.root, this.feelScreen, this.hud.root, this.ring.root, this.end.root);
     app.stage.addChild(this.map.root, this.screen);
+    this.feel = new FeelFx({
+      fx: this.fx,
+      map: this.map,
+      fxParent: this.layers.fx,
+      screenParent: this.feelScreen,
+      goldPops: this.goldPops,
+      world: () => this.world,
+      sound: () => audio?.sound ?? null,
+      pan: (x) => screenPan(this.map.screenX(this.map.pxX(x)), this.app.screen.width),
+      shake: (amount) => this.kick(amount),
+      hornPx: () => {
+        const f = this.map.fit;
+        const hp = this.hud.hornPosition;
+        return { x: (hp.x - f.offsetX) / f.scale, y: (hp.y - this.hud.hornRadius - f.offsetY) / f.scale };
+      },
+      reducedMotion: () => this.reducedMotion,
+      bench: !!hooks.endless,
+    });
+    this.feel.setTier(this.quality.tier);
     const banned = hooks.modifiers?.bannedTowers ?? [];
     let minAllowed = Infinity;
     for (const t of art.manifest.buildRing) {
@@ -627,6 +652,7 @@ export class Game2D {
     this.fx.clear();
     this.damageNumbers.clear();
     this.goldPops.clear();
+    this.feel.reset();
     resetShakeState2D(this.shake);
     this.map.root.position.set(0, 0);
     this.simClockSec = 0;
@@ -654,7 +680,6 @@ export class Game2D {
   private wireEvents(): void {
     const ev = this.events;
     const m = this.map;
-    const ppu = this.level.layout2d!.pxPerUnit;
     this.towers.bind(ev);
     bindSpecialFx(
       ev,
@@ -666,6 +691,7 @@ export class Game2D {
       },
       this.fxStats,
     );
+    this.feel.wire(ev);
     this.melee.wire(ev);
     this.soldiers.wire(ev);
     this.heroes.wire(ev);
@@ -686,25 +712,25 @@ export class Game2D {
       const delay = t ? this.towers.predictShotDelay(t.id, t.type, t.tier) : 0;
       if (delay > 0) this.enqueueBolt(delay, e.points, e.overload === true, muzzle);
       else this.fx.bolt(e.points, e.overload === true, muzzle);
-      if (e.overload && !this.hooks.endless) triggerShake2D(this.shake, 0.014, this.currentSettings());
+      if (e.overload && !this.hooks.endless) this.kick(0.014);
     });
     ev.on('towerFired', (e) => {
       if (this.hooks.endless) return;
-      if (e.type === 'mortar') triggerShake2D(this.shake, 0.02, this.currentSettings());
-      else if (e.type === 'cannon') triggerShake2D(this.shake, 0.012, this.currentSettings());
-      else if (e.type === 'ballista') triggerShake2D(this.shake, 0.008, this.currentSettings());
+      if (e.type === 'mortar') this.kick(0.02);
+      else if (e.type === 'cannon') this.kick(0.012);
+      else if (e.type === 'ballista') this.kick(0.008);
     });
     ev.on('projectileImpact', (e) => {
       if (!this.hooks.endless && e.towerType === 'mortar') {
-        triggerShake2D(this.shake, BALANCE.camera.mortarImpactShake, this.currentSettings());
+        this.kick(BALANCE.camera.mortarImpactShake);
       }
     });
     ev.on('meteorImpact', () => {
-      if (!this.hooks.endless) triggerShake2D(this.shake, BALANCE.camera.bossHitShake * 0.9, this.currentSettings());
+      if (!this.hooks.endless) this.kick(BALANCE.camera.bossHitShake * 0.9);
     });
     ev.on('bossPhase', (e) => {
       if (!this.hooks.endless) {
-        triggerShake2D(this.shake, BALANCE.camera.bossHitShake * (e.phase >= 2 ? 0.85 : 0.55), this.currentSettings());
+        this.kick(BALANCE.camera.bossHitShake * (e.phase >= 2 ? 0.85 : 0.55));
       }
     });
     ev.on('enemyHit', (e) => {
@@ -725,13 +751,9 @@ export class Game2D {
     ev.on('enemyKilled', (e) => {
       // Painted death clip (enemies whose manifest lists one); snapshots the pose before the pool reuses the slot.
       this.enemies.playDeath(e.enemyId);
-      const px = m.pxX(e.x);
-      const py = m.pxY(e.z) - e.y * 0.9 * ppu;
-      this.fx.puffs(px, py - 14, 7, 12);
-      this.fx.spawn('coin', px, py - 30, 26, 0, -70, 0.8);
-      if (!this.hooks.endless) this.goldPops.spawn(e.reward, px + 26, py - 58);
+      // Smoke, coin and the "+N" pop: FeelFx spends them through its busy-wave budget.
       if (!this.hooks.endless && ENEMY_DEFS[e.enemyType].isBoss) {
-        triggerShake2D(this.shake, BALANCE.camera.bossHitShake, this.currentSettings());
+        this.kick(BALANCE.camera.bossHitShake);
       }
     });
     // The Eclipse Sovereign never dies (even a lethal hit splits it into the Shadow Halves), so its
@@ -1078,6 +1100,16 @@ export class Game2D {
     this.down = null;
   }
 
+  /**
+   * One screen-shake kick (world units): scaled by Settings → Graphics shake strength, and none with
+   * Screen shake off, Reduced motion, or on a phone at the Low quality tier (fx/feelPrefs.ts).
+   */
+  private kick(amountUnits: number): void {
+    const cfg = this.currentSettings();
+    const mul = shakeMultiplier(feelPrefsNow(), { cameraShake: cfg.cameraShake, tier: this.quality.tier, phone: !this.quality.isDesktop, reducedMotion: this.reducedMotion });
+    if (mul > 0) triggerShake2D(this.shake, amountUnits * mul, cfg);
+  }
+
   private get reducedMotion(): boolean {
     return typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
   }
@@ -1143,6 +1175,7 @@ export class Game2D {
     // QA: what any dock piece still covers (exact shapes; 0 = clear).
     this.hornScore = Object.values(dockPieces(this.dock)).reduce((n, rect) => n + hardOverlaps(shapes, this.map.fit, rect).length, 0);
     this.end.layout(w, h, this.insets);
+    this.feel.resize(w, h);
     this.ring.close();
     this.rangeDisc.visible = false;
   }
@@ -1168,13 +1201,17 @@ export class Game2D {
       this.fx.setQuality(this.quality.tier);
       this.map.setQuality(this.quality.tier);
       this.goldPops.enabled = this.quality.tier !== 'low';
+      this.feel.setTier(this.quality.tier);
       this.applyResolution(this.app.screen.width, this.app.screen.height);
     }
     audio?.sound.setMusicDucked(this.stepper.paused);
     const world = this.world;
-    const res = this.stepper.step(dtSec, this.onFixedTick);
+    // A slow-motion beat (final blow, boss down) feeds the fixed-step stepper fewer real seconds:
+    // the same ticks run, only later (replays and hashes never see it).
+    const timeScale = this.stepper.paused ? 1 : this.feel.frameScale(dtSec);
+    const res = this.stepper.step(dtSec * timeScale, this.onFixedTick);
     const alpha = res.alpha;
-    const simDt = this.stepper.paused ? 0 : dtSec * this.stepper.speed;
+    const simDt = this.stepper.paused ? 0 : dtSec * timeScale * this.stepper.speed;
     const cfg = this.currentSettings();
     this.towers.sync(world.towers, dtSec, simDt);
     this.frostPatches.sync(world.enemySystem.frostPatches, simDt);
@@ -1202,6 +1239,7 @@ export class Game2D {
     this.heroes.sync(world, alpha, simDt, dtSec);
     this.fx.update(simDt > 0 ? simDt : dtSec * 0.25, simDt);
     this.goldPops.update(simDt > 0 ? dtSec : 0);
+    this.feel.update(dtSec, simDt);
     this.activeDamagePopups = this.hooks.endless ? 0 : this.damageNumbers.update(simDt > 0 ? dtSec : 0, cfg);
     if (!this.hooks.endless) {
       stepShake2D(this.shake, simDt > 0 && !this.endShown ? dtSec : 0, cfg);
@@ -1240,7 +1278,7 @@ export class Game2D {
     if (this.rallyTower !== -1 && !world.getTowerById(this.rallyTower)) this.closeRing();
 
     const over = this.syncHud(dtSec);
-    if (over && !this.endShown) {
+    if (over && !this.endShown && !this.feel.holdingEnd) {
       if (this.replayCursor) {
         this.replayMatched = sameFingerprint(runFingerprint(world, this.ticks), this.replayCursor.replay.end);
         if (!this.replayMatched) console.warn('[replay] the replay did not reproduce the run', runFingerprint(world, this.ticks), this.replayCursor.replay.end);
@@ -2348,7 +2386,8 @@ export class Game2D {
         damageNumbers: this.currentSettings().damageNumbers,
         haptics: this.currentSettings().haptics,
       },
-      shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers },
+      shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
+      feel: this.feel.debug(),
       damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned },
     };
   }

@@ -151,7 +151,9 @@ describe('FX budget (sky6-feel)', () => {
     expect(resistedHit(0, 1)).toBe(false);
     expect(resistedHit(2, 1)).toBe(false);
     expect(resistedHit(11, 4)).toBe(true);
-    expect(resistedHit(11, 11)).toBe(true);
+    expect(resistedHit(11, 5)).toBe(true);
+    expect(resistedHit(11, 6)).toBe(false);
+    expect(resistedHit(11, 11)).toBe(false);
     expect(resistedHit(11, 40)).toBe(false);
     expect(resistedHit(8, 0)).toBe(false);
   });

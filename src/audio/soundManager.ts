@@ -573,6 +573,55 @@ export class SoundManager {
     this.tone('sine', 300, 120, 0.26, 0.1, 0.03);
   }
 
+  // ---- Game-feel moments (render2d/fx/feelFx.ts calls these; throttled like the rest) ----
+
+  /** A wave is beaten (not the island's last one: the outcome fanfare has that): two soft bells. */
+  playWaveClear(): void {
+    if (!this.canPlay('wave_clear', 600)) return;
+    this.tone('triangle', 523, 523, 0.16, 0.15, 0);
+    this.tone('triangle', 784, 784, 0.24, 0.15, 0.1);
+    this.tone('sine', 1568, 1568, 0.32, 0.05, 0.1);
+  }
+
+  /** A foe reached the keep: a low wooden thud under the leak sting (`heavy` = 2+ lives). */
+  playCastleHit(heavy: boolean): void {
+    if (!this.canPlay('castle_hit', 140)) return;
+    this.tone('sine', heavy ? 92 : 120, 40, heavy ? 0.34 : 0.22, 0.3);
+    this.noiseBurst(480, heavy ? 0.22 : 0.15, 0.14);
+  }
+
+  /** A boss sets foot on the road: a deep rumble and a falling horn. */
+  playBossArrive(): void {
+    if (!this.canPlay('boss_arrive', 1500)) return;
+    this.tone('sine', 72, 36, 0.9, 0.3, 0);
+    this.noiseBurst(320, 0.7, 0.2);
+    this.tone('sawtooth', 147, 104, 0.6, 0.07, 0.12);
+  }
+
+  /** A blow mostly turned by armour: a short metallic tick. */
+  playArmorClink(): void {
+    if (!this.canPlay('armor_clink', 90)) return;
+    this.jitter = 0.1;
+    this.tone('square', 2600, 2100, 0.035, 0.035);
+    this.tone('triangle', 3900, 3300, 0.05, 0.03, 0.005);
+    this.resetVoice();
+  }
+
+  /** Many foes fall at once: one quick rising arpeggio per volley. */
+  playMultiKill(): void {
+    if (!this.canPlay('multi_kill', 900)) return;
+    this.tone('triangle', 659, 659, 0.08, 0.1, 0);
+    this.tone('triangle', 784, 784, 0.08, 0.1, 0.05);
+    this.tone('triangle', 988, 1046, 0.16, 0.11, 0.1);
+  }
+
+  /** The island's final blow: a low swell under the victory fanfare. */
+  playFinalBlow(): void {
+    if (!this.canPlay('final_blow', 1000)) return;
+    this.tone('sine', 110, 52, 0.7, 0.26, 0);
+    this.noiseBurst(1400, 0.5, 0.14);
+  }
+
   bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),

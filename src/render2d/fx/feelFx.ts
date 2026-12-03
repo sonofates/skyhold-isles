@@ -1,0 +1,353 @@
+/**
+ * Game-feel "moments" for the painted battle (render only; the sim never sees any of it).
+ *
+ * game2d.ts owns one FeelFx and wires it to each run's EventBus. It adds what the battle did not
+ * say yet, and keeps busy late waves cheap:
+ *
+ *  - Kills: the old fixed burst (7 puffs + coin + gold pop) now goes through the FX budget
+ *    (feelBudget.ts): full detail in calm play, thinner under load, bosses always full. A volley of
+ *    kills becomes one "mass" moment (a gold ring + a rising chime) instead of a cloud.
+ *  - Armour clink: a blow mostly turned by armour throws two grey sparks and ticks (rate-limited).
+ *  - Castle hit: a red ring + dust at the keep, a red "−N" heart pop, a wooden thud, a small nudge.
+ *  - Boss arrival: when a boss steps out of its cave, a dust shock ring, a scorch, a rumble, a nudge.
+ *  - Wave start: dust puffs at the cave mouths the wave marches from.
+ *  - Wave cleared: two soft bells and a short "Wave N cleared!" lettering; the wave bonus rises
+ *    from the horn as a gold "+N".
+ *  - Final blow (the island won by a kill): a gold burst at the last foe, a low swell and a short
+ *    slow-motion beat; the end board waits for the beat (`holdingEnd`).
+ *  - Boss down (not the final blow): a shorter slow-motion beat.
+ *
+ * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
+ * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
+ * Pixi object is created per event or per frame.
+ */
+import type { Container, Text } from 'pixi.js';
+import type { SoundManager } from '../../audio/soundManager.ts';
+import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
+import { BALANCE } from '../../data/balance.ts';
+import { ENEMY_DEFS } from '../../data/enemies.ts';
+import { t } from '../../i18n/index.ts';
+import type { SimWorld } from '../../sim/world.ts';
+import type { FxLayer } from '../fxLayer.ts';
+import { paintedText, setFontSize, setText } from '../hudText.ts';
+import { waveEntranceCounts } from '../lanePath.ts';
+import type { MapView } from '../mapView.ts';
+import type { QualityTier } from '../renderResolution.ts';
+import type { GoldPops2D } from '../ui/goldPops2d.ts';
+import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
+import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
+import { SlowMo } from './slowMo.ts';
+import { TextPops } from './textPops.ts';
+
+/** Final-blow beat: real seconds and time scale. */
+export const FINAL_BEAT_SEC = 1.1;
+export const FINAL_BEAT_FLOOR = 0.3;
+/** Boss-down beat (mid-island). */
+export const BOSS_BEAT_SEC = 0.55;
+export const BOSS_BEAT_FLOOR = 0.5;
+/** A kill counts as the final blow when it landed this close (sim s) before the win. */
+const FINAL_KILL_WINDOW = 0.75;
+/** "Wave N cleared!" lettering length (real s). */
+export const STINGER_SEC = 1.7;
+
+export interface FeelDeps {
+  readonly fx: FxLayer;
+  readonly map: MapView;
+  /** Map-px FX container (the heart pops ride with the map fit and shake). */
+  readonly fxParent: Container;
+  /** Screen-space container under the HUD (the wave-cleared lettering). */
+  readonly screenParent: Container;
+  readonly goldPops: GoldPops2D;
+  readonly world: () => SimWorld;
+  readonly sound: () => SoundManager | null;
+  /** Screen pan (-1..1) for a world x, for the spatial cues. */
+  readonly pan: (worldX: number) => number;
+  /** A shake kick in world units (game2d scales it by the shake strength and gates it). */
+  readonly shake: (amountUnits: number) => void;
+  /** Map px just above the horn (the wave bonus rises from there), or null. */
+  readonly hornPx: () => { x: number; y: number } | null;
+  /** Reduced motion as the page shows it right now. */
+  readonly reducedMotion: () => boolean;
+  /** Bench / endless debug scenes: no pops, no moments. */
+  readonly bench: boolean;
+}
+
+export interface FeelDebug {
+  readonly budget: FeelBudget['stats'];
+  readonly load: number;
+  readonly slowMo: { active: boolean; triggers: number; scale: number };
+  readonly holdingEnd: boolean;
+  readonly counts: FeelCounts;
+  readonly stinger: { shown: boolean; text: string };
+  readonly hearts: number;
+}
+
+export interface FeelCounts {
+  castleHits: number;
+  bossArrivals: number;
+  caveBursts: number;
+  waveClears: number;
+  finalBlows: number;
+  bossBeats: number;
+  clinks: number;
+}
+
+export class FeelFx {
+  private readonly deps: FeelDeps;
+  readonly budget = new FeelBudget();
+  readonly slowMo = new SlowMo();
+  private readonly hearts: TextPops;
+  private readonly stinger: Text;
+  private stingerT = -1;
+  private stingerCalm = false;
+  private screenW = 1;
+  private screenH = 1;
+  /** Last kill (map px) and the sim clock it fell at. */
+  private lastKillX = 0;
+  private lastKillY = 0;
+  private lastKillAt = -Infinity;
+  private simClock = 0;
+  /** Real seconds left before the end board may show (the final beat). */
+  private endHold = 0;
+  readonly counts: FeelCounts = { castleHits: 0, bossArrivals: 0, caveBursts: 0, waveClears: 0, finalBlows: 0, bossBeats: 0, clinks: 0 };
+
+  constructor(deps: FeelDeps) {
+    this.deps = deps;
+    this.hearts = new TextPops(deps.fxParent, 22, '#ff8f7e', 6, 1.15, 58);
+    this.stinger = paintedText(34, 'center', '#ffe9a8');
+    this.stinger.anchor.set(0.5);
+    this.stinger.visible = false;
+    deps.screenParent.addChild(this.stinger);
+  }
+
+  setTier(tier: QualityTier): void {
+    this.budget.setTier(tier);
+  }
+
+  /** New run: drop everything in flight. */
+  reset(): void {
+    this.budget.reset();
+    this.slowMo.reset();
+    this.hearts.clear();
+    this.stingerT = -1;
+    this.stinger.visible = false;
+    this.lastKillAt = -Infinity;
+    this.simClock = 0;
+    this.endHold = 0;
+    const c = this.counts;
+    c.castleHits = c.bossArrivals = c.caveBursts = c.waveClears = c.finalBlows = c.bossBeats = c.clinks = 0;
+  }
+
+  resize(w: number, h: number): void {
+    this.screenW = w;
+    this.screenH = h;
+    // Lettering a little smaller than the boss call-out; grows with the screen (no px cap).
+    setFontSize(this.stinger, Math.max(18, Math.round(Math.min(w, h) * 0.055)));
+    this.stinger.position.set(w / 2, h * 0.24);
+  }
+
+  private get moments(): boolean {
+    return !this.deps.bench && momentsEnabled(feelPrefsNow(), this.deps.reducedMotion());
+  }
+
+  private cue(worldX: number, play: (s: SoundManager) => void): void {
+    const s = this.deps.sound();
+    if (!s) return;
+    s.setScreenPan(this.deps.pan(worldX));
+    play(s);
+  }
+
+  wire(ev: EventBus): void {
+    ev.on('enemyKilled', (e) => this.onKill(e));
+    ev.on('enemyHit', (e) => this.onHit(e));
+    ev.on('enemyLeaked', (e) => this.onLeak(e));
+    ev.on('enemySpawned', (e) => this.onSpawn(e));
+    ev.on('waveStarted', (e) => this.onWaveStart(e));
+    ev.on('waveCompleted', (e) => this.onWaveClear(e));
+    ev.on('gameWon', () => this.onWin());
+  }
+
+  /** The time scale for this real frame (1 unless a beat plays). Call once per frame. */
+  frameScale(realDt: number): number {
+    return this.slowMo.step(realDt);
+  }
+
+  /** The end board waits while the final beat plays. */
+  get holdingEnd(): boolean {
+    return this.endHold > 0;
+  }
+
+  /** Per frame: real seconds, sim seconds (0 while paused). */
+  update(realDt: number, simDt: number): void {
+    const w = this.deps.world();
+    const st = this.deps.fx.stats().particles;
+    this.budget.observe(realDt, w.enemyPool.getActiveCount(), st.capacity > 0 ? st.active / st.capacity : 0);
+    this.simClock += simDt;
+    if (this.endHold > 0) this.endHold = Math.max(0, this.endHold - realDt);
+    this.hearts.update(simDt > 0 ? realDt : 0);
+    if (this.stingerT >= 0) {
+      this.stingerT += realDt;
+      const k = this.stingerT / STINGER_SEC;
+      if (k >= 1) {
+        this.stingerT = -1;
+        this.stinger.visible = false;
+      } else {
+        const fadeIn = Math.min(1, k / 0.1);
+        const fadeOut = k > 0.7 ? (1 - k) / 0.3 : 1;
+        this.stinger.alpha = fadeIn * fadeOut;
+        const pop = this.stingerCalm ? 1 : k < 0.1 ? 0.7 + 0.38 * (k / 0.1) : 1.08 - Math.min(0.08, (k - 0.1) * 0.4);
+        this.stinger.scale.set(pop);
+        this.stinger.y = this.screenH * 0.24 - (this.stingerCalm ? 0 : k * 10);
+      }
+    }
+  }
+
+  private onKill(e: GameEventMap['enemyKilled']): void {
+    const m = this.deps.map;
+    const ppu = m.layout.pxPerUnit;
+    const px = m.pxX(e.x);
+    const py = m.pxY(e.z) - e.y * 0.9 * ppu;
+    this.lastKillX = px;
+    this.lastKillY = py;
+    this.lastKillAt = this.simClock;
+    const boss = ENEMY_DEFS[e.enemyType].isBoss === true;
+    const detail = this.budget.killDetail(boss);
+    const fx = this.deps.fx;
+    fx.puffs(px, py - 14, KILL_PUFFS[detail], 12);
+    if (detail !== 'trace') fx.spawn('coin', px, py - 30, 26, 0, -70, 0.8);
+    if (this.deps.bench) return;
+    this.deps.goldPops.spawn(e.reward, px + 26, py - 58);
+    if (this.budget.noteKill()) {
+      // A volley: one gold ring + chime for the lot.
+      fx.spawn('ring', px, py + 8, 74, 0, 0, 0.5, 0xffd76a);
+      fx.spawn('glow', px, py - 24, 56, 0, 0, 0.32, 0xffe7a0);
+      this.cue(e.x, (s) => s.playMultiKill());
+    }
+    if (boss && this.moments && this.deps.world().outcome === 'ongoing') {
+      this.counts.bossBeats++;
+      this.slowMo.trigger(BOSS_BEAT_SEC, BOSS_BEAT_FLOOR);
+    }
+  }
+
+  private onHit(e: GameEventMap['enemyHit']): void {
+    if (this.deps.bench) return;
+    const def = ENEMY_DEFS[e.enemyType];
+    if (!resistedHit(def.armor, e.damage) || !this.budget.clink()) return;
+    const m = this.deps.map;
+    const px = m.pxX(e.x);
+    const py = m.pxY(e.z) - (e.y + 0.55) * 0.9 * m.layout.pxPerUnit;
+    this.counts.clinks++;
+    this.deps.fx.burst('spark', px, py, 2, 6, 110, 0.18, 0xe4ebf2, 240);
+    this.cue(e.x, (s) => s.playArmorClink());
+  }
+
+  private onLeak(e: GameEventMap['enemyLeaked']): void {
+    if (this.deps.bench) return;
+    const m = this.deps.map;
+    const px = m.pxX(e.x);
+    const py = m.pxY(e.z);
+    const fx = this.deps.fx;
+    this.counts.castleHits++;
+    fx.spawn('ring', px, py + 4, 58, 0, 0, 0.5, 0xff7a66);
+    fx.puffs(px, py - 8, 6, 18, 0xd9c2a8);
+    fx.spawn('flash', px, py - 30, 42, 0, 0, 0.2, 0xff9a8a);
+    this.hearts.spawn(`−${Math.max(1, Math.round(e.livesLost))}`, px, py - 52);
+    this.cue(e.x, (s) => s.playCastleHit(e.livesLost >= 2));
+    if (this.moments) this.deps.shake(0.012 + 0.006 * Math.min(3, e.livesLost));
+  }
+
+  private onSpawn(e: GameEventMap['enemySpawned']): void {
+    if (this.deps.bench || ENEMY_DEFS[e.enemyType].isBoss !== true || ENEMY_DEFS[e.enemyType].partOf) return;
+    // Bosses are rare: one scan of the pool for the newcomer's spot.
+    const pool = this.deps.world().enemyPool;
+    for (let i = 0; i < pool.getActiveCount(); i++) {
+      const en = pool.items[pool.getActiveIndex(i)];
+      if (!en.active || en.uid !== e.enemyId) continue;
+      const m = this.deps.map;
+      const px = m.pxX(en.x);
+      const py = m.pxY(en.z);
+      const fx = this.deps.fx;
+      this.counts.bossArrivals++;
+      fx.spawn('ring', px, py + 6, 112, 0, 0, 0.9, 0xffc27a);
+      fx.spawn('ring', px, py + 6, 70, 0, 0, 0.6, 0xfff0c0);
+      fx.puffs(px, py, 12, 40, 0xcdb79a);
+      if (!e.flying) fx.spawn('crater', px, py + 4, 46, 0, 0, 1.6);
+      this.cue(en.x, (s) => s.playBossArrive());
+      if (this.moments) this.deps.shake(BALANCE.camera.bossHitShake * 0.5);
+      return;
+    }
+  }
+
+  private onWaveStart(e: GameEventMap['waveStarted']): void {
+    if (this.deps.bench) return;
+    const w = this.deps.world();
+    const lay = w.level.layout2d;
+    const def = w.level.waves[e.waveIndex];
+    if (!lay || !def) return;
+    const entries = waveEntranceCounts(def.groups, lay.paths, lay.flightPath, (ty) => Boolean(ENEMY_DEFS[ty as keyof typeof ENEMY_DEFS]?.flying));
+    const m = this.deps.map;
+    for (const entry of entries) {
+      if (entry.flying || entry.path.length === 0) continue;
+      const p = entry.path[0];
+      this.counts.caveBursts++;
+      this.deps.fx.puffs(m.pxX(p.x), m.pxY(p.z), 5, 22, 0xd8c6a6);
+    }
+  }
+
+  private onWaveClear(e: GameEventMap['waveCompleted']): void {
+    if (this.deps.bench) return;
+    const w = this.deps.world();
+    // The island's last wave: the win (final blow, fanfare, board) says it.
+    if (!w.waveSystem.isEndless && e.waveIndex + 1 >= w.level.waves.length) return;
+    if (w.outcome !== 'ongoing') return;
+    this.counts.waveClears++;
+    this.deps.sound()?.setScreenPan(0);
+    this.deps.sound()?.playWaveClear();
+    setText(this.stinger, t('feel.waveCleared', { n: e.waveIndex + 1 }));
+    this.stingerT = 0;
+    this.stingerCalm = this.deps.reducedMotion();
+    this.stinger.alpha = 0;
+    this.stinger.scale.set(1);
+    this.stinger.position.set(this.screenW / 2, this.screenH * 0.24);
+    this.stinger.visible = true;
+    const bonus = e.bonus > 0 ? w.scaleWaveBonus(e.bonus) : 0;
+    const at = bonus > 0 ? this.deps.hornPx() : null;
+    if (at) {
+      this.deps.fx.spawn('coin', at.x, at.y, 30, 0, -80, 0.9);
+      this.deps.goldPops.spawn(bonus, at.x + 10, at.y - 20);
+    }
+  }
+
+  private onWin(): void {
+    if (this.deps.bench) return;
+    // Only a real final blow (a kill just before the win), not a forced or scripted end.
+    if (this.simClock - this.lastKillAt > FINAL_KILL_WINDOW) return;
+    const fx = this.deps.fx;
+    const px = this.lastKillX;
+    const py = this.lastKillY;
+    this.counts.finalBlows++;
+    fx.spawn('ring', px, py + 10, 120, 0, 0, 0.9, 0xffd76a);
+    fx.spawn('ring', px, py + 10, 76, 0, 0, 0.6, 0xfff0c0);
+    fx.spawn('glow', px, py - 30, 130, 0, 0, 0.9, 0xffe7a0);
+    fx.spawn('flash', px, py - 30, 70, 0, 0, 0.25, 0xfff4cc);
+    fx.burst('spark', px, py - 30, 16, 10, 200, 0.9, 0xffe08a, 220);
+    this.deps.sound()?.setScreenPan(0);
+    this.deps.sound()?.playFinalBlow();
+    if (!this.moments) return;
+    this.deps.shake(0.05);
+    this.slowMo.trigger(FINAL_BEAT_SEC, FINAL_BEAT_FLOOR);
+    this.endHold = FINAL_BEAT_SEC;
+  }
+
+  debug(): FeelDebug {
+    return {
+      budget: this.budget.stats,
+      load: Math.round(this.budget.load * 100) / 100,
+      slowMo: { active: this.slowMo.active, triggers: this.slowMo.triggers, scale: this.slowMo.scale() },
+      holdingEnd: this.holdingEnd,
+      counts: this.counts,
+      stinger: { shown: this.stinger.visible, text: this.stinger.text },
+      hearts: this.hearts.active,
+    };
+  }
+}
