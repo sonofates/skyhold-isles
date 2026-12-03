@@ -27,12 +27,14 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - fx/feelFx.ts + fx/textPops.ts glue, game2d hooks (kick() shake gate, slow-mo on stepper dt, end board waits for the final beat), SoundManager cues (waveClear, castleHit, bossArrive, armorClink, multiKill, finalBlow), i18n blocks — 4bc15c25
 - Settings → Graphics rows: shake strength + Battle moments (graphicsSettings fields, engine.feel → setFeelPrefs in battle2d) + tests — 91cd92a0
 
-## Next
-1. after shots with qa/feelshots.mjs (PREFIX after) on port 4631 → compare with before; check stinger/heart pop/boss ring visually
-2. perf check: busy late wave FX budget numbers (debug().feel.budget) i33/i45
-3. docs/sky6/sky6-feel.md report
-4. full gate (tsc, lint, vitest, sim:balance, sim:difficulty, sim:items, sim:heroes, build) via sky-heavy
-5. extras if time: final-wave horn variation, tier-IV unlock moment check
+- after shots (after-*.jpg), busy-wave particle-spend test (240 → ~71/s), report docs/sky6/sky6-feel.md
+- full gate GREEN (round 5, ~07:30 UTC) — gate driver /tmp/sky6feel_gate.py (python, sequential, sky-heavy)
+- qa/feelsettings.mjs settings QA EN/TR desktop+phone all ok, shots settings-*.jpg
+
+## Next (optional extras; core deliverable is complete)
+1. final-wave horn variation (deeper horn on the island's last wave start) — small, audio only
+2. re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live
+- If nothing else adds value: write BACKLOG BİTTİ.
 
 ## Decisions
 - New code under `src/render2d/fx/`; hooks in game2d.ts (the run scene; battle2d.ts is the lazy loader).

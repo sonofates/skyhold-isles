@@ -86,5 +86,15 @@ dropped 0 during the 30 s busy-wave pressure window on all three islands.
 - Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
   motion in exactly the busy case the budget is trying to calm.
 
-## Gate
-(see bottom — filled in after the gate run)
+Settings QA (`qa/feelsettings.mjs`, EN/TR desktop 1280×720 + TR phone 915×412): both rows present,
+fit their row, Gentle default, Strong + moments-off persist, Reduced motion dims both — all ok, no
+page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `settings-tr-915x412.jpg`.
+
+## Gate (2026-12-03 ~07:30 UTC, commit after `06adcd5d`, all exit 0)
+- `npx tsc --noEmit` ok · `npm run lint` ok
+- `npx vitest run --maxWorkers=2`: 200 files, 2488 passed | 2 expected fail
+- `npm run sim:balance`: Balance check PASSED: Greedy & Weak targets met across 62 level(s)
+- `npm run sim:difficulty`: all PASS (Normal clears 46/46, …)
+- `npm run sim:items -- --workers=2`: all 6 PASS
+- `npm run sim:heroes`: ok
+- `npm run build`: built
