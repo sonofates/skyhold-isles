@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SoundManager } from '../../src/audio/soundManager.ts';
-import { DENY_WIGGLE_S, denyWiggle, UiTickWatch } from '../../src/render2d/fx/uiTicks.ts';
+import { DENY_WIGGLE_S, denyWiggle, HERO_SELECT_KEY, UiTickWatch } from '../../src/render2d/fx/uiTicks.ts';
 import { cueNope, cueReady, uiCues } from '../../src/render2d/fx/uiCue.ts';
 
 describe('battle UI ticks (fx/uiTicks.ts)', () => {
@@ -17,6 +17,15 @@ describe('battle UI ticks (fx/uiTicks.ts)', () => {
     expect(w.observe(false, 2, 7, true)).toBe('open');
     expect(w.observe(false, 2, -1, true)).toBeNull();
     expect(w.count).toBe(5);
+  });
+
+  it('selecting the hero ticks like a ring opening; a ring opened from it ticks again', () => {
+    const w = new UiTickWatch();
+    w.observe(false, 1, -1, true);
+    expect(w.observe(false, 1, HERO_SELECT_KEY, true)).toBe('open');
+    expect(w.observe(false, 1, HERO_SELECT_KEY, true)).toBeNull();
+    expect(w.observe(false, 1, 2, true)).toBe('open');
+    expect(w.observe(false, 1, -1, true)).toBeNull();
   });
 
   it('voices one tick per frame, pause first', () => {

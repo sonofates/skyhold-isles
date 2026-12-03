@@ -90,7 +90,7 @@ import {
 import type { HornPlacement } from './hornSpot.ts';
 import { GoldPops2D } from './ui/goldPops2d.ts';
 import { FeelFx } from './fx/feelFx.ts';
-import { UiTickWatch } from './fx/uiTicks.ts';
+import { HERO_SELECT_KEY, UiTickWatch } from './fx/uiTicks.ts';
 import { uiCues } from './fx/uiCue.ts';
 import { EndChimes, END_LEVEL_UP } from './fx/endChimes.ts';
 import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
@@ -1218,7 +1218,7 @@ export class Game2D {
     audio?.sound.setMusicDucked(this.stepper.paused);
     const world = this.world;
     this.ring.reducedMotion = this.reducedMotion;
-    const uiTick = this.uiTicks.observe(this.stepper.paused, this.stepper.speed, this.ring.isOpen ? this.ring.plot : -1,
+    const uiTick = this.uiTicks.observe(this.stepper.paused, this.stepper.speed, this.ring.isOpen ? this.ring.plot : this.heroSel ? HERO_SELECT_KEY : -1,
       !this.end.visible && (world.outcome === 'ongoing' || !!this.hooks.endless) && !document.hidden,
       this.ring.selects, this.ring.denied + uiCues.nope, uiCues.ready);
     if (uiTick && audio) {

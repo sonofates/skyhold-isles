@@ -7,6 +7,9 @@
  */
 export type UiTick = 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny' | 'ready';
 
+/** `ringPlot` value for "the hero is selected" (no ring open): selecting it ticks like a ring opening. */
+export const HERO_SELECT_KEY = 1_000_000;
+
 /** How long a refused ring token shakes its head (s). */
 export const DENY_WIGGLE_S = 0.32;
 
