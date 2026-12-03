@@ -370,7 +370,8 @@ said "a foe is about to get in" while there was still a beat to send the hero or
   `tests/audio/feelCues.test.ts`.
 - QA `qa/feelgate.mjs` (no towers, wave 1 called, lives pinned): ring off before the wave, on with
   one bell when the first foe nears the keep, off again after — i01 (W gate) and i45 (E gate,
-  reduced motion). Stills `after-gate-i01.jpg`, `after-gate-i45-calm.jpg`.
+  reduced motion), i33 on a 915×412 phone at the Low tier. Stills `after-gate-i01.jpg`,
+  `after-gate-i45-calm.jpg`, `after-gate-i33-low.jpg` (phone).
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
