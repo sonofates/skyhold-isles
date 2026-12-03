@@ -142,6 +142,9 @@ export class HeroLayer {
   private wispDash: { t: number; x0: number; z0: number; x1: number; z1: number } | null = null;
   private lastHp = -1;
   private lastMax = -1;
+  private lastRespawnQ = -1;
+  private lastRespawnX = NaN;
+  private lastRespawnY = NaN;
   /** Hero is selected (move mode): ring + reachable road. */
   selected = false;
   /** QA counters. */
@@ -207,6 +210,9 @@ export class HeroLayer {
     this.wispDash = null;
     this.selected = false;
     this.lastHp = -1;
+    this.lastRespawnQ = -1;
+    this.lastRespawnX = NaN;
+    this.lastRespawnY = NaN;
     this.roadFor = null;
     for (const v of this.gizmoViews.values()) v.destroy({ children: true });
     this.gizmoViews.clear();
@@ -602,7 +608,7 @@ export class HeroLayer {
   private drawBars(h: HeroEntity, px: number, py: number, heightPx: number, a: number, dead: boolean, world: SimWorld): void {
     const g = this.bars;
     const hp = Math.ceil(h.hp);
-    const needs = hp !== this.lastHp || h.maxHp !== this.lastMax || dead || this.respawnT < RESPAWN_FADE;
+    const needs = hp !== this.lastHp || h.maxHp !== this.lastMax || dead;
     const t = this.respawnText;
     if (dead) {
       // Respawn countdown over the castle (spawn point), with a ring that fills up.
@@ -610,22 +616,30 @@ export class HeroLayer {
       const sy = this.map.pxY(h.spawnZ) - 1.7 * this.ppu;
       const left = Math.max(0, h.respawnTimer);
       const frac = h.stats.respawnSec > 0 ? 1 - left / h.stats.respawnSec : 1;
-      g.clear();
-      g.position.set(0, 0);
-      g.alpha = 1;
-      g.visible = true;
-      g.circle(sx, sy, 24).fill({ color: 0x2a1a0c, alpha: 0.72 });
-      g.circle(sx, sy, 24).stroke({ width: 3, color: 0x3a2412, alpha: 0.9 });
-      g.moveTo(sx, sy - 21).arc(sx, sy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac).stroke({ width: 5, color: this.colors().main, alpha: 0.95, cap: 'round' });
+      const rq = Math.round(frac * 60);
+      if (rq !== this.lastRespawnQ || sx !== this.lastRespawnX || sy !== this.lastRespawnY) {
+        this.lastRespawnQ = rq;
+        this.lastRespawnX = sx;
+        this.lastRespawnY = sy;
+        const rf = rq / 60;
+        g.clear();
+        g.position.set(0, 0);
+        g.alpha = 1;
+        g.visible = true;
+        g.circle(sx, sy, 24).fill({ color: 0x2a1a0c, alpha: 0.72 });
+        g.circle(sx, sy, 24).stroke({ width: 3, color: 0x3a2412, alpha: 0.9 });
+        g.moveTo(sx, sy - 21).arc(sx, sy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rf).stroke({ width: 5, color: this.colors().main, alpha: 0.95, cap: 'round' });
+      }
       t.visible = true;
       setText(t, String(Math.ceil(left)));
       t.position.set(sx, sy + 1);
       this.lastHp = -1;
       return;
     }
+    this.lastRespawnQ = -1;
     t.visible = false;
     if (!needs && g.visible) {
-      g.position.set(0, 0);
+      g.alpha = a;
       this.barAt(px, py, heightPx);
       return;
     }

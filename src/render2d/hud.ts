@@ -468,7 +468,7 @@ export class Hud {
    */
   private drawCountdown(sec: number, frac: number): void {
     const on = sec > 0 && frac > 0;
-    const f = on ? Math.round(frac * 240) / 240 : 0;
+    const f = on ? Math.round(frac * 60) / 60 : 0;
     if (f !== this.lastRingFrac) {
       this.lastRingFrac = f;
       const g = this.hornRing;
