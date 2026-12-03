@@ -28,6 +28,7 @@
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *  - Stunned: three small gold stars circle the head of a stunned (not frozen) foe while the stun
  *    lasts (stunStars.ts; capped per tier, still with Reduced motion).
+ *  - Burning: two flame tongues lick up a foe Mira set alight while the burn lasts (burnFlames.ts).
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
@@ -61,6 +62,7 @@ import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
 import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from './stragglers.ts';
 import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
+import { BurnFlames, flameStrength } from './burnFlames.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -124,6 +126,7 @@ export interface FeelDebug {
   readonly lowLivesCues: number;
   readonly coins: { active: number; landed: number; flights: number };
   readonly stunStars: number;
+  readonly burnFlames: number;
 }
 
 export interface FeelCounts {
@@ -147,6 +150,8 @@ export class FeelFx {
   private readonly stragglers: StragglerMarks;
   /** Dizzy stars over stunned foes (stunStars.ts). */
   private readonly stunStars: StunStars;
+  /** Flame tongues on burning foes (burnFlames.ts). */
+  private readonly burnFlames: BurnFlames;
   /** Painted height per foe type (world units), read once per type. */
   private readonly artHeights = new Map<EnemyType, number>();
   private readonly bosses = new BossTrack();
@@ -182,6 +187,7 @@ export class FeelFx {
     this.hearts = new TextPops(deps.fxParent, HEART_FONT_PX, '#ff8f7e', 6, 1.15, 58);
     this.stragglers = new StragglerMarks(deps.fxParent);
     this.stunStars = new StunStars(deps.fxParent);
+    this.burnFlames = new BurnFlames(deps.fxParent);
     this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -207,6 +213,7 @@ export class FeelFx {
     this.budget.setTier(tier);
     this.coinFlight.setTier(tier);
     this.stunStars.setTier(tier);
+    this.burnFlames.setTier(tier);
   }
 
   /** New run: drop everything in flight. */
@@ -218,6 +225,7 @@ export class FeelFx {
     this.stragglerWatch.reset();
     this.stragglers.clear();
     this.stunStars.clear();
+    this.burnFlames.clear();
     this.bosses.reset();
     this.lowLives.reset();
     this.bossBar.clear();
@@ -286,7 +294,7 @@ export class FeelFx {
     this.hearts.baseScale = minScreenScale(HEART_FONT_PX, this.deps.fxParent.worldTransform.a, HEART_MIN_SCREEN_PX);
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
-    this.updateStunStars(simDt > 0 ? realDt : 0, alpha);
+    this.updateStatusMarks(simDt > 0 ? realDt : 0, alpha);
     this.updateBossBar(realDt);
     if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
@@ -346,30 +354,47 @@ export class FeelFx {
     marks.end(realDt, used);
   }
 
-  /** Dizzy stars: one pool scan (a numeric check per foe), stars for the first `cap` stunned foes. */
-  private updateStunStars(realDt: number, alpha: number): void {
+  /**
+   * Status marks, one pool scan (a numeric check or two per foe): dizzy stars round the crown of
+   * stunned foes, flame tongues up the body of burning ones (the first `cap` of each per tier).
+   */
+  private updateStatusMarks(realDt: number, alpha: number): void {
     const stars = this.stunStars;
+    const flames = this.burnFlames;
     stars.begin(realDt);
+    flames.begin(realDt);
     if (!this.deps.bench) {
       const w = this.deps.world();
       const pool = w.enemyPool;
       const m = this.deps.map;
       const ppu = m.layout.pxPerUnit;
       const calm = this.deps.reducedMotion();
-      for (let i = 0; i < pool.getActiveCount() && !stars.full; i++) {
+      // Only Mira sets foes alight; skip the burn lookups without her.
+      const heroes = w.hero ? w.heroSystem : null;
+      for (let i = 0; i < pool.getActiveCount(); i++) {
+        if (stars.full && flames.full) break;
         const en = pool.items[pool.getActiveIndex(i)];
-        if (!en.active || !wantsStars(en.stunTimer, en.frozenTimer, en.hp, en.burrowed)) continue;
-        const x = en.prevX + (en.x - en.prevX) * alpha;
-        const z = en.prevZ + (en.z - en.prevZ) * alpha;
-        // Round the crown of the painted figure (the health bar sits just above it), the ring a
-        // little wider than the body.
+        if (!en.active || en.hp <= 0 || en.burrowed) continue;
+        const stunned = !stars.full && wantsStars(en.stunTimer, en.frozenTimer, en.hp, en.burrowed);
+        const burn = heroes && !flames.full ? heroes.getEnemyBurnRemaining(en.poolIndex, en.uid) : 0;
+        if (!stunned && !(burn > 0)) continue;
+        const px = m.pxX(en.prevX + (en.x - en.prevX) * alpha);
+        const feet = m.pxY(en.prevZ + (en.z - en.prevZ) * alpha) - en.y * HEIGHT_TO_SCREEN * ppu;
         const headPx = this.artHeightOf(en.type, en.flying) * ppu || en.height * HEIGHT_TO_SCREEN * ppu;
-        const y = m.pxY(z) - en.y * HEIGHT_TO_SCREEN * ppu - headPx * 0.93;
         const r = Math.max(11, (0.35 + en.radius) * ppu * 0.9);
-        stars.place(m.pxX(x), y, r, Math.max(5, r * 0.4), starAlpha(en.stunTimer), en.uid * 1.7, calm);
+        if (stunned) {
+          // Round the crown of the painted figure (the health bar sits just above it), the ring a
+          // little wider than the body.
+          stars.place(px, feet - headPx * 0.93, r, Math.max(5, r * 0.4), starAlpha(en.stunTimer), en.uid * 1.7, calm);
+        }
+        if (burn > 0) {
+          // From the hips up the chest: low enough to read as "on fire", not a hat.
+          flames.place(px, feet - headPx * 0.22, r * 0.9, Math.max(9, headPx * 0.42), flameStrength(burn), en.uid * 2.3, calm);
+        }
       }
     }
     stars.end();
+    flames.end();
   }
 
   private artHeightOf(type: EnemyType, flying: boolean): number {
@@ -605,6 +630,7 @@ export class FeelFx {
       lowLivesCues: this.lowLives.fired,
       coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
       stunStars: this.stunStars.shown,
+      burnFlames: this.burnFlames.shown,
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }
