@@ -6,7 +6,8 @@
  *
  *  - Kills: the old fixed burst (7 puffs + coin + gold pop) now goes through the FX budget
  *    (feelBudget.ts): full detail in calm play, thinner under load, bosses always full. A volley of
- *    kills becomes one "mass" moment (a gold ring + a rising chime) instead of a cloud.
+ *    kills becomes one "mass" moment (a gold ring + a rising chime) instead of a cloud; under load
+ *    the volley's bounties rise as one summed "+N" (popMerge.ts) instead of a stack of "+4"s.
  *  - Armour clink: a blow mostly turned by armour throws two grey sparks and ticks (rate-limited).
  *  - Castle hit: a red ring + dust at the keep, a red "−N" heart pop, a wooden thud, a small nudge.
  *  - Boss arrival: when a boss steps out of its cave, a dust shock ring, a scorch, a rumble, a nudge.
@@ -36,6 +37,7 @@ import type { QualityTier } from '../renderResolution.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
+import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
 import { TextPops } from './textPops.ts';
 
@@ -80,6 +82,7 @@ export interface FeelDebug {
   readonly counts: FeelCounts;
   readonly stinger: { shown: boolean; text: string };
   readonly hearts: number;
+  readonly goldMerge: { emitted: number; merged: number; open: number };
 }
 
 export interface FeelCounts {
@@ -96,6 +99,8 @@ export class FeelFx {
   private readonly deps: FeelDeps;
   readonly budget = new FeelBudget();
   readonly slowMo = new SlowMo();
+  /** Kill bounties: summed per volley under load ("+12", not "+4+4+4"). */
+  private readonly popMerge: PopMerger;
   private readonly hearts: TextPops;
   private readonly stinger: Text;
   private stingerT = -1;
@@ -113,6 +118,7 @@ export class FeelFx {
 
   constructor(deps: FeelDeps) {
     this.deps = deps;
+    this.popMerge = new PopMerger((amount, x, y) => deps.goldPops.spawn(amount, x, y));
     this.hearts = new TextPops(deps.fxParent, 22, '#ff8f7e', 6, 1.15, 58);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -128,6 +134,7 @@ export class FeelFx {
   reset(): void {
     this.budget.reset();
     this.slowMo.reset();
+    this.popMerge.reset();
     this.hearts.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
@@ -183,6 +190,7 @@ export class FeelFx {
     const st = this.deps.fx.stats().particles;
     this.budget.observe(realDt, w.enemyPool.getActiveCount(), st.capacity > 0 ? st.active / st.capacity : 0);
     this.simClock += simDt;
+    this.popMerge.flush(this.simClock);
     if (this.endHold > 0) this.endHold = Math.max(0, this.endHold - realDt);
     this.hearts.update(simDt > 0 ? realDt : 0);
     if (this.stingerT >= 0) {
@@ -216,7 +224,7 @@ export class FeelFx {
     fx.puffs(px, py - 14, KILL_PUFFS[detail], 12);
     if (detail !== 'trace') fx.spawn('coin', px, py - 30, 26, 0, -70, 0.8);
     if (this.deps.bench) return;
-    this.deps.goldPops.spawn(e.reward, px + 26, py - 58);
+    this.popMerge.add(e.reward, px + 26, py - 58, this.simClock, this.budget.load);
     if (this.budget.noteKill()) {
       // A volley: one gold ring + chime for the lot.
       fx.spawn('ring', px, py + 8, 74, 0, 0, 0.5, 0xffd76a);
@@ -319,6 +327,8 @@ export class FeelFx {
   }
 
   private onWin(): void {
+    // The sim clock stops with the win: show the bounties still held for merging now.
+    this.popMerge.drain();
     if (this.deps.bench) return;
     // Only a real final blow (a kill just before the win), not a forced or scripted end.
     if (this.simClock - this.lastKillAt > FINAL_KILL_WINDOW) return;
@@ -348,6 +358,7 @@ export class FeelFx {
       counts: this.counts,
       stinger: { shown: this.stinger.visible, text: this.stinger.text },
       hearts: this.hearts.active,
+      goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
     };
   }
 }

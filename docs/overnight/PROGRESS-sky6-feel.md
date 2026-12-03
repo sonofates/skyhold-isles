@@ -38,6 +38,10 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   damageNumbers2d.ts conflicts with sky6-perf → resolved copy docs/sky6/merge/damageNumbers2d.feel+perf.ts.txt
   (tsc + tests pass on simulated merged trees). Report sections "Cost in a busy late battle" + "Merge notes".
 
+- round 6: qa/feelcrowd.mjs live crowd check (30/120/220 alive on i42 via replay.probe) + gold pop
+  merging under load (fx/popMerge.ts, tests/render/popMerge.test.ts) — run with
+  `sky-heavy timeout 1700 python3 /tmp/sky6feel_dev.py qa/feelcrowd.mjs` (driver = vite dev :4631 + node script)
+
 ## Next (optional; core deliverable complete)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.

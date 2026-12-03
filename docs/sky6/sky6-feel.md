@@ -90,9 +90,9 @@ castle hits / heart pops on all three; i45 boss arrival counted; no page errors;
 dropped 0 during the 30 s busy-wave pressure window on all three islands.
 
 ## Still open / why
-- The QA waves on these islands peak at ~30 foes, so the load-based thinning never kicked in in the
-  browser; it is covered by the pure test with a synthetic 220-foe stream. A real 200+ foe check
-  needs the longer ch6 waves (other branches) — worth a rerun after merge.
+- The QA waves on these islands peak at ~30 foes; the 200+ foe case is now checked live with
+  extra foes fed in (`qa/feelcrowd.mjs`, see "Crowd check"). A rerun on the real ch6 waves is
+  still worth doing after the merge.
 - Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
   motion in exactly the busy case the budget is trying to calm.
 
@@ -113,6 +113,31 @@ CPU profile + allocation sampling (driver: dev server on port 4631, then perfBat
 `qa/perfBattle.mjs` got two small QA-only options for this: a fallback to any cached
 `chromium_headless_shell-*` (the shared Playwright cache had lost the pinned build) and
 `--graphics='{"moments":false}'` to seed Settings → Graphics fields for A/B runs.
+
+## Crowd check: 30 / 120 / 220 foes alive, live (round 6)
+`qa/feelcrowd.mjs` (dev server :4631): i42 with the autoplay defence, wave 3, then
+`__p0.replay.probe` feeds the lanes so N foes stay alive (ordinary HP ×1.5, so the towers keep
+killing); 200 frozen steps (20 sim s) per size, `--quality=high`, 1280×720.
+
+| alive | kills | full / lite / trace | full share | load avg | particles spawned (dropped) | gold pops shown |
+|---|---|---|---|---|---|---|
+| 30  | 163 | 157 / 6 / 0     | 0.96 | 0.01 | 4928 (0)   | 163 (no merging) |
+| 120 | 445 | 134 / 226 / 85  | 0.30 | 0.44 | 6666 (97)  | 119 (325 folded in) |
+| 220 | 760 | 41 / 180 / 539  | 0.05 | 1.00 | 7434 (290) | 137 (624 folded in) |
+
+4.7× the kills cost 1.5× the particles; the thinning that was only covered by the synthetic pure
+test now shows in a real battle. The pool drops at 120/220 are the 360-slot cap refusing extra
+tower-hit dust once it is full (no frame cost; the kill FX are already at "trace" there).
+
+**Gold pop merging (new, `src/render2d/fx/popMerge.ts`).** The crowd still exposed one flat
+spot: kills on the same stretch of road stacked their "+4" pops into a "+4+4+4" smear
+(`crowd-before-i42-220.jpg`), and the 14/s pop limit silently dropped most of them (760 kills →
+at most 280 pops in 20 s). Now, from FX load 0.3, a bounty waits up to 0.22 sim s and joins any
+open pop within 56 map px; the pop rises with the volley's sum ("+16", "+28", "+34",
+`crowd-i42-220.jpg`). Calm play (load < 0.3) is unchanged — every pop goes out at once (the 30-foe
+row). Fixed 8 buckets, no allocation, gold is never lost (drained when the island is won,
+dropped on a new run); `__p0.state().feel.goldMerge` shows emitted / merged / open. Tests:
+`tests/render/popMerge.test.ts` (5).
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
