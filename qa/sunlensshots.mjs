@@ -144,6 +144,18 @@ if (!PHONE_ONLY) {
   }
   if (!built) problems.push('Sun Lens not built through the ring');
   note({ step: 'built', built, hintAfter: await page.evaluate(() => window.__p0.spec().towerHint) });
+  // Codex → Towers → Sun Lens page (lore, tags, "New in Chapter 6", tier lines, both branches).
+  await page.click('[data-testid="codex2d-open"]', { force: true });
+  await page.waitForSelector('[data-testid="codex-tab-towers"]', { timeout: 10000 }).catch(() => problems.push('codex did not open'));
+  await page.click('[data-testid="codex-tab-towers"]', { force: true });
+  await page.waitForTimeout(300);
+  await page.click('[data-testid="codex-tile-sunlens"]', { force: true }).catch(() => problems.push('no Sun Lens codex tile'));
+  await page.waitForTimeout(500);
+  const codexText = await page.evaluate(() => document.querySelector('[data-testid="codex-detail"]')?.textContent ?? '');
+  note({ step: 'codex', hasHeat: /×3/.test(codexText), len: codexText.length });
+  await shot(page, '10-codex-page');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
   if (built) {
     await cmd(page, { k: 'wave' });
     // Watch the beam heat up on the first foes.

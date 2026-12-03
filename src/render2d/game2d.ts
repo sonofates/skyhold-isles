@@ -417,6 +417,12 @@ export class Game2D {
     );
     this.soldiers = new SoldierLayer(art, this.map, this.layers, this.tex, this.fx);
     this.sunBeams = new SunBeamLayer(this.map, this.layers.projectiles);
+    // Full heat: a short gold flash at the lens (skipped on the low tier).
+    this.sunBeams.onFullHeat = (x, y) => {
+      if (this.quality.tier === 'low') return;
+      this.fx.spawn('flash', x, y, 40, 0, 0, 0.22, 0xfff2c2);
+      this.fx.burst('spark', x, y, 5, 7, 45, 0.35, 0xffd36a);
+    };
     this.melee = new MeleeDirector(meleeLookFor(art));
     this.enemies.setMelee(this.melee);
     this.soldiers.setMelee(this.melee);

@@ -115,8 +115,8 @@ its chapter entry is merged) compare by island number; debug/test levels allow e
   over all beams), **Range**, **Heat** (top heat).
 - Tier-IV ring / comparison card rows (`specInfo.ts`): Beams, Top heat (×N), Heat gained per second,
   Flare damage / radius / cooldown.
-- Codex (`codexSheet.ts`): the tower page with lore, tags (`Heating beam`), tier lines incl.
-  "heats to ×3 in 2.5 s", both branches and abilities.
+- Codex (`codexSheet.ts`): the tower page with lore, tags (`Heating beam`), a "New in Chapter 6" note
+  (`towerUnlockChapter`), tier lines incl. "heats to ×3 in 2.5 s", both branches and abilities.
 - TR/EN: `en.ts`/`tr.ts` block `// [sky6-tower]`, `i18n/data.ts` + `dataTr.ts` (names, roles,
   signature, strong/weak, branches, abilities, tag).
 - Keyboard / gamepad: the ring is angle-navigated (no number hotkeys), so the 9th token is reached like
@@ -131,6 +131,7 @@ to the peak, no per-frame allocation (the ring Graphics is redrawn only when its
 - `low` tier: core + orb + heat ring only (no glow, haze, shimmer).
 - Reduced motion (`fxPrefs.reduceFlashes`): no flicker / breathing.
 - Solar Flare: gold ground ring of the flare radius + flash + sparks (`game2d.ts`), audio = ignite cue.
+- Reaching full heat: a one-time gold flash + sparks at the lens (`onFullHeat`; not on `low`).
 
 ## Art (placeholder until codex/ch6-isles lands it)
 
@@ -192,6 +193,7 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - `en-05-prism-split.jpg` three beams · `en-06-prism-ring.jpg` tier-IV ring
 - `en-07-solar-flare.jpg` Solar Flare · `en-08-low-tier.jpg` low quality tier (core only)
 - `en-09-phone-ring.jpg` 9-token ring on a phone (after the fix) · `en-09b-phone-ring-8.jpg` the old 8-token ring, same plot
+- `en-10-codex-page.jpg` codex page ("New in Chapter 6" note, heat line)
 - `tr-01-newtower-tip.jpg`, `tr-02-ring-tooltip.jpg`, `tr-06-prism-ring.jpg` Turkish
 
 ## Phone ring with nine tokens

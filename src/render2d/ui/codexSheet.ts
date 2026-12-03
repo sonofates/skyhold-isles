@@ -9,6 +9,7 @@
  */
 import type { TowerType } from '../../core/types.ts';
 import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor, sunBeamFullHeatSec, TOWER_DEFS } from '../../data/towers.ts';
+import { towerUnlockChapter } from '../../data/towerUnlock.ts';
 import {
   enemyCounter,
   enemyDesc,
@@ -254,6 +255,8 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       tags(entry.tags),
       el('p', 'pu-cx-desc pu-ink', {}, towerDesc(id)),
       towerStats(id),
+      // [sky6-tower] Towers that join later in the campaign (the Sun Lens: chapter six) say when.
+      ...(towerUnlockChapter(id) !== null ? [note('medal', t('codex.towerNewIn', { n: towerUnlockChapter(id)! }), t('codex.towerJoins', { n: towerUnlockChapter(id)! }))] : []),
       note('trophy', t('codex.strongAt'), towerStrong(id)),
       note('lock', t('codex.watchOut'), towerWeak(id), 'warn'),
       el('div', 'pu-cx-sub pu-letter', {}, t('codex.tiers')),

@@ -109,6 +109,10 @@ export class SunBeamLayer {
   tier: QualityTier = 'high';
   /** Settings → Reduced motion: no flicker / shimmer. */
   calm = false;
+  /** A lens just reached full heat (map px of its muzzle): game2d plays a flash there. */
+  onFullHeat: ((x: number, y: number) => void) | null = null;
+  /** Last frame's heat per Sun Lens tower id (full-heat edge detection). */
+  private readonly lastHeat = new Map<number, number>();
 
   private readonly map: MapView;
 
@@ -226,6 +230,9 @@ export class SunBeamLayer {
         v.hit.alpha = low ? 0.55 : 0.7 + 0.3 * heat;
         v.hit.visible = true;
       }
+      const was = this.lastHeat.get(t.id) ?? 0;
+      if (towerHeat >= 1 && was < 1 && dt > 0) this.onFullHeat?.(m.x, m.y);
+      if (was !== towerHeat) this.lastHeat.set(t.id, towerHeat);
       // Lens orb + heat ring (the ramp indicator), shown while the lens holds a beam.
       if (held === 0) continue;
       maxHeat = Math.max(maxHeat, towerHeat);
@@ -266,6 +273,7 @@ export class SunBeamLayer {
   }
 
   clear(): void {
+    this.lastHeat.clear();
     for (const v of this.beams) v.glow.visible = v.core.visible = v.haze.visible = v.hit.visible = false;
     for (const l of this.lenses) {
       l.orb.visible = false;

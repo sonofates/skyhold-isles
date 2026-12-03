@@ -8,7 +8,7 @@
  * Pure data, no DOM.
  */
 import type { TowerType } from '../core/types.ts';
-import { CAMPAIGN_ORDER } from './chapters.ts';
+import { CAMPAIGN_ORDER, CHAPTERS } from './chapters.ts';
 
 /** Tower → the island that introduces it. */
 export const TOWER_UNLOCK_ISLAND: Readonly<Partial<Record<TowerType, string>>> = {
@@ -40,6 +40,17 @@ function islandNumber(id: string): number | null {
 /** True when `levelId` is the island that introduces `type` (coach hint, "New" badge). */
 export function towerIntroducedOn(type: TowerType, levelId: string): boolean {
   return TOWER_UNLOCK_ISLAND[type] === levelId;
+}
+
+/**
+ * The chapter number whose islands bring `type` (null = there from the start). A chapter that is not
+ * registered yet (chapter six before its entry lands) counts as the next one.
+ */
+export function towerUnlockChapter(type: TowerType): number | null {
+  const unlock = TOWER_UNLOCK_ISLAND[type];
+  if (!unlock) return null;
+  const ch = CHAPTERS.find((c) => c.islands.includes(unlock));
+  return ch ? ch.n : Math.max(0, ...CHAPTERS.map((c) => c.n)) + 1;
 }
 
 /** Towers that `levelId` introduces. */

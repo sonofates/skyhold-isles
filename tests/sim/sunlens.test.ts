@@ -15,7 +15,7 @@ import {
   TOWER_TYPES,
   towerStats,
 } from '../../src/data/towers.ts';
-import { TOWER_UNLOCK_ISLAND, towerIntroducedOn, towerUnlockedOn } from '../../src/data/towerUnlock.ts';
+import { TOWER_UNLOCK_ISLAND, towerIntroducedOn, towerUnlockChapter, towerUnlockedOn } from '../../src/data/towerUnlock.ts';
 import type { EnemyEntity, TowerEntity } from '../../src/sim/entities.ts';
 import { computeSimStateHash, parseSimReplay, serializeSimReplay, SimReplayPlayer, SimWorld } from '../../src/sim/world.ts';
 
@@ -159,6 +159,9 @@ describe('sun lens unlock', () => {
     expect(towerUnlockedOn('sunlens', 'lensroad')).toBe(true);
     expect(towerIntroducedOn('sunlens', 'i46')).toBe(true);
     expect(towerIntroducedOn('sunlens', 'i47')).toBe(false);
+    // The codex note: chapter six (its entry may not be registered yet), nothing for starting towers.
+    expect(towerUnlockChapter('sunlens')).toBe(6);
+    expect(towerUnlockChapter('ballista')).toBeNull();
   });
 
   it('the world refuses a Sun Lens on an earlier island', () => {
