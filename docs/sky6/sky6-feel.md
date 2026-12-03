@@ -188,3 +188,7 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
 - Re-run after the round-5 extras (grey numbers, final horn; ~08:00 UTC): tsc ok, lint ok, vitest
   201 files / 2491 passed | 2 expected fail, build ok. The sims do not import the changed render /
   audio files (`grep` of `scripts/`), so the sim results above stand.
+- Full re-run after round 6 (gold merging, occupancy fix, phone heart pops; ~08:20 UTC, commit
+  after `db47d4f9`), all exit 0: tsc ok · lint ok · vitest 203 files / 2499 passed | 2 expected
+  fail · sim:balance PASSED (62 levels) · sim:difficulty all PASS (Normal 46/46) · sim:items all 6
+  PASS · sim:heroes ok · build ok.

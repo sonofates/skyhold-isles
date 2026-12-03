@@ -44,7 +44,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 
 - round 6: FX budget occupancy vs tier cap fix (FxLayer.particleOccupancy) — 1d65753b;
   phone heart pops min 18 css px (textPops minScreenScale) + phone stills
-- round 6 TODO before finishing: full gate re-run (src changed: feelFx, fxLayer, textPops, popMerge)
+- round 6 full gate GREEN after db47d4f9 (vitest 203 files / 2499 passed, all sims PASS, build ok)
+  — /tmp/sky6feel_gate.py (sets node22 PATH itself)
 
 ## Next (optional; core deliverable complete)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
