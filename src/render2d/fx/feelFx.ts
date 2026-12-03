@@ -187,8 +187,8 @@ export class FeelFx {
   /** Per frame: real seconds, sim seconds (0 while paused). */
   update(realDt: number, simDt: number): void {
     const w = this.deps.world();
-    const st = this.deps.fx.stats().particles;
-    this.budget.observe(realDt, w.enemyPool.getActiveCount(), st.capacity > 0 ? st.active / st.capacity : 0);
+    // Occupancy against this tier's cap (64 on low), not the pool's 360 slots.
+    this.budget.observe(realDt, w.enemyPool.getActiveCount(), this.deps.fx.particleOccupancy);
     this.simClock += simDt;
     this.popMerge.flush(this.simClock);
     if (this.endHold > 0) this.endHold = Math.max(0, this.endHold - realDt);

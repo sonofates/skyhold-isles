@@ -129,6 +129,16 @@ killing); 200 frozen steps (20 sim s) per size, `--quality=high`, 1280×720.
 test now shows in a real battle. The pool drops at 120/220 are the 360-slot cap refusing extra
 tower-hit dust once it is full (no frame cost; the kill FX are already at "trace" there).
 
+**Low tier (`--quality=low`, `crowd-i42-220-low.jpg`).** 220 alive: 756 kills → full 10 /
+lite 64 / trace 682 (full share 0.01), live particles never above 62 (the low cap is 64), no gold
+pops (off on low), no clinks. 40 alive: load avg 0.36, full share 0.13.
+
+**Fix found by this check:** the budget read pool occupancy as `active / 360`, but the FX layer
+caps live particles at 64 on low and 144 on med. On low a full pool read as ≤ 0.17, so with fewer
+than 60 foes the load stayed exactly 0 while the pool was refusing particles. `FxLayer` now has a
+`particleOccupancy` getter (live / this tier's cap, no allocation — the old path also built four
+`stats()` snapshot objects per frame) and FeelFx feeds that to the budget.
+
 **Gold pop merging (new, `src/render2d/fx/popMerge.ts`).** The crowd still exposed one flat
 spot: kills on the same stretch of road stacked their "+4" pops into a "+4+4+4" smear
 (`crowd-before-i42-220.jpg`), and the 14/s pop limit silently dropped most of them (760 kills →
