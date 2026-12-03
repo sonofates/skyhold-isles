@@ -75,4 +75,21 @@ describe('hero cues routed by bindAudio2D', () => {
     expect(down).toHaveBeenCalledOnce();
     sound.dispose();
   });
+
+  it('acknowledges the move order and voices soldier falls and soaked blows', () => {
+    const sound = new SoundManager({ muted: false, masterVolume: 1 });
+    const bus = new EventBus();
+    const order = vi.spyOn(sound, 'playOrder');
+    const fall = vi.spyOn(sound, 'playSoldierDown');
+    const soak = vi.spyOn(sound, 'playShieldAbsorb');
+    const stop = bindAudio2D(bus, sound, () => 0, () => undefined);
+    bus.emit('heroMoved', { heroId: 'bran', x: 1, z: 1, targetX: 5, targetZ: 5, waypoints: [] });
+    bus.emit('soldierDied', { soldierId: 3, towerId: 1, x: 1, z: 1, respawnSec: 8 });
+    bus.emit('shieldAbsorb', { enemyId: 9, amount: 4, x: 1, y: 0, z: 1 });
+    expect(order).toHaveBeenCalledOnce();
+    expect(fall).toHaveBeenCalledOnce();
+    expect(soak).toHaveBeenCalledOnce();
+    stop();
+    sound.dispose();
+  });
 });

@@ -38,7 +38,8 @@ export function bindAudio2D(
     sound.playImpact('tesla');
   });
   // [sky6-feel] The hero's own cues: blows / shots (a cleave is the same swing), skills, fall,
-  // return, and one warning when a hit drops its health into the low band.
+  // return, and one warning when a hit drops its health into the low band. Plus the move order,
+  // a soldier falling and a ward soaking a blow, which were silent too.
   const danger = new HeroDangerCue();
   const hero = [
     spatial.on('heroAttack', e => {
@@ -53,6 +54,10 @@ export function bindAudio2D(
       danger.reset();
       sound.playHeroBack();
     }),
+    // Only the player's move command emits heroMoved: acknowledge the order.
+    spatial.on('heroMoved', () => sound.playOrder()),
+    spatial.on('soldierDied', () => sound.playSoldierDown()),
+    spatial.on('shieldAbsorb', () => sound.playShieldAbsorb()),
   ];
   return () => {
     shared();

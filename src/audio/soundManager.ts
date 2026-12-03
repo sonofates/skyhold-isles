@@ -700,6 +700,30 @@ export class SoundManager {
     this.tone('sine', 110, 98, 0.1, 0.16, 0.16);
   }
 
+  /** A barracks soldier falls: a short dropping grunt and a soft thud (throttled: lines break in bursts). */
+  playSoldierDown(): void {
+    if (!this.canPlay('soldier_down', 220)) return;
+    this.jitter = 0.08;
+    this.tone('triangle', 300, 140, 0.12, 0.07);
+    this.noiseBurst(600, 0.08, 0.07);
+    this.resetVoice();
+  }
+
+  /** A blow soaked by a ward / shield: a dull glassy "tunk", quieter than the armour clink. */
+  playShieldAbsorb(): void {
+    if (!this.canPlay('shield_absorb', 160)) return;
+    this.jitter = 0.05;
+    this.tone('sine', 880, 700, 0.06, 0.04);
+    this.resetVoice();
+  }
+
+  /** The player sent the hero or a rally flag somewhere: a quick two-note acknowledgement. */
+  playOrder(): void {
+    if (!this.canPlay('order', 120)) return;
+    this.tone('triangle', 587, 587, 0.05, 0.07, 0);
+    this.tone('triangle', 880, 880, 0.07, 0.07, 0.045);
+  }
+
   bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),
