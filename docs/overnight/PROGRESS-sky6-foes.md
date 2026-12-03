@@ -10,7 +10,7 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
   dancer's HP, armor 0, no reward, no lives, no kill event, fades after 4 s (or at the goal). Doubles
   draw "first" targeting → wasted shots; breaks sunlens ramp. Max 2 doubles alive per dancer.
 - **Foe B `glasswing` — Glasswing / Camkanat** (flyer, introduce on i50). Glass wings: no single hit
-  takes more than 8 % of its max HP (cap after armor/mark). Big single shots are wasted, many small hits
+  takes more than 10 % of its max HP (`capFrac: 0.1`) (cap after armor/mark). Big single shots are wasted, many small hits
   and beams work. `glassGlance` event when a hit is capped.
 - **Boss `dune_wyrm` — Dune Wyrm / Kum Ejderi** (only i54) + 3 `wyrm_coil` (Wyrm Coil / Ejder Halkası,
   `partOf`). Coils spawn with the head and trail it (clamped ≥ spacing behind the leader). Head takes
@@ -71,6 +71,21 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
   hash (host.insertHash), like mites/escorts. Test added. Probe Mirage rows changed → doc 7b updated.
 - DONE 0efab980: sky6-tower clean merge overlay → full vitest 204/2556 ✔; Sun Lens interplay in doc §8.3.
 - Gate re-run after 4b62cdae: see below / doc §7.
+
+## Round 5 (06:56 UTC)
+- 915a875a doc note (dancers 2–4 per wave). Full gate re-run on HEAD (src = 4b62cdae) started
+  (`/tmp/sky6foes_gate5.py`, logs /tmp/sky6foes_gate5_*.log, summary /tmp/sky6foes_gate5_summary.txt).
+- Siblings re-checked (merge-tree): feel 026dd323 clean, tower 80c1b01c clean, perf 84a22215 clean,
+  **simperf moved 87c7baac → b98a8ba5** (V8 map warm-up block in entities.ts, pickTarget split, flush
+  deferred spawns into pass2Actors) → docs/sky6/merge/ resolved files were stale. New resolution =
+  `git merge-file` of the old resolution onto the new tip (0 conflicts), in .tune/merge5/*.newres.
+  Check script `/tmp/sky6foes_mergecheck5.py` (overlay → tsc/lint/hash/probe/vitest → restore).
+- GATE on HEAD ALL GREEN (~07:20 UTC): vitest 201/2530, sim:balance PASSED 62 levels and stdout
+  SHA-256 253500e8…14256 = base, difficulty 13/0, items 7/0, heroes 0,
+  build ok → doc §7 updated.
+- Merge check on simperf b98a8ba5 ALL GREEN: tsc, lint, vitest 202/2539, tick hashes + probe identical.
+  docs/sky6/merge/ refreshed (resolved files, patch checked with `git apply --check`, README table).
+- Next: nothing required. If siblings move again, re-run /tmp/sky6foes_mt5.py (merge-tree all four).
 
 ## Known issues / blockers
 - Tests comparing published vs registered islands are tolerant until codex/ch6-isles merges (documented).

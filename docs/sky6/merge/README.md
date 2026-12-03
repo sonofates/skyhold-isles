@@ -1,15 +1,21 @@
 # sky6-foes × sibling branches — merge notes (prepared on hermes, 2026-12-03)
 
 Trial merges were run with `git merge-tree --write-tree` (no worktree touched) against the sibling
-branch heads present on hermes:
+branch heads present on hermes. Last refresh: 2026-12-03 ~07:30 UTC (round 5):
 
 | other branch (head) | result |
 |---|---|
-| `hermes/sky6-tower` (93e63c78) | clean |
-| `hermes/sky6-perf` (3e76d68c) | clean |
-| `hermes/sky6-simperf` (87c7baac) | **conflicts** in `src/sim/enemySystem.ts` (5 hunks) and `src/sim/entities.ts` (2 hunks) |
-| `hermes/sky6-feel` | branch head was still the base on hermes — not checked |
+| `hermes/sky6-tower` (80c1b01c) | clean |
+| `hermes/sky6-perf` (84a22215) | clean |
+| `hermes/sky6-feel` (026dd323) | clean |
+| `hermes/sky6-simperf` (b98a8ba5) | **conflicts** in `src/sim/enemySystem.ts` (6 hunks) and `src/sim/entities.ts` (2 hunks) |
 | `codex/ch6-isles`, `codex/waves` | not on hermes — not checked |
+
+The resolved files and the patch below are for simperf **b98a8ba5** (its round 4: V8 map warm-up in
+`entities.ts`, split `pickTarget`, deferred spawns queued straight into `pass2Actors`). They were made by
+carrying the earlier resolution (for 87c7baac) onto b98a8ba5 with `git merge-file` (0 conflicts) and
+re-verified (below). If simperf moves again: `git merge-file <old resolved> <old simperf> <new simperf>`
+does the same, then re-run the checks.
 
 ## sky6-simperf: why a plain "take both" is NOT enough
 
@@ -45,13 +51,18 @@ files) and `simperf-resolution.patch` (= the resolved files diffed against the *
      becomes `const stepDist = ...; const prevDist = e.dist; e.dist += stepDist;` + the `linkUid`
      `clampMove/afterMove` block + `e.walkPhase += stepDist * 3.4;`.
 
-Verification on the merged tree (overlaid in the sky6-foes worktree, then restored):
-- `npx tsc --noEmit` ✔, eslint on the three sim files ✔;
-- full `npx vitest run --maxWorkers=2`: **202 files, 2537 passed** (incl. simperf's
+Verification on the merged tree with simperf b98a8ba5 (overlaid in the sky6-foes worktree, then
+restored; round 5):
+- `npx tsc --noEmit` ✔, `npm run lint` ✔;
+- full `npx vitest run --maxWorkers=2`: **202 files, 2539 passed, 2 expected fail** (incl. simperf's
   `simCapacityStress` and all chapter-six tests);
 - **per-tick `computeSimStateHash` identical** for i40 with Dusk Hounds swapped for Mirage Dancers
   (greedy, late Normal kit; 31 081 ticks), sky6-foes alone vs merged — and `.tune/ch6probe.ts` (all
-  19 swap scenarios) prints the same numbers on both trees.
+  19 swap scenarios, incl. the Dune Wyrm in the i45 finale) prints byte-identical output on both trees.
+- (Same checks were green for the earlier simperf head 87c7baac: 202 files / 2537 passed.)
+- `createEnemyEntity` keeps the four chapter-six link fields next to simperf's dispatch tags, so the
+  pooled-entity shape stays one hidden class; `linkLimit` starts as `Infinity` (already a double),
+  the other three are small ints, so simperf's warm-up block needs no chapter-six lines.
 
 ## Found on the way (fixed on sky6-foes, 4b62cdae)
 

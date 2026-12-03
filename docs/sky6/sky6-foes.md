@@ -197,10 +197,11 @@ budget:
 ![horizon card TR](shots/sky6-foes/card-horizon-tr-1280x800.jpg)
 
 ## 7. Gate (hermes, Node 22, final tree)
-Final run on the final tree (commit ffa32a6a), 2026-12-03 ~05:15–05:35 UTC on hermes through `sky-heavy`,
-one step at a time (an earlier full run at ~04:45 UTC was green too):
+Final run on the final tree (commit 915a875a; the last src change is 4b62cdae), 2026-12-03
+~07:00–07:20 UTC on hermes through `sky-heavy`, one step at a time (earlier full runs at ~04:45 and
+~05:15–05:35 UTC on ffa32a6a were green too):
 - `npx tsc --noEmit` ✔ · `npm run lint` ✔
-- `npx vitest run --maxWorkers=2`: **201 files passed, 2529 tests passed, 2 expected fail** (with the
+- `npx vitest run --maxWorkers=2`: **201 files passed, 2530 tests passed, 2 expected fail** (with the
   dev-only `happy-dom` installed `--no-save`, so the DOM card tests ran too).
 - `npm run sim:balance`: **PASSED (62 levels)**; its stdout (1498 lines without npm/limiter headers,
   SHA-256 `253500e8…14256`) is **byte-identical to the base revision 7154008b** run the same way
