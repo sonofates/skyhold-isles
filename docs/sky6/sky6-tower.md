@@ -191,6 +191,8 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - `en-03-t1-beam-heating.jpg` T1 half heat · `en-04-t3-full-heat.jpg` T3 full heat
 - `en-05-prism-split.jpg` three beams · `en-06-prism-ring.jpg` tier-IV ring
 - `en-07-solar-flare.jpg` Solar Flare · `en-08-low-tier.jpg` low quality tier (core only)
+- `en-09-phone-ring.jpg` 9-token ring on a phone (after the fix) · `en-09b-phone-ring-8.jpg` the old 8-token ring, same plot
+- `tr-01-newtower-tip.jpg`, `tr-02-ring-tooltip.jpg`, `tr-06-prism-ring.jpg` Turkish
 
 ## Phone ring with nine tokens
 
