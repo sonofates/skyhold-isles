@@ -98,8 +98,9 @@ dropped 0 during the 30 s busy-wave pressure window on all three islands.
 - The QA waves on these islands peak at ~30 foes; the 200+ foe case is now checked live with
   extra foes fed in (`qa/feelcrowd.mjs`, see "Crowd check"). A rerun on the real ch6 waves is
   still worth doing after the merge.
-- Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
-  motion in exactly the busy case the budget is trying to calm.
+- Kill bounties "+N" still rise in place (no fly-to-counter per kill): a flying coin per kill
+  would add per-kill motion in exactly the busy case the budget is trying to calm. The purse-sized
+  payouts (wave bonus, early call) do fly to the counter since round 12 (see below).
 - Damage-type colours on the numbers: the sim's `enemyHit` event carries no damage type (fire /
   frost / arcane / physical), and adding one is a sim event change outside this area. The numbers
   only tell "armour held" (grey) and "heavy" (gold) apart.
@@ -267,6 +268,24 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   with a late shimmer (`playSpecUnlock`, 800 ms throttle) — the "tier-IV unlock moment".
 - Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`, `endPanel.ts`,
   `itemBelt2d.ts`: 16 file × branch merges, 0 conflicts.
+
+## Round 12 addition — bonus coins fly to the counter
+- **Coin flight** (`fx/coinFlight.ts`, owned by `FeelFx`; 2 small methods in `hud.ts`
+  (`goldScreenInto`, `tapGold`), the deps + one `addChildAt` in `game2d.ts`, and the early-call
+  handler there now calls `feel.payFromHorn`): when a wave bonus or an early-call bonus is paid,
+  3–7 coins (by the amount; ≤ 3 on Low) hop out of the horn, fan out to alternate sides and arc
+  into the gold counter on the HUD plaque, 0.62 s each, 70 ms apart. Each landing bumps the
+  counter (same warm bump as an earn) and ticks a note that climbs a major scale with the coin's
+  place in the flight (`playCoinLand`, 35 ms throttle), so a payout "counts up". The "+N" at the
+  horn stays. At most one payout per wave, so busy waves pay nothing extra; a 12-sprite pool made
+  up front, the target is re-read into a held object while coins fly (no allocation per frame).
+  Coins wait in the air while paused. Reduced motion: no flight (the old in-world coin shows).
+- Tests `tests/render/coinFlight.test.ts` (6: counts by amount / tier, arc ends + clamp, fan sides,
+  ordered landings, pause + pool cap, clear without landings); `tests/audio/feelCues.test.ts` +
+  `playCoinLand` safe before unlock.
+- QA `qa/feelcoins.mjs` (i01 autoplay, frame-stepped): wave 1 clear → 4 coins, all 4 land; at the
+  wave 2 clear an early call through the command layer pays and sends its own 3 (7 in the air);
+  reduced motion → 0 flights. Stills `after-i01-coins-midflight.jpg`, `-landing.jpg`, `-earlycall.jpg`.
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with

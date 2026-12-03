@@ -82,6 +82,12 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   (dev :4631 on the merged tree; copies to .tune/m5*.py). qa/feelwyrm.mjs = ch6 Dune Wyrm vs boss
   bar / arrival / beat — all ok, shots ch6-wyrm-*.jpg. Report "Five-way trial merge" section.
 
+- round 12: bonus coins fly horn → gold counter (wave bonus + early call; fx/coinFlight.ts,
+  hud.goldScreenInto/tapGold, playCoinLand) abfba973; QA qa/feelcoins.mjs via
+  `sky-heavy timeout 1200 python3 .tune/dev.py qa/feelcoins.mjs` (ok: 4 coins land, early call 3,
+  reduced motion 0) 4a8d7ad7. Merge check: only the known damageNumbers2d x perf conflict.
+  Shots dir 7.1 MB of 8 — little room left for more stills.
+
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
 - remaining ideas are marginal (boss bar shield overlay, damage-type colours need a sim event field
