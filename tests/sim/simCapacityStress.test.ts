@@ -6,6 +6,8 @@ import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { defaultLevel20Skills } from '../../src/data/heroes.ts';
 import { getLevelById, LEVEL_L1C } from '../../src/data/levels2d/index.ts';
 import { maxedWorkshopRanks, workshopModifiers } from '../../src/data/workshop.ts';
+import type { WaveDef } from '../../src/data/levels/index.ts';
+import { GroundGraph } from '../../src/sim/groundGraph.ts';
 import { computeSimStateHash, SimWorld } from '../../src/sim/world.ts';
 
 const DT = BALANCE.fixedDt;
@@ -309,5 +311,144 @@ describe('sim pool capacity & dense overlapping wave stress', () => {
     expect(a.wave).toBe(40);
     expect(a.peakFoes).toBeGreaterThan(200);
     expect(a.hash).toBe(b.hash);
+  });
+
+  it('completes a synthetic 22-wave Ch6-scale dense campaign with early-call overlap deterministically', { timeout: 30_000 }, () => {
+    const base = getLevelById('i16')!;
+    const waves22: WaveDef[] = [];
+    let expectedWaveSpawns = 0;
+    for (let w = 0; w < 22; w++) {
+      const count = 24 + w * 2;
+      const laneA = w % 3;
+      const laneB = (w + 1) % 3;
+      const groups: WaveDef['groups'] = [
+        { enemyType: w % 2 === 0 ? 'grunt' : 'runner', count, spawnInterval: 0.02, startDelay: 0, lane: laneA },
+        { enemyType: w % 3 === 0 ? 'splitter' : 'duskhound', count: 8 + Math.floor(w / 2), spawnInterval: 0.03, startDelay: 0.05, lane: laneB },
+      ];
+      if (w >= 4 && w % 3 === 1) {
+        groups.push({ enemyType: 'carrier', count: 2, spawnInterval: 0.2, startDelay: 0.2, lane: 0 });
+      }
+      if (w >= 6 && w % 4 === 2) {
+        groups.push({ enemyType: 'rimebeetle', count: 5, spawnInterval: 0.12, startDelay: 0.15, lane: (w + 2) % 3 });
+      }
+      if (w >= 8 && w % 4 === 3) {
+        groups.push({ enemyType: 'veilcaster', count: 2, spawnInterval: 0.3, startDelay: 0.25, lane: laneA });
+      }
+      if (w === 21) {
+        groups.push({ enemyType: 'eclipse_sovereign', count: 1, spawnInterval: 0, startDelay: 0.3, lane: 0 });
+      }
+      for (const g of groups) expectedWaveSpawns += g.count;
+      waves22.push({ clearBonus: 35 + w * 3, groups });
+    }
+
+    const run22 = (): { hash: string; totalSpawned: number; totalLeaked: number; peakFoes: number } => {
+      const events = new EventBus();
+      const world = new SimWorld(
+        { ...base, enemyHpScale: 1.6, waveHpGrowth: 0.08, waves: waves22 },
+        events,
+        {
+          modifiers: { ...workshopModifiers(maxedWorkshopRanks()), maxLives: 5000 },
+          heroId: 'bran',
+          heroLevel: 20,
+          heroSkills: defaultLevel20Skills('bran'),
+          seed: 6022,
+        },
+      );
+      world.gold = 60_000;
+      const mix: readonly TowerType[] = ['archer', 'cannon', 'frost', 'tesla', 'mortar', 'ballista', 'beacon', 'barracks'];
+      for (let p = 0; p < world.grid.plotCount; p++) {
+        const t = world.placeTowerOnPlot(p, mix[p % mix.length]) ?? world.placeTowerOnPlot(p, 'archer');
+        if (t) {
+          world.upgradeTower(t.id);
+          world.upgradeTower(t.id);
+        }
+      }
+
+      let totalSpawned = 0;
+      let totalLeaked = 0;
+      let sovereignSplits = 0;
+      let peakFoes = 0;
+      events.on('enemySpawned', () => {
+        totalSpawned++;
+      });
+      events.on('enemyLeaked', () => {
+        totalLeaked++;
+      });
+      events.on('sovereignSplit', () => {
+        sovereignSplits++;
+      });
+
+      world.startNextWave();
+      for (let tick = 0; tick < 60 * 300 && world.outcome === 'ongoing'; tick++) {
+        if (world.waveSystem.canStartNextWave() && world.waveSystem.state !== 'preFirstWave') {
+          world.startNextWave();
+        }
+        world.fixedTick(DT);
+        const c = world.enemyPool.getActiveCount();
+        if (c > peakFoes) peakFoes = c;
+        if (tick % 120 === 0) assertAllFinite(world);
+      }
+
+      expect(world.outcome).toBe('won');
+      expect(world.waveSystem.currentWaveOneBased).toBe(22);
+      expect(world.enemyPool.getActiveCount()).toBe(0);
+      expect(world.enemySystem.pendingSpawnCount).toBe(0);
+      expect(sovereignSplits).toBe(1);
+      expect(world.enemiesKilledTotal + totalLeaked + sovereignSplits).toBe(totalSpawned);
+      expect(totalSpawned).toBeGreaterThanOrEqual(expectedWaveSpawns);
+      assertAllFinite(world);
+      const hash = computeSimStateHash(world);
+      world.dispose();
+      return { hash, totalSpawned, totalLeaked, peakFoes };
+    };
+
+    const first = run22();
+    const second = run22();
+    expect(first.peakFoes).toBeGreaterThan(200);
+    expect(first.hash).toBe(second.hash);
+    expect(first.totalSpawned).toBe(second.totalSpawned);
+  });
+
+  it('keeps CompiledPath.nearestPointInto and GroundGraph reachability cache bit-identical across multi-lane paths', () => {
+    const level = getLevelById('i16')!;
+    const world = new SimWorld(level, new EventBus());
+    const paths = [world.groundPath, ...world.extraGroundPaths];
+    const graph = new GroundGraph(paths);
+    const sampleOut = { x: 0, y: 0, z: 0 };
+    const nearestOut = { x: 0, z: 0, dist: 0, distSq: 0, projX: 0, projZ: 0 };
+
+    for (let lane = 0; lane < paths.length; lane++) {
+      const path = paths[lane];
+      for (let s = 0; s <= 40; s++) {
+        const d = (s / 40) * path.totalLength;
+        path.sample(d, sampleOut);
+        const qx = sampleOut.x + ((s % 5) - 2) * 0.65;
+        const qz = sampleOut.z + (((s * 3) % 5) - 2) * 0.65;
+
+        const nd = path.nearestDist(qx, qz);
+        path.sample(nd, sampleOut);
+        const expectedSq = (qx - sampleOut.x) ** 2 + (qz - sampleOut.z) ** 2;
+
+        nearestOut.x = qx;
+        nearestOut.z = qz;
+        path.nearestPointInto(nearestOut);
+        expect(nearestOut.dist).toBe(nd);
+        expect(nearestOut.projX).toBe(sampleOut.x);
+        expect(nearestOut.projZ).toBe(sampleOut.z);
+        expect(nearestOut.distSq).toBe(expectedSq);
+      }
+    }
+
+    // Verify repeated reachability queries (cache miss -> cache hit) stay consistent.
+    const p0 = { x: 0, y: 0, z: 0 };
+    const p1 = { x: 0, y: 0, z: 0 };
+    paths[0].sample(paths[0].totalLength * 0.75, p0);
+    for (let s = 0; s <= 20; s++) {
+      paths[1].sample((s / 20) * paths[1].totalLength, p1);
+      const first = graph.isLocallyConnected(p0.x, p0.z, p1.x, p1.z, 7.2);
+      const second = graph.isLocallyConnected(p0.x, p0.z, p1.x, p1.z, 7.2);
+      expect(second).toBe(first);
+    }
+    world.dispose();
   });
 });
