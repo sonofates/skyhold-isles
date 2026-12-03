@@ -120,6 +120,9 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 17: "3, 2, 1" countdown ticks (fx/countdownTicks.ts, f13297d6; playCountdownTick; game2d
   HUD sync hook + `countdown` in debugState). QA `qa/feelcount.mjs` (--manual=1 forces auto-wave
   off via replay.probe): 3 ticks per 12 s countdown, 0 for auto-wave gaps / frozen.
+- round 17 FULL gate GREEN at 06d7e5c4 (vitest 220/2588, all 4 sims PASS, build) ~11:35 UTC
+  (log .tune/gatefull17.txt). Shots 7.39 MB of 8. Next round: only a clearly valuable feel item,
+  else BACKLOG BİTTİ.
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 
