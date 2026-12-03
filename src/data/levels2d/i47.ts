@@ -21,5 +21,5 @@ export const I47 = {
   waveHpGrowth: 0.05,
   waves: sunspireWaves(18, 2),
   scriptedBuildOrder: sunspireBuilds([14, 16, 3, 13, 10, 5, 1, 11, 12, 7]),
-  weakBuildOrder: sunspireBuilds([0, 6, 2, 4, 7, 8, 9]),
+  weakBuildOrder: sunspireBuilds([4, 7, 8, 9, 0, 6, 2]),
 } satisfies ChapterIsland;

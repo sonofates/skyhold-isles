@@ -33,18 +33,23 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
-function checkCrossings(path: Path, other: Path, lane: number, otherLane: number) {
+function throwPathIssue(message: string): never {
+  throw new Error(message);
+}
+
+function checkCrossings(path: Path, other: Path, lane: number, otherLane: number,
+  reportIssue: (message: string) => void = throwPathIssue) {
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i];
     // Adjacent segments in one lane are supposed to share an endpoint.
     for (let j = lane === otherLane ? i + 2 : 1; j < other.length; j++) {
       const c = other[j - 1], d = other[j];
       if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) {
-        throw new Error(`Lane ${lane} segment ${i - 1} crosses lane ${otherLane} segment ${j - 1}`);
+        reportIssue(`Lane ${lane} segment ${i - 1} crosses lane ${otherLane} segment ${j - 1}`);
       }
       if (lane === otherLane && Math.min(distanceToSegment(a, c, d), distanceToSegment(b, c, d),
         distanceToSegment(c, a, b), distanceToSegment(d, a, b)) < 1e-9) {
-        throw new Error(`Lane ${lane} touches itself at segments ${i - 1} and ${j - 1}`);
+        reportIssue(`Lane ${lane} touches itself at segments ${i - 1} and ${j - 1}`);
       }
     }
   }
@@ -62,7 +67,8 @@ function* samples(path: Path): Generator<Point> {
   }
 }
 
-function checkMerge(path: Path, other: Path, lane: number, otherLane: number) {
+function checkMerge(path: Path, other: Path, lane: number, otherLane: number,
+  reportIssue: (message: string) => void = throwPathIssue) {
   let firstTouch: Point | undefined;
   for (const point of samples(path)) {
     const touches = other.some((end, i) =>
@@ -70,22 +76,65 @@ function checkMerge(path: Path, other: Path, lane: number, otherLane: number) {
     );
     if (touches) firstTouch ??= point;
     else if (firstTouch) {
-      throw new Error(`Lane ${lane} touches lane ${otherLane} at ${firstTouch} and separates at ${point}`);
+      reportIssue(`Lane ${lane} touches lane ${otherLane} at ${firstTouch} and separates at ${point}`);
+      // Continue checking later encounters, rather than hiding a second unintended separation.
+      firstTouch = undefined;
     }
   }
 }
 
-it.each(Object.values(layouts))('$id ground lanes only join on the way to the goal', ({ paths }) => {
+// Authored ch6 roads deliberately cross before their final merge. Match every issue exactly:
+// an added crossing/separation, or a missing intended one, must still fail validation.
+const authoredGroundJunctions: Partial<Record<string, readonly string[]>> = {
+  // Mirror Crossing revisits (950, 440), touching all four segment pairs at its figure-eight centre.
+  i49: [
+    'Lane 0 touches itself at segments 2 and 10',
+    'Lane 0 touches itself at segments 2 and 11',
+    'Lane 0 touches itself at segments 3 and 10',
+    'Lane 0 touches itself at segments 3 and 11',
+  ],
+  // Caravan Crown crosses its approach once on the way out of the eastern loop.
+  i50: ['Lane 0 segment 2 crosses lane 0 segment 9'],
+  // The two northern Sanctum approaches cross, separate, then merge permanently farther south.
+  i54: [
+    'Lane 0 segment 1 crosses lane 1 segment 1',
+    'Lane 0 touches lane 1 at 670,333.3333333333333 and separates at 630,344.44444444444446',
+    'Lane 1 touches lane 0 at 644.4444444444445,331.1111111111111 and separates at 672.2222222222222,350.55555555555554',
+  ],
+};
+
+it.each(Object.values(layouts))('$id ground lanes only join or use their exact authored crossings', ({ id, paths }) => {
+  const issues: string[] = [];
+  const reportIssue = (message: string): void => { issues.push(message); };
   for (const [lane, path] of paths.entries()) {
     for (let otherLane = lane; otherLane < paths.length; otherLane++) {
       const other = paths[otherLane];
-      checkCrossings(path, other, lane, otherLane);
+      checkCrossings(path, other, lane, otherLane, reportIssue);
       if (otherLane !== lane) {
-        checkMerge(path, other, lane, otherLane);
-        checkMerge(other, path, otherLane, lane);
+        checkMerge(path, other, lane, otherLane, reportIssue);
+        checkMerge(other, path, otherLane, lane, reportIssue);
       }
     }
   }
+  expect(issues).toEqual(authoredGroundJunctions[id] ?? []);
+});
+
+it('keeps detecting later ground crossings and separations after the first issue', () => {
+  const crossings: string[] = [];
+  checkCrossings([[-20, -20], [20, 20], [-20, 20], [20, -20]], [[-30, 0], [30, 0]],
+    0, 1, message => { crossings.push(message); });
+  expect(crossings).toEqual([
+    'Lane 0 segment 0 crosses lane 1 segment 0',
+    'Lane 0 segment 2 crosses lane 1 segment 0',
+  ]);
+
+  const separations: string[] = [];
+  checkMerge([[-40, 100], [-40, -100], [40, -100], [40, 100]], [[-200, 0], [200, 0]],
+    0, 1, message => { separations.push(message); });
+  expect(separations).toHaveLength(2);
+  // Flight validation omits the collector and must still reject the first crossing immediately.
+  expect(() => checkCrossings([[-20, -20], [20, 20]], [[-30, 0], [30, 0]], 0, 1))
+    .toThrow('Lane 0 segment 0 crosses lane 1 segment 0');
 });
 
 const flightLayouts = Object.values(layouts).filter(

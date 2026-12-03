@@ -17,7 +17,7 @@ export const I51 = {
   flightPath: [],
   decorationSeed: 1951,
   startingGold: 425,
-  enemyHpScale: 3.7,
+  enemyHpScale: 3.6,
   waveHpGrowth: 0.05,
   waves: sunspireWaves(20, 1),
   scriptedBuildOrder: sunspireBuilds([16, 0, 1, 15, 2, 7, 8, 12, 14, 3]),
