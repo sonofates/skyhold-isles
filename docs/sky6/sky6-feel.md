@@ -149,6 +149,15 @@ row). Fixed 8 buckets, no allocation, gold is never lost (drained when the islan
 dropped on a new run); `__p0.state().feel.goldMerge` shows emitted / merged / open. Tests:
 `tests/render/popMerge.test.ts` (5).
 
+## Phone check (round 6, 915×412)
+`qa/feelshots.mjs --size=915x412` on i33: the "Wave 13 cleared!" lettering sits under the top HUD
+row and covers nothing (`phone-i33-clear.jpg`). The castle-hit "−1" was ~7 css px tall: phones
+draw the map at about half size and the pop is sized in map px (`phone-i33-leak.jpg`). The heart
+pops now keep at least 18 css px on screen (`minScreenScale` in `fx/textPops.ts`, from the FX
+parent's world scale each frame; 1 on desktop, ~1.8 on this phone) — `phone-after-i33-leak.jpg`.
+Test `tests/render/textPopsScale.test.ts`. The gold "+N" and damage numbers have the same
+map-px sizing; they are left to their owner (sky6-perf rewrote both onto the digit atlas).
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:
@@ -157,7 +166,7 @@ Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branc
   `docs/sky6/merge/damageNumbers2d.feel+perf.ts.txt` — perf's atlas version plus my
   `resisted`/`resistedSeq` bookkeeping, `spawn(..., armor)` and a `RESISTED_TINT 0xa3b6ca` /
   size 16 branch in `update`. Copy it over the conflicted file.
-- Everything else merges clean: `battle2d.ts`, `game2d.ts` (perf, tower, foes), `soundManager.ts`,
+- Everything else merges clean: `battle2d.ts`, `game2d.ts`, `fxLayer.ts` (perf, tower, foes), `soundManager.ts`,
   `en.ts`, `tr.ts` (foes, tower). simperf shares no files.
 - Simulated merged trees (my side + theirs + the resolution above): `tsc --noEmit` exit 0 for all
   three; feel+perf: feelPure, feelCues, perfAtlas, ui6, settingsMigration, pcControls, n2Ui —

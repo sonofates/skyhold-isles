@@ -42,6 +42,10 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   merging under load (fx/popMerge.ts, tests/render/popMerge.test.ts) — run with
   `sky-heavy timeout 1700 python3 /tmp/sky6feel_dev.py qa/feelcrowd.mjs` (driver = vite dev :4631 + node script)
 
+- round 6: FX budget occupancy vs tier cap fix (FxLayer.particleOccupancy) — 1d65753b;
+  phone heart pops min 18 css px (textPops minScreenScale) + phone stills
+- round 6 TODO before finishing: full gate re-run (src changed: feelFx, fxLayer, textPops, popMerge)
+
 ## Next (optional; core deliverable complete)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.

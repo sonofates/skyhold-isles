@@ -1,6 +1,17 @@
 import type { Container, Text } from 'pixi.js';
 import { paintedText, setText } from '../hudText.ts';
 
+/**
+ * Scale that keeps a `fontPx` map-px label at least `minScreenPx` tall on screen when the map is
+ * drawn at `screenPerMap` screen px per map px (phones draw the map at about half size). Never
+ * shrinks: 1 whenever the label is already big enough.
+ */
+export function minScreenScale(fontPx: number, screenPerMap: number, minScreenPx: number): number {
+  const s = Math.abs(screenPerMap);
+  if (!(s > 0) || !(fontPx > 0)) return 1;
+  return Math.max(1, minScreenPx / (fontPx * s));
+}
+
 interface Pop {
   readonly text: Text;
   t: number;
@@ -21,6 +32,8 @@ export class TextPops {
   private readonly life: number;
   private readonly rise: number;
   spawned = 0;
+  /** Extra scale on every pop (e.g. `minScreenScale` on phones); the rise grows with it. */
+  baseScale = 1;
 
   constructor(parent: Container, size: number, fill: string, pool = 6, life = 1.1, rise = 54) {
     this.life = life;
@@ -48,9 +61,9 @@ export class TextPops {
 
   private place(p: Pop): void {
     const k = p.t / this.life;
-    p.text.position.set(p.x, p.y - this.rise * (1 - (1 - k) * (1 - k)));
+    p.text.position.set(p.x, p.y - this.rise * this.baseScale * (1 - (1 - k) * (1 - k)));
     const pop = k < 0.12 ? 0.55 + (k / 0.12) * 0.65 : 1.2 - Math.min(0.2, (k - 0.12) * 0.6);
-    p.text.scale.set(pop);
+    p.text.scale.set(pop * this.baseScale);
     p.text.alpha = k < 0.7 ? 1 : Math.max(0, (1 - k) / 0.3);
   }
 

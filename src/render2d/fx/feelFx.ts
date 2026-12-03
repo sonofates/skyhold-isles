@@ -39,7 +39,7 @@ import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
 import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
-import { TextPops } from './textPops.ts';
+import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
 export const FINAL_BEAT_SEC = 1.1;
@@ -49,6 +49,9 @@ export const BOSS_BEAT_SEC = 0.55;
 export const BOSS_BEAT_FLOOR = 0.5;
 /** A kill counts as the final blow when it landed this close (sim s) before the win. */
 const FINAL_KILL_WINDOW = 0.75;
+/** The red "−N" over the keep: font (map px) and the least it may show on screen (css px). */
+const HEART_FONT_PX = 22;
+export const HEART_MIN_SCREEN_PX = 18;
 /** "Wave N cleared!" lettering length (real s). */
 export const STINGER_SEC = 1.7;
 
@@ -119,7 +122,7 @@ export class FeelFx {
   constructor(deps: FeelDeps) {
     this.deps = deps;
     this.popMerge = new PopMerger((amount, x, y) => deps.goldPops.spawn(amount, x, y));
-    this.hearts = new TextPops(deps.fxParent, 22, '#ff8f7e', 6, 1.15, 58);
+    this.hearts = new TextPops(deps.fxParent, HEART_FONT_PX, '#ff8f7e', 6, 1.15, 58);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
     this.stinger.visible = false;
@@ -192,6 +195,8 @@ export class FeelFx {
     this.simClock += simDt;
     this.popMerge.flush(this.simClock);
     if (this.endHold > 0) this.endHold = Math.max(0, this.endHold - realDt);
+    // Phones draw the map at ~half size: keep the "−N" readable (last frame's transform; no alloc).
+    this.hearts.baseScale = minScreenScale(HEART_FONT_PX, this.deps.fxParent.worldTransform.a, HEART_MIN_SCREEN_PX);
     this.hearts.update(simDt > 0 ? realDt : 0);
     if (this.stingerT >= 0) {
       this.stingerT += realDt;
