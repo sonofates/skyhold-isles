@@ -198,6 +198,8 @@ export class HeroSystem {
   private readonly burnLeft: Float64Array;
   private readonly burnDps: Float64Array;
   private readonly burnUid: Int32Array;
+  private activeBurnCount = 0;
+  private hasActiveHeroHolds = false;
   private burnTickTimer = BURN_TICK_INTERVAL;
   private calmHealTimer = 1.0;
   private runtimeCache: HeroRuntimeState | null = null;
@@ -208,13 +210,13 @@ export class HeroSystem {
   private readonly skillCandidates1: number[] = [];
   private readonly fireRingCandidates0: number[] = [];
   private readonly fireRingCandidates1: number[] = [];
-  private readonly fireRingTickCandidates: number[] = [];
-  private readonly periodicCandidates: number[] = [];
-  private readonly strikeCandidates: number[] = [];
-  private readonly queryCandidates: number[] = [];
+  private readonly fireRingTickCandidates: Int32Array;
+  private readonly periodicCandidates: Int32Array;
+  private readonly strikeCandidates: Int32Array;
+  private readonly queryCandidates: Int32Array;
   private readonly pickCandidates: number[] = [];
-  private readonly holdCandidates: number[] = [];
-  private readonly cleaveCandidates: number[] = [];
+  private readonly holdCandidates: Int32Array;
+  private readonly cleaveCandidates: Int32Array;
   private readonly pickedEnemies: EnemyEntity[] = [];
   private readonly pickedTowers: TowerEntity[] = [];
   private readonly prevHeroBlockedIdx: number[] = [];
@@ -265,9 +267,6 @@ export class HeroSystem {
   private readonly grid: MapGrid | null;
   private readonly groundPaths: readonly CompiledPath[];
 
-  private readonly byUidAsc = (ia: number, ib: number): number =>
-    this.pool.items[ia].uid - this.pool.items[ib].uid;
-
   private readonly byProgressDesc = (ia: number, ib: number): number => {
     const a = this.pool.items[ia];
     const b = this.pool.items[ib];
@@ -303,6 +302,13 @@ export class HeroSystem {
     this.burnLeft = new Float64Array(n);
     this.burnDps = new Float64Array(n);
     this.burnUid = new Int32Array(n);
+    const candCap = Math.max(64, spatialHash.capacity);
+    this.fireRingTickCandidates = new Int32Array(candCap);
+    this.periodicCandidates = new Int32Array(candCap);
+    this.strikeCandidates = new Int32Array(candCap);
+    this.queryCandidates = new Int32Array(candCap);
+    this.holdCandidates = new Int32Array(candCap);
+    this.cleaveCandidates = new Int32Array(candCap);
 
     const lvl = config?.level ?? 1;
     const seed =
@@ -374,14 +380,16 @@ export class HeroSystem {
     const gained = Math.floor(amount);
     if (gained <= 0) return;
     this.runXp += gained;
-    this.events.emit('heroXpGained', {
-      heroId: this.hero.heroId,
-      amount: gained,
-      totalRunXp: this.runXp,
-      source,
-      x: x ?? this.hero.x,
-      z: z ?? this.hero.z,
-    });
+    if (this.events.hasListeners('heroXpGained')) {
+      this.events.emit('heroXpGained', {
+        heroId: this.hero.heroId,
+        amount: gained,
+        totalRunXp: this.runXp,
+        source,
+        x: x ?? this.hero.x,
+        z: z ?? this.hero.z,
+      });
+    }
   }
 
   onEnemyKilled(enemy: EnemyEntity): void {
@@ -426,6 +434,8 @@ export class HeroSystem {
     this.burnLeft.fill(0);
     this.burnDps.fill(0);
     this.burnUid.fill(0);
+    this.activeBurnCount = 0;
+    this.hasActiveHeroHolds = false;
     this.burnTickTimer = BURN_TICK_INTERVAL;
     if (includeGizmos) {
       this.gizmos.length = 0;
@@ -1428,14 +1438,17 @@ export class HeroSystem {
   private igniteEnemy(e: EnemyEntity, dps: number, durationSec: number): void {
     if (!e.active || e.hp <= 0 || e.burrowed || dps <= 0 || durationSec <= 0) return;
     const idx = e.poolIndex;
+    const wasBurning = this.burnLeft[idx] > 0;
     if (this.burnUid[idx] !== e.uid) {
       this.burnUid[idx] = e.uid;
       this.burnDps[idx] = dps;
       this.burnLeft[idx] = durationSec;
+      if (!wasBurning) this.activeBurnCount++;
       return;
     }
     this.burnDps[idx] = Math.max(this.burnDps[idx], dps);
     this.burnLeft[idx] = Math.max(this.burnLeft[idx], durationSec);
+    if (!wasBurning) this.activeBurnCount++;
   }
 
   private fillPickedEnemies(cx: number, cz: number, r: number, preferStrongest: boolean): void {
@@ -1656,7 +1669,7 @@ export class HeroSystem {
       pv.remainingSec -= dt;
       if (pv.remainingSec <= 0) {
         this.pendingVolleys.splice(i, 1);
-        this.applyVolleyStrike(h, pv.x, pv.z, pv.radius, pv.damage, pv.slow, periodicCandidates);
+        this.applyVolleyStrike(h, pv.x, pv.z, pv.radius, pv.damage, pv.slow, this.skillCandidates0);
         if (this.abortedStep) return;
       }
     }
@@ -1671,9 +1684,9 @@ export class HeroSystem {
       if (ring.remainingSec <= 0) {
         this.fireRings.splice(i, 1);
       } else if (ring.slowRatio > 0) {
-        this.spatialHash.query(ring.x, ring.z, ring.radius, periodicCandidates);
+        const candCount = this.spatialHash.queryInto(ring.x, ring.z, ring.radius, periodicCandidates);
         const rSq = ring.radius * ring.radius;
-        for (let k = 0; k < periodicCandidates.length; k++) {
+        for (let k = 0; k < candCount; k++) {
           if (this.abortedStep) return;
           const e = this.pool.items[periodicCandidates[k]];
           if (e.active && e.hp > 0 && !e.burrowed && (e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 <= rSq) {
@@ -1683,18 +1696,25 @@ export class HeroSystem {
       }
     }
 
-    const activeCount = this.pool.getActiveCount();
-    for (let i = 0; i < activeCount; i++) {
-      const idx = this.pool.getActiveIndex(i);
-      const e = this.pool.items[idx];
-      if (this.burnLeft[idx] > 0) {
-        if (this.burnUid[idx] !== e.uid || !e.active || e.hp <= 0) {
-          this.burnLeft[idx] = 0;
-        } else {
-          this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
-          if (this.burnLeft[idx] > 0) anyFire = true;
+    if (this.activeBurnCount > 0) {
+      let liveBurns = 0;
+      const activeCount = this.pool.getActiveCount();
+      for (let i = 0; i < activeCount; i++) {
+        const idx = this.pool.getActiveIndex(i);
+        const e = this.pool.items[idx];
+        if (this.burnLeft[idx] > 0) {
+          if (this.burnUid[idx] !== e.uid || !e.active || e.hp <= 0) {
+            this.burnLeft[idx] = 0;
+          } else {
+            this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
+            if (this.burnLeft[idx] > 0) {
+              anyFire = true;
+              liveBurns++;
+            }
+          }
         }
       }
+      this.activeBurnCount = liveBurns;
     }
 
     if (!anyFire && this.fireRings.length === 0) {
@@ -1707,10 +1727,10 @@ export class HeroSystem {
         for (let r = 0; r < ringCount && r < this.fireRings.length; r++) {
           if (this.abortedStep) return;
           const ring = this.fireRings[r];
-          this.spatialHash.query(ring.x, ring.z, ring.radius, fireRingTickCandidates);
+          const candCount = this.spatialHash.queryInto(ring.x, ring.z, ring.radius, fireRingTickCandidates);
           const rSq = ring.radius * ring.radius;
           const tickDmg = Math.max(1, Math.round(ring.dps * BURN_TICK_INTERVAL));
-          for (let k = 0; k < fireRingTickCandidates.length; k++) {
+          for (let k = 0; k < candCount; k++) {
             if (this.abortedStep) return;
             const e = this.pool.items[fireRingTickCandidates[k]];
             if (!e.active || e.hp <= 0 || e.burrowed) continue;
@@ -1720,16 +1740,18 @@ export class HeroSystem {
             if (res.killed) h.kills++;
           }
         }
-        for (let i = 0; i < this.pool.getActiveCount(); i++) {
-          if (this.abortedStep) return;
-          const idx = this.pool.getActiveIndex(i);
-          if (this.burnLeft[idx] <= 0) continue;
-          const e = this.pool.items[idx];
-          if (!e.active || e.hp <= 0 || e.burrowed || this.burnUid[idx] !== e.uid) continue;
-          const tickDmg = Math.max(1, Math.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
-          const res = this.enemySystem.applyDamage(e, tickDmg, true);
-          h.totalDamageDealt += res.actualDamage;
-          if (res.killed) h.kills++;
+        if (this.activeBurnCount > 0) {
+          for (let i = 0; i < this.pool.getActiveCount(); i++) {
+            if (this.abortedStep) return;
+            const idx = this.pool.getActiveIndex(i);
+            if (this.burnLeft[idx] <= 0) continue;
+            const e = this.pool.items[idx];
+            if (!e.active || e.hp <= 0 || e.burrowed || this.burnUid[idx] !== e.uid) continue;
+            const tickDmg = Math.max(1, Math.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
+            const res = this.enemySystem.applyDamage(e, tickDmg, true);
+            h.totalDamageDealt += res.actualDamage;
+            if (res.killed) h.kills++;
+          }
         }
       }
     }
@@ -1784,16 +1806,20 @@ export class HeroSystem {
     hitsFlyers: boolean,
   ): EnemyEntity | null {
     const queryCandidates = this.queryCandidates;
-    this.spatialHash.query(cx, cz, range, queryCandidates);
+    const candCount = this.spatialHash.queryInto(cx, cz, range, queryCandidates);
     const maxRSq = range * range;
+    const posX = this.spatialHash.posX;
+    const posZ = this.spatialHash.posZ;
     let best: EnemyEntity | null = null;
     let bestScore = -Infinity;
-    for (let i = 0; i < queryCandidates.length; i++) {
-      const e = this.pool.items[queryCandidates[i]];
+    for (let i = 0; i < candCount; i++) {
+      const idx = queryCandidates[i];
+      const dx = posX[idx] - cx;
+      const dz = posZ[idx] - cz;
+      if (dx * dx + dz * dz > maxRSq) continue;
+      const e = this.pool.items[idx];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !hitsFlyers) continue;
-      const dSq = (e.x - cx) ** 2 + (e.z - cz) ** 2;
-      if (dSq > maxRSq) continue;
       const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
       if (score > bestScore || (score === bestScore && best !== null && e.uid < best.uid)) {
         bestScore = score;
@@ -1883,15 +1909,20 @@ export class HeroSystem {
     prevHeroBlockedIdx.length = 0;
     prevHeroBlockedUid.length = 0;
     prevTotalBlocked.length = 0;
-    for (let i = 0; i < this.pool.getActiveCount(); i++) {
-      const e = this.pool.items[this.pool.getActiveIndex(i)];
-      if (e.heroBlockers > 0) {
-        prevHeroBlockedIdx.push(e.poolIndex);
-        prevHeroBlockedUid.push(e.uid);
-        prevTotalBlocked.push(e.blockers + e.heroBlockers);
+    if (this.hasActiveHeroHolds) {
+      let anyHeld = false;
+      for (let i = 0; i < this.pool.getActiveCount(); i++) {
+        const e = this.pool.items[this.pool.getActiveIndex(i)];
+        if (e.heroBlockers > 0) {
+          prevHeroBlockedIdx.push(e.poolIndex);
+          prevHeroBlockedUid.push(e.uid);
+          prevTotalBlocked.push(e.blockers + e.heroBlockers);
+          anyHeld = true;
+        }
+        e.heroBlockers = 0;
+        e.heroDamageReduction = 0;
       }
-      e.heroBlockers = 0;
-      e.heroDamageReduction = 0;
+      this.hasActiveHeroHolds = anyHeld;
     }
 
     const soldiers = this.soldierSystem.soldiers;
@@ -2088,13 +2119,18 @@ export class HeroSystem {
     if (target === null || targetHeldBySoldiers) {
       const holdCandidates = this.holdCandidates;
       const soldierEngageSq = SOLDIER_RULES.engageRadius * SOLDIER_RULES.engageRadius;
-      this.spatialHash.query(h.postX, h.postZ, HERO_RULES.meleeEngageRadius, holdCandidates);
+      const holdCandCount = this.spatialHash.queryInto(
+        h.postX,
+        h.postZ,
+        HERO_RULES.meleeEngageRadius,
+        holdCandidates,
+      );
       const rSq = HERO_RULES.meleeEngageRadius * HERO_RULES.meleeEngageRadius;
       let best: EnemyEntity | null = null;
       let bestNeeds = false;
       let excessSoldierBlockers = 0;
       let unmetSingleSlotInReach = 0;
-      for (let i = 0; i < holdCandidates.length; i++) {
+      for (let i = 0; i < holdCandCount; i++) {
         const e = this.pool.items[holdCandidates[i]];
         if (!this.isHoldable(e)) continue;
         const dPostSq = (e.x - h.postX) ** 2 + (e.z - h.postZ) ** 2;
@@ -2299,6 +2335,7 @@ export class HeroSystem {
     }
     const wasFree = e.blockers + e.heroBlockers === 0;
     e.heroBlockers += give;
+    this.hasActiveHeroHolds = true;
     if (red > e.heroDamageReduction) e.heroDamageReduction = red;
     if (!this.prevHeroBlockedIdx.includes(e.poolIndex)) {
       // Track in prevHeroBlockedIdx (even when co-held alongside soldiers) so same-tick hero death
@@ -2331,10 +2368,10 @@ export class HeroSystem {
     const extraHoldIndices = this.extraHoldIndices;
     const holdCandidates = this.holdCandidates;
     const queryRadius = HERO_RULES.meleeEngageRadius;
-    this.spatialHash.query(h.x, h.z, queryRadius, holdCandidates);
+    const holdCandCount = this.spatialHash.queryInto(h.x, h.z, queryRadius, holdCandidates);
     const engageSq = queryRadius * queryRadius;
     extraHoldIndices.length = 0;
-    for (let i = 0; i < holdCandidates.length; i++) {
+    for (let i = 0; i < holdCandCount; i++) {
       const idx = holdCandidates[i];
       const cand = this.pool.items[idx];
       if (cand === primary || !this.isHoldable(cand)) continue;
@@ -2362,11 +2399,11 @@ export class HeroSystem {
   private findCleaveTarget(primary: EnemyEntity): EnemyEntity | null {
     const r = HERO_RULES.cleaveRadius;
     const cleaveCandidates = this.cleaveCandidates;
-    this.spatialHash.query(primary.x, primary.z, r, cleaveCandidates);
+    const candCount = this.spatialHash.queryInto(primary.x, primary.z, r, cleaveCandidates);
     const rSq = r * r;
     let best: EnemyEntity | null = null;
     let bestSq = rSq;
-    for (let i = 0; i < cleaveCandidates.length; i++) {
+    for (let i = 0; i < candCount; i++) {
       const e = this.pool.items[cleaveCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
       const dSq = (e.x - primary.x) ** 2 + (e.z - primary.z) ** 2;
@@ -2460,11 +2497,11 @@ export class HeroSystem {
 
   private findSecondRangedTarget(h: HeroEntity, primary: EnemyEntity): EnemyEntity | null {
     const queryCandidates = this.queryCandidates;
-    this.spatialHash.query(primary.x, primary.z, 3.2, queryCandidates);
+    const candCount = this.spatialHash.queryInto(primary.x, primary.z, 3.2, queryCandidates);
     const maxRSq = h.stats.range * h.stats.range;
     let best: EnemyEntity | null = null;
     let bestSq = Infinity;
-    for (let i = 0; i < queryCandidates.length; i++) {
+    for (let i = 0; i < candCount; i++) {
       const e = this.pool.items[queryCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !h.stats.hitsFlyers) continue;
@@ -2486,13 +2523,20 @@ export class HeroSystem {
   ): void {
     if (invulnerable) return;
     const strikeCandidates = this.strikeCandidates;
-    this.spatialHash.query(h.x, h.z, 2.2, strikeCandidates);
-    // Sort by uid so enemy swing order is strictly deterministic (zero closure alloc).
-    if (strikeCandidates.length > 1) {
-      strikeCandidates.sort(this.byUidAsc);
+    const strikeCount = this.spatialHash.queryInto(h.x, h.z, 2.2, strikeCandidates);
+    // Insertion sort by uid so enemy swing order is strictly deterministic (zero closure/alloc).
+    for (let i = 1; i < strikeCount; i++) {
+      const curIdx = strikeCandidates[i];
+      const curUid = this.pool.items[curIdx].uid;
+      let j = i - 1;
+      while (j >= 0 && this.pool.items[strikeCandidates[j]].uid > curUid) {
+        strikeCandidates[j + 1] = strikeCandidates[j];
+        j--;
+      }
+      strikeCandidates[j + 1] = curIdx;
     }
 
-    for (let i = 0; i < strikeCandidates.length; i++) {
+    for (let i = 0; i < strikeCount; i++) {
       if (h.state === 'dead' || h.hp <= 0) return;
       const e = this.pool.items[strikeCandidates[i]];
       if (!this.isHoldable(e)) continue;

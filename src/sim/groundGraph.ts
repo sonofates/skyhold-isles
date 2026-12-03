@@ -48,6 +48,17 @@ export class GroundGraph {
   private readonly visitedBuf: Uint8Array;
   private readonly walkDistBuf: Float64Array;
   private readonly walkVisitedBuf: Uint8Array;
+  private readonly walkTouched: Int32Array;
+  private readonly walkHeapNode: Int32Array;
+  private readonly walkHeapDist: Float64Array;
+  /** 4-slot pure cache for unbounded `clampToGroundOut(x, z, Infinity)` queries. */
+  private readonly clampCacheX = new Float64Array(4);
+  private readonly clampCacheZ = new Float64Array(4);
+  private readonly clampCacheRoadX = new Float64Array(4);
+  private readonly clampCacheRoadZ = new Float64Array(4);
+  private readonly clampCacheLane = new Int32Array(4);
+  private readonly clampCacheDist = new Float64Array(4);
+  private clampCacheNext = 0;
   private readonly findClampDest: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
   private readonly findClampFrom: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
   private readonly segClampA: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
@@ -105,7 +116,14 @@ export class GroundGraph {
     this.prevBuf = new Int32Array(nodes.length);
     this.visitedBuf = new Uint8Array(nodes.length);
     this.walkDistBuf = new Float64Array(nodes.length);
+    this.walkDistBuf.fill(Infinity);
     this.walkVisitedBuf = new Uint8Array(nodes.length);
+    this.walkTouched = new Int32Array(nodes.length);
+    const heapCap = Math.max(64, nodes.length * 4);
+    this.walkHeapNode = new Int32Array(heapCap);
+    this.walkHeapDist = new Float64Array(heapCap);
+    this.clampCacheX.fill(NaN);
+    this.clampCacheZ.fill(NaN);
   }
 
   /** Castle threshold position where the hero spawns at run start and respawns after death. */
@@ -142,6 +160,22 @@ export class GroundGraph {
       return out;
     }
 
+    if (maxOffRoad === Infinity) {
+      const cx = this.clampCacheX;
+      const cz = this.clampCacheZ;
+      for (let i = 0; i < 4; i++) {
+        if (cx[i] === wantX && cz[i] === wantZ) {
+          out.x = wantX;
+          out.z = wantZ;
+          out.roadX = this.clampCacheRoadX[i];
+          out.roadZ = this.clampCacheRoadZ[i];
+          out.lane = this.clampCacheLane[i];
+          out.dist = this.clampCacheDist[i];
+          return out;
+        }
+      }
+    }
+
     let bestLane = 0;
     let bestDist = 0;
     let bestRoadX = wantX;
@@ -169,6 +203,20 @@ export class GroundGraph {
     out.roadZ = bestRoadZ;
     out.lane = bestLane;
     out.dist = bestDist;
+
+    if (maxOffRoad === Infinity) {
+      const slot = this.clampCacheNext;
+      this.clampCacheNext = (slot + 1) & 3;
+      this.clampCacheX[slot] = wantX;
+      this.clampCacheZ[slot] = wantZ;
+      this.clampCacheRoadX[slot] = bestRoadX;
+      this.clampCacheRoadZ[slot] = bestRoadZ;
+      this.clampCacheLane[slot] = bestLane;
+      this.clampCacheDist[slot] = bestDist;
+      out.x = wantX;
+      out.z = wantZ;
+      return out;
+    }
 
     const safeMaxOff =
       maxOffRoad === Infinity
@@ -249,36 +297,85 @@ export class GroundGraph {
     if (startIdx < 0 || endIdx < 0) return false;
     if (startIdx === endIdx) return true;
 
-    const count = this.nodes.length;
     const dist = this.walkDistBuf;
     const vis = this.walkVisitedBuf;
-    dist.fill(Infinity);
-    vis.fill(0);
-    dist[startIdx] = 0;
+    const touched = this.walkTouched;
+    const heapNode = this.walkHeapNode;
+    const heapDist = this.walkHeapDist;
+    const heapCap = heapNode.length;
+    const nodes = this.nodes;
 
-    for (let step = 0; step < count; step++) {
-      let u = -1;
-      let best = Infinity;
-      for (let i = 0; i < count; i++) {
-        if (!vis[i] && dist[i] < best) {
-          best = dist[i];
-          u = i;
+    let touchedCount = 0;
+    dist[startIdx] = 0;
+    touched[touchedCount++] = startIdx;
+    heapNode[0] = startIdx;
+    heapDist[0] = 0;
+    let heapSize = 1;
+
+    let connected = false;
+    while (heapSize > 0) {
+      const u = heapNode[0];
+      const best = heapDist[0];
+      heapSize--;
+      if (heapSize > 0) {
+        const lastN = heapNode[heapSize];
+        const lastD = heapDist[heapSize];
+        let p = 0;
+        for (;;) {
+          let left = (p << 1) + 1;
+          if (left >= heapSize) break;
+          const right = left + 1;
+          if (right < heapSize && heapDist[right] < heapDist[left]) left = right;
+          if (lastD <= heapDist[left]) break;
+          heapNode[p] = heapNode[left];
+          heapDist[p] = heapDist[left];
+          p = left;
         }
+        heapNode[p] = lastN;
+        heapDist[p] = lastD;
       }
-      if (u === -1 || best > maxGraphDist) return false;
-      if (u === endIdx) return true;
+
+      if (vis[u]) continue;
+      if (best > maxGraphDist) break;
+      if (u === endIdx) {
+        connected = true;
+        break;
+      }
       vis[u] = 1;
-      const edges = this.nodes[u].edges;
+
+      const edges = nodes[u].edges;
       for (let e = 0; e < edges.length; e++) {
         const edge = edges[e];
-        if (vis[edge.to]) continue;
+        const to = edge.to;
+        if (vis[to]) continue;
         const cand = best + edge.cost;
-        if (cand < dist[edge.to] - 1e-9) {
-          dist[edge.to] = cand;
+        if (cand <= maxGraphDist && cand < dist[to] - 1e-9) {
+          if (dist[to] === Infinity) {
+            touched[touchedCount++] = to;
+          }
+          dist[to] = cand;
+          if (heapSize < heapCap) {
+            let c = heapSize++;
+            while (c > 0) {
+              const parent = (c - 1) >>> 1;
+              if (heapDist[parent] <= cand) break;
+              heapNode[c] = heapNode[parent];
+              heapDist[c] = heapDist[parent];
+              c = parent;
+            }
+            heapNode[c] = to;
+            heapDist[c] = cand;
+          }
         }
       }
     }
-    return dist[endIdx] <= maxGraphDist;
+
+    for (let i = 0; i < touchedCount; i++) {
+      const idx = touched[i];
+      dist[idx] = Infinity;
+      vis[idx] = 0;
+    }
+    return connected;
   }
 
   /**
