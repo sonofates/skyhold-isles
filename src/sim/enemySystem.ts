@@ -335,7 +335,6 @@ export class EnemySystem {
 
   /** Drops every frost patch (run end, skip, dispose). */
   clearFrostPatches(): void {
-    if (this.activeFrostPatchCount === 0) return;
     for (let i = 0; i < this.frostPatches.length; i++) this.frostPatches[i].active = false;
     this.activeFrostPatchCount = 0;
   }
