@@ -94,7 +94,8 @@ const sturdy = (page, on) =>
               if (e.maxHp < 4000) e.maxHp = 4000;
               e.hp = e.maxHp;
               // Slowed hard, like a frost-and-barracks choke point: the beam gets time to heat up.
-              e.slowRatio = 0.6;
+              // (The QA plot sits at the edge of the road: at 0.6 a foe crossed the T3 reach in < 2.8 s.)
+              e.slowRatio = 0.8;
               e.slowTimer = 1;
             }
             w.lives = Math.max(w.lives, 10);
@@ -183,7 +184,7 @@ if (!PHONE_ONLY) {
     await cmd(page, { k: 'wave' });
     await sturdy(page, true);
     let hot = null;
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 160; i++) {
       await page.waitForTimeout(250);
       const sb = (await state(page)).sunBeams;
       if (sb && sb.maxHeat >= 0.99) {

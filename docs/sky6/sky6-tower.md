@@ -217,6 +217,14 @@ Throwaway trees (`git merge-tree` + `git archive` into /tmp, node_modules symlin
 | tower + sky6-simperf (b98a8ba5), before 2ab4a149 | clean | **TS2552** `stats` | — |
 | tower + sky6-simperf, after 2ab4a149 | clean | 0 | 204 files + 1 skipped (ch6 foes), 2508 passed, 2 expected fail |
 
+Browser QA (`qa/sunlensshots.mjs`, one headless Chromium, port 4621) on tower + foes + feel (026dd323)
++ perf (84a22215): every step OK. The tip, the 9-token ring, the codex heat line, T1 heating, T3 and
+Prism at full heat, the phone ring (0 covered), Solar Flare at full heat on high (184 per pulse), and
+the `low` tier all pass; the placeholder art loads through perf's new tower-art loader. (Newer feel/perf heads
+conflict with each other in `damageNumbers2d.ts`, which is between those two branches.) The QA had silently
+missed the flare step: a Flare pulse one-shots l1c grunts before full heat, so the script now pads foe
+HP, slows foes harder, and counts any missed heat step as a failure.
+
 The simperf rewrite of `CombatSystem.update` caches per-tower fields and has no `stats` local, so the
 Sun Lens hook now keys on `tower.type === 'sunlens'` and `SunBeamSystem.update` reads `towerStats`
 itself. The only remaining conflict in the four-way merge is foes ↔ simperf (`enemySystem.ts`,
