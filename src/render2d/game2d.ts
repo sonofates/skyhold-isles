@@ -395,6 +395,7 @@ export class Game2D {
       crater: this.tex.crater,
       shard: this.tex.shard,
       orb: this.tex.orb,
+      beam: this.tex.beam,
     });
     this.fx.setQuality(this.quality.tier);
     this.map.setQuality(this.quality.tier);

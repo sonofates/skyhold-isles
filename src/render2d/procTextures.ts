@@ -40,6 +40,8 @@ export interface ProcTextures {
   readonly ice: Texture;
   /** Rime Beetle frost patch on the ground: pale blue rime with crystal flecks and a crisp rim. */
   readonly frost: Texture;
+  /** Soft-edged horizontal beam segment for sprite-batched lightning bolts and light beams. */
+  readonly beam: Texture;
 }
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -410,9 +412,21 @@ export function createProcTextures(): ProcTextures {
   fc.arc(128, 128, 121, 0, Math.PI * 2);
   fc.stroke();
 
-  // Pack all 21 procedural canvases into one shared 1024×384 atlas with 4 px transparent gutters
-  // so shadows, projectiles, FX particles and status overlays share a single GPU texture source
-  // and batch without texture-unit flushes (1 upload instead of 21).
+  // Soft-edged horizontal light beam tile (32×16): smooth vertical falloff, full width so
+  // stretching along X keeps crisp uniform glow with zero GPU Graphics triangulation.
+  const [beamC, bmc] = canvas(32, 16);
+  const bmg = bmc.createLinearGradient(0, 0, 0, 16);
+  bmg.addColorStop(0, 'rgba(255,255,255,0)');
+  bmg.addColorStop(0.22, 'rgba(255,255,255,0.85)');
+  bmg.addColorStop(0.5, 'rgba(255,255,255,1)');
+  bmg.addColorStop(0.78, 'rgba(255,255,255,0.85)');
+  bmg.addColorStop(1, 'rgba(255,255,255,0)');
+  bmc.fillStyle = bmg;
+  bmc.fillRect(0, 0, 32, 16);
+
+  // Pack all 22 procedural canvases into one shared 1024×384 atlas with 4 px transparent gutters
+  // so shadows, projectiles, FX particles, beams and status overlays share a single GPU texture
+  // source and batch without texture-unit flushes (1 upload instead of 22).
   const [atlasC, actxAtlas] = canvas(1024, 384);
   const atlasSource = new CanvasSource({ resource: atlasC, scaleMode: 'linear' });
   const pack = (src: HTMLCanvasElement, x: number, y: number): Texture => {
@@ -442,6 +456,7 @@ export function createProcTextures(): ProcTextures {
     star: pack(starC, 364, 276),
     bolt: pack(boltC, 400, 276),
     arrow: pack(arrowC, 400, 296),
+    beam: pack(beamC, 400, 316),
     white: Texture.WHITE,
   };
 }

@@ -567,8 +567,17 @@ export class TowerLayer {
                 : this.tex.star,
       );
       s.anchor.set(0.5);
-      if (slot !== 'jam' && slot !== 'ice' && slot !== 'veil') s.blendMode = 'add';
-      (slot === 'aura' || slot === 'veil' ? this.layers.shadows : this.layers.air).addChild(s);
+      const isAdd = slot !== 'jam' && slot !== 'ice' && slot !== 'veil';
+      if (isAdd) s.blendMode = 'add';
+      const parent =
+        slot === 'aura'
+          ? (this.layers.shadowsAdd ?? this.layers.shadows)
+          : slot === 'veil'
+            ? this.layers.shadows
+            : slot === 'star'
+              ? (this.layers.airAdd ?? this.layers.air)
+              : this.layers.air;
+      parent.addChild(s);
       v[slot] = s;
     }
     s.visible = true;

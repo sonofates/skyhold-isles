@@ -59,12 +59,12 @@ function fakeCanvas2D() {
 }
 
 describe('procedural texture atlas & painted digit atlas', () => {
-  it('packs all 21 procedural textures into one shared atlas without overlapping tiles', () => {
+  it('packs all 22 procedural textures into one shared atlas without overlapping tiles', () => {
     vi.stubGlobal('document', fakeCanvas2D());
     try {
       const tex = createProcTextures();
       const entries = Object.entries(tex).filter(([k]) => k !== 'white');
-      expect(entries.length).toBe(21);
+      expect(entries.length).toBe(22);
       const sources = new Set(entries.map(([, t]) => t.source));
       expect(sources.size).toBe(1);
       const atlasW = entries[0][1].source.width;
@@ -128,7 +128,7 @@ describe('procedural texture atlas & painted digit atlas', () => {
     try {
       const root = new Container();
       const layers = new WorldLayers(root);
-      for (const c of [layers.groundFx, layers.plots, layers.shadows, layers.actors, layers.air, layers.airAdd, layers.projectiles, layers.fx, layers.bars]) {
+      for (const c of [layers.groundFx, layers.plots, layers.shadows, layers.shadowsAdd, layers.actors, layers.air, layers.airAdd, layers.projectiles, layers.fx, layers.bars]) {
         expect(c.eventMode).toBe('none');
         expect(c.interactiveChildren).toBe(false);
       }
@@ -140,7 +140,13 @@ describe('procedural texture atlas & painted digit atlas', () => {
       fx.setQuality('high');
       fx.spawn('puff', 100, 100, 20, 0, 0, 0.5, 0xffffff);
       fx.spawn('spark', 120, 100, 20, 0, 0, 0.5, 0xffffff);
-      // Normal and additive containers are separate children of layers.fx.
+      fx.beam(10, 20, 120, 80, 0xffe9b0, 3, 0.3, false);
+      fx.beam(10, 20, 120, 80, 0xd45cff, 3, 0.4, true);
+      fx.bolt([{ x: 0, y: 1, z: 0 }, { x: 2, y: 0.5, z: 1 }], false, 1.2);
+      fx.zone(200, 200, 40, 2.0);
+      expect(fx.beamsDrawn).toBe(2);
+      expect(fx.boltsDrawn).toBe(1);
+      // Normal and additive containers are separate children of layers.fx and layers.groundFx.
       expect(layers.fx.children.length).toBeGreaterThanOrEqual(2);
       const normalBox = layers.fx.children[0] as Container;
       const addBox = layers.fx.children[1] as Container;
@@ -148,6 +154,15 @@ describe('procedural texture atlas & painted digit atlas', () => {
       expect(addBox.children.some((c) => c.visible && c.blendMode === 'add')).toBe(true);
       expect(normalBox.children.every((c) => !c.visible || c.blendMode === 'normal')).toBe(true);
       expect(addBox.children.every((c) => !c.visible || c.blendMode === 'add')).toBe(true);
+      // Ground FX keeps normal scorches and additive flames in separate containers.
+      expect(layers.groundFx.children.length).toBe(2);
+      const groundNorm = layers.groundFx.children[0] as Container;
+      const groundAdd = layers.groundFx.children[1] as Container;
+      expect(groundNorm.children.some((c) => c.visible && c.blendMode !== 'add')).toBe(true);
+      expect(groundAdd.children.some((c) => c.visible && c.blendMode === 'add')).toBe(true);
+      // After advancing past lifetimes, sprite-batched bolts and beams hide cleanly.
+      fx.update(1.0);
+      expect(fx.stats().beams.active).toBe(0);
     } finally {
       vi.unstubAllGlobals();
     }
