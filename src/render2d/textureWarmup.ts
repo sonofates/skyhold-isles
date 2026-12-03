@@ -86,7 +86,7 @@ export interface TextureWarmupStats {
 
 export type TextureWarmupHandle = (() => TextureWarmupStats) & {
   /** Adds textures loaded after boot to the strip-upload queue without blocking a frame. */
-  enqueue(extra: Iterable<TextureSource>): void;
+  enqueue(extra: Iterable<TextureSource>, onDone?: () => void): void;
 };
 
 /** Warm the ordered boot catalog after input is enabled, and confirm completion without a GPU wait. */
@@ -112,6 +112,24 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
   let gpuConfirmed = false;
   let fence: WebGLSync | null = null;
   let tickerActive = true;
+  const waiters: { sources: TextureSource[]; onDone: () => void }[] = [];
+
+  const flushWaiters = (): void => {
+    for (let i = waiters.length - 1; i >= 0; i--) {
+      const w = waiters[i];
+      let ready = true;
+      for (let j = 0; j < w.sources.length; j++) {
+        if (missing(w.sources[j])) {
+          ready = false;
+          break;
+        }
+      }
+      if (ready) {
+        waiters.splice(i, 1);
+        w.onDone();
+      }
+    }
+  };
 
   const tick = (): void => {
     if (document.hidden || input?.isInputPending() || gl?.isContextLost()) return;
@@ -148,6 +166,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         sheet?.scratch.destroy();
         sheet = null;
         cursor++;
+        if (waiters.length > 0) flushWaiters();
       }
       if (performance.now() - start >= SLICE_MS || pixels >= maxPixels || input?.isInputPending()) break;
     }
@@ -159,6 +178,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       gpuConfirmed = false;
       return;
     }
+    if (waiters.length > 0) flushWaiters();
     if (allResidentAt === null && gl && !gpuConfirmed) {
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (fence) {
@@ -176,8 +196,9 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
     }
   };
 
-  const enqueue = (extra: Iterable<TextureSource>): void => {
+  const enqueue = (extra: Iterable<TextureSource>, onDone?: () => void): void => {
     let added = false;
+    let waitFor: TextureSource[] | null = null;
     for (const src of extra) {
       if (!src || src.destroyed) continue;
       if (!sourceSet.has(src)) {
@@ -192,7 +213,12 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
           evictable.push(src);
         }
         added = true;
+        if (onDone) (waitFor ??= []).push(src);
       }
+    }
+    if (onDone) {
+      if (waitFor && waitFor.length > 0) waiters.push({ sources: waitFor, onDone });
+      else onDone();
     }
     if (added && !tickerActive) {
       tickerActive = true;

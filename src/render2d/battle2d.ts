@@ -1432,6 +1432,6 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     game.setQualityWarmupPending(false);
   });
   window.__p0.textureWarmup = warmup;
-  game.setTextureEnqueuer((sources) => warmup.enqueue(sources));
+  game.setTextureEnqueuer((sources, onDone) => warmup.enqueue(sources, onDone));
   if (warmup().pending > 0) game.setQualityWarmupPending(true);
 }

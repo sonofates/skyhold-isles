@@ -26,6 +26,7 @@ import {
   collectArtTextureSources,
   ensureEnemyAttackArt,
   ensureTowerTierArt,
+  ensureTowerTierStatic,
   prefetchEnemyArt,
   type LoadedArt,
 } from './assets2d.ts';
@@ -284,7 +285,11 @@ export class Game2D {
   private readonly dprOverride: number | undefined;
   private readonly benchWave: number;
   private readonly flyingOnlyEnemyKeys: ReadonlySet<string>;
-  private enqueueTextures: ((sources: TextureSource[]) => void) | null = null;
+  private enqueueTextures: ((sources: TextureSource[], onDone?: () => void) => void) | null = null;
+  private readonly enqueueForWarmup = (sources: TextureSource[], onDone?: () => void): void => {
+    if (this.enqueueTextures) this.enqueueTextures(sources, onDone);
+    else onDone?.();
+  };
   private barracksBuilt = false;
   private unbindHaptics: (() => void) | null = null;
   private lifecycle: BackgroundLifecycleHandle2D | null = null;
@@ -694,7 +699,7 @@ export class Game2D {
   }
 
   /** Connects the strip-upload texture warmer so lazily loaded tower/enemy sheets upload without hitches. */
-  setTextureEnqueuer(fn: ((sources: TextureSource[]) => void) | null): void {
+  setTextureEnqueuer(fn: ((sources: TextureSource[], onDone?: () => void) => void) | null): void {
     this.enqueueTextures = fn;
   }
 
@@ -708,7 +713,7 @@ export class Game2D {
       this.art,
       keys,
       { skipUnusedFronts: true, loadAttack: this.barracksBuilt, flyingOnlyKeys: this.flyingOnlyEnemyKeys },
-      (srcs) => this.enqueueTextures?.(srcs),
+      this.enqueueForWarmup,
     );
   }
 
@@ -800,10 +805,11 @@ export class Game2D {
     ev.on('sovereignSplit', (e) => this.enemies.playDeath(e.parentUid));
     ev.on('towerBuilt', (e) => {
       this.hudGoldDirty = true;
-      if (e.tier >= 2) void ensureTowerTierArt(this.art, e.type, e.tier, (srcs) => this.enqueueTextures?.(srcs));
+      if (e.tier >= 1 && e.tier <= 3) void ensureTowerTierArt(this.art, e.type, e.tier, this.enqueueForWarmup);
+      if (e.tier < 3) void ensureTowerTierStatic(this.art, e.type, e.tier + 1, this.enqueueForWarmup);
       if (e.type === 'barracks' && !this.barracksBuilt) {
         this.barracksBuilt = true;
-        void ensureEnemyAttackArt(this.art, undefined, (srcs) => this.enqueueTextures?.(srcs), this.flyingOnlyEnemyKeys);
+        void ensureEnemyAttackArt(this.art, undefined, this.enqueueForWarmup, this.flyingOnlyEnemyKeys);
       }
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
@@ -813,9 +819,10 @@ export class Game2D {
     });
     ev.on('towerUpgraded', (e) => {
       this.hudGoldDirty = true;
-      if (e.tier === 2 || e.tier === 3) {
-        void ensureTowerTierArt(this.art, e.type, e.tier, (srcs) => this.enqueueTextures?.(srcs));
+      if (e.tier >= 1 && e.tier <= 3) {
+        void ensureTowerTierArt(this.art, e.type, e.tier, this.enqueueForWarmup);
       }
+      if (e.tier === 2) void ensureTowerTierStatic(this.art, e.type, 3, this.enqueueForWarmup);
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       if (e.tier === 3) prefetchSpecPortraits(this.art, e.type);
@@ -909,9 +916,9 @@ export class Game2D {
       }
     }
     const { arrow, bolt, ball, shard, glow } = this.tex;
-    const sources = collectArtTextureSources(this.art, enemies, [
-      arrow, bolt, ball, shard, glow, ...Object.values(this.tex), this.soldiers.flagTexture,
-    ]);
+    const combatTextures = [arrow, bolt, ball, shard, glow, ...Object.values(this.tex)];
+    if (this.soldiers.hasFlagTexture) combatTextures.push(this.soldiers.flagTexture);
+    const sources = collectArtTextureSources(this.art, enemies, combatTextures);
     const digitSrc = this.damageNumbers.textureSource;
     if (digitSrc !== Texture.WHITE.source && !sources.includes(digitSrc)) sources.push(digitSrc);
     return sources;
@@ -960,6 +967,9 @@ export class Game2D {
     }
 
     bootPhase('prepare-hud-and-text');
+    // Sync the initial scene once before the shader-warmup pass so shader compilation and stage
+    // warmup complete in a single flushed render instead of two back-to-back GPU stalls.
+    if (benchSteps === 0) this.frame(0);
     const warm = new Container();
     warm.alpha = 0.001;
     const sNorm = new Sprite(this.tex.puff);
@@ -985,9 +995,6 @@ export class Game2D {
     const software = isSoftwareRenderer(gl);
     const activeWorkload = benchSteps > 0 || this.world.waveSystem.state !== 'preFirstWave';
     if (!this.quality.isLocked) {
-      this.frame(0);
-      this.app.render();
-      flushGpu(gl);
       let resized = false;
       for (let iter = 0; iter < 3; iter++) {
         const t0 = performance.now();
@@ -1012,8 +1019,8 @@ export class Game2D {
       this.quality.beginGrace(MOBILE_BOOT_GRACE_MS);
       this.quality.observe(0, false);
     } else {
+      // Shaders and textures are already GPU-flushed above; submit the clean frame without a second stall.
       this.app.render();
-      flushGpu(gl);
     }
   }
 

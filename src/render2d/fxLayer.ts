@@ -94,6 +94,10 @@ export class FxLayer {
   private seed = 1;
   private readonly normal = new Container();
   private readonly additive = new Container();
+  /** Additive FX sub-container so sibling layers (e.g. melee slashes) batch without extra blend switches. */
+  get additiveLayer(): Container {
+    return this.additive;
+  }
   private particleLimit = MAX_PARTICLES;
   density = 1;
   /** Quality tier last set (callers that add optional FX, e.g. death-clip FX, skip them on low). */
