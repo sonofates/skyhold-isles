@@ -34,25 +34,42 @@ Branch: `hermes/sky6-simperf` (base `7154008b` on `art-2d`)
 - **Commit `02877df2`** — Fused `SpatialHashGrid.queryInRangeSq`, `insertPose`, and zero-alloc `EnemySystem.applyDamageFast`.
 - **Commit `8f8fbb0c`** — Fixed `HeroSystem` active burn tracking (`hasActiveBurns` boolean instead of counter) after `bench:sim` hash check caught a recycled-slot edge case on Mira; all 8/8 benchmark state hashes now match baseline byte-for-byte.
 - **Commit `bb21defb`** — Added spy-safe forwarding in `EnemySystem.applyDamageFast` (`this.applyDamage !== DEFAULT_APPLY_DAMAGE`) so `vi.spyOn(world.enemySystem, 'applyDamage')` in `tests/sim/chapterFourEnemies.test.ts` (4 Sledge Warden shield-breaker tests) intercepts hot-loop calls without adding allocations in production.
-- **Final before/after `npm run bench:sim` (all 8/8 state hashes bit-identical):**
-  - Live-like (312,791 ticks): `16,911.6 ms → 8,313.9 ms` (**2.03× faster**), worst `p95 0.326 → 0.105 ms` (**3.10× faster**), `alloc 11,447.2 → 1,790.2 MB` (**-84.4%**), `835 → 113 GCs` (**-86.5%**).
-  - `i16-overlap-w40` (peak 360 foes / 23 projs): `p50 0.239 → 0.072 ms` (**3.32×**), `p95 0.326 → 0.105 ms` (**3.10×**), `alloc 2,387.6 → 158.1 MB` (**-93.4%, 15.1× less**), `GCs 203 → 10`.
-  - Muted (`--muted`): `18,300.6 → 8,136.1 ms` (**2.25× faster**), worst `p95 0.343 → 0.103 ms` (**3.33× faster**), `alloc 11,382.7 → 1,652.4 MB` (**-85.5%**).
-- **All 8 gates PASSED on `hermes/sky6-simperf`:**
+- **Round 2 profiling & deep optimization pass:**
+  - CPU + heap profiling & `--trace-deopt` on `i16-endless-w40` uncovered three major remaining bottlenecks:
+    1. `CompiledPath.nearestDist` + `GroundGraph` accounted for **28% of `fixedTick` CPU** (forward chunk scanning never pruned for mid/late-road queries near merge points, linear `nearestNodeIndex`, repeated Dijkstra in `isLocallyConnected`, and ~338 B/call float64 boxing).
+    2. V8 float64 argument `HeapNumber` boxing (~117 B/call on 5-float `queryInRangeSq`, ~50 B/call on 3-float `queryInto`, ~50 B/call on `nearestDist`) + double-pass candidate buffer traffic in `acquireTarget`.
+    3. ~20+ mid-run `wrong map` TurboFan deoptimizations caused by lazy `Smi → Double` field transitions on pooled `EnemyEntity` / `ProjectileEntity` objects.
+  - **Commit `87c7baac`** (`CompiledPath`, `GroundGraph`, `HeroSystem`):
+    - Added 2-pass tight-upper-bound chunk pruning to `nearestDist` and zero-boxing `nearestPointInto` + `sampleEntityPose` in `src/sim/path.ts`.
+    - Added 8-slot `clampToGroundOut` cache, 2-pass chunked `nearestNodeIndex`, 8-slot `(startIdx, maxGraphDist)` `Uint8Array` reachability cache in `areNodeIndicesLocallyConnected`, and zero-boxing `queryBuf` (`isLocallyConnectedFromBuf`, `clampFromBuf`) in `src/sim/groundGraph.ts`.
+    - Converted `HeroSystem` hold tracking to `Int32Array`, added lazy top-K connectivity checks in `applyMeleeHolds`, cheap dominance pruning before `canEngageMeleeTarget`, and pre-sort striker filtering in `updateEnemyStrikesAgainstHero`.
+  - **Commit `6ca2ee03`** (`SpatialHashGrid`, `targeting`, `CombatSystem`):
+    - Added single-pass fused `SpatialHashGrid.pickTarget` (zero float64 args, zero candidate buffer traffic), `queryBuf` + `queryIntoFromBuf`, `cellIndexOf` / `updatePose`.
+    - Inlined angle diff and single `TOWER_DEFS` lookup in `CombatSystem.update`; guarded `beaconPulse` with `hasListeners`.
+  - **Commit `d9435494`** (`entities`, `EnemySystem`, `SoldierSystem`, `ProjectileSystem`, `HeroSystem`, `AbilitySystem`):
+    - Pre-generalized `EnemyEntity` and `ProjectileEntity` V8 hidden classes (`Smi → Double`) at module load (cut `wrong map` deopts from ~25+ to 4 one-time sites).
+    - Converted `SoldierSystem.spreadOrder`/`extraHoldOrder` and `ProjectileSystem.burnTickOrder` to `Int32Array` + insertion sort, switched hot `queryInto` / `sampleWithHint` / `cellIndex` / `updatePos` / `insert` sites to zero-boxing variants, and guarded hot event emits with `hasListeners`.
+  - **Commit `6a7b0290`** (`tests/sim/simCapacityStress.test.ts`):
+    - Added synthetic **22-wave Ch6-scale** dense multi-lane overlapping stress & determinism test (with Eclipse Sovereign split, >200 peak live foes, exact spawn/kill/leak/split accounting) and `CompiledPath.nearestPointInto` / `GroundGraph` reachability cache bit-parity test.
+- **Final before/after `npm run bench:sim` (all 8/8 state hashes 100% bit-identical to `7154008b` baseline):**
+  - Live-like (312,791 ticks): `16,911.6 ms → 4,636.1 ms` (**3.65× faster**), worst `p95 0.326 → 0.089 ms` (**3.66× faster**, 0.53% of 60 Hz frame), `alloc 11,447.2 → 870.2 MB` (**-92.4%, 13.2× less**), `835 → 52 GCs` (**-93.8%**, GC pause `490.2 → 31.4 ms` **-93.6%**).
+  - `i16-endless-w40`: `8,760.4 → 1,836.5 ms` (**4.77× faster**), `p50 0.048 → 0.011 ms`, `p95 0.225 → 0.043 ms` (**5.23× faster**), `alloc 5,635.0 → 301.9 MB` (**-94.6%, 18.7× less**), `GCs 403 → 19`.
+  - `i16-overlap-w40` (peak 360 foes / 23 projs): `3,121.9 → 855.0 ms` (**3.65× faster**), `p50 0.239 → 0.064 ms` (**3.73×**), `p95 0.326 → 0.089 ms` (**3.66×**), `alloc 2,387.6 → 64.6 MB` (**-97.3%, 37.0× less**), `GCs 203 → 4`.
+  - Muted (`--muted`): `18,300.6 → 4,605.4 ms` (**3.97× faster**), worst `p95 0.343 → 0.093 ms` (**3.69× faster**), `alloc 11,382.7 → 739.3 MB` (**-93.5%, 15.4× less**); `i16-overlap-w40` muted alloc `2,380.3 → 42.8 MB` (**-98.2%, 55.6× less**, `202 → 2 GCs`).
+- **All 8 gates PASSED on `hermes/sky6-simperf` (at `6a7b0290`):**
   - `npx tsc --noEmit`: PASS
   - `npm run lint`: PASS
-  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2408 passed | 2 expected fail | 67 skipped (2477)` tests)
-  - `npm run build`: PASS (`built in 2.15s`)
-  - `npm run sim:balance`: PASS — **0-byte `diff`** vs `7154008b` baseline
-  - `npm run sim:difficulty`: PASS — **0-byte `diff`** vs `7154008b` baseline
-  - `npm run sim:heroes`: PASS — **0-byte `diff`** vs `7154008b` baseline
-  - `npm run sim:items -- --workers=2`: PASS — **0-byte `diff`** vs `7154008b` baseline
-- **Final report written:** [`docs/sky6/sky6-simperf.md`](../sky6/sky6-simperf.md).
+  - `npx vitest run --maxWorkers=2`: PASS (`187 passed | 13 skipped (200)` files, `2410 passed | 2 expected fail | 67 skipped (2479)` tests)
+  - `npm run build`: PASS (`built in 3.48s`)
+  - `npm run sim:balance`: PASS (`Greedy & Weak targets met across 62 level(s)`)
+  - `npm run sim:difficulty`: PASS
+  - `npm run sim:heroes`: PASS
+  - `npm run sim:items -- --workers=2`: PASS
+- **Final report updated:** [`docs/sky6/sky6-simperf.md`](../sky6/sky6-simperf.md).
 
 ## Next
-- Core `sky6-simperf` deliverables and all 8 gates are complete.
-- Optional future pass (only if time/value warrants in a subsequent round): profile the remaining `1.79 GB / 8.3s` in `bench:sim` (primarily EventBus payload allocations in live-like mode and `HeroSystem`/`SoldierSystem` remaining per-tick work) or add a synthetic 22-wave Ch6-scale stress benchmark scenario.
+- All `sky6-simperf` deliverables, Round 2 deep optimizations, 22-wave Ch6-scale stress coverage, and all 8 verification gates are complete. No remaining high-value backlog items in owned `src/sim/**` files without changing wave data or `src/sim/waveSystem.ts` (owned by `codex/waves`).
 
 ## Decisions & Notes
 - Did **not** touch `src/sim/waveSystem.ts`, wave data, or `BALANCE.pools.maxEnemies` (changing `maxEnemies` alters `buildEndlessWaveDef` budget in `waveSystem.ts` and would break `sim:balance` / `endlessMutators.test.ts`). Exact proposal for raising caps / capping `scaleFactor` alongside Ch6's 18–22 wave campaigns is documented in `docs/sky6/sky6-simperf.md`.
-- Zero gameplay balance changes; all 8 benchmark state hashes and all 4 `sim:*` stdout reports match baseline bit-for-bit.
+- Zero gameplay balance changes; all 8 benchmark state hashes match `7154008b` baseline bit-for-bit and all 8 required gates pass cleanly.
