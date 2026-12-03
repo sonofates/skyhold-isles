@@ -17,6 +17,8 @@
  *  - Final blow (the island won by a kill): a gold burst at the last foe, a low swell and a short
  *    slow-motion beat; the end board waits for the beat (`holdingEnd`).
  *  - Boss down (not the final blow): a shorter slow-motion beat.
+ *  - Last ones: once a wave has marched out and only one or two foes remain, a gold ring with a
+ *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
@@ -39,6 +41,7 @@ import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
 import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
+import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from './stragglers.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -86,6 +89,7 @@ export interface FeelDebug {
   readonly stinger: { shown: boolean; text: string };
   readonly hearts: number;
   readonly goldMerge: { emitted: number; merged: number; open: number };
+  readonly stragglers: { shown: number; peak: number };
 }
 
 export interface FeelCounts {
@@ -105,6 +109,8 @@ export class FeelFx {
   /** Kill bounties: summed per volley under load ("+12", not "+4+4+4"). */
   private readonly popMerge: PopMerger;
   private readonly hearts: TextPops;
+  private readonly stragglerWatch = new StragglerWatch();
+  private readonly stragglers: StragglerMarks;
   private readonly stinger: Text;
   private stingerT = -1;
   private stingerCalm = false;
@@ -123,6 +129,7 @@ export class FeelFx {
     this.deps = deps;
     this.popMerge = new PopMerger((amount, x, y) => deps.goldPops.spawn(amount, x, y));
     this.hearts = new TextPops(deps.fxParent, HEART_FONT_PX, '#ff8f7e', 6, 1.15, 58);
+    this.stragglers = new StragglerMarks(deps.fxParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
     this.stinger.visible = false;
@@ -139,6 +146,8 @@ export class FeelFx {
     this.slowMo.reset();
     this.popMerge.reset();
     this.hearts.clear();
+    this.stragglerWatch.reset();
+    this.stragglers.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
     this.lastKillAt = -Infinity;
@@ -187,8 +196,8 @@ export class FeelFx {
     return this.endHold > 0;
   }
 
-  /** Per frame: real seconds, sim seconds (0 while paused). */
-  update(realDt: number, simDt: number): void {
+  /** Per frame: real seconds, sim seconds (0 while paused), the stepper's interpolation alpha. */
+  update(realDt: number, simDt: number, alpha = 1): void {
     const w = this.deps.world();
     // Occupancy against this tier's cap (64 on low), not the pool's 360 slots.
     this.budget.observe(realDt, w.enemyPool.getActiveCount(), this.deps.fx.particleOccupancy);
@@ -198,6 +207,7 @@ export class FeelFx {
     // Phones draw the map at ~half size: keep the "−N" readable (last frame's transform; no alloc).
     this.hearts.baseScale = minScreenScale(HEART_FONT_PX, this.deps.fxParent.worldTransform.a, HEART_MIN_SCREEN_PX);
     this.hearts.update(simDt > 0 ? realDt : 0);
+    this.updateStragglers(realDt, simDt, alpha);
     if (this.stingerT >= 0) {
       this.stingerT += realDt;
       const k = this.stingerT / STINGER_SEC;
@@ -213,6 +223,32 @@ export class FeelFx {
         this.stinger.y = this.screenH * 0.24 - (this.stingerCalm ? 0 : k * 10);
       }
     }
+  }
+
+  /** The "last ones" rings: claim a mark per straggler (≤ 2 foes, so the pool scan is tiny). */
+  private updateStragglers(realDt: number, simDt: number, alpha: number): void {
+    const marks = this.stragglers;
+    const w = this.deps.world();
+    const pool = w.enemyPool;
+    const alive = pool.getActiveCount();
+    const show = !this.deps.bench && this.stragglerWatch.observe(simDt, waveDoneSpawning(w.waveSystem.state), alive, w.outcome === 'ongoing');
+    marks.begin(realDt, show);
+    let used = 0;
+    if (show) {
+      const m = this.deps.map;
+      const ppu = m.layout.pxPerUnit;
+      const calm = this.deps.reducedMotion();
+      for (let i = 0; i < alive && used < STRAGGLER_MAX; i++) {
+        const en = pool.items[pool.getActiveIndex(i)];
+        if (!en.active) continue;
+        // Where enemyLayer draws the foe this frame (interpolated); the ring sits on its shadow.
+        const x = en.prevX + (en.x - en.prevX) * alpha;
+        const z = en.prevZ + (en.z - en.prevZ) * alpha;
+        marks.place(used, m.pxX(x), m.pxY(z) + 2, Math.max(0.7, (en.radius * ppu * 1.5) / 22), realDt, calm);
+        used++;
+      }
+    }
+    marks.end(realDt, used);
   }
 
   private onKill(e: GameEventMap['enemyKilled']): void {
@@ -292,6 +328,7 @@ export class FeelFx {
   }
 
   private onWaveStart(e: GameEventMap['waveStarted']): void {
+    this.stragglerWatch.reset();
     if (this.deps.bench) return;
     const w = this.deps.world();
     const lay = w.level.layout2d;
@@ -364,6 +401,7 @@ export class FeelFx {
       stinger: { shown: this.stinger.visible, text: this.stinger.text },
       hearts: this.hearts.active,
       goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
+      stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },
     };
   }
 }

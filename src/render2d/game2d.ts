@@ -1239,7 +1239,7 @@ export class Game2D {
     this.heroes.sync(world, alpha, simDt, dtSec);
     this.fx.update(simDt > 0 ? simDt : dtSec * 0.25, simDt);
     this.goldPops.update(simDt > 0 ? dtSec : 0);
-    this.feel.update(dtSec, simDt);
+    this.feel.update(dtSec, simDt, alpha);
     this.activeDamagePopups = this.hooks.endless ? 0 : this.damageNumbers.update(simDt > 0 ? dtSec : 0, cfg);
     if (!this.hooks.endless) {
       stepShake2D(this.shake, simDt > 0 && !this.endShown ? dtSec : 0, cfg);
