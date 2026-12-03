@@ -63,6 +63,9 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   order (070ccc15), battle UI ticks pause/speed/ring + rally ack (fc6eb3e4, fx/uiTicks.ts, QA
   qa/feeluiticks.mjs via `.tune/dev.py` = vite dev :4631 + node script, wrap in sky-heavy).
   Report section "Round 8 additions". `__p0.hero.tap(x,y)` is the tap hook (not `__p0.tap`).
+- round 8: refused ring tap = token wiggle + buzz, preview tick (5e126bb1). Shots dir 6.2 MB of 8.
+- round 8 open idea NOT done: world-map / menu click sounds — the mixer lives in the lazy battle
+  chunk and bundleSplit forbids the entry reaching it; would need a tiny entry-side synth (perf area).
 
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)

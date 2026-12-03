@@ -230,8 +230,15 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   `tests/render/uiTicks.test.ts` (4). Live QA `qa/feeluiticks.mjs` (dev server :4631, i01, real
   HUD taps through `__p0.hero.tap`): first frames 0, speed +1, speed +1, pause +1, resume +1, ring
   open +1, idle 0 — ok, no page errors. `state().uiTicks` counts them.
-- Merge re-check incl. `audio2d.ts`: soundManager × foes / tower, game2d × perf / foes / tower →
-  0 conflicts.
+- **Refused ring tap** (too dear / banned): tapping such a token used to do nothing at all after
+  its preview. Now the token shakes its head (three damped sideways swings over 0.32 s, peak
+  ~13 % of the token radius; none with Reduced motion — `denyWiggle` in `fx/uiTicks.ts`, 8 lines in
+  `buildRing.ts`) and a short double low buzz plays; the first tap's preview gets a light tick.
+  `BuildRing.selects` / `.denied` are plain counters the per-frame watcher reads (no callbacks into
+  the ring). QA `qa/feeluiticks.mjs` with 0 gold: preview +1, refusal counted (7 ticks total, as
+  expected); still `after-ring-denied.jpg`.
+- Merge re-check incl. `audio2d.ts` and `buildRing.ts`: soundManager × foes / tower, game2d ×
+  perf / foes / tower, buildRing × tower → 0 conflicts.
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
