@@ -7,12 +7,20 @@ Base: `7154008b`, branch `codex/ch6-isles`. All heavy work uses `.hrun`, one cal
 - Clean baseline verified. Repo has no CLAUDE.md or AGENTS.md; user instructions apply.
 - Hermes `npm ci` passed (existing dependency audit: 12 moderate, 1 high, 1 critical).
 - Generated Sun Lens T1/T2/T3, Prism Split, Solar Flare and encyclopedia portrait via built-in ImageGen. Sources in `design/ch6/sunlens/`.
+- Tower delivery committed as `61edfdfc`; five shared-ring matches >99.4%, contact sheet inspected.
+- All nine terrain source paintings, directional sun gate sheet, road texture and nine-icon atlas generated under `design/ch6/`.
+- i46/i47/i48 geometry passes compositor checks (17 plots each; 1/2/3 entries). Temporary waves 18/18/19 and chapter entry/registry/i18n added. Initial `tsc --noEmit` passed.
+- Minimal i45-ending compatibility bridge and chapter/save tests prepared with a read-only-then-scoped helper agent; no new persistent state.
+- Batch1 balance PASSES, including hero/HP/seed robustness. HP bases5.3/3.0/3.9; greedy losses9/12/9, all weak plans lose. No old-island balance edits.
+- i49–i54 draft layout/TS files exist but are not registered yet. All nine recipes and painting sources are saved.
+- First-three map bakes complete at 1x/1.5x/2x/3x; surface masks and decoded fixtures generated. Data/phone tests 10/10 pass. Production build passes.
+- Phone fix stays in new data: smaller gates (1.2 road widths), goal keeps (1.5), i47/i48 routes/plots/flight shifted up40px together, measured camera frames. No global camera or old layout changes.
 
 ## Next
-- Package tower sprites onto the shared plot base, register art and commit tower delivery first.
-- Author distinct i46–i48 layouts and painted biome kit, then i49–i51, then i52–i54.
-- Add temporary existing-foe waves, mapLife masks, registration and compatibility tests.
-- Hermes desktop/phone QA per batch on port 4661, then all required gates.
+- Batch1 browser QA PASSES (six captures, zero covered plots/errors, low/reduced motion disabled); screenshots visually inspected at both sizes. No Hermes job active now.
+- Commit batch1, then register/bake/tune batches2/3 and commit each. Driver reuses provided Hermes Chromium with `--disable-gpu-sandbox` for SwiftShader.
+- Finish all full gates, record exact results and open integration items in handoff.
+- Canonical rebake now accepts recipe `assetsDir`; ch6 sources are self-contained under `design/ch6/`.
 
 ## Blockers / integration boundaries
 - No codebase-memory MCP tools are exposed; code discovery falls back to source reads.

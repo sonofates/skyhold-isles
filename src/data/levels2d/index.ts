@@ -30,6 +30,7 @@ import { I23 } from './i23.ts';
 import { I24 } from './i24.ts';
 import { CHAPTER4_ISLANDS } from './chapter4.ts';
 import { CHAPTER5_ISLANDS } from './chapter5.ts';
+import { CHAPTER6_ISLANDS } from './chapter6.ts';
 import { NEW_ISLANDS } from './newIslands.ts';
 import type { ChapterIsland } from './chapterIsland.ts';
 import { orderByChapters } from '../chapters.ts';
@@ -56,6 +57,7 @@ const ISLAND_POOL: readonly LevelDef[] = [
   ...NEW_ISLANDS,
   ...CHAPTER4_ISLANDS,
   ...CHAPTER5_ISLANDS,
+  ...CHAPTER6_ISLANDS,
 ];
 
 /**

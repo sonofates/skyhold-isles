@@ -13,7 +13,7 @@
  */
 import type { MsgKey } from '../i18n/en.ts';
 
-export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6';
 
 /**
  * Colour grade of the chapter's sea (the world map's water): per-channel multipliers and a
@@ -112,6 +112,18 @@ export const CHAPTERS: readonly ChapterDef[] = [
     accent: '#8a6cc8',
     sea: [0.78, 0.68, 1.0, 0.7],
   },
+  {
+    id: 'ch6',
+    n: 6,
+    nameKey: 'chapter.ch6.name',
+    blurbKey: 'chapter.ch6.blurb',
+    islands: ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'],
+    finale: 'i54',
+    playableThrough: 'i54',
+    status: 'playable',
+    accent: '#d9a441',
+    sea: [1.08, 1.0, 0.84, 0.55],
+  },
 ];
 
 /** Every island slot in campaign order: the Prologue, then each chapter's islands. */
@@ -153,9 +165,8 @@ export function nextChapter(c: ChapterDef): ChapterDef | null {
 }
 
 /**
- * The island whose first win completes the whole campaign: the last chapter's finale (Chapter 5's
- * `i45` today). Derived from the chapter list, so adding a chapter moves it. Null when no chapter
- * names a finale.
+ * The last island in the whole campaign. Derived from the chapter list, so adding a chapter
+ * moves it; the original story ending has its own stable milestone below.
  */
 export function campaignFinaleId(): string | null {
   for (let k = CHAPTERS.length - 1; k >= 0; k--) {
@@ -163,6 +174,11 @@ export function campaignFinaleId(): string | null {
     if (f) return f;
   }
   return null;
+}
+
+/** The Eclipse ending remains at i45 when later chapters extend the island campaign. */
+export function storyEndingFinaleId(): string | null {
+  return CHAPTERS.find((chapter) => chapter.id === 'ch5')?.finale ?? null;
 }
 
 /** The free version's scope on mobile (owner decision 2026-11-24): the Prologue + Chapter 1. */

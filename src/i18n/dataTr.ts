@@ -23,8 +23,11 @@ export interface DataTr {
   readonly abilities: Readonly<Record<string, { readonly name: string; readonly desc: string }>>;
 }
 
+import { SUNSPIRE_ISLANDS_TR } from './sunspireTr.ts';
+
 export const DATA_TR: DataTr = {
   islands: {
+    ...SUNSPIRE_ISLANDS_TR,
     l1c: { name: 'Çayır Geçidi', subtitle: 'İki akıncı kapısı, kaleye giden tek bir yol' },
     i01: { name: 'Güneşli Çayır', subtitle: 'Kır çiçekli çayırlar ve şirin bir kulübe arasında kıvrılan yumuşak bir patika' },
     i02: { name: 'İkiz Köprü Adacığı', subtitle: 'Ahşap iskeleli, kayıklı bir liman adacığı; bir kanal ve ikiz köprülerle ikiye bölünmüş' },

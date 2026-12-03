@@ -185,7 +185,19 @@
   "map-i45-layered": "map-i45-layered.webp",
   "map-i45-layered@1x": "map-i45-layered@1x.webp",
   "map-i45-layered@1.5x": "map-i45-layered@1.5x.webp",
-  "map-i45-layered@3x": "map-i45-layered@3x.webp"
+  "map-i45-layered@3x": "map-i45-layered@3x.webp",
+  "map-i46-layered": "map-i46-layered.webp",
+  "map-i46-layered@1x": "map-i46-layered@1x.webp",
+  "map-i46-layered@1.5x": "map-i46-layered@1.5x.webp",
+  "map-i47-layered": "map-i47-layered.webp",
+  "map-i47-layered@1x": "map-i47-layered@1x.webp",
+  "map-i47-layered@1.5x": "map-i47-layered@1.5x.webp",
+  "map-i48-layered": "map-i48-layered.webp",
+  "map-i48-layered@1x": "map-i48-layered@1x.webp",
+  "map-i48-layered@1.5x": "map-i48-layered@1.5x.webp",
+  "map-i46-layered@3x": "map-i46-layered@3x.webp",
+  "map-i47-layered@3x": "map-i47-layered@3x.webp",
+  "map-i48-layered@3x": "map-i48-layered@3x.webp"
  },
  "overlays": {
   "map-L1c-layered-gate-A": "map-L1c-layered-gate-A.webp",
@@ -437,7 +449,25 @@
   "map-i45-layered-gate-B@3x": "map-i45-layered-gate-B@3x.webp",
   "map-i45-layered-gate-C@3x": "map-i45-layered-gate-C@3x.webp",
   "map-i45-layered-gate-goal": "map-i45-layered-gate-goal.webp",
-  "map-i45-layered-gate-goal@3x": "map-i45-layered-gate-goal@3x.webp"
+  "map-i45-layered-gate-goal@3x": "map-i45-layered-gate-goal@3x.webp",
+  "map-i46-layered-gate-A": "map-i46-layered-gate-A.webp",
+  "map-i46-layered-gate-goal": "map-i46-layered-gate-goal.webp",
+  "map-i47-layered-gate-A": "map-i47-layered-gate-A.webp",
+  "map-i47-layered-gate-B": "map-i47-layered-gate-B.webp",
+  "map-i47-layered-gate-goal": "map-i47-layered-gate-goal.webp",
+  "map-i48-layered-gate-A": "map-i48-layered-gate-A.webp",
+  "map-i48-layered-gate-B": "map-i48-layered-gate-B.webp",
+  "map-i48-layered-gate-C": "map-i48-layered-gate-C.webp",
+  "map-i48-layered-gate-goal": "map-i48-layered-gate-goal.webp",
+  "map-i46-layered-gate-A@3x": "map-i46-layered-gate-A@3x.webp",
+  "map-i46-layered-gate-goal@3x": "map-i46-layered-gate-goal@3x.webp",
+  "map-i47-layered-gate-A@3x": "map-i47-layered-gate-A@3x.webp",
+  "map-i47-layered-gate-B@3x": "map-i47-layered-gate-B@3x.webp",
+  "map-i47-layered-gate-goal@3x": "map-i47-layered-gate-goal@3x.webp",
+  "map-i48-layered-gate-A@3x": "map-i48-layered-gate-A@3x.webp",
+  "map-i48-layered-gate-B@3x": "map-i48-layered-gate-B@3x.webp",
+  "map-i48-layered-gate-C@3x": "map-i48-layered-gate-C@3x.webp",
+  "map-i48-layered-gate-goal@3x": "map-i48-layered-gate-goal@3x.webp"
  },
  "ui": {
   "plaque": "ui-plaque.webp",
@@ -462,7 +492,16 @@
   "endPanel": "ui/end-panel.webp",
   "endPanelDefeat": "ui/end-panel-defeat.webp",
   "hudPlaque": "ui/hud-plaque.webp",
-  "buttonRound": "ui/button-round.webp"
+  "buttonRound": "ui/button-round.webp",
+  "island-i46": "ui/island-i46.webp",
+  "island-i47": "ui/island-i47.webp",
+  "island-i48": "ui/island-i48.webp",
+  "island-i49": "ui/island-i49.webp",
+  "island-i50": "ui/island-i50.webp",
+  "island-i51": "ui/island-i51.webp",
+  "island-i52": "ui/island-i52.webp",
+  "island-i53": "ui/island-i53.webp",
+  "island-i54": "ui/island-i54.webp"
  },
  "paintedUi": {
   "title": {

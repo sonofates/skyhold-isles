@@ -25,6 +25,7 @@ pos = [a for i, a in enumerate(args) if not a.startswith('--') and (i == 0 or ar
 layouts = ROOT / 'src/data/levels2d'
 ids = pos[0].split(',') if pos else ['l1c', *(p.stem for p in sorted(layouts.glob('i[0-9][0-9].json')))]
 starting_layouts = {lid: json.loads((layouts / f'{lid}.json').read_text()) for lid in ids}
+recipes = json.loads((ROOT / 'tools/map-compose/campaign.json').read_text())
 
 
 def bake(lid):
@@ -42,7 +43,7 @@ def bake(lid):
         for front in art.glob(f'{stem}-gate-*.webp'):
             shutil.copyfile(front, stage / front.name)
         cmd = ['/usr/bin/python3', '-B', 'tools/map-compose/compose.py', str(staged_layout),
-               'design/art-2d/v2/assets', str(stage / f'{stem}.webp'), '--bake', '--keep-plots']
+               recipes.get(lid, {}).get('assetsDir', 'design/art-2d/v2/assets'), str(stage / f'{stem}.webp'), '--bake', '--keep-plots']
         passes = [] if '--only-3x' in args else [['--w', '3692', '--variants', '1,1.5', '--write-layout']]
         for options in [*passes, ['--3x']]:
             r = subprocess.run(cmd + options, cwd=ROOT, capture_output=True, text=True)

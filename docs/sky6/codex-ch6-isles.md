@@ -25,7 +25,35 @@ Prompt direction: isolated storybook sandstone/brass towers on a beige oval ston
 
 ## Islands and integration
 
-Pending three batches: i46–i48, i49–i51, i52–i54. Ch6 uses 18–22 temporary waves of existing foes; Sun Lens mechanics and final ch6 enemy/balance integration belong to other agents.
+Ch6 uses 18–22 temporary waves of existing foes; Sun Lens mechanics and final ch6 enemy/balance integration belong to other agents. The exact shared chapter record and EN/TR name/blurb are installed. Island names, subtitles and temporary wave labels have Turkish data-table translations.
+
+| Island | Signature / road | Entries | Waves | HP base |
+| --- | --- | ---: | ---: | ---: |
+| i46 Sailwake Landing | Wind-sail ship; long returning S | 1 | 18 | 5.3 |
+| i47 Windscar Steps | Wind-eroded chime arch; two stairs into a westbound tail | 2 | 18 | 3.0 |
+| i48 Three Wells Oasis | Aqueduct, water wheels; three caravan approaches | 3 | 19 | 3.9 |
+
+All first-batch islands have17 plots, starting gold425 and wave HP growth0.05. Loss windows are i46[9,14], i47[10,16], i48[9,15]. Temporary formations alternate scouts, armour, swarms, air, paired pulses and support escorts; delayed pulses start11–17 seconds after the opening group. The provisional finale uses existing elite golems. These are new numbers, not changes to ch1–ch5.
+
+Terrain and prop paintings are under `design/ch6/biomes/sunspire/`; the icon atlas is `design/ch6/island-icons-source.png`. Each source has its own signature object, medium edge props, warm lanterns and an empty combat floor. Ivory limestone roads contrast with ochre ground. `tools/map-compose/ch6.py` prepares the kit and invokes the existing compositor; recipes retain authored plot indices on rebakes. The canonical rebaker accepts the new recipe `assetsDir` without changing older recipes.
+
+Map files use `map-iNN-layered.webp`, `@1x`, `@1.5x`, `@3x`; masters are3692×1704, native3x5538×2556. Gate fronts ship at2x and3x. All are registered in the normal maps/overlays manifest sections. Icons use `uiKit.island-iNN`.
+
+`tools/map-life/gen_sunspire_masks.py` creates sand/wind/heat masks and oasis water masks, excluding every road, tower envelope and gate. Decoded fixtures verify the exact shipped WebPs. Existing renderer quality/reduce-motion handling controls the small dust budgets and shaders. Ambient lantern/mist zones are data only.
+
+Phone framing is authored per island. Smaller gates (1.2 road widths) and keeps (1.5) leave HUD space. i47/i48 ground paths, flight routes, plots and goals move upward40px together; their relative geometry is preserved. No global camera changes.
+
+### Small shared-file bridge
+
+`chapters.ts` exposes `storyEndingFinaleId()` for the existing i45 ending while `campaignFinaleId()` correctly derives i54. `progress2d.ts` retains the existing saved `campaignComplete` milestone as the Eclipse ending; `chapterState.ts` consumes it silently after credits when another chapter is playable and presents the ch6 title. No new saved/hash state is introduced. Chapter/save/ending tests cover this compatibility bridge; the `sky6-foes` owner should reconcile it with their final flow.
+
+The tower-fit test explicitly accepts static Sun Lens tiers with procedural beams while preserving attack/turret requirements for existing towers. Its ring count derives from manifest tiers.
+
+### Render inspection
+
+QA driver: `qa/ch6Isles.mjs`, one Hermes Chromium on4661, at most three islands per invocation, desktop1920×1080 and phone932×430. It records live HUD overlaps and low/reduced-motion state. Use `./.hrun 'python3 qa/withPreview.py --stream --port=4661 node qa/ch6Isles.mjs --ids=i46,i47,i48'` after a build.
+
+The QA profile uses Bran20 and foes already encountered in ch1–ch5, matching a ch6 arrival. A fresh debug deep link can still show the existing enlarged first-foe toast over an upper-left plot (observed i46); the ch6 foe owner should check new-foe introduction toasts after merge. This is distinct from the permanent HUD, which the geometry tests check at844×390 and932×430.
 
 ## Numbers and gates
 
@@ -33,6 +61,8 @@ No ch1–ch5 balance numbers changed. No tower stats, product identity, store sc
 
 - Hermes dependency installation: passed.
 - Tower packing: passed; all five ring checks and image decoding passed; contact sheet inspected.
+- Batch1: TypeScript/build passed;10/10 data/phone tests; six rendered captures with zero covered plots or browser errors; low/reduced-motion check passed. Desktop/phone images directly inspected.
+- Batch1 `sim:balance -- --levels=i46,i47,i48`: passed, including robustness. Greedy loses9/12/9 lives; all weak plans lose.
 - Full TypeScript/lint/tests/sims/build and rendered island QA: pending island integration.
 
 ## Open

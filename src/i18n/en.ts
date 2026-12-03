@@ -630,6 +630,9 @@ export const EN = {
   'chapter.ch4.blurb': 'Follow the thaw from the harbour to the high citadel, where the Glacier Warden guards the ice gate.',
   'chapter.ch5.name': 'Eclipse Skies',
   'chapter.ch5.blurb': 'Darkened skies over broken isles, where Skyhold began.',
+  // [codex-ch6-isles]
+  'chapter.ch6.name': 'Sunspire Dunes',
+  'chapter.ch6.blurb': 'Past the eclipse, a sand-sea of sun spires and sail caravans calls Skyhold south.',
   'chapter.label': 'Chapter {n}',
   'chapter.count': 'Chapter {n} · {done}/{total}',
   'chapter.tabs': 'Chapters',

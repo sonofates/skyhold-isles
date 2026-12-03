@@ -7,7 +7,7 @@
  * what opens the next chapter's first island. A chapter counts as open as soon as any of its own
  * islands is unlocked; nothing here can lock an island the save already reached.
  */
-import { chapterOf, chapterPages, nextChapter, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
+import { chapterOf, chapterPages, nextChapter, storyEndingFinaleId, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
 import type { IslandState } from './progress2d.ts';
 
 export interface ChapterState {
@@ -67,7 +67,7 @@ export function frontierPage(chapters: readonly ChapterState[]): number {
 export interface CardsSeen {
   readonly title: readonly string[];
   readonly done: readonly string[];
-  /** The "Campaign complete" card was shown (absent on records from before the ending). */
+  /** The original ending's campaign card was shown or superseded by a continuation chapter. */
   readonly campaign?: boolean;
 }
 
@@ -77,8 +77,8 @@ export interface CardsDue {
   /** Then the title card of this chapter (null: none). */
   readonly title: ChapterDef | null;
   /**
-   * Show the "Campaign complete" card (ending2d.ts), once. It stands in for the last chapter's
-   * "Chapter complete" card (that one is marked seen silently: no two cards in a row).
+   * Show the original ending's "Campaign complete" card only when no playable chapter follows.
+   * A continuation goes directly to its title card after the ending.
    */
   readonly campaign: boolean;
   /** What to store as seen (everything due now, plus cards skipped silently). */
@@ -91,8 +91,8 @@ export interface CardsDue {
  *   is untouched (just finished). An old save that is already further along marks it seen silently.
  * - The title card of an open chapter none of whose islands was won yet (just opened), once.
  *   Chapters a save already plays in are marked seen silently: no stack of cards after an update.
- * - "Campaign complete" once `campaignComplete` (progress2d.ts `isCampaignComplete`), once; it
- *   replaces the last chapter's "Chapter complete" card.
+ * - The legacy `campaignComplete` milestone belongs to the Eclipse ending. If another playable
+ *   chapter follows it, consume that milestone's card silently and show the continuation title.
  */
 export function cardsDue(chapters: readonly ChapterState[], seen: CardsSeen, campaignComplete = false): CardsDue {
   const title = new Set(seen.title);
@@ -112,9 +112,11 @@ export function cardsDue(chapters: readonly ChapterState[], seen: CardsSeen, cam
       if (!c.played) showTitle = c.chapter;
     }
   }
-  const campaign = campaignComplete && seen.campaign !== true;
-  // The campaign card says everything the last chapter's card would (and that one has no next chapter).
-  if (campaign && showDone && !nextChapter(showDone)) showDone = null;
+  const endingChapter = chapters.find((c) => c.chapter.finale === storyEndingFinaleId())?.chapter;
+  const continues = endingChapter ? nextChapter(endingChapter)?.status === 'playable' : false;
+  const campaign = campaignComplete && seen.campaign !== true && !continues;
+  // Credits already close the Eclipse chapter. A later finale still gets its own completion card.
+  if (campaignComplete && showDone?.id === endingChapter?.id) showDone = null;
   // Only the latest of each kind (a fresh update could find two "just opened" chapters).
   return {
     done: showDone,
