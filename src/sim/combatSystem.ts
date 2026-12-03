@@ -8,7 +8,7 @@ import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { ProjectileSystem } from './projectileSystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
-import { acquireTarget, attackReach } from './targeting.ts';
+import { attackReach } from './targeting.ts';
 
 /** Attack range a Veilcaster veil takes away (non-stacking per tower). */
 const VEIL_RANGE_CUT = (() => {
@@ -44,12 +44,7 @@ function ensureVolleyScratch(cap: number): void {
   }
 }
 
-function shortestAngleDiff(from: number, to: number): number {
-  let diff = (to - from) % (Math.PI * 2);
-  if (diff > Math.PI) diff -= Math.PI * 2;
-  if (diff < -Math.PI) diff += Math.PI * 2;
-  return diff;
-}
+const TWO_PI = Math.PI * 2;
 
 export class CombatSystem {
   private readonly enemyPool: ObjectPool<EnemyEntity>;
@@ -191,6 +186,10 @@ export class CombatSystem {
       _stepTowerIds[i] = towers[i].id;
     }
 
+    const enemyItems = this.enemyPool.items;
+    const spatialHash = this.spatialHash;
+    const maxStep = turnSpeed * dt;
+
     for (let stepIdx = 0; stepIdx < stepCount; stepIdx++) {
       if (this.resetGen !== gen) return;
       const wantId = _stepTowerIds[stepIdx];
@@ -227,24 +226,27 @@ export class CombatSystem {
       }
       if (tower.stunTimer > 0) continue;
 
+      const def = TOWER_DEFS[tower.type];
       // Barracks never shoot: their soldiers fight in SoldierSystem (stun / pop timers tick above).
-      if (TOWER_DEFS[tower.type].role === 'barracks') continue;
+      if (def.role === 'barracks') continue;
 
       const stats = towerStats(tower);
 
-      if (TOWER_DEFS[tower.type].role === 'support') {
+      if (def.role === 'support') {
         // Beacons only pulse (cosmetic event driving FX); their aura is applied above.
         tower.cooldownTimer -= dt;
         if (tower.cooldownTimer <= 0) {
           tower.cooldownTimer = BEACON_PULSE_INTERVAL;
-          this.events.emit('beaconPulse', {
-            towerId: tower.id,
-            tier: stats.tier,
-            x: tower.x,
-            z: tower.z,
-            radius: stats.range,
-          });
-          if (this.resetGen !== gen) return;
+          if (this.events.hasListeners('beaconPulse')) {
+            this.events.emit('beaconPulse', {
+              towerId: tower.id,
+              tier: stats.tier,
+              x: tower.x,
+              z: tower.z,
+              radius: stats.range,
+            });
+            if (this.resetGen !== gen) return;
+          }
         }
         continue;
       }
@@ -262,14 +264,16 @@ export class CombatSystem {
         );
       }
 
-      const target = acquireTarget(tower, stats, this.enemyPool, this.spatialHash);
+      const target = spatialHash.pickTarget(tower, stats, enemyItems, def.hitsFlyers);
 
       if (target) {
-        tower.targetYaw = Math.atan2(target.x - tower.x, target.z - tower.z);
-        const diff = shortestAngleDiff(tower.yaw, tower.targetYaw);
-        const maxStep = turnSpeed * dt;
+        const targetYaw = Math.atan2(target.x - tower.x, target.z - tower.z);
+        tower.targetYaw = targetYaw;
+        let diff = (targetYaw - tower.yaw) % TWO_PI;
+        if (diff > Math.PI) diff -= TWO_PI;
+        if (diff < -Math.PI) diff += TWO_PI;
         if (Math.abs(diff) <= maxStep) {
-          tower.yaw = tower.targetYaw;
+          tower.yaw = targetYaw;
         } else {
           tower.yaw += Math.sign(diff) * maxStep;
         }
@@ -341,7 +345,11 @@ export class CombatSystem {
     const radius = stats.volleyRadius;
     const radiusSq = radius === undefined ? Infinity : radius * radius;
     ensureVolleyScratch(this.spatialHash.capacity);
-    const candCount = this.spatialHash.queryInto(primary.x, primary.z, radius ?? 3.2, _volleyCandidates);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = primary.x;
+    qb[1] = primary.z;
+    qb[2] = radius ?? 3.2;
+    const candCount = this.spatialHash.queryIntoFromBuf(_volleyCandidates);
     if (++_volleyStampGen === 0) {
       _volleyStamp.fill(0);
       _volleyStampGen = 1;
@@ -420,25 +428,32 @@ export class CombatSystem {
       if (jump === maxJumps - 1) break;
 
       // Find closest unhit enemy within chainRange
-      const candCount = this.spatialHash.queryInto(current.x, current.z, stats.chainRange, _chainCandidates);
+      const qb = this.spatialHash.queryBuf;
+      qb[0] = current.x;
+      qb[1] = current.z;
+      qb[2] = stats.chainRange;
+      const candCount = this.spatialHash.queryIntoFromBuf(_chainCandidates);
       const maxRSq = stats.chainRange * stats.chainRange;
+      const posX = this.spatialHash.posX;
+      const posZ = this.spatialHash.posZ;
+      const cx = current.x;
+      const cz = current.z;
       let nextTarget: EnemyEntity | null = null;
       let bestDistSq = Infinity;
 
       for (let k = 0; k < candCount; k++) {
         const candIdx = _chainCandidates[k];
         if (_hitStamp[candIdx] === hStamp) continue;
+        const dx = posX[candIdx] - cx;
+        const dz = posZ[candIdx] - cz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq > maxRSq || dSq >= bestDistSq) continue;
         const candidate = this.enemyPool.items[candIdx];
         if (!candidate.active || candidate.hp <= 0 || candidate.burrowed) {
           continue;
         }
-        const dx = candidate.x - current.x;
-        const dz = candidate.z - current.z;
-        const dSq = dx * dx + dz * dz;
-        if (dSq <= maxRSq && dSq < bestDistSq) {
-          bestDistSq = dSq;
-          nextTarget = candidate;
-        }
+        bestDistSq = dSq;
+        nextTarget = candidate;
       }
 
       current = nextTarget;
