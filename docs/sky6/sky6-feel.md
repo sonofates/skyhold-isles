@@ -320,6 +320,58 @@ change.
   build ok. Merge check vs the sibling heads: still only the known `damageNumbers2d.ts` × perf
   conflict; sky6-simperf's `heroSystem.ts` keeps `getEnemyBurnRemaining`.
 
+## Round 14 addition — the keep smoulders as lives fall
+Survey gap: losing lives showed only on the HUD (the number, the red edge pulse, the heartbeat) —
+the castle on the map looked the same at 20 lives and at 2. Now the keep itself tells the story:
+- **Stages** (`fx/castleSmoke.ts`, pure): none while the castle is whole or above half its lives;
+  **hurt** (≤ half the start) = a thin grey wisp from the roof; **burning** (the low band, the same
+  `livesLow` rule as the red edge pulse) = dark smoke from the roof, a second plume from the tower
+  and a few embers floating up. Never before a foe got in (a 1-life run starts whole). A life back
+  above the band stops the plume.
+- **Where:** vents follow the painted gatehouse (`goalGate.front.rect` + facing: the roof sits on
+  the side away from the road's mouth; checked on W / E / S castles), or hang above the goal point
+  on maps without a front sprite.
+- **Look** (`fx/smokePlume.ts`): its own fixed pool of soft blobs (one shared `GraphicsContext`,
+  22 / 16 / 9 puffs + 6 embers on High / Medium / Low), fade in → hold → thin out, the soot lifting
+  to a pale grey as it rises (dark smoke alone vanished over the dark ch5 ground; the generic FX
+  puff was too faint and got dropped when a busy battle filled the shared 360-slot pool — the first
+  try used it). A light breeze leans every plume the same way. Emission and ageing run on sim time
+  (paused = still; same body at 2× / 3×).
+- **Tier / settings:** Low keeps a thinner plume (it is information) without embers; Reduced motion
+  slows the rise and drops the embers. Nothing in bench / endless debug scenes.
+- **Cost:** 28 Graphics made up front, ≤ 3.6 puffs/s at most, no allocation per frame or per puff.
+- Tests `tests/render/castleSmoke.test.ts` (6: stage rule, vents per facing + fallback, rates per
+  stage, pause / long frame, low tier + reduced motion, stop + reset) and
+  `tests/render/smokePlume.test.ts` (5: alpha curve, colour mix, fixed pool reuse, rise / lift /
+  expiry / pause, low cap + clear).
+- QA `qa/feelsmoke.mjs` (real-time play, lives pinned into the band; asserts stage, puffs, embers
+  only where wanted, and no new puffs once lives are back): i01 hurt, i33 burning (snow), i45
+  burning (busy autoplay battle) + Low tier, i22 burning + reduced motion — all ok. Stills
+  `after-smoke1-i01.jpg`, `after-smoke2-i33-calm-field.jpg`, `after-smoke2-i45.jpg`,
+  `after-smoke2-i22-calm.jpg`.
+
+## Round 14 addition — gate under threat
+Survey gap: a leak was felt only after the lives were gone (ring, "−N", thud, edge flash). Nothing
+said "a foe is about to get in" while there was still a beat to send the hero or fire an ability.
+- **Rule** (`fx/gateThreat.ts`, pure `GateWatch`): a foe counts as *at the gate* when its road left
+  (`getPath(flying, lane).totalLength − dist`) is under `GATE_NEAR` = 4 world units (~2 s at a
+  common pace; flyers on their flight path too). Intensity eases up in ~0.15 s (one foe 0.7, a
+  crowd up to 1) and fades in ~0.4 s once nobody is near.
+- **Look:** one flat red ellipse ring (the castle-hit hue: red on the ground = the keep; gold =
+  elite, white = last ones are taken) on the road just outside the arch (`gateMouth`, along the
+  gate's facing), pulsing at 1.6 Hz. Reduced motion: a steady ring.
+- **Sound:** `SoundManager.playGateAlarm` — two quick watch-bell taps, only when a threat starts
+  after 8 sim seconds with nobody at the gate (plus a 6 s cue throttle), so a losing wave does not
+  ring constantly.
+- **Cost:** one Graphics made up front; one subtraction + compare per foe per frame (a 220-foe
+  crowd = 220 compares). Nothing in bench / endless debug scenes.
+- Tests `tests/render/gateThreat.test.ts` (7: target, ease + pulse + fade, bell rule incl. quiet
+  window, pause / inactive, calm, mouth spot per facing, pooled ring) + the cue in
+  `tests/audio/feelCues.test.ts`.
+- QA `qa/feelgate.mjs` (no towers, wave 1 called, lives pinned): ring off before the wave, on with
+  one bell when the first foe nears the keep, off again after — i01 (W gate) and i45 (E gate,
+  reduced motion). Stills `after-gate-i01.jpg`, `after-gate-i45-calm.jpg`.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:

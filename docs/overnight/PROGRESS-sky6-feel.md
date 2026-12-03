@@ -96,6 +96,13 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   `sky-heavy timeout 1200 python3 .tune/dev.py qa/feelstun.mjs ...` (all ok). Fast gate green
   (214/2549, build). Merge check: only the known damageNumbers2d x perf conflict. Shots 7.2 MB.
   Report section "Round 13 additions".
+- round 14: castle smoke as lives fall (fx/castleSmoke.ts 15023f29 + own plume pool fx/smokePlume.ts
+  ebfd3477; QA qa/feelsmoke.mjs via `sky-heavy timeout 3000 python3 .tune/smokeqa.py` = 4 variants,
+  all ok). Sibling heads unchanged (perf e9414a8c, simperf b98a8ba5, foes 044b9317, tower bd1381cf):
+  merge check = only the known damageNumbers2d x perf conflict. Shots 7.3 MB. Report "Round 14".
+- round 14: gate under threat (fx/gateThreat.ts 28ff253a + ring outside the arch 0bc4775e;
+  SoundManager.playGateAlarm; QA qa/feelgate.mjs i01 + i45 reduced, ok). Shots 7.4 MB.
+  Full gate driver `.tune/gate_full.py` (tsc, lint, vitest, 4 sims, build; run under one sky-heavy).
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 
