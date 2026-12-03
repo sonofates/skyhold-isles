@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_TRACK_MAX } from '../../src/render2d/fx/bossBar.ts';
-import { BossSteps, STEP_BUSY_LOAD, STEP_JUMP, STEP_SLOTS, stepLength, stepPuffs } from '../../src/render2d/fx/bossSteps.ts';
+import { BossSteps, STEP_BUSY_LOAD, STEP_JUMP, STEP_SLOTS, stepLength, stepPuffs, walksWithFootfalls } from '../../src/render2d/fx/bossSteps.ts';
 
 /** Walk `uid` from `from` to `to` road units in frames of `per` units; collect the footfalls. */
 function walk(s: BossSteps, uid: number, from: number, to: number, per: number, radius = 0.9): number[] {
@@ -84,6 +84,15 @@ describe('boss footfalls (fx/bossSteps)', () => {
     s.reset();
     expect(s.tracked).toBe(0);
     expect(s.steps).toBe(0);
+  });
+
+  it('walks on foot: ground bosses only, not burrowed, not the ones with their own trail', () => {
+    expect(walksWithFootfalls('eclipse_sovereign', false, false)).toBe(true);
+    expect(walksWithFootfalls('tempest', false, false)).toBe(true);
+    expect(walksWithFootfalls('boss', true, false)).toBe(false);
+    expect(walksWithFootfalls('boss', false, true)).toBe(false);
+    expect(walksWithFootfalls('glacier_warden', false, false)).toBe(false);
+    expect(walksWithFootfalls('dune_wyrm', false, false)).toBe(false);
   });
 
   it('dust per footfall: none on low, one with reduced motion or a busy field, two otherwise', () => {

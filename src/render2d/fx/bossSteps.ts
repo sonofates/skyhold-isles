@@ -23,6 +23,15 @@ export const STEP_BUSY_LOAD = 0.7;
 /** A thud at most this often (ms), however many bosses walk. */
 export const STEP_THUD_MS = 420;
 
+/**
+ * Bosses that already leave their own trail and take no footfalls: the Glacier Warden's ice flakes,
+ * the ch6 Dune Wyrm's sand furrow (a wyrm has no feet; typed as string so this holds before ch6).
+ */
+const OWN_TRAIL: ReadonlySet<string> = new Set(['glacier_warden', 'dune_wyrm', 'wyrm_coil']);
+export function walksWithFootfalls(type: string, flying: boolean, burrowed: boolean): boolean {
+  return !flying && !burrowed && !OWN_TRAIL.has(type);
+}
+
 /** Dust puffs per footfall. */
 export function stepPuffs(tier: QualityTier, calm: boolean, load: number): number {
   if (tier === 'low') return 0;

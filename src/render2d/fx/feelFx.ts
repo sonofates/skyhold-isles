@@ -59,7 +59,7 @@ import { screenGrowth } from '../uiGrowth.ts';
 import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { BossBar, BossTrack } from './bossBar.ts';
-import { BossSteps, STEP_THUD_MS, stepPuffs } from './bossSteps.ts';
+import { BossSteps, STEP_THUD_MS, stepPuffs, walksWithFootfalls } from './bossSteps.ts';
 import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
 import { CoinFlight } from './coinFlight.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
@@ -569,8 +569,8 @@ export class FeelFx {
         lead = k;
         leadType = ENEMY_DEFS[en.type].partOf ?? en.type;
       }
-      // Footfalls: ground bosses on foot (the Glacier Warden leaves its own ice trail).
-      if (!en.flying && !en.burrowed && en.hp > 0 && en.type !== 'glacier_warden') {
+      // Footfalls: ground bosses on foot (not the ones with a trail of their own).
+      if (en.hp > 0 && walksWithFootfalls(en.type, en.flying, en.burrowed)) {
         const foot = steps.advance(en.uid, en.dist, en.radius);
         if (foot !== 0) this.footfall(en.x, en.prevX + (en.x - en.prevX) * alpha, en.prevZ + (en.z - en.prevZ) * alpha, en.radius, foot, puffs, calm);
       }
