@@ -758,6 +758,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.moments': 'Savaş anları',
   'set.momentsNote': 'Ağır çekim son darbe, elebaşı girişleri, kale darbeleri',
   'feel.waveCleared': '{n}. dalga temizlendi!',
+  'feel.cleanStreak': 'Üst üste {n} dalga, hiç kaçak yok',
   'set.fullscreen': 'Tam ekran',
   'set.fullscreenNote': 'Bütün ekranı kaplar',
   'set.keyboard': 'Klavye',

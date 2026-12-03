@@ -753,6 +753,7 @@ export const EN = {
   'set.moments': 'Battle moments',
   'set.momentsNote': 'Slow-motion final blow, boss arrivals, castle hits',
   'feel.waveCleared': 'Wave {n} cleared!',
+  'feel.cleanStreak': '{n} waves in a row without a leak',
   'set.fullscreen': 'Fullscreen',
   'set.fullscreenNote': 'Fill the whole screen',
   'set.keyboard': 'Keyboard',

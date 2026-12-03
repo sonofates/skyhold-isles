@@ -13,7 +13,8 @@
  *  - Boss arrival: when a boss steps out of its cave, a dust shock ring, a scorch, a rumble, a nudge.
  *  - Wave start: dust puffs at the cave mouths the wave marches from.
  *  - Wave cleared: two soft bells and a short "Wave N cleared!" lettering; the wave bonus rises
- *    from the horn as a gold "+N".
+ *    from the horn as a gold "+N". From 3 leak-free waves in a row a second line counts the
+ *    streak (cleanStreak.ts) and the bells get a third, higher note.
  *  - Final blow (the island won by a kill): a gold burst at the last foe, a low swell and a short
  *    slow-motion beat; the end board waits for the beat (`holdingEnd`).
  *  - Boss down (not the final blow): a shorter slow-motion beat.
@@ -45,6 +46,7 @@ import { screenGrowth } from '../uiGrowth.ts';
 import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { BossBar, BossTrack } from './bossBar.ts';
+import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
 import { LowLivesCue } from './lowLivesCue.ts';
@@ -95,7 +97,8 @@ export interface FeelDebug {
   readonly slowMo: { active: boolean; triggers: number; scale: number };
   readonly holdingEnd: boolean;
   readonly counts: FeelCounts;
-  readonly stinger: { shown: boolean; text: string };
+  readonly stinger: { shown: boolean; text: string; streak: string };
+  readonly cleanStreak: { streak: number; best: number };
   readonly hearts: number;
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
@@ -129,6 +132,9 @@ export class FeelFx {
   private bossLabelType = '';
   private bossLabel = '';
   private readonly stinger: Text;
+  /** Second, smaller line under the stinger: the leak-free streak. */
+  private readonly streakLine: Text;
+  private readonly clean = new CleanStreak();
   private stingerT = -1;
   private stingerCalm = false;
   private screenW = 1;
@@ -151,7 +157,10 @@ export class FeelFx {
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
     this.stinger.visible = false;
-    deps.screenParent.addChild(this.stinger);
+    this.streakLine = paintedText(20, 'center', '#cdeea4');
+    this.streakLine.anchor.set(0.5, 0);
+    this.streakLine.visible = false;
+    deps.screenParent.addChild(this.stinger, this.streakLine);
   }
 
   setTier(tier: QualityTier): void {
@@ -171,6 +180,8 @@ export class FeelFx {
     this.bossBar.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
+    this.streakLine.visible = false;
+    this.clean.reset();
     this.lastKillAt = -Infinity;
     this.simClock = 0;
     this.endHold = 0;
@@ -183,6 +194,7 @@ export class FeelFx {
     this.screenH = h;
     // Lettering a little smaller than the boss call-out; grows with the screen (no px cap).
     setFontSize(this.stinger, Math.max(18, Math.round(Math.min(w, h) * 0.055)));
+    setFontSize(this.streakLine, Math.max(15, Math.round(Math.min(w, h) * 0.03)));
     this.stinger.position.set(w / 2, h * 0.24);
   }
 
@@ -240,6 +252,7 @@ export class FeelFx {
       if (k >= 1) {
         this.stingerT = -1;
         this.stinger.visible = false;
+        this.streakLine.visible = false;
       } else {
         const fadeIn = Math.min(1, k / 0.1);
         const fadeOut = k > 0.7 ? (1 - k) / 0.3 : 1;
@@ -247,6 +260,10 @@ export class FeelFx {
         const pop = this.stingerCalm ? 1 : k < 0.1 ? 0.7 + 0.38 * (k / 0.1) : 1.08 - Math.min(0.08, (k - 0.1) * 0.4);
         this.stinger.scale.set(pop);
         this.stinger.y = this.screenH * 0.24 - (this.stingerCalm ? 0 : k * 10);
+        if (this.streakLine.visible) {
+          this.streakLine.alpha = this.stinger.alpha;
+          this.streakLine.y = this.stinger.y + this.stinger.height * 0.5 + 4;
+        }
       }
     }
   }
@@ -362,6 +379,7 @@ export class FeelFx {
   }
 
   private onLeak(e: GameEventMap['enemyLeaked']): void {
+    this.clean.leak();
     if (this.deps.bench) return;
     const m = this.deps.map;
     const px = m.pxX(e.x);
@@ -423,8 +441,10 @@ export class FeelFx {
     if (!w.waveSystem.isEndless && e.waveIndex + 1 >= w.level.waves.length) return;
     if (w.outcome !== 'ongoing') return;
     this.counts.waveClears++;
+    const streak = this.clean.clear();
+    const showStreak = streak >= CLEAN_STREAK_SHOW;
     this.deps.sound()?.setScreenPan(0);
-    this.deps.sound()?.playWaveClear();
+    this.deps.sound()?.playWaveClear(showStreak);
     setText(this.stinger, t('feel.waveCleared', { n: e.waveIndex + 1 }));
     this.stingerT = 0;
     this.stingerCalm = this.deps.reducedMotion();
@@ -432,6 +452,12 @@ export class FeelFx {
     this.stinger.scale.set(1);
     this.stinger.position.set(this.screenW / 2, this.screenH * 0.24);
     this.stinger.visible = true;
+    this.streakLine.visible = showStreak;
+    if (showStreak) {
+      setText(this.streakLine, t('feel.cleanStreak', { n: streak }));
+      this.streakLine.alpha = 0;
+      this.streakLine.position.set(this.screenW / 2, this.screenH * 0.24 + this.stinger.height * 0.5 + 4);
+    }
     const bonus = e.bonus > 0 ? w.scaleWaveBonus(e.bonus) : 0;
     const at = bonus > 0 ? this.deps.hornPx() : null;
     if (at) {
@@ -470,7 +496,8 @@ export class FeelFx {
       slowMo: { active: this.slowMo.active, triggers: this.slowMo.triggers, scale: this.slowMo.scale() },
       holdingEnd: this.holdingEnd,
       counts: this.counts,
-      stinger: { shown: this.stinger.visible, text: this.stinger.text },
+      stinger: { shown: this.stinger.visible, text: this.stinger.text, streak: this.streakLine.visible ? this.streakLine.text : '' },
+      cleanStreak: { streak: this.clean.streak, best: this.clean.best },
       hearts: this.hearts.active,
       goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
       stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },

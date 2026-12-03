@@ -575,12 +575,16 @@ export class SoundManager {
 
   // ---- Game-feel moments (render2d/fx/feelFx.ts calls these; throttled like the rest) ----
 
-  /** A wave is beaten (not the island's last one: the outcome fanfare has that): two soft bells. */
-  playWaveClear(): void {
+  /**
+   * A wave is beaten (not the island's last one: the outcome fanfare has that): two soft bells;
+   * `clean` (a leak-free streak is showing) adds a third, higher one.
+   */
+  playWaveClear(clean = false): void {
     if (!this.canPlay('wave_clear', 600)) return;
     this.tone('triangle', 523, 523, 0.16, 0.15, 0);
     this.tone('triangle', 784, 784, 0.24, 0.15, 0.1);
     this.tone('sine', 1568, 1568, 0.32, 0.05, 0.1);
+    if (clean) this.tone('triangle', 1046, 1046, 0.3, 0.12, 0.2);
   }
 
   /** A foe reached the keep: a low wooden thud under the leak sting (`heavy` = 2+ lives). */
