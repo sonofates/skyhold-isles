@@ -78,7 +78,7 @@ export interface HeroShotParams {
 
 export class ProjectileSystem {
   private readonly burnZones: BurnZone[] = [];
-  private readonly burnTickZones: BurnZone[] = [];
+  private readonly burnTickOrder = new Int32Array(MAX_BURN_ZONES);
   private burnTickTimer = BURN_TICK_INTERVAL;
   private resetGen = 0;
   /** Invoked when a `fromHero` projectile deals positive damage to an enemy. */
@@ -150,10 +150,12 @@ export class ProjectileSystem {
     slot.timeLeft = duration;
     slot.damage = damage;
     slot.towerId = towerId;
-    this.events.emit('groundZone', {
-      kind: 'fire',
-      x, z, radius, duration,
-    });
+    if (this.events.hasListeners('groundZone')) {
+      this.events.emit('groundZone', {
+        kind: 'fire',
+        x, z, radius, duration,
+      });
+    }
   }
 
   private updateBurnZones(dt: number, towers: readonly TowerEntity[]): void {
@@ -173,11 +175,23 @@ export class ProjectileSystem {
     if (this.burnTickTimer > 0) return;
     this.burnTickTimer += BURN_TICK_INTERVAL;
 
-    // Strongest covering patch wins. Stable sorting preserves pool-slot credit for ties.
-    const zones = this.burnTickZones;
-    zones.length = 0;
-    for (const zone of this.burnZones) if (zone.active) zones.push(zone);
-    zones.sort((a, b) => b.damage - a.damage);
+    // Strongest covering patch wins. Stable insertion sort preserves pool-slot credit for ties.
+    const order = this.burnTickOrder;
+    const burnZones = this.burnZones;
+    let zoneCount = 0;
+    for (let i = 0; i < burnZones.length; i++) {
+      if (burnZones[i].active) order[zoneCount++] = i;
+    }
+    for (let i = 1; i < zoneCount; i++) {
+      const curIdx = order[i];
+      const curDmg = burnZones[curIdx].damage;
+      let j = i - 1;
+      while (j >= 0 && burnZones[order[j]].damage < curDmg) {
+        order[j + 1] = order[j];
+        j--;
+      }
+      order[j + 1] = curIdx;
+    }
     ensureProjScratch(this.spatialHash.capacity);
     if (++_burnStampGen === 0) {
       _burnStamp.fill(0);
@@ -185,9 +199,14 @@ export class ProjectileSystem {
     }
     const bStamp = _burnStampGen;
     const gen = this.resetGen;
-    for (const z of zones) {
+    const qb = this.spatialHash.queryBuf;
+    for (let zi = 0; zi < zoneCount; zi++) {
       if (this.resetGen !== gen) return;
-      const candCount = this.spatialHash.queryInto(z.x, z.z, z.radius, _burnCandidates);
+      const z = burnZones[order[zi]];
+      qb[0] = z.x;
+      qb[1] = z.z;
+      qb[2] = z.radius;
+      const candCount = this.spatialHash.queryIntoFromBuf(_burnCandidates);
       const rSq = z.radius * z.radius;
       for (let k = 0; k < candCount; k++) {
         if (this.resetGen !== gen) return;
@@ -549,7 +568,11 @@ export class ProjectileSystem {
   ): boolean {
     let hitBoss = false;
     ensureProjScratch(this.spatialHash.capacity);
-    const candCount = this.spatialHash.queryInto(cx, cz, radius, _splashCandidates);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = cx;
+    qb[1] = cz;
+    qb[2] = radius;
+    const candCount = this.spatialHash.queryIntoFromBuf(_splashCandidates);
     const rSq = radius * radius;
     const posX = this.spatialHash.posX;
     const posZ = this.spatialHash.posZ;
@@ -642,12 +665,11 @@ export class ProjectileSystem {
 
     const reach = p.pierceLength;
     ensureProjScratch(this.spatialHash.capacity);
-    const candCount = this.spatialHash.queryInto(
-      primary.x + dirX * reach * 0.5,
-      primary.z + dirZ * reach * 0.5,
-      reach * 0.5 + 0.9,
-      _pierceCandidates,
-    );
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = primary.x + dirX * reach * 0.5;
+    qb[1] = primary.z + dirZ * reach * 0.5;
+    qb[2] = reach * 0.5 + 0.9;
+    const candCount = this.spatialHash.queryIntoFromBuf(_pierceCandidates);
     if (++_pierceStampGen === 0) {
       _pierceStamp.fill(0);
       _pierceStampGen = 1;

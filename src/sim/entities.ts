@@ -323,3 +323,95 @@ export function createProjectileEntity(poolIndex: number): ProjectileEntity {
     prevYaw: 0,
   };
 }
+
+// Pre-generalize V8 hidden classes (Smi -> Double) once at module load so pooled entities never
+// trigger mid-run `wrong map` deoptimizations across EnemySystem / CombatSystem / SoldierSystem.
+{
+  const e = createEnemyEntity(0);
+  e.active = true;
+  e.type = 'boss';
+  e.hp = 0.5;
+  e.maxHp = 0.5;
+  e.speed = 0.5;
+  e.armor = 0.5;
+  e.radius = 0.5;
+  e.height = 0.5;
+  e.dist = 0.5;
+  e.totalDist = 0.5;
+  e.x = 0.5;
+  e.y = 0.5;
+  e.z = 0.5;
+  e.prevX = 0.5;
+  e.prevY = 0.5;
+  e.prevZ = 0.5;
+  e.yaw = 0.5;
+  e.prevYaw = 0.5;
+  e.frozenTimer = 0.5;
+  e.slowTimer = 0.5;
+  e.slowRatio = 0.5;
+  e.hitFlashTimer = 0.5;
+  e.healTimer = 0.5;
+  e.walkPhase = 0.5;
+  e.bossPulseTimer = 0.5;
+  e.bossSummonedEscorts = true;
+  e.scaleOverride = 0.5;
+  e.isSplitChild = true;
+  e.shield = 0.5;
+  e.shieldMax = 0.5;
+  e.burrowed = true;
+  e.abilityTimer = 0.5;
+  e.armorBreakTimer = 0.5;
+  e.baseArmor = 0.5;
+  e.elite = true;
+  e.cargoHpScale = 0.5;
+  e.isDropped = true;
+  e.laneProgressOffset = 0.5;
+  e.channelTimer = 0.5;
+  e.meleeTimer = 0.5;
+  e.stunTimer = 0.5;
+  e.markTimer = 0.5;
+  e.markVuln = 0.5;
+  e.heroDamageReduction = 0.5;
+  e.heroMeleeTimer = 0.5;
+  e.enrageTimer = 0.5;
+
+  const p = createProjectileEntity(0);
+  p.active = true;
+  p.towerType = 'mortar';
+  p.damage = 0.5;
+  p.splashRadius = 0.5;
+  p.splashFalloffMin = 0.5;
+  p.slowRatio = 0.5;
+  p.slowDuration = 0.5;
+  p.parabolic = true;
+  p.arcHeight = 0.5;
+  p.speed = 0.5;
+  p.armorPierce = 0.5;
+  p.pierceLength = 0.5;
+  p.pierceFalloff = 0.5;
+  p.brittle = 0.5;
+  p.clusterDamage = 0.5;
+  p.clusterRadius = 0.5;
+  p.clusterOffset = 0.5;
+  p.burnDamage = 0.5;
+  p.burnRadius = 0.5;
+  p.burnDuration = 0.5;
+  p.fromHero = true;
+  p.hitsFlyersOverride = true;
+  p.startX = 0.5;
+  p.startY = 0.5;
+  p.startZ = 0.5;
+  p.endX = 0.5;
+  p.endY = 0.5;
+  p.endZ = 0.5;
+  p.progress = 0.5;
+  p.duration = 0.5;
+  p.x = 0.5;
+  p.y = 0.5;
+  p.z = 0.5;
+  p.prevX = 0.5;
+  p.prevY = 0.5;
+  p.prevZ = 0.5;
+  p.yaw = 0.5;
+  p.prevYaw = 0.5;
+}

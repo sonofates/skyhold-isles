@@ -345,7 +345,9 @@ export class EnemySystem {
     slot.timeLeft = duration;
     slot.duration = duration;
     slot.rateMul = rateMul;
-    this.events.emit('frostPatch', { x, y, z, radius, duration });
+    if (this.events.hasListeners('frostPatch')) {
+      this.events.emit('frostPatch', { x, y, z, radius, duration });
+    }
   }
 
   private tickFrostPatches(dt: number): void {
@@ -1044,7 +1046,7 @@ export class EnemySystem {
       }
 
       const path = e.flying ? flightPath : (groundPaths[e.lane] ?? groundPath);
-      e.pathSeg = path.sampleWithHint(e.dist, e.pathSeg, _samplePose);
+      path.sampleEntityPose(e, _samplePose);
       e.yaw = _samplePose.yaw;
       e.x = _samplePose.x;
       e.y = _samplePose.y;
@@ -1134,7 +1136,11 @@ export class EnemySystem {
   /** Every moth samples the completed movement pass, independent of its pool slot. */
   private hasDraftLeader(moth: EnemyEntity, reach: number, spacing: number): boolean {
     const cands = ensureHealCandidates(this.spatialHash.capacity);
-    const count = this.spatialHash.queryInto(moth.x, moth.z, reach, cands);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = moth.x;
+    qb[1] = moth.z;
+    qb[2] = reach;
+    const count = this.spatialHash.queryIntoFromBuf(cands);
     for (let k = 0; k < count; k++) {
       const other = this.pool.items[cands[k]];
       if (other.type !== moth.type) continue;
@@ -1154,7 +1160,11 @@ export class EnemySystem {
     }
     // The last note sounds only after the full stationary channel.
     const cands = ensureHealCandidates(this.spatialHash.capacity);
-    const count = this.spatialHash.queryInto(piper.x, piper.z, radius, cands);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = piper.x;
+    qb[1] = piper.z;
+    qb[2] = radius;
+    const count = this.spatialHash.queryIntoFromBuf(cands);
     const rSq = radius * radius;
     for (let k = 0; k < count; k++) {
       const ally = this.pool.items[cands[k]];
@@ -1826,7 +1836,11 @@ export class EnemySystem {
     const radius = def.wardRadius ?? 3.4;
     const shieldAmount = Math.max(1, Math.round((def.wardShield ?? 26) * this.hpScaleOf(warden)));
     const cands = ensureHealCandidates(this.spatialHash.capacity);
-    const candCount = this.spatialHash.queryInto(warden.x, warden.z, radius, cands);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = warden.x;
+    qb[1] = warden.z;
+    qb[2] = radius;
+    const candCount = this.spatialHash.queryIntoFromBuf(cands);
     const rSq = radius * radius;
     let shielded = 0;
     for (let k = 0; k < candCount; k++) {
@@ -1841,7 +1855,7 @@ export class EnemySystem {
         shielded++;
       }
     }
-    if (shielded > 0) {
+    if (shielded > 0 && this.events.hasListeners('wardPulse')) {
       this.events.emit('wardPulse', {
         x: warden.x,
         y: warden.y + 0.12,
@@ -1862,7 +1876,11 @@ export class EnemySystem {
     if (healer.healTimer <= 0) {
       healer.healTimer += interval;
       const cands = ensureHealCandidates(this.spatialHash.capacity);
-      const candCount = this.spatialHash.queryInto(healer.x, healer.z, radius, cands);
+      const qb = this.spatialHash.queryBuf;
+      qb[0] = healer.x;
+      qb[1] = healer.z;
+      qb[2] = radius;
+      const candCount = this.spatialHash.queryIntoFromBuf(cands);
       const rSq = radius * radius;
       let healedAny = false;
       for (let k = 0; k < candCount; k++) {
@@ -1875,7 +1893,7 @@ export class EnemySystem {
           healedAny = true;
         }
       }
-      if (healedAny) {
+      if (healedAny && this.events.hasListeners('healerPulse')) {
         this.events.emit('healerPulse', {
           x: healer.x,
           y: healer.y + 0.12,

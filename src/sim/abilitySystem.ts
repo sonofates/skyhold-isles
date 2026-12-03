@@ -177,7 +177,11 @@ export class AbilitySystem {
         this.meteorCandidates = new Int32Array(spatialHash.capacity);
       }
       const candidates = this.meteorCandidates;
-      const candCount = spatialHash.queryInto(meteor.x, meteor.z, meteor.radius, candidates);
+      const qb = spatialHash.queryBuf;
+      qb[0] = meteor.x;
+      qb[1] = meteor.z;
+      qb[2] = meteor.radius;
+      const candCount = spatialHash.queryIntoFromBuf(candidates);
       const rSq = meteor.radius * meteor.radius;
       for (let k = 0; k < candCount; k++) {
         if (this.resetGen !== gen) return;

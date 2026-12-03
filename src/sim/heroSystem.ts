@@ -1683,7 +1683,11 @@ export class HeroSystem {
       if (ring.remainingSec <= 0) {
         this.fireRings.splice(i, 1);
       } else if (ring.slowRatio > 0) {
-        const candCount = this.spatialHash.queryInto(ring.x, ring.z, ring.radius, periodicCandidates);
+        const qb = this.spatialHash.queryBuf;
+        qb[0] = ring.x;
+        qb[1] = ring.z;
+        qb[2] = ring.radius;
+        const candCount = this.spatialHash.queryIntoFromBuf(periodicCandidates);
         const rSq = ring.radius * ring.radius;
         for (let k = 0; k < candCount; k++) {
           if (this.abortedStep) return;
@@ -1726,7 +1730,11 @@ export class HeroSystem {
         for (let r = 0; r < ringCount && r < this.fireRings.length; r++) {
           if (this.abortedStep) return;
           const ring = this.fireRings[r];
-          const candCount = this.spatialHash.queryInto(ring.x, ring.z, ring.radius, fireRingTickCandidates);
+          const qb = this.spatialHash.queryBuf;
+          qb[0] = ring.x;
+          qb[1] = ring.z;
+          qb[2] = ring.radius;
+          const candCount = this.spatialHash.queryIntoFromBuf(fireRingTickCandidates);
           const rSq = ring.radius * ring.radius;
           const tickDmg = Math.max(1, Math.round(ring.dps * BURN_TICK_INTERVAL));
           for (let k = 0; k < candCount; k++) {
@@ -1734,7 +1742,7 @@ export class HeroSystem {
             const e = this.pool.items[fireRingTickCandidates[k]];
             if (!e.active || e.hp <= 0 || e.burrowed) continue;
             if ((e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 > rSq) continue;
-            const res = this.enemySystem.applyDamage(e, tickDmg, true);
+            const res = this.enemySystem.applyDamageFast(e, tickDmg, true);
             h.totalDamageDealt += res.actualDamage;
             if (res.killed) h.kills++;
           }
@@ -1805,7 +1813,11 @@ export class HeroSystem {
     hitsFlyers: boolean,
   ): EnemyEntity | null {
     const queryCandidates = this.queryCandidates;
-    const candCount = this.spatialHash.queryInto(cx, cz, range, queryCandidates);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = cx;
+    qb[1] = cz;
+    qb[2] = range;
+    const candCount = this.spatialHash.queryIntoFromBuf(queryCandidates);
     const maxRSq = range * range;
     const posX = this.spatialHash.posX;
     const posZ = this.spatialHash.posZ;
@@ -2131,12 +2143,11 @@ export class HeroSystem {
     if (target === null || targetHeldBySoldiers) {
       const holdCandidates = this.holdCandidates;
       const soldierEngageSq = SOLDIER_RULES.engageRadius * SOLDIER_RULES.engageRadius;
-      const holdCandCount = this.spatialHash.queryInto(
-        h.postX,
-        h.postZ,
-        HERO_RULES.meleeEngageRadius,
-        holdCandidates,
-      );
+      const shQb = this.spatialHash.queryBuf;
+      shQb[0] = h.postX;
+      shQb[1] = h.postZ;
+      shQb[2] = HERO_RULES.meleeEngageRadius;
+      const holdCandCount = this.spatialHash.queryIntoFromBuf(holdCandidates);
       const rSq = HERO_RULES.meleeEngageRadius * HERO_RULES.meleeEngageRadius;
       let best: EnemyEntity | null = null;
       let bestNeeds = false;
@@ -2405,7 +2416,11 @@ export class HeroSystem {
     const extraHoldIndices = this.extraHoldIndices;
     const holdCandidates = this.holdCandidates;
     const queryRadius = HERO_RULES.meleeEngageRadius;
-    const holdCandCount = this.spatialHash.queryInto(h.x, h.z, queryRadius, holdCandidates);
+    const shQb = this.spatialHash.queryBuf;
+    shQb[0] = h.x;
+    shQb[1] = h.z;
+    shQb[2] = queryRadius;
+    const holdCandCount = this.spatialHash.queryIntoFromBuf(holdCandidates);
     const engageSq = queryRadius * queryRadius;
     const items = this.pool.items;
     let extraCount = 0;
@@ -2581,7 +2596,11 @@ export class HeroSystem {
   ): void {
     if (invulnerable) return;
     const strikeCandidates = this.strikeCandidates;
-    const rawCount = this.spatialHash.queryInto(h.x, h.z, 2.2, strikeCandidates);
+    const shQb = this.spatialHash.queryBuf;
+    shQb[0] = h.x;
+    shQb[1] = h.z;
+    shQb[2] = 2.2;
+    const rawCount = this.spatialHash.queryIntoFromBuf(strikeCandidates);
     if (rawCount === 0) return;
 
     const items = this.pool.items;
