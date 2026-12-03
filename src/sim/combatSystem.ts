@@ -2,10 +2,11 @@ import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType, Vec3 } from '../core/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
-import { sunBeamRamp, TOWER_DEFS, towerStats, type TowerTierStats } from '../data/towers.ts';
-import { createSunBeamState, releaseSunBeams, type EnemyEntity, type SunBeamState, type TowerEntity } from './entities.ts';
+import { TOWER_DEFS, towerStats } from '../data/towers.ts';
+import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { ProjectileSystem } from './projectileSystem.ts';
+import { releaseSunBeams, SunBeamSystem } from './sunBeams.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 import { acquireTarget, attackReach } from './targeting.ts';
 
@@ -20,7 +21,6 @@ export const BEACON_PULSE_INTERVAL = 2.6;
 
 const _chainCandidates: number[] = [];
 const _volleyCandidates: number[] = [];
-const _beamCandidates: number[] = [];
 const _stepTowerIds: number[] = [];
 const _hitPoolIndices = new Set<number>();
 const _volleyUsed = new Set<number>();
@@ -152,6 +152,7 @@ export class CombatSystem {
 
   /** Per tower type fire-rate multiplier (Workshop family upgrades); missing = 1. */
   towerRateMul: Readonly<Partial<Record<TowerType, number>>> = {};
+  private sunBeams: SunBeamSystem | null = null;
 
   update(dt: number, towers: TowerEntity[], fireRateMultiplier = 1): void {
     const turnSpeed = 12.0;
@@ -241,9 +242,10 @@ export class CombatSystem {
             dt * rateMult * supportRate * (this.towerRateMul[tower.type] ?? 1) * (1 - (tower.frostSlow ?? 0)),
         );
       }
-
+      // Sun Lens: a held, heating beam instead of shots (src/sim/sunBeams.ts).
       if ((stats.beamRampRate ?? 0) > 0) {
-        this.updateBeams(tower, stats, dt, turnSpeed, gen);
+        this.sunBeams ??= new SunBeamSystem(this.enemyPool, this.spatialHash, this.enemySystem, this.events, () => this.resetGen);
+        this.sunBeams.update(tower, stats, dt, turnSpeed, gen);
         if (this.resetGen !== gen) return;
         continue;
       }
@@ -296,170 +298,6 @@ export class CombatSystem {
         tower.yaw += dt * 0.35;
       }
     }
-  }
-
-  /** The foe in beam slot `i` if the beam can stay on it (alive, surfaced, in reach), else null. */
-  private beamFoe(tower: TowerEntity, beam: SunBeamState, i: number, reachSq: number, hitsFlyers: boolean): EnemyEntity | null {
-    const uid = beam.uids[i];
-    if (!uid) return null;
-    const e = this.enemyPool.items[beam.poolIdx[i]];
-    if (!e || !e.active || e.uid !== uid || e.hp <= 0 || e.burrowed || (e.flying && !hitsFlyers)) return null;
-    const dx = e.x - tower.x;
-    const dz = e.z - tower.z;
-    return dx * dx + dz * dz <= reachSq ? e : null;
-  }
-
-  private lockBeam(beam: SunBeamState, i: number, e: EnemyEntity | null): void {
-    beam.uids[i] = e ? e.uid : 0;
-    beam.poolIdx[i] = e ? e.poolIndex : -1;
-    beam.times[i] = 0;
-  }
-
-  /**
-   * Sun Lens: keeps each beam on its foe while it can (a beam never jumps to a "better" target; the
-   * targeting order only picks a new foe once the old one is lost), heats it by `dt`, and pulses
-   * every slot on the reload clock. Losing or changing a foe resets that beam's heat.
-   */
-  private updateBeams(
-    tower: TowerEntity,
-    stats: TowerTierStats,
-    dt: number,
-    turnSpeed: number,
-    gen: number,
-  ): void {
-    const beam = tower.beam ?? (tower.beam = createSunBeamState());
-    const hitsFlyers = TOWER_DEFS[tower.type].hitsFlyers;
-    const reach = attackReach(tower, stats.range);
-    const reachSq = reach * reach;
-    const slots = Math.max(1, Math.floor(stats.beamTargets ?? 1));
-    while (beam.uids.length < slots) {
-      beam.uids.push(0);
-      beam.poolIdx.push(-1);
-      beam.times.push(0);
-    }
-    if (beam.flareTimer > 0) beam.flareTimer = Math.max(0, beam.flareTimer - dt);
-
-    let primary = this.beamFoe(tower, beam, 0, reachSq, hitsFlyers);
-    if (primary) {
-      beam.times[0] += dt;
-    } else {
-      primary = acquireTarget(tower, stats, this.enemyPool, this.spatialHash);
-      // A Prism beam already on that foe becomes the first beam and keeps its heat.
-      const kept = primary ? beam.uids.indexOf(primary.uid, 1) : -1;
-      const heat = kept > 0 ? beam.times[kept] + dt : 0;
-      this.lockBeam(beam, 0, primary);
-      beam.times[0] = heat;
-      if (kept > 0) this.lockBeam(beam, kept, null);
-      if (primary) {
-        this.events.emit('towerFired', {
-          towerId: tower.id,
-          type: tower.type,
-          tier: stats.tier,
-          x: tower.x,
-          y: TOWER_DEFS[tower.type].turretHeight + 0.15,
-          z: tower.z,
-          yaw: tower.yaw,
-          special: false,
-        });
-        if (this.resetGen !== gen) return;
-      }
-    }
-
-    // Prism Split: the other beams hold their own foes; empty ones take the foe nearest the first.
-    for (let i = 1; i < beam.uids.length; i++) {
-      const held = i < slots ? this.beamFoe(tower, beam, i, reachSq, hitsFlyers) : null;
-      if (held && held !== primary) {
-        beam.times[i] += dt;
-        continue;
-      }
-      this.lockBeam(beam, i, i < slots && primary ? this.nearestFreeFoe(tower, beam, primary, reachSq, hitsFlyers) : null);
-    }
-
-    if (!primary) {
-      tower.yaw += dt * 0.35;
-      return;
-    }
-    tower.targetYaw = Math.atan2(primary.x - tower.x, primary.z - tower.z);
-    const diff = shortestAngleDiff(tower.yaw, tower.targetYaw);
-    const maxStep = turnSpeed * dt;
-    tower.yaw = Math.abs(diff) <= maxStep ? tower.targetYaw : tower.yaw + Math.sign(diff) * maxStep;
-
-    if (tower.cooldownTimer > 0) return;
-    tower.cooldownTimer = 1 / stats.fireRate;
-    tower.shotCount++;
-    const max = stats.beamRampMax ?? 0;
-    const pierce = stats.armorPierce ?? 0;
-    let flareAt: EnemyEntity | null = null;
-    for (let i = 0; i < beam.uids.length; i++) {
-      if (!beam.uids[i]) continue;
-      const e = this.enemyPool.items[beam.poolIdx[i]];
-      if (!e.active || e.uid !== beam.uids[i] || e.hp <= 0) continue;
-      const ramp = sunBeamRamp(stats, beam.times[i]);
-      const full = max > 0 && ramp >= max;
-      const searing = full && stats.beamSearing === true;
-      const dmg = stats.damage * (1 + ramp);
-      const res = this.enemySystem.applyDamage(e, searing ? dmg : dmg + Math.min(e.armor, pierce), searing);
-      tower.totalDamageDealt += res.actualDamage;
-      if (res.killed) tower.kills++;
-      if (this.resetGen !== gen) return;
-      if (i === 0 && full) flareAt = e;
-    }
-    if (flareAt && (stats.flareDamage ?? 0) > 0 && beam.flareTimer <= 0) {
-      beam.flareTimer = stats.flareCooldown ?? 2;
-      this.solarFlare(tower, stats, flareAt, gen);
-    }
-  }
-
-  /** The live foe in reach nearest `primary` that no beam of this tower holds yet. */
-  private nearestFreeFoe(
-    tower: TowerEntity,
-    beam: SunBeamState,
-    primary: EnemyEntity,
-    reachSq: number,
-    hitsFlyers: boolean,
-  ): EnemyEntity | null {
-    this.spatialHash.query(tower.x, tower.z, Math.sqrt(reachSq), _beamCandidates);
-    let best: EnemyEntity | null = null;
-    let bestSq = Infinity;
-    for (let k = 0; k < _beamCandidates.length; k++) {
-      const e = this.enemyPool.items[_beamCandidates[k]];
-      if (!e.active || e.hp <= 0 || e.burrowed || (e.flying && !hitsFlyers) || e === primary) continue;
-      if (beam.uids.includes(e.uid)) continue;
-      const tx = e.x - tower.x;
-      const tz = e.z - tower.z;
-      if (tx * tx + tz * tz > reachSq) continue;
-      const dx = e.x - primary.x;
-      const dz = e.z - primary.z;
-      const dSq = dx * dx + dz * dz;
-      if (dSq < bestSq || (dSq === bestSq && best && e.uid < best.uid)) {
-        bestSq = dSq;
-        best = e;
-      }
-    }
-    return best;
-  }
-
-  /** Solar Flare: damages every other foe (ground and air) within `flareRadius` of the beam's target. */
-  private solarFlare(tower: TowerEntity, stats: TowerTierStats, center: EnemyEntity, gen: number): void {
-    const radius = stats.flareRadius ?? 0;
-    const cx = center.x;
-    const cz = center.z;
-    const pierce = stats.armorPierce ?? 0;
-    this.spatialHash.query(cx, cz, radius, _beamCandidates);
-    let hits = 0;
-    for (let k = 0; k < _beamCandidates.length; k++) {
-      const e = this.enemyPool.items[_beamCandidates[k]];
-      if (e === center || !e.active || e.hp <= 0 || e.burrowed) continue;
-      const dx = e.x - cx;
-      const dz = e.z - cz;
-      if (dx * dx + dz * dz > radius * radius) continue;
-      const res = this.enemySystem.applyDamage(e, (stats.flareDamage ?? 0) + Math.min(e.armor, pierce));
-      tower.totalDamageDealt += res.actualDamage;
-      if (res.killed) tower.kills++;
-      hits++;
-      if (this.resetGen !== gen) return;
-    }
-    this.events.emit('sunFlare', { towerId: tower.id, x: cx, z: cz, radius, hits });
   }
 
   /**
