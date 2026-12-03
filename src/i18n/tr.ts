@@ -472,6 +472,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'lenshint.text': 'Kurmak için boş bir arsaya dokun. Işını aynı düşmanda kaldıkça daha çok yakar: elebaşıları ve zırhı eritir, sürülere karşı zayıftır.',
   'lenshint.textMouse': 'Kurmak için boş bir arsaya tıkla. Işını aynı düşmanda kaldıkça daha çok yakar: elebaşıları ve zırhı eritir, sürülere karşı zayıftır.',
   'lenshint.ok': 'Anladım',
+  'codex.tier.heat': '{s} sn’de ×{n} ısıya çıkar',
   'spechint.title': 'Uzmanlık seç',
   'spechint.text': 'Bir kule III. seviyeye ulaştı. Ona dokun, halkadaki iki uzmanlıktan birine dokun, almak için yine dokun.',
   'spechint.textMouse': 'Bir kule III. seviyeye ulaştı. Ona tıkla, halkadaki iki uzmanlıktan birine tıkla, almak için yine tıkla.',

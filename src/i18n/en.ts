@@ -466,6 +466,7 @@ export const EN = {
   'lenshint.text': 'Tap an empty plot to build it. Its beam burns hotter the longer it stays on one foe: bosses and armor melt, swarms do not.',
   'lenshint.textMouse': 'Click an empty plot to build it. Its beam burns hotter the longer it stays on one foe: bosses and armor melt, swarms do not.',
   'lenshint.ok': 'Got it',
+  'codex.tier.heat': 'heats to ×{n} in {s} s',
   'spechint.title': 'Choose a specialization',
   'spechint.text': 'A tower reached tier III. Tap it, tap one of the two specializations in the ring, then tap again to take it.',
   'spechint.textMouse': 'A tower reached tier III. Click it, click one of the two specializations in the ring, then click again to take it.',

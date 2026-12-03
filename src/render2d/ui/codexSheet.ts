@@ -8,7 +8,7 @@
  * baked in and the 3D slate look). In 2D every entry counts as met (no sighting log yet).
  */
 import type { TowerType } from '../../core/types.ts';
-import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor, TOWER_DEFS } from '../../data/towers.ts';
+import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor, sunBeamFullHeatSec, TOWER_DEFS } from '../../data/towers.ts';
 import {
   enemyCounter,
   enemyDesc,
@@ -88,6 +88,8 @@ export function tierLine(type: TowerType, tier: 1 | 2 | 3, workshopMul = 1): str
   // chainCount = foes hit per bolt (the first target included): the bolt jumps one fewer time.
   if (s.chainCount > 1) parts.push(t('codex.tier.jumps', { n: s.chainCount - 1 }));
   if (s.armorPierce) parts.push(t('codex.tier.pierce', { n: s.armorPierce }));
+  // Sun Lens: how hot the beam gets and how long it takes on one foe.
+  if (s.beamRampMax) parts.push(t('codex.tier.heat', { n: num(Math.round((1 + s.beamRampMax) * 100) / 100), s: num(Math.round(sunBeamFullHeatSec(s) * 10) / 10) }));
   return parts.join(t('common.sep'));
 }
 
