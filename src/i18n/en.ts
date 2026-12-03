@@ -470,6 +470,7 @@ export const EN = {
   'codex.tier.heat': 'heats up to +{n} in {s} s',
   'codex.towerNewIn': 'New in Chapter {n}',
   'codex.towerJoins': 'Joins your towers on the first island of Chapter {n} and stays on every island after it, in every mode.',
+  'codex.aimsStrongest': 'Built on Strongest targeting, so the beam stays on your toughest foe; change it in the tower ring.',
   'spechint.title': 'Choose a specialization',
   'spechint.text': 'A tower reached tier III. Tap it, tap one of the two specializations in the ring, then tap again to take it.',
   'spechint.textMouse': 'A tower reached tier III. Click it, click one of the two specializations in the ring, then click again to take it.',

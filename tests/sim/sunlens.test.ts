@@ -7,6 +7,8 @@ import type { LevelDef } from '../../src/data/levels/types.ts';
 import { LEVEL_L1C } from '../../src/data/levels2d/index.ts';
 import { parseLevel2D, type Level2DJson } from '../../src/data/levels2d/loader.ts';
 import {
+  ALL_TOWER_TYPES,
+  defaultTargetingFor,
   effectiveFireRate,
   specializationsFor,
   sunBeamFullHeatSec,
@@ -250,7 +252,7 @@ describe('sun lens beam', () => {
     parkAt(world, 'grunt', 0);
     tick(world, 2);
     expect(t.beam!.times[0]).toBeGreaterThan(1.5);
-    expect(world.setTowerTargeting(t.id, 'strongest')).toBe(true);
+    expect(world.setTowerTargeting(t.id, 'first')).toBe(true);
     expect(t.beam!.times[0]).toBe(0);
     tick(world, 2);
     t.stunTimer = 1;
@@ -387,6 +389,40 @@ describe('sun lens tier IV', () => {
       player.dispose();
       world.dispose();
     }
+  });
+
+  it('is built aiming at the strongest foe; other modes are recorded and replay exactly', () => {
+    expect(defaultTargetingFor('sunlens')).toBe('strongest');
+    for (const type of ALL_TOWER_TYPES) if (type !== 'sunlens') expect(defaultTargetingFor(type)).toBe('first');
+    const { world, level } = setup(true);
+    const a = world.placeTowerOnPlot(0, 'sunlens')!;
+    const b = world.placeTowerOnPlot(1, 'sunlens', 'first')!;
+    const c = world.placeTowerOnPlot(2, 'ballista')!;
+    expect([a.targetingMode, b.targetingMode, c.targetingMode]).toEqual(['strongest', 'first', 'first']);
+    // Only a mode that differs from the tower's default is written down (older logs stay byte-equal).
+    const cmds = world.exportReplay().commands.map((r) => r.command);
+    expect(cmds.filter((k) => k.kind === 'placeTowerOnPlot').map((k) => ('targetingMode' in k ? k.targetingMode : undefined)))
+      .toEqual([undefined, 'first', undefined]);
+    world.startNextWave();
+    tick(world, 8);
+    const log = parseSimReplay(serializeSimReplay(world.exportReplay()))!;
+    const player = new SimReplayPlayer(level, log);
+    expect(player.runToEnd()).toMatchObject({ matchesHash: true, matchesOutcome: true });
+    expect(player.world.getTowerById(b.id)?.targetingMode).toBe('first');
+    expect(player.world.getTowerById(a.id)?.targetingMode).toBe('strongest');
+    player.dispose();
+    world.dispose();
+
+    // A foe in front with little HP and a big one behind: the default lens burns the big one.
+    const two = setup();
+    const lensA = two.world.placeTowerOnPlot(0, 'sunlens')!;
+    const lensB = two.world.placeTowerOnPlot(1, 'sunlens', 'first')!;
+    const small = parkAt(two.world, 'grunt', 1, 300);
+    const big = parkAt(two.world, 'grunt', -1, 5000);
+    tick(two.world, 0.5);
+    expect(lensA.beam!.uids[0]).toBe(big.uid);
+    expect(lensB.beam!.uids[0]).toBe(small.uid);
+    two.world.dispose();
   });
 
   it('a world without a Sun Lens never grows beam state (older hashes unchanged)', () => {

@@ -11,7 +11,7 @@ import type { LevelDef } from '../data/levels/index.ts';
 import { NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../data/runModifiers.ts';
 import { starsAwarded } from '../data/difficulty.ts';
 import { computeStarsForLivesLost, type Difficulty } from '../data/stars.ts';
-import { getTowerTierStats, specializationsFor, towerStats, TOWER_DEFS, type PurchasedSpecialization } from '../data/towers.ts';
+import { defaultTargetingFor, getTowerTierStats, specializationsFor, towerStats, TOWER_DEFS, type PurchasedSpecialization } from '../data/towers.ts';
 import { towerUnlockedOn } from '../data/towerUnlock.ts';
 import { AbilitySystem } from './abilitySystem.ts';
 import { CombatSystem } from './combatSystem.ts';
@@ -356,7 +356,7 @@ export class SimWorld {
         return true;
       case 'placeTower':
         return (
-          this.placeTower(command.col, command.row, command.towerType, command.targetingMode ?? 'first') !==
+          this.placeTower(command.col, command.row, command.towerType, command.targetingMode) !==
           null
         );
       case 'placeTowerOnPlot':
@@ -364,7 +364,7 @@ export class SimWorld {
           this.placeTowerOnPlot(
             command.plotIndex,
             command.towerType,
-            command.targetingMode ?? 'first',
+            command.targetingMode,
           ) !== null
         );
       case 'upgradeTower':
@@ -822,15 +822,16 @@ export class SimWorld {
     col: number,
     row: number,
     type: TowerType,
-    targetingMode: TargetingMode = 'first',
+    targetingMode?: TargetingMode,
   ): TowerEntity | null {
-    const safeMode: TargetingMode = isValidTargetingMode(targetingMode) ? targetingMode : 'first';
+    // No / bad mode = the tower's default ('first' except the Sun Lens); only other modes are recorded.
+    const safeMode: TargetingMode = isValidTargetingMode(targetingMode) ? targetingMode : defaultTargetingFor(type);
     return this.placeTowerInternal(
       col,
       row,
       type,
       safeMode,
-      safeMode !== 'first'
+      safeMode !== defaultTargetingFor(type)
         ? { kind: 'placeTower', col, row, towerType: type, targetingMode: safeMode }
         : { kind: 'placeTower', col, row, towerType: type },
     );
@@ -840,16 +841,16 @@ export class SimWorld {
   placeTowerOnPlot(
     plotIndex: number,
     type: TowerType,
-    targetingMode: TargetingMode = 'first',
+    targetingMode?: TargetingMode,
   ): TowerEntity | null {
     if (!this.grid.isPlotMode) return null;
-    const safeMode: TargetingMode = isValidTargetingMode(targetingMode) ? targetingMode : 'first';
+    const safeMode: TargetingMode = isValidTargetingMode(targetingMode) ? targetingMode : defaultTargetingFor(type);
     return this.placeTowerInternal(
       plotIndex,
       0,
       type,
       safeMode,
-      safeMode !== 'first'
+      safeMode !== defaultTargetingFor(type)
         ? { kind: 'placeTowerOnPlot', plotIndex, towerType: type, targetingMode: safeMode }
         : { kind: 'placeTowerOnPlot', plotIndex, towerType: type },
     );

@@ -1,4 +1,4 @@
-import type { TowerType } from '../core/types.ts';
+import type { TargetingMode, TowerType } from '../core/types.ts';
 import { BALANCE } from './balance.ts';
 
 export interface TowerTierStats {
@@ -99,9 +99,16 @@ export interface TowerDef {
    * codex iterate `TOWER_TYPES`, which leaves these out.
    */
   readonly only2d?: boolean;
+  /** Targeting a newly built tower starts with (missing = 'first'). */
+  readonly defaultTargeting?: TargetingMode;
   /** Tier III signature, for UI text (tower panel / build tooltips). */
   readonly signature: { readonly name: string; readonly desc: string };
   readonly tiers: readonly [TowerTierStats, TowerTierStats, TowerTierStats];
+}
+
+/** Targeting a newly built tower of this type starts with (the player can change it any time). */
+export function defaultTargetingFor(type: TowerType): TargetingMode {
+  return TOWER_DEFS[type]?.defaultTargeting ?? 'first';
 }
 
 /** Every tower the sim knows, 3D roster first. */
@@ -680,6 +687,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
     turretHeight: 1.6,
     role: 'attack',
     only2d: true,
+    // A boss-burner: on 'first' it would lock onto the lead runner (or a Mirage) and never heat up.
+    defaultTargeting: 'strongest',
     signature: { name: 'Searing Focus', desc: 'At full heat the beam ignores all armor.' },
     tiers: [
       {

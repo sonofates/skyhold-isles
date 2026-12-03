@@ -8,7 +8,7 @@
  * baked in and the 3D slate look). In 2D every entry counts as met (no sighting log yet).
  */
 import type { TowerType } from '../../core/types.ts';
-import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor, sunBeamFullHeatSec, TOWER_DEFS } from '../../data/towers.ts';
+import { ALL_TOWER_TYPES, defaultTargetingFor, getTowerTierStats, specializationsFor, sunBeamFullHeatSec, TOWER_DEFS } from '../../data/towers.ts';
 import { towerUnlockChapter } from '../../data/towerUnlock.ts';
 import {
   enemyCounter,
@@ -257,6 +257,8 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       towerStats(id),
       // [sky6-tower] Towers that join later in the campaign (the Sun Lens: chapter six) say when.
       ...(towerUnlockChapter(id) !== null ? [note('medal', t('codex.towerNewIn', { n: towerUnlockChapter(id)! }), t('codex.towerJoins', { n: towerUnlockChapter(id)! }))] : []),
+      // A tower that is not built on 'first' (the Sun Lens: 'strongest') says so.
+      ...(defaultTargetingFor(id) === 'strongest' ? [el('p', 'pu-cx-desc pu-ink-soft', {}, t('codex.aimsStrongest'))] : []),
       note('trophy', t('codex.strongAt'), towerStrong(id)),
       note('lock', t('codex.watchOut'), towerWeak(id), 'warn'),
       el('div', 'pu-cx-sub pu-letter', {}, t('codex.tiers')),
