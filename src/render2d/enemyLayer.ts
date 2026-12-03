@@ -25,6 +25,7 @@ import { swingFrame } from './meleeAnim.ts';
 import type { MapView } from './mapView.ts';
 import type { ProcTextures } from './procTextures.ts';
 import { cheapWalk, createAnimState, createPose, sheetSequence, sheetWalk, type AnimState, type WalkPose } from './walkAnim.ts';
+import { hitPulseK, hitPulseX, hitPulseY } from './fx/hitPulse.ts';
 
 /** Anything that walks like an enemy: the sim's EnemyEntity, or the A/B showcase walkers. */
 export interface Walker extends SpecialState {
@@ -607,8 +608,10 @@ export class EnemyLayer {
     // Melee: knockback jolt (render offset), swing pose (procedural, lighter over painted frames), idle bob.
     let bx = px;
     let by = py;
-    let sx = 1 + 0.14 * touchdown;
-    let sy = landingScaleY;
+    // Hit pulse (fx/hitPulse.ts): a brief squash with the hit flash; none with Reduced motion.
+    const hk = hitPulseK(w.hitFlashTimer, ENEMY_DEFS[w.type]?.isBoss === true);
+    let sx = (1 + 0.14 * touchdown) * hitPulseX(hk);
+    let sy = landingScaleY * hitPulseY(hk);
     let rot = 0;
     let lift = 0;
     if (ms) {
