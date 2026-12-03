@@ -291,6 +291,8 @@ export class Game2D {
     else onDone?.();
   };
   private barracksBuilt = false;
+  /** Coalesces rapid build→upgrade bursts until the next frame so superseded T1/T2 sheets are skipped. */
+  private towerArtDirty = false;
   private unbindHaptics: (() => void) | null = null;
   private lifecycle: BackgroundLifecycleHandle2D | null = null;
   private hudGoldTimer = 0;
@@ -805,8 +807,7 @@ export class Game2D {
     ev.on('sovereignSplit', (e) => this.enemies.playDeath(e.parentUid));
     ev.on('towerBuilt', (e) => {
       this.hudGoldDirty = true;
-      if (e.tier >= 1 && e.tier <= 3) void ensureTowerTierArt(this.art, e.type, e.tier, this.enqueueForWarmup);
-      if (e.tier < 3) void ensureTowerTierStatic(this.art, e.type, e.tier + 1, this.enqueueForWarmup);
+      this.towerArtDirty = true;
       if (e.type === 'barracks' && !this.barracksBuilt) {
         this.barracksBuilt = true;
         void ensureEnemyAttackArt(this.art, undefined, this.enqueueForWarmup, this.flyingOnlyEnemyKeys);
@@ -819,10 +820,7 @@ export class Game2D {
     });
     ev.on('towerUpgraded', (e) => {
       this.hudGoldDirty = true;
-      if (e.tier >= 1 && e.tier <= 3) {
-        void ensureTowerTierArt(this.art, e.type, e.tier, this.enqueueForWarmup);
-      }
-      if (e.tier === 2) void ensureTowerTierStatic(this.art, e.type, 3, this.enqueueForWarmup);
+      this.towerArtDirty = true;
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       if (e.tier === 3) prefetchSpecPortraits(this.art, e.type);
@@ -1241,8 +1239,30 @@ export class Game2D {
     this.quality.setWarmupPending(pending);
   }
 
+  /** Loads deferred sheets/statics only for tower tiers still live on the board (skips superseded rapid upgrades). */
+  private flushPendingTowerArt(): void {
+    this.towerArtDirty = false;
+    const towers = this.world.towers;
+    for (let i = 0; i < towers.length; i++) {
+      const tw = towers[i];
+      if (tw.tier >= 1 && tw.tier <= 3) {
+        const ty = tw.type;
+        const tr = tw.tier;
+        void ensureTowerTierArt(
+          this.art,
+          ty,
+          tr,
+          this.enqueueForWarmup,
+          () => this.world.towers.some((t) => t.type === ty && t.tier === tr),
+        );
+      }
+      if (tw.tier < 3) void ensureTowerTierStatic(this.art, tw.type, tw.tier + 1, this.enqueueForWarmup);
+    }
+  }
+
   /** One rendered frame. */
   frame(dtSec: number): void {
+    if (this.towerArtDirty) this.flushPendingTowerArt();
     const activeForQuality = !document.hidden && (this.quality.isDesktop || this.quality.isSoftware || !this.stepper.paused);
     if (this.quality.observe(this.app.ticker.elapsedMS, activeForQuality)) {
       this.fx.setQuality(this.quality.tier);

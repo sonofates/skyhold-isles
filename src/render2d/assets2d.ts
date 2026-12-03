@@ -845,6 +845,7 @@ export async function ensureTowerTierArt(
   type: TowerType,
   tier: number,
   onReady?: (sources: TextureSource[], onDone: () => void) => void,
+  stillWanted?: () => boolean,
 ): Promise<TextureSource[]> {
   const idx = tier - 1;
   if (idx < 0 || idx > 2) return [];
@@ -863,6 +864,10 @@ export async function ensureTowerTierArt(
   started.add(token);
   const present = art.present as Set<string>;
   let staticTex: Texture | null = needStatic && tierFile ? await tryTexture(art.baseUrl + tierFile, tw.spec.ring[idx] !== null) : null;
+  if (stillWanted && !stillWanted()) {
+    started.delete(token);
+    return [];
+  }
   const tierTex = staticTex ?? tw.tiers[idx];
   const tierRing = staticTex ? resolveRing(tw.spec.ring[idx] ?? null, staticTex) : tw.rings[idx];
   const [atk, idl, tur] = await Promise.all([
@@ -870,6 +875,10 @@ export async function ensureTowerTierArt(
     needIdle ? loadTowerSheetTier(art.baseUrl, tw.spec.idle[idx], tierRing, tierTex, present) : null,
     needTurret ? loadTurretTier(art.baseUrl, tw.spec, idx, present) : null,
   ]);
+  if (stillWanted && !stillWanted()) {
+    started.delete(token);
+    return [];
+  }
   const added: (Texture | null | undefined)[] = [];
   if (staticTex) added.push(staticTex);
   if (atk) added.push(...atk.frames);
