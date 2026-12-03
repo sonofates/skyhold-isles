@@ -615,6 +615,15 @@ export class SoundManager {
     this.tone('triangle', 988, 1046, 0.16, 0.11, 0.1);
   }
 
+  /** The island's last wave marches: a low two-note war horn under the usual triad. */
+  playFinalWaveHorn(): void {
+    if (!this.canPlay('final_wave', 2000)) return;
+    this.tone('sawtooth', 73, 73, 0.55, 0.09, 0.05);
+    this.tone('sine', 73, 73, 0.6, 0.2, 0.05);
+    this.tone('sawtooth', 110, 104, 0.8, 0.08, 0.55);
+    this.tone('sine', 110, 104, 0.85, 0.18, 0.55);
+  }
+
   /** The island's final blow: a low swell under the victory fanfare. */
   playFinalBlow(): void {
     if (!this.canPlay('final_blow', 1000)) return;
@@ -658,8 +667,10 @@ export class SoundManager {
       events.on('abilityTargeted', () => this.playAbilityTarget()),
       events.on('meteorImpact', () => this.playMeteorImpact()),
       events.on('overchargeActivated', () => this.playOvercharge()),
-      events.on('waveStarted', () => {
+      events.on('waveStarted', (e) => {
         this.playWaveStart();
+        // [sky6-feel] The island's last wave gets a war horn (the call-out banner already names it).
+        if (!e.endless && e.totalWaves > 1 && e.waveIndex === e.totalWaves - 1) this.playFinalWaveHorn();
         this.setMusicScene('wave');
       }),
       events.on('waveCompleted', () => this.setMusicScene('build')),
