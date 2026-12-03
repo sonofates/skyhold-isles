@@ -18,8 +18,8 @@ Branch `hermes/sky6-tower` (base `7154008b` art-2d). Deadline 16:00 TR. Final re
 - [x] balance retune (scripts/sunlensCompare.ts) + kit + tests (sunlens, sunlensKit, sunlensUi)
 - [x] full gate green at d8c910ad (tsc, lint, vitest 202 files, sim:balance/difficulty/items/heroes, build)
 - [x] phone ring fix (31b4c347) — render tests re-run green
-- [ ] TR QA shots (running) → copy a few TR shots to docs/sky6/shots/sky6-tower/
-- [ ] final gate re-run after the ring fix (vitest + build at least)
+- [x] TR QA shots, codex QA step, codex 'New in Chapter 6' note, full-heat flash, heat as +% text, kit fallback
+- [x] final full gate green on 57323f62 (see report); independent code review: no defects
 
 ## Ideas if time is left
 - Gamepad/keyboard walk of the 9-token ring in browser (padCursor).

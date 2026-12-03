@@ -181,26 +181,19 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - Browser: `python3 qa/withDev.py --port=4621 node qa/sunlensshots.mjs --out=…` (dev server; serves
   `towerUnlock.ts` with the unlock moved to l1c). Shots below.
 
-## Gate (hermes, 2026-12-03, commit d8c910ad + later UI-only fixes re-tested)
+## Gate (hermes, 2026-12-03, final run on 57323f62)
 
 - `npx tsc --noEmit` — exit 0
 - `npm run lint` — exit 0
-- `npx vitest run --maxWorkers=2` — 202 files, 2495 passed, 2 expected fail (happy-dom + playwright installed `--no-save`, so the DOM suites ran too)
+- `npx vitest run --maxWorkers=2` — 202 files, 2496 passed, 2 expected fail (happy-dom + playwright installed `--no-save`, so the DOM suites ran too)
 - `npm run sim:balance` — `Balance check PASSED: Greedy & Weak targets met across 62 level(s)!`
 - `npm run sim:difficulty` — every check PASS (Easy 46/46 ≥12 lives, Normal 46/46, Hard 10/19 ch1, …)
 - `npm run sim:items -- --workers=2` — exit 0
 - `npm run sim:heroes` — exit 0
 - `npm run build` — exit 0
-
-## Screenshots (`docs/sky6/shots/sky6-tower/`)
-
-- `en-01-newtower-tip.jpg` new-tower tip · `en-02-ring-tooltip.jpg` ring + tooltip (9 tokens, placeholder art)
-- `en-03-t1-beam-heating.jpg` T1 half heat · `en-04-t3-full-heat.jpg` T3 full heat
-- `en-05-prism-split.jpg` three beams · `en-06-prism-ring.jpg` tier-IV ring
-- `en-07-solar-flare.jpg` Solar Flare · `en-08-low-tier.jpg` low quality tier (core only)
-- `en-09-phone-ring.jpg` 9-token ring on a phone (after the fix) · `en-09b-phone-ring-8.jpg` the old 8-token ring, same plot
-- `en-10-codex-page.jpg` codex page ("New in Chapter 6" note, heat line)
-- `tr-01-newtower-tip.jpg`, `tr-02-ring-tooltip.jpg`, `tr-06-prism-ring.jpg` Turkish
+- Independent read-only review of the sim / unlock / kit code: no defects found. Design notes kept as
+  they are: a flare still fires when the pulse that reached full heat kills the target (centred on the
+  fallen foe), and the flare cooldown pauses while the tower is stunned.
 
 ## Phone ring with nine tokens
 
