@@ -237,8 +237,14 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   `BuildRing.selects` / `.denied` are plain counters the per-frame watcher reads (no callbacks into
   the ring). QA `qa/feeluiticks.mjs` with 0 gold: preview +1, refusal counted (7 ticks total, as
   expected); still `after-ring-denied.jpg`.
-- Merge re-check incl. `audio2d.ts` and `buildRing.ts`: soundManager × foes / tower, game2d ×
-  perf / foes / tower, buildRing × tower → 0 conflicts.
+- **Refused DOM presses + cooldown ready**: the ability bar, hero skills, item belt and hero
+  portrait already had a visual "nope" shake and a "ready-pop", both silent. Each site now bumps a
+  counter (`fx/uiCue.ts`, import-free, one line per site); the same per-frame watcher sums the
+  refusals with the ring's (→ the same buzz) and plays a soft high bell (400 ms throttle) when an
+  ability / skill comes off cooldown — in a busy wave you now hear the Meteor is back. QA
+  `qa/feeluiticks.mjs`: pause (+1), ability pressed while paused (+1, refused) — ok.
+- Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`,
+  `itemBelt2d.ts`: 16 file × branch merges, 0 conflicts.
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with

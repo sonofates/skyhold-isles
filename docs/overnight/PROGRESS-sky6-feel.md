@@ -64,6 +64,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   qa/feeluiticks.mjs via `.tune/dev.py` = vite dev :4631 + node script, wrap in sky-heavy).
   Report section "Round 8 additions". `__p0.hero.tap(x,y)` is the tap hook (not `__p0.tap`).
 - round 8: refused ring tap = token wiggle + buzz, preview tick (5e126bb1). Shots dir 6.2 MB of 8.
+- round 8: DOM nope buzz + cooldown-ready bell (5de69ffc, fx/uiCue.ts); tests/render+ui+i18n+audio
+  104 files / 1292 passed.
 - round 8 open idea NOT done: world-map / menu click sounds — the mixer lives in the lazy battle
   chunk and bundleSplit forbids the entry reaching it; would need a tiny entry-side synth (perf area).
 
