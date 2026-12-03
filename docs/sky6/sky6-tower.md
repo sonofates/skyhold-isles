@@ -31,7 +31,8 @@ Armor is flat per pulse, so the beam carries its own armor pierce.
 | Solar Flare | 220 | 40 | 6.5 | 8 | 1.2 | ×4.6 | 3.0 s | 460, + flare 90 dmg r 2.0 every 2 s |
 | ↳ Corona | 110 | | | | | | | flare 150 dmg r 2.6 |
 
-Total to T3: 400 g (Ballista 395, Tesla 350).
+Total to T3: 400 g (Ballista 395, Tesla 350). In game the top heat reads as a bonus (×3.0 = "+200%"),
+so `scripts/audit/numbersText.ts` can check every number in the branch texts against the data.
 
 ### Why these numbers (`npx tsx scripts/sunlensCompare.ts`)
 
@@ -149,10 +150,15 @@ portrait files, take theirs (same keys and file names).
 ## Balance kit (`scripts/lib/specializationBuilds.ts` `withSunLens`)
 
 All campaign sims go through `balanceBuildOrder`. From i46 on (never before), when an island's own
-script builds no Sun Lens, its first Ballista on a plot with road within 0.8 × the T1 reach becomes a
+script builds no Sun Lens, its first Ballista (else Tesla, else Archer) on a plot with road within 0.8 × the T1 reach becomes a
 Sun Lens on `strongest`, and once it reaches tier III it buys Solar Flare + Corona. Islands whose
 script already builds a Sun Lens are played as written. `tests/sim/sunlensKit.test.ts` checks every
 ch1–ch5 island (greedy and weak) is untouched. **No ch1–ch5 number changed.**
+
+## Audits
+
+- `scripts/audit/numbersText.ts`: no Sun Lens findings (the remaining Workshop / Bran lines are pre-existing on the base).
+- `scripts/audit/dataArtAudit.ts`: flags `tower-sunlens-t{1,2,3}.webp` missing — expected until the painted art lands.
 
 ## Files touched outside my area (small, local)
 
