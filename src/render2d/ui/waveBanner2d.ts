@@ -10,11 +10,32 @@ import { ENEMY_DEFS } from '../../data/enemies.ts';
 import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
 import { el } from './dom.ts';
+import { rhythmPlan, type RhythmCallout, type RhythmWave } from '../fx/waveRhythm.ts';
 
 export type WaveCallout =
   | { readonly kind: 'boss'; readonly name: string }
   | { readonly kind: 'final'; readonly boss?: string }
+  // [sky6-feel] the calmer wave-rhythm beats (fx/waveRhythm.ts)
+  | { readonly kind: 'air' }
+  | { readonly kind: 'horde' }
+  | { readonly kind: 'half'; readonly left: number }
   | null;
+
+/** [sky6-feel] Head and sub lines of a call-out. */
+export function calloutLines(c: NonNullable<WaveCallout>): { head: string; sub: string } {
+  switch (c.kind) {
+    case 'boss':
+      return { head: t('callout.boss'), sub: c.name };
+    case 'final':
+      return { head: t('callout.final'), sub: c.boss ? t('callout.finalBoss', { name: c.boss }) : t('callout.finalSub') };
+    case 'air':
+      return { head: t('feel.rhythm.air'), sub: t('feel.rhythm.airSub') };
+    case 'horde':
+      return { head: t('feel.rhythm.horde'), sub: t('feel.rhythm.hordeSub') };
+    case 'half':
+      return { head: t('feel.rhythm.half'), sub: t('feel.rhythm.halfSub', { n: c.left }) };
+  }
+}
 
 /**
  * What a starting wave deserves: a boss wave names its boss, the island's last wave is "final"
@@ -26,6 +47,24 @@ export function waveCallout(types: readonly EnemyType[], waveIndex: number, stor
   if (final) return boss ? { kind: 'final', boss: enemyName(boss) } : { kind: 'final' };
   if (boss) return { kind: 'boss', name: enemyName(boss) };
   return null;
+}
+
+/** [sky6-feel] One rhythm plan per island's wave list (computed on its first wave). */
+const rhythmPlans = new WeakMap<readonly RhythmWave[], RhythmCallout[]>();
+
+/**
+ * [sky6-feel] The call-out a marching wave gets: boss / final first (`waveCallout`), else the
+ * island's wave-rhythm beat (fx/waveRhythm.ts), never on Endless waves.
+ */
+export function waveCalloutFor(waves: readonly RhythmWave[], types: readonly EnemyType[], waveIndex: number, endless: boolean): WaveCallout {
+  const big = waveCallout(types, waveIndex, waves.length, endless);
+  if (big || endless) return big;
+  let plan = rhythmPlans.get(waves);
+  if (!plan) {
+    plan = rhythmPlan(waves);
+    rhythmPlans.set(waves, plan);
+  }
+  return plan[waveIndex] ?? null;
 }
 
 export interface WaveBanner2D {
@@ -50,8 +89,9 @@ export function mountWaveBanner(): WaveBanner2D {
       if (!c) return;
       count++;
       last = c;
-      head.textContent = c.kind === 'boss' ? t('callout.boss') : t('callout.final');
-      sub.textContent = c.kind === 'boss' ? c.name : c.boss ? t('callout.finalBoss', { name: c.boss }) : t('callout.finalSub');
+      const lines = calloutLines(c);
+      head.textContent = lines.head;
+      sub.textContent = lines.sub;
       // A boss leading the final wave gets the boss's red glow.
       root.dataset.kind = c.kind === 'final' && c.boss ? 'boss' : c.kind;
       root.style.display = '';

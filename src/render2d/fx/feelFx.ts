@@ -87,6 +87,8 @@ const HEART_FONT_PX = 22;
 export const HEART_MIN_SCREEN_PX = 18;
 /** "Wave N cleared!" lettering length (real s). */
 export const STINGER_SEC = 1.7;
+/** Where a yielding stinger jumps to (k of STINGER_SEC): most of the way into its fade (~0.35 s left). */
+export const STINGER_YIELD_K = 0.8;
 
 /** Placeholder vents while the castle is whole (nothing is emitted). */
 const NO_VENTS: readonly [Vent, Vent] = [
@@ -313,6 +315,14 @@ export class FeelFx {
     ev.on('waveStarted', (e) => this.onWaveStart(e));
     ev.on('waveCompleted', (e) => this.onWaveClear(e));
     ev.on('gameWon', () => this.onWin());
+  }
+
+  /**
+   * A wave call-out (waveBanner2d) takes the middle of the screen: a "Wave N cleared" stinger still
+   * up (the next wave called early) jumps to its last STINGER_YIELD_K and fades out under it.
+   */
+  yieldStinger(): void {
+    if (this.stingerT >= 0) this.stingerT = Math.max(this.stingerT, STINGER_SEC * STINGER_YIELD_K);
   }
 
   /** The time scale for this real frame (1 unless a beat plays). Call once per frame. */

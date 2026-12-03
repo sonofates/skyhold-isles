@@ -944,7 +944,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     const wb = hud.waveBanner;
     waveBanner = wb.mountWaveBanner();
     if (runDifficulty) diffBadge = hud.mountDifficultyBadge(runDifficulty);
-    calloutFor = (i) => wb.waveCallout(nf.waveTypes(game.world.level, i), i, game.world.level.waves.length, game.world.waveSystem.isEndless);
+    calloutFor = (i) => wb.waveCalloutFor(game.world.level.waves, nf.waveTypes(game.world.level, i), i, game.world.waveSystem.isEndless);
     waveTypesOf = (i) => nf.waveTypes(game.world.level, i);
     // In the dock's info slot (top-left, hudDock.ts), like the foe card.
     waveCard = hud.mountWaveCard((type) => codexEnemyUrl(art, type), (type) => !seenRef.has(type));
@@ -1199,8 +1199,14 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           const fresh = foesSeen.mark(waveTypesOf(w));
           if (fresh.length > 0 && !coach?.debug().shown) newFoeToast.show(fresh);
         }
-        // The newest wave that marched: a boss or the final wave gets the big call-out.
-        if (calloutFor && !game.end.visible) waveBanner?.show(calloutFor(n - 1));
+        // The newest wave that marched: a boss or the final wave gets the big call-out, a wave that
+        // breaks the island's rhythm (sky wave, horde, halfway) a calmer one (fx/waveRhythm.ts).
+        const co = calloutFor && !game.end.visible ? calloutFor(n - 1) : null;
+        if (co) {
+          // A "Wave N cleared" stinger still up (early call) fades out under the call-out.
+          game.feel.yieldStinger();
+          waveBanner?.show(co);
+        }
         lastWaveSeen = n;
       }
       // In the dock's info slot: a tapped foe's card has it first, the next-wave card waits for it.
