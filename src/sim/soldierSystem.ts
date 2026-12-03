@@ -147,6 +147,12 @@ export class SoldierSystem {
   blockedCount = 0;
   /** Per tower type attack-rate multiplier (Workshop / run modifiers); missing = 1. */
   towerRateMul: Readonly<Partial<Record<TowerType, number>>> = {};
+  private cachedRateMulRef: Readonly<Partial<Record<TowerType, number>>> | null = null;
+  private cachedBarracksRateMul = 1;
+  private readonly barracksStatsRef: (TowerTierStats | null)[] = [];
+  private readonly barracksRate: number[] = [];
+  private readonly barracksDamage: number[] = [];
+  private readonly barracksCleave: number[] = [];
   /** Optional hero-hold check wired by `HeroSystem` so mid-`HeroSystem.update` barracks releases see co-holds. */
   isHeroHoldingEnemy: ((poolIndex: number, uid: number) => boolean) | null = null;
   private readonly claims: Int16Array;
@@ -511,6 +517,7 @@ export class SoldierSystem {
     this.clearCombatState(false);
     this.soldiers.length = 0;
     this.barracks.length = 0;
+    this.barracksStatsRef.length = 0;
   }
 
   private layoutPosts(b: BarracksState, count: number): void {
@@ -916,6 +923,10 @@ export class SoldierSystem {
     }
 
     // 5. Soldier swings (snapshot barracks IDs so mid-swing sellTower never shifts iteration).
+    if (this.cachedRateMulRef !== this.towerRateMul) {
+      this.cachedRateMulRef = this.towerRateMul;
+      this.cachedBarracksRateMul = this.towerRateMul.barracks ?? 1;
+    }
     const rate = Math.max(0.01, fireRateMultiplier);
     const bCount5 = this.barracks.length;
     if (this.stepBarracksIds.length < bCount5) {
@@ -923,18 +934,49 @@ export class SoldierSystem {
     }
     const stepBarracksIds5 = this.stepBarracksIds;
     for (let bi = 0; bi < bCount5; bi++) {
-      stepBarracksIds5[bi] = this.barracks[bi].towerId;
+      const b = this.barracks[bi];
+      stepBarracksIds5[bi] = b.towerId;
+      if (this.barracksStatsRef[bi] !== b.stats) {
+        const st = b.stats;
+        this.barracksStatsRef[bi] = st;
+        this.barracksRate[bi] = Math.max(0.01, st.soldierRate ?? 1);
+        this.barracksDamage[bi] = st.soldierDamage ?? 0;
+        this.barracksCleave[bi] = st.soldierCleave ?? 0;
+      }
     }
     for (let bi = 0; bi < bCount5; bi++) {
-      const b = this.getBarracks(stepBarracksIds5[bi]);
+      const wantId = stepBarracksIds5[bi];
+      let b: BarracksState | null;
+      let cacheIdx = -1;
+      if (bi < this.barracks.length && this.barracks[bi].towerId === wantId) {
+        b = this.barracks[bi];
+        cacheIdx = bi;
+      } else {
+        b = this.getBarracks(wantId);
+      }
       if (!b) continue;
       const tower = this.findTower(towers, b.towerId);
       if (!tower && b.remainingSeconds === undefined) continue;
-      const stats = b.stats;
-      const swingRate = Math.max(0.01, stats.soldierRate ?? 1);
+      const swingRate =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksRate[cacheIdx]
+          : Math.max(0.01, b.stats.soldierRate ?? 1);
+      const soldierDmg =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksDamage[cacheIdx]
+          : (b.stats.soldierDamage ?? 0);
+      const soldierCleave =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksCleave[cacheIdx]
+          : (b.stats.soldierCleave ?? 0);
+      const towerMul = tower
+        ? tower.type === 'barracks'
+          ? this.cachedBarracksRateMul
+          : (this.towerRateMul[tower.type] ?? 1)
+        : 1;
       const rateMul =
         rate *
-        (tower ? (this.towerRateMul[tower.type] ?? 1) : 1) *
+        towerMul *
         (1 +
           (tower?.auraRate ?? 0) +
           (tower?.heroRateBonus ?? 0) +
@@ -955,15 +997,14 @@ export class SoldierSystem {
           s.attackTimer += 1 / swingRate;
           if (s.attackTimer <= 0) s.attackTimer = 1 / swingRate;
           s.swingArmed = false;
-          const baseDmg = Math.round((stats.soldierDamage ?? 0) * s.damageMul);
+          const baseDmg = Math.round(soldierDmg * s.damageMul);
           this.strike(tower, s, e, baseDmg, false);
           if (this.abortedStep) return;
           if (s.state !== 'fighting') continue;
-          const cleave = stats.soldierCleave ?? 0;
-          if (cleave > 0) {
+          if (soldierCleave > 0) {
             const other = this.cleaveTarget(e);
             if (other) {
-              this.strike(tower, s, other, Math.round(baseDmg * cleave), true);
+              this.strike(tower, s, other, Math.round(baseDmg * soldierCleave), true);
               if (this.abortedStep) return;
               if (s.state !== 'fighting') continue;
             }

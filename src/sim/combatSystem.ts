@@ -3,7 +3,7 @@ import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType, Vec3 } from '../core/types.ts';
 import { BALANCE } from '../data/balance.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
-import { TOWER_DEFS, towerStats } from '../data/towers.ts';
+import { TOWER_DEFS, towerStats, type PurchasedSpecialization } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { ProjectileSystem } from './projectileSystem.ts';
@@ -45,6 +45,10 @@ function ensureVolleyScratch(cap: number): void {
 }
 
 const TWO_PI = Math.PI * 2;
+const ROLE_ATTACK = 0;
+const ROLE_BARRACKS = 1;
+const ROLE_SUPPORT = 2;
+const MAX_CACHED_TOWER_ID = 4096;
 
 export class CombatSystem {
   private readonly enemyPool: ObjectPool<EnemyEntity>;
@@ -54,6 +58,21 @@ export class CombatSystem {
   private readonly events: EventBus;
   private resetGen = 0;
   private hadFrostPatches = false;
+
+  // Monomorphic per-tower-id flat typed cache avoiding megamorphic TowerTierStats / TOWER_DEFS / towerRateMul reads.
+  private cacheCap = 64;
+  private cachedTier = new Int8Array(64);
+  private cachedType: (TowerType | null)[] = new Array<TowerType | null>(64).fill(null);
+  private cachedSpec: (PurchasedSpecialization | undefined)[] = new Array<PurchasedSpecialization | undefined>(64).fill(undefined);
+  private cachedRole = new Uint8Array(64);
+  private cachedHitsFlyers = new Uint8Array(64);
+  private cachedStatsTier = new Uint8Array(64);
+  private cachedRange = new Float64Array(64);
+  private cachedMinRange = new Float64Array(64);
+  private cachedAuraRate = new Float64Array(64);
+  private cachedAuraRange = new Float64Array(64);
+  private cachedRateMul = new Float64Array(64);
+  private cachedRateMulRef: Readonly<Partial<Record<TowerType, number>>> | null = null;
 
   constructor(
     enemyPool: ObjectPool<EnemyEntity>,
@@ -69,6 +88,87 @@ export class CombatSystem {
     this.events = events;
   }
 
+  private growTowerCache(minCap: number): void {
+    let nextCap = this.cacheCap;
+    while (nextCap < minCap) nextCap *= 2;
+    const tier = new Int8Array(nextCap);
+    tier.set(this.cachedTier);
+    this.cachedTier = tier;
+
+    const typeArr = new Array<TowerType | null>(nextCap).fill(null);
+    for (let i = 0; i < this.cacheCap; i++) typeArr[i] = this.cachedType[i];
+    this.cachedType = typeArr;
+
+    const specArr = new Array<PurchasedSpecialization | undefined>(nextCap).fill(undefined);
+    for (let i = 0; i < this.cacheCap; i++) specArr[i] = this.cachedSpec[i];
+    this.cachedSpec = specArr;
+
+    const role = new Uint8Array(nextCap);
+    role.set(this.cachedRole);
+    this.cachedRole = role;
+
+    const hits = new Uint8Array(nextCap);
+    hits.set(this.cachedHitsFlyers);
+    this.cachedHitsFlyers = hits;
+
+    const sTier = new Uint8Array(nextCap);
+    sTier.set(this.cachedStatsTier);
+    this.cachedStatsTier = sTier;
+
+    const range = new Float64Array(nextCap);
+    range.set(this.cachedRange);
+    this.cachedRange = range;
+
+    const minRange = new Float64Array(nextCap);
+    minRange.set(this.cachedMinRange);
+    this.cachedMinRange = minRange;
+
+    const auraRate = new Float64Array(nextCap);
+    auraRate.set(this.cachedAuraRate);
+    this.cachedAuraRate = auraRate;
+
+    const auraRange = new Float64Array(nextCap);
+    auraRange.set(this.cachedAuraRange);
+    this.cachedAuraRange = auraRange;
+
+    const rateMul = new Float64Array(nextCap);
+    rateMul.set(this.cachedRateMul);
+    this.cachedRateMul = rateMul;
+
+    this.cacheCap = nextCap;
+  }
+
+  private syncTowerCache(tid: number, tower: TowerEntity): void {
+    const def = TOWER_DEFS[tower.type];
+    const stats = towerStats(tower);
+    this.cachedTier[tid] = tower.tier;
+    this.cachedType[tid] = tower.type;
+    this.cachedSpec[tid] = tower.specialization;
+    this.cachedRole[tid] =
+      def.role === 'barracks' ? ROLE_BARRACKS : def.role === 'support' ? ROLE_SUPPORT : ROLE_ATTACK;
+    this.cachedHitsFlyers[tid] = def.hitsFlyers ? 1 : 0;
+    this.cachedStatsTier[tid] = stats.tier;
+    this.cachedRange[tid] = stats.range;
+    this.cachedMinRange[tid] = stats.minRange;
+    this.cachedAuraRate[tid] = stats.auraRate ?? 0;
+    this.cachedAuraRange[tid] = stats.auraRange ?? 0;
+    this.cachedRateMul[tid] = this.towerRateMul[tower.type] ?? 1;
+  }
+
+  private ensureTowerCached(tower: TowerEntity): number {
+    const tid = tower.id;
+    if (tid < 0 || tid >= MAX_CACHED_TOWER_ID) return -1;
+    if (tid >= this.cacheCap) this.growTowerCache(tid + 1);
+    if (
+      this.cachedTier[tid] !== tower.tier ||
+      this.cachedSpec[tid] !== tower.specialization ||
+      this.cachedType[tid] !== tower.type
+    ) {
+      this.syncTowerCache(tid, tower);
+    }
+    return tid;
+  }
+
   /** Aborts any in-flight `update()` tower loop when the world transitions to victory/defeat/skip/dispose. */
   abortCurrentStep(): void {
     this.resetGen++;
@@ -79,25 +179,49 @@ export class CombatSystem {
    * bonus among the un-jammed Beacons covering it (bonuses from several Beacons do not stack).
    */
   applyBeaconAuras(towers: readonly TowerEntity[]): void {
+    if (this.cachedRateMulRef !== this.towerRateMul) {
+      this.cachedTier.fill(0);
+      this.cachedRateMulRef = this.towerRateMul;
+    }
     let anyBeacon = false;
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
       t.auraRate = 0;
       t.auraRange = 0;
-      if (t.type === 'beacon') anyBeacon = true;
+      const tid = this.ensureTowerCached(t);
+      if (tid >= 0 ? this.cachedRole[tid] === ROLE_SUPPORT : t.type === 'beacon') {
+        anyBeacon = true;
+      }
     }
     if (!anyBeacon) return;
 
+    const cachedRole = this.cachedRole;
+    const cachedRange = this.cachedRange;
+    const cachedAuraRate = this.cachedAuraRate;
+    const cachedAuraRange = this.cachedAuraRange;
     for (let b = 0; b < towers.length; b++) {
       const beacon = towers[b];
       if (beacon.type !== 'beacon' || beacon.stunTimer > 0) continue;
-      const bs = towerStats(beacon);
-      const rSq = bs.range * bs.range;
-      const rate = bs.auraRate ?? 0;
-      const rng = bs.auraRange ?? 0;
+      const bid = beacon.id;
+      let rSq: number;
+      let rate: number;
+      let rng: number;
+      if (bid >= 0 && bid < this.cacheCap && this.cachedTier[bid] === beacon.tier) {
+        const br = cachedRange[bid];
+        rSq = br * br;
+        rate = cachedAuraRate[bid];
+        rng = cachedAuraRange[bid];
+      } else {
+        const bs = towerStats(beacon);
+        rSq = bs.range * bs.range;
+        rate = bs.auraRate ?? 0;
+        rng = bs.auraRange ?? 0;
+      }
       for (let i = 0; i < towers.length; i++) {
         const t = towers[i];
-        if (t === beacon || t.type === 'beacon') continue;
+        if (t === beacon) continue;
+        const tid = t.id;
+        if (tid >= 0 && tid < this.cacheCap ? cachedRole[tid] === ROLE_SUPPORT : t.type === 'beacon') continue;
         const dx = t.x - beacon.x;
         const dz = t.z - beacon.z;
         if (dx * dx + dz * dz > rSq) continue;
@@ -112,8 +236,8 @@ export class CombatSystem {
    * (the strongest patch wins; patches never stack). Barracks and Beacons are not affected.
    */
   applyFrostPatches(towers: readonly TowerEntity[]): void {
-    const activeCount = this.enemySystem.frostPatchCount;
-    if (activeCount === 0) {
+    const es = this.enemySystem;
+    if (es.activeFrostPatchCount === 0 && !es.frostPatches[0].active) {
       if (!this.hadFrostPatches) return;
       this.hadFrostPatches = false;
       for (let i = 0; i < towers.length; i++) {
@@ -127,8 +251,12 @@ export class CombatSystem {
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
       let slow = 0;
-      const role = TOWER_DEFS[t.type].role;
-      if (role !== 'barracks' && role !== 'support') {
+      const tid = this.ensureTowerCached(t);
+      const isAttack =
+        tid >= 0
+          ? this.cachedRole[tid] === ROLE_ATTACK
+          : TOWER_DEFS[t.type].role !== 'barracks' && TOWER_DEFS[t.type].role !== 'support';
+      if (isAttack) {
         for (let p = 0; p < patches.length; p++) {
           const patch = patches[p];
           if (!patch.active) continue;
@@ -156,9 +284,13 @@ export class CombatSystem {
       const veilLeft = t.veilTimer ?? 0;
       if (veilLeft <= 0 && eclipse <= 0 && !t.rangeCut) continue;
       if (veilLeft > 0) t.veilTimer = Math.max(0, veilLeft - dt);
-      const role = TOWER_DEFS[t.type].role;
+      const tid = this.ensureTowerCached(t);
+      const isAttack =
+        tid >= 0
+          ? this.cachedRole[tid] === ROLE_ATTACK
+          : TOWER_DEFS[t.type].role !== 'barracks' && TOWER_DEFS[t.type].role !== 'support';
       let cut = 0;
-      if (role !== 'barracks' && role !== 'support') {
+      if (isAttack) {
         const veil = (t.veilTimer ?? 0) > 0 ? VEIL_RANGE_CUT : 0;
         if (veil > 0 || eclipse > 0) cut = 1 - (1 - veil) * (1 - eclipse);
       }
@@ -188,6 +320,7 @@ export class CombatSystem {
 
     const enemyItems = this.enemyPool.items;
     const spatialHash = this.spatialHash;
+    const qb = spatialHash.queryBuf;
     const maxStep = turnSpeed * dt;
 
     for (let stepIdx = 0; stepIdx < stepCount; stepIdx++) {
@@ -226,13 +359,35 @@ export class CombatSystem {
       }
       if (tower.stunTimer > 0) continue;
 
-      const def = TOWER_DEFS[tower.type];
+      const tid = this.ensureTowerCached(tower);
+      let role: number;
+      let hitsFlyers: boolean;
+      let baseRange: number;
+      let minRange: number;
+      let towerTypeRateMul: number;
+      let statsTier: number;
+      if (tid >= 0) {
+        role = this.cachedRole[tid];
+        hitsFlyers = this.cachedHitsFlyers[tid] !== 0;
+        baseRange = this.cachedRange[tid];
+        minRange = this.cachedMinRange[tid];
+        towerTypeRateMul = this.cachedRateMul[tid];
+        statsTier = this.cachedStatsTier[tid];
+      } else {
+        const def = TOWER_DEFS[tower.type];
+        const s = towerStats(tower);
+        role = def.role === 'barracks' ? ROLE_BARRACKS : def.role === 'support' ? ROLE_SUPPORT : ROLE_ATTACK;
+        hitsFlyers = def.hitsFlyers;
+        baseRange = s.range;
+        minRange = s.minRange;
+        towerTypeRateMul = this.towerRateMul[tower.type] ?? 1;
+        statsTier = s.tier;
+      }
+
       // Barracks never shoot: their soldiers fight in SoldierSystem (stun / pop timers tick above).
-      if (def.role === 'barracks') continue;
+      if (role === ROLE_BARRACKS) continue;
 
-      const stats = towerStats(tower);
-
-      if (def.role === 'support') {
+      if (role === ROLE_SUPPORT) {
         // Beacons only pulse (cosmetic event driving FX); their aura is applied above.
         tower.cooldownTimer -= dt;
         if (tower.cooldownTimer <= 0) {
@@ -240,10 +395,10 @@ export class CombatSystem {
           if (this.events.hasListeners('beaconPulse')) {
             this.events.emit('beaconPulse', {
               towerId: tower.id,
-              tier: stats.tier,
+              tier: statsTier as 1 | 2 | 3 | 4,
               x: tower.x,
               z: tower.z,
-              radius: stats.range,
+              radius: baseRange,
             });
             if (this.resetGen !== gen) return;
           }
@@ -260,11 +415,18 @@ export class CombatSystem {
         tower.cooldownTimer = Math.max(
           0,
           tower.cooldownTimer -
-            dt * rateMult * supportRate * (this.towerRateMul[tower.type] ?? 1) * (1 - (tower.frostSlow ?? 0)),
+            dt * rateMult * supportRate * towerTypeRateMul * (1 - (tower.frostSlow ?? 0)),
         );
       }
 
-      const target = spatialHash.pickTarget(tower, stats, enemyItems, def.hitsFlyers);
+      qb[0] = tower.x;
+      qb[1] = tower.z;
+      qb[2] =
+        baseRange *
+        (1 + tower.auraRange + (tower.heroRangeBonus ?? 0)) *
+        (1 - (tower.rangeCut ?? 0));
+      qb[3] = minRange;
+      const target = spatialHash.pickTargetFromBuf(tower.targetingMode, enemyItems, hitsFlyers);
 
       if (target) {
         const targetYaw = Math.atan2(target.x - tower.x, target.z - tower.z);
@@ -279,7 +441,7 @@ export class CombatSystem {
         }
 
         if (tower.cooldownTimer <= 0) {
-          this.fireTower(tower, target, stats, gen);
+          this.fireTower(tower, target, towerStats(tower), gen);
           if (this.resetGen !== gen) return;
         }
       } else {

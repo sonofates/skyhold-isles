@@ -5,7 +5,7 @@ import { BALANCE } from '../../src/data/balance.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { defaultLevel20Skills } from '../../src/data/heroes.ts';
 import { getLevelById, LEVEL_L1C } from '../../src/data/levels2d/index.ts';
-import { getTowerTierStats } from '../../src/data/towers.ts';
+import { getTowerTierStats, specializationsFor, towerStats } from '../../src/data/towers.ts';
 import { maxedWorkshopRanks, workshopModifiers } from '../../src/data/workshop.ts';
 import type { WaveDef } from '../../src/data/levels/index.ts';
 import { createEnemyEntity, type TowerEntity } from '../../src/sim/entities.ts';
@@ -457,9 +457,10 @@ describe('sim pool capacity & dense overlapping wave stress', () => {
 
   it('keeps SpatialHashGrid.pickTarget 2-pass cell-pruning bit-identical across ties, flyers, minRange, borders, and grid sizes', () => {
     const modes: readonly TargetingMode[] = ['first', 'last', 'strongest', 'closest'];
-    // Test both useRowMask=true (compact 40x40 grid) and useRowMask=false (wide 160x40 grid).
+    // Test useRowMask=true (compact 40x40), exact 32-col signed-bit-31 boundary (112x40), and useRowMask=false (wide 160x40).
     for (const [worldW, worldD] of [
       [40, 40],
+      [112, 40],
       [160, 40],
     ] as const) {
       const fastHash = new SpatialHashGrid(worldW, worldD, 256);
@@ -548,5 +549,54 @@ describe('sim pool capacity & dense overlapping wave stress', () => {
         }
       }
     }
+  });
+
+  it('invalidates CombatSystem tower stat cache across upgrades, specializations, rate multipliers, and synthetic IDs', () => {
+    const level = getLevelById('i16')!;
+    const events = new EventBus();
+    events.muted = true;
+    const world = new SimWorld(level, events, { seed: 777 });
+    world.gold = 10_000;
+    const t = world.placeTowerOnPlot(0, 'archer');
+    expect(t).not.toBeNull();
+    const tower = t!;
+
+    // Warm the cache at T1
+    world.fixedTick(DT);
+    // Swap towerRateMul reference and verify faster cooldown drain takes effect immediately
+    tower.cooldownTimer = 1.0;
+    world.combatSystem.towerRateMul = { archer: 2.0 };
+    world.combatSystem.update(0.1, world.towers, 1);
+    expect(tower.cooldownTimer).toBeCloseTo(0.8, 6);
+
+    // Upgrade T1 -> T2 -> T3 and specialize into T4; verify cached range refreshes immediately
+    const t1Range = towerStats(tower).range;
+    expect(world.upgradeTower(tower.id)).toBe(true);
+    expect(world.upgradeTower(tower.id)).toBe(true);
+    const t3Range = towerStats(tower).range;
+    expect(t3Range).toBeGreaterThan(t1Range);
+    // Place an enemy between T1 and T3 range; T3 must acquire and fire at it right after upgrading
+    const foe = world.enemySystem.spawnEnemy('grunt', 1, false, 0);
+    expect(foe).not.toBeNull();
+    foe!.x = tower.x + (t1Range + t3Range) * 0.5;
+    foe!.z = tower.z;
+    world.spatialHash.clear();
+    world.spatialHash.insertEnemy(foe!);
+    tower.cooldownTimer = 0;
+    const shotsBefore = tower.shotCount;
+    world.combatSystem.update(0.05, world.towers, 1);
+    expect(tower.shotCount).toBe(shotsBefore + 1);
+
+    const branch = specializationsFor(tower)[0];
+    expect(world.specializeTower(tower.id, branch.id)).toBe(true);
+    world.combatSystem.update(0.1, world.towers, 1);
+
+    // Synthetic out-of-range tower IDs (negative and >= 4096) must fall back cleanly without crashing
+    const syntheticLow: TowerEntity = { ...tower, id: -5, cooldownTimer: 0.5 };
+    const syntheticHigh: TowerEntity = { ...tower, id: 5000, cooldownTimer: 0.5 };
+    world.combatSystem.update(0.1, [syntheticLow, syntheticHigh], 1);
+    expect(syntheticLow.cooldownTimer).toBeCloseTo(0.3, 6);
+    expect(syntheticHigh.cooldownTimer).toBeCloseTo(0.3, 6);
+    world.dispose();
   });
 });

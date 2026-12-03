@@ -1,3 +1,4 @@
+import type { TargetingMode } from '../core/types.ts';
 import { BALANCE } from '../data/balance.ts';
 import type { TowerTierStats } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
@@ -10,8 +11,8 @@ const UNLINKED = -2;
  * while preserving exact (cz, cx) cell traversal and bucket linked-list order.
  */
 export class SpatialHashGrid {
-  /** Zero-boxing query argument buffer: `[x, z, radius, minRSq, maxRSq]`. */
-  readonly queryBuf = new Float64Array(5);
+  /** Zero-boxing query argument buffer: `[x, z, radius/maxR, minR, maxRSq, minRSq]`. */
+  readonly queryBuf = new Float64Array(6);
   private readonly cellSize: number;
   private readonly invCellSize: number;
   private readonly gridCols: number;
@@ -21,7 +22,7 @@ export class SpatialHashGrid {
   private readonly head: Int32Array;
   private readonly next: Int32Array;
   private readonly insertedIndices: Int32Array;
-  private readonly rowMask: Uint32Array;
+  private readonly rowMask: Int32Array;
   private readonly useRowMask: boolean;
   /** Contiguous position cache matching the latest `insert` / `updatePos` for each pool index. */
   readonly posX: Float64Array;
@@ -74,7 +75,7 @@ export class SpatialHashGrid {
     this.cellMinGroundProgress.fill(Infinity);
     this.pickBuckets = new Int32Array(totalCells);
     this.useRowMask = this.gridCols <= 32;
-    this.rowMask = new Uint32Array(this.useRowMask ? this.gridRows : 0);
+    this.rowMask = new Int32Array(this.useRowMask ? this.gridRows : 0);
     this.activeMinCx = this.gridCols;
     this.activeMaxCx = -1;
     this.activeMinCz = this.gridRows;
@@ -199,7 +200,7 @@ export class SpatialHashGrid {
     if (cz < this.activeMinCz) this.activeMinCz = cz;
     if (cz > this.activeMaxCz) this.activeMaxCz = cz;
     if (this.useRowMask) {
-      this.rowMask[cz] = (this.rowMask[cz] | (1 << cx)) >>> 0;
+      this.rowMask[cz] |= 1 << cx;
     }
     this.hasEnemyMeta = false;
   }
@@ -230,7 +231,7 @@ export class SpatialHashGrid {
     if (cz < this.activeMinCz) this.activeMinCz = cz;
     if (cz > this.activeMaxCz) this.activeMaxCz = cz;
     if (this.useRowMask) {
-      this.rowMask[cz] = (this.rowMask[cz] | (1 << cx)) >>> 0;
+      this.rowMask[cz] |= 1 << cx;
     }
     this.hasEnemyMeta = false;
   }
@@ -279,7 +280,7 @@ export class SpatialHashGrid {
     if (cz < this.activeMinCz) this.activeMinCz = cz;
     if (cz > this.activeMaxCz) this.activeMaxCz = cz;
     if (this.useRowMask) {
-      this.rowMask[cz] = (this.rowMask[cz] | (1 << cx)) >>> 0;
+      this.rowMask[cz] |= 1 << cx;
     }
   }
 
@@ -294,12 +295,32 @@ export class SpatialHashGrid {
     hitsFlyers: boolean,
   ): EnemyEntity | null {
     if (this.insertedCount === 0) return null;
-    const tx = tower.x;
-    const tz = tower.z;
-    const maxR =
+    const qb = this.queryBuf;
+    qb[0] = tower.x;
+    qb[1] = tower.z;
+    qb[2] =
       stats.range *
       (1 + tower.auraRange + (tower.heroRangeBonus ?? 0)) *
       (1 - (tower.rangeCut ?? 0));
+    qb[3] = stats.minRange;
+    return this.pickTargetFromBuf(tower.targetingMode, items, hitsFlyers);
+  }
+
+  /**
+   * Zero-megamorphic, zero-float-boxing target acquisition reading `[tx, tz, maxR, minR]` from
+   * `this.queryBuf[0..3]`. Splits per-mode loops so V8 compiles each mode cleanly without
+   * megamorphic `TowerTierStats` loads or register spills.
+   */
+  pickTargetFromBuf(
+    mode: TargetingMode,
+    items: readonly EnemyEntity[],
+    hitsFlyers: boolean,
+  ): EnemyEntity | null {
+    if (this.insertedCount === 0) return null;
+    const qb = this.queryBuf;
+    const tx = qb[0];
+    const tz = qb[1];
+    const maxR = qb[2];
     if (!Number.isFinite(tx) || !Number.isFinite(tz) || !(maxR >= 0)) return null;
 
     const inv = this.invCellSize;
@@ -328,416 +349,522 @@ export class SpatialHashGrid {
     if (maxCz > this.activeMaxCz) maxCz = this.activeMaxCz;
     if (minCz > maxCz) return null;
 
-    const maxRSq = maxR * maxR;
-    const minR = stats.minRange;
-    const minRSq = minR * minR;
+    const minR = qb[3];
+    qb[4] = maxR * maxR;
+    qb[5] = minR * minR;
+    const colMask = this.useRowMask
+      ? ((-1) << minCx) & (maxCx === 31 ? -1 : ~((-1) << (maxCx + 1)))
+      : 0;
+
+    if (mode === 'first') {
+      return this.pickFirst(items, hitsFlyers, minCx, maxCx, minCz, maxCz, colMask);
+    }
+    if (mode === 'strongest') {
+      return this.pickStrongest(items, hitsFlyers, minCx, maxCx, minCz, maxCz, colMask);
+    }
+    if (mode === 'closest') {
+      return this.pickClosest(items, hitsFlyers, minCx, maxCx, minCz, maxCz, colMask);
+    }
+    return this.pickLast(items, hitsFlyers, minCx, maxCx, minCz, maxCz, colMask);
+  }
+
+  private pickFirst(
+    items: readonly EnemyEntity[],
+    hitsFlyers: boolean,
+    minCx: number,
+    maxCx: number,
+    minCz: number,
+    maxCz: number,
+    colMask: number,
+  ): EnemyEntity | null {
+    const qb = this.queryBuf;
+    const tx = qb[0];
+    const tz = qb[1];
+    const maxRSq = qb[4];
+    const minRSq = qb[5];
+    const cols = this.gridCols;
+    const colsMinus1 = cols - 1;
+    const rowsMinus1 = this.gridRows - 1;
+    const ox = this.originX;
+    const oz = this.originZ;
+    const cellSize = this.cellSize;
     const head = this.head;
     const next = this.next;
     const posX = this.posX;
     const posZ = this.posZ;
     const useRowMask = this.useRowMask;
     const rowMask = this.rowMask;
-    const colMask = useRowMask
-      ? (((minCx === 0 ? 0xffffffff : ~((1 << minCx) - 1)) >>> 0) &
-          ((maxCx === 31 ? 0xffffffff : (1 << (maxCx + 1)) - 1) >>> 0)) >>>
-        0
-      : 0;
-
-    const mode = tower.targetingMode;
     let best: EnemyEntity | null = null;
-    const cellSize = this.cellSize;
-    const colsMinus1 = cols - 1;
-    const rowsMinus1 = rows - 1;
 
-    if (mode === 'first') {
-      if (this.hasEnemyMeta) {
-        const cellMax = hitsFlyers ? this.cellMaxProgress : this.cellMaxGroundProgress;
-        const buckets = this.pickBuckets;
-        let bucketCount = 0;
-        let topBucket = -1;
-        let topMax = -Infinity;
+    if (this.hasEnemyMeta) {
+      const cellMax = hitsFlyers ? this.cellMaxProgress : this.cellMaxGroundProgress;
+      const buckets = this.pickBuckets;
+      let bucketCount = 0;
+      let topBucket = -1;
+      let topMax = -Infinity;
 
-        if (useRowMask) {
-          for (let cz = minCz; cz <= maxCz; cz++) {
-            let mask = (rowMask[cz] & colMask) >>> 0;
-            if (mask === 0) continue;
-            const cellZ0 = oz + cz * cellSize;
-            const cellZ1 = cellZ0 + cellSize;
-            const dzCell =
-              cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-            const remRSq = maxRSq - dzCell * dzCell + 1e-9;
-            if (remRSq < 0) continue;
-            const rowBase = cz * cols;
-            while (mask !== 0) {
-              const cx = 31 - Math.clz32(mask & -mask);
-              mask &= mask - 1;
-              const cellX0 = ox + cx * cellSize;
-              const cellX1 = cellX0 + cellSize;
-              const dxCell =
-                cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-              if (dxCell * dxCell > remRSq) continue;
-              const b = rowBase + cx;
-              const cMax = cellMax[b];
-              if (cMax === -Infinity) continue;
-              buckets[bucketCount++] = b;
-              if (cMax > topMax) {
-                topMax = cMax;
-                topBucket = b;
-              }
-            }
-          }
-        } else {
-          for (let cz = minCz; cz <= maxCz; cz++) {
-            const cellZ0 = oz + cz * cellSize;
-            const cellZ1 = cellZ0 + cellSize;
-            const dzCell =
-              cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-            const remRSq = maxRSq - dzCell * dzCell + 1e-9;
-            if (remRSq < 0) continue;
-            const rowBase = cz * cols;
-            for (let cx = minCx; cx <= maxCx; cx++) {
-              const b = rowBase + cx;
-              const cMax = cellMax[b];
-              if (cMax === -Infinity) continue;
-              const cellX0 = ox + cx * cellSize;
-              const cellX1 = cellX0 + cellSize;
-              const dxCell =
-                cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-              if (dxCell * dxCell > remRSq) continue;
-              buckets[bucketCount++] = b;
-              if (cMax > topMax) {
-                topMax = cMax;
-                topBucket = b;
-              }
+      if (useRowMask) {
+        for (let cz = minCz; cz <= maxCz; cz++) {
+          let mask = rowMask[cz] & colMask;
+          if (mask === 0) continue;
+          const cellZ0 = oz + cz * cellSize;
+          const cellZ1 = cellZ0 + cellSize;
+          const dzCell =
+            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+          const remRSq = maxRSq - dzCell * dzCell + 1e-9;
+          if (remRSq < 0) continue;
+          const rowBase = cz * cols;
+          while (mask !== 0) {
+            const cx = 31 - Math.clz32(mask & -mask);
+            mask &= mask - 1;
+            const b = rowBase + cx;
+            const cMax = cellMax[b];
+            if (cMax === -Infinity) continue;
+            const cellX0 = ox + cx * cellSize;
+            const cellX1 = cellX0 + cellSize;
+            const dxCell =
+              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+            if (dxCell * dxCell > remRSq) continue;
+            buckets[bucketCount++] = b;
+            if (cMax > topMax) {
+              topMax = cMax;
+              topBucket = b;
             }
           }
         }
-        if (bucketCount === 0) return null;
+      } else {
+        for (let cz = minCz; cz <= maxCz; cz++) {
+          const cellZ0 = oz + cz * cellSize;
+          const cellZ1 = cellZ0 + cellSize;
+          const dzCell =
+            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+          const remRSq = maxRSq - dzCell * dzCell + 1e-9;
+          if (remRSq < 0) continue;
+          const rowBase = cz * cols;
+          for (let cx = minCx; cx <= maxCx; cx++) {
+            const b = rowBase + cx;
+            const cMax = cellMax[b];
+            if (cMax === -Infinity) continue;
+            const cellX0 = ox + cx * cellSize;
+            const cellX1 = cellX0 + cellSize;
+            const dxCell =
+              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+            if (dxCell * dxCell > remRSq) continue;
+            buckets[bucketCount++] = b;
+            if (cMax > topMax) {
+              topMax = cMax;
+              topBucket = b;
+            }
+          }
+        }
+      }
+      if (bucketCount === 0) return null;
 
-        const progress = this.progress;
-        const flying = this.flying;
-        let bestScore = -Infinity;
-        let bestBucket = 0x7fffffff;
+      const progress = this.progress;
+      const flying = this.flying;
+      let bestScore = -Infinity;
+      let bestBucket = 0x7fffffff;
 
-        let idx = head[topBucket];
-        while (idx !== -1) {
-          const score = progress[idx];
-          if (score > bestScore && (hitsFlyers || flying[idx] === 0)) {
+      let idx = head[topBucket];
+      while (idx !== -1) {
+        const score = progress[idx];
+        if (score > bestScore && (hitsFlyers || flying[idx] === 0)) {
+          const dx = posX[idx] - tx;
+          const dz = posZ[idx] - tz;
+          const dSq = dx * dx + dz * dz;
+          if (dSq <= maxRSq && dSq >= minRSq) {
+            const e = items[idx];
+            if (e.active && e.hp > 0 && !e.burrowed) {
+              bestScore = score;
+              best = e;
+              bestBucket = topBucket;
+            }
+          }
+        }
+        idx = next[idx];
+      }
+      if (bucketCount === 1) return best;
+
+      for (let i = 0; i < bucketCount; i++) {
+        const b = buckets[i];
+        if (b === topBucket) continue;
+        const cMax = cellMax[b];
+        if (b > bestBucket) {
+          if (cMax <= bestScore) continue;
+          idx = head[b];
+          while (idx !== -1) {
+            const score = progress[idx];
+            if (score > bestScore && (hitsFlyers || flying[idx] === 0)) {
+              const dx = posX[idx] - tx;
+              const dz = posZ[idx] - tz;
+              const dSq = dx * dx + dz * dz;
+              if (dSq <= maxRSq && dSq >= minRSq) {
+                const e = items[idx];
+                if (e.active && e.hp > 0 && !e.burrowed) {
+                  bestScore = score;
+                  best = e;
+                  bestBucket = b;
+                }
+              }
+            }
+            idx = next[idx];
+          }
+        } else {
+          if (cMax < bestScore) continue;
+          idx = head[b];
+          while (idx !== -1) {
+            const score = progress[idx];
+            if (
+              (score > bestScore || (score === bestScore && b < bestBucket)) &&
+              (hitsFlyers || flying[idx] === 0)
+            ) {
+              const dx = posX[idx] - tx;
+              const dz = posZ[idx] - tz;
+              const dSq = dx * dx + dz * dz;
+              if (dSq <= maxRSq && dSq >= minRSq) {
+                const e = items[idx];
+                if (e.active && e.hp > 0 && !e.burrowed) {
+                  bestScore = score;
+                  best = e;
+                  bestBucket = b;
+                }
+              }
+            }
+            idx = next[idx];
+          }
+        }
+      }
+      return best;
+    }
+
+    let bestScore = -Infinity;
+    if (useRowMask) {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        let mask = rowMask[cz] & colMask;
+        if (mask === 0) continue;
+        const rowBase = cz * cols;
+        while (mask !== 0) {
+          const cx = 31 - Math.clz32(mask & -mask);
+          let idx = head[rowBase + cx];
+          while (idx !== -1) {
             const dx = posX[idx] - tx;
             const dz = posZ[idx] - tz;
             const dSq = dx * dx + dz * dz;
             if (dSq <= maxRSq && dSq >= minRSq) {
               const e = items[idx];
-              if (e.active && e.hp > 0 && !e.burrowed) {
-                bestScore = score;
-                best = e;
-                bestBucket = topBucket;
-              }
-            }
-          }
-          idx = next[idx];
-        }
-        if (bucketCount === 1) return best;
-
-        for (let i = 0; i < bucketCount; i++) {
-          const b = buckets[i];
-          if (b === topBucket) continue;
-          const cMax = cellMax[b];
-          if (b > bestBucket) {
-            if (cMax <= bestScore) continue;
-            idx = head[b];
-            while (idx !== -1) {
-              const score = progress[idx];
-              if (score > bestScore && (hitsFlyers || flying[idx] === 0)) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed) {
-                    bestScore = score;
-                    best = e;
-                    bestBucket = b;
-                  }
+              if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
+                const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+                if (score > bestScore) {
+                  bestScore = score;
+                  best = e;
                 }
               }
-              idx = next[idx];
             }
-          } else {
-            if (cMax < bestScore) continue;
-            idx = head[b];
-            while (idx !== -1) {
-              const score = progress[idx];
-              if (
-                (score > bestScore || (score === bestScore && b < bestBucket)) &&
-                (hitsFlyers || flying[idx] === 0)
-              ) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed) {
-                    bestScore = score;
-                    best = e;
-                    bestBucket = b;
-                  }
-                }
-              }
-              idx = next[idx];
-            }
+            idx = next[idx];
           }
+          mask &= mask - 1;
         }
-        return best;
       }
+    } else {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        const rowBase = cz * cols;
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          let idx = head[rowBase + cx];
+          while (idx !== -1) {
+            const dx = posX[idx] - tx;
+            const dz = posZ[idx] - tz;
+            const dSq = dx * dx + dz * dz;
+            if (dSq <= maxRSq && dSq >= minRSq) {
+              const e = items[idx];
+              if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
+                const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+                if (score > bestScore) {
+                  bestScore = score;
+                  best = e;
+                }
+              }
+            }
+            idx = next[idx];
+          }
+        }
+      }
+    }
+    return best;
+  }
 
-      let bestScore = -Infinity;
-      if (useRowMask) {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          let mask = (rowMask[cz] & colMask) >>> 0;
-          if (mask === 0) continue;
-          const rowBase = cz * cols;
-          while (mask !== 0) {
-            const cx = 31 - Math.clz32(mask & -mask);
-            let idx = head[rowBase + cx];
-            while (idx !== -1) {
+  private pickStrongest(
+    items: readonly EnemyEntity[],
+    hitsFlyers: boolean,
+    minCx: number,
+    maxCx: number,
+    minCz: number,
+    maxCz: number,
+    colMask: number,
+  ): EnemyEntity | null {
+    const qb = this.queryBuf;
+    const tx = qb[0];
+    const tz = qb[1];
+    const maxRSq = qb[4];
+    const minRSq = qb[5];
+    const cols = this.gridCols;
+    const colsMinus1 = cols - 1;
+    const rowsMinus1 = this.gridRows - 1;
+    const ox = this.originX;
+    const oz = this.originZ;
+    const cellSize = this.cellSize;
+    const head = this.head;
+    const next = this.next;
+    const posX = this.posX;
+    const posZ = this.posZ;
+    const useRowMask = this.useRowMask;
+    const rowMask = this.rowMask;
+    let best: EnemyEntity | null = null;
+    let bestScore = -Infinity;
+    let bestProgDist = -Infinity;
+    const skipFlyerCells = !hitsFlyers && this.hasEnemyMeta;
+    const cellMaxGround = this.cellMaxGroundProgress;
+    const flying = this.flying;
+
+    if (useRowMask) {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        let mask = rowMask[cz] & colMask;
+        if (mask === 0) continue;
+        const cellZ0 = oz + cz * cellSize;
+        const cellZ1 = cellZ0 + cellSize;
+        const dzCell =
+          cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+        const remRSq = maxRSq - dzCell * dzCell + 1e-9;
+        if (remRSq < 0) continue;
+        const rowBase = cz * cols;
+        while (mask !== 0) {
+          const cx = 31 - Math.clz32(mask & -mask);
+          mask &= mask - 1;
+          const b = rowBase + cx;
+          if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
+          const cellX0 = ox + cx * cellSize;
+          const cellX1 = cellX0 + cellSize;
+          const dxCell =
+            cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+          if (dxCell * dxCell > remRSq) continue;
+          let idx = head[b];
+          while (idx !== -1) {
+            if (!skipFlyerCells || flying[idx] === 0) {
               const dx = posX[idx] - tx;
               const dz = posZ[idx] - tz;
               const dSq = dx * dx + dz * dz;
               if (dSq <= maxRSq && dSq >= minRSq) {
                 const e = items[idx];
                 if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                  const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+                  const score = e.hp;
                   if (score > bestScore) {
                     bestScore = score;
+                    bestProgDist = e.dist + e.laneProgressOffset;
                     best = e;
+                  } else if (score === bestScore && best !== null) {
+                    const progDist = e.dist + e.laneProgressOffset;
+                    if (progDist > bestProgDist) {
+                      bestProgDist = progDist;
+                      best = e;
+                    }
                   }
                 }
               }
-              idx = next[idx];
             }
-            mask &= mask - 1;
+            idx = next[idx];
           }
         }
-      } else {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          const rowBase = cz * cols;
-          for (let cx = minCx; cx <= maxCx; cx++) {
-            let idx = head[rowBase + cx];
-            while (idx !== -1) {
+      }
+    } else {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        const cellZ0 = oz + cz * cellSize;
+        const cellZ1 = cellZ0 + cellSize;
+        const dzCell =
+          cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+        const remRSq = maxRSq - dzCell * dzCell + 1e-9;
+        if (remRSq < 0) continue;
+        const rowBase = cz * cols;
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          const b = rowBase + cx;
+          let idx = head[b];
+          if (idx === -1 || (skipFlyerCells && cellMaxGround[b] === -Infinity)) continue;
+          const cellX0 = ox + cx * cellSize;
+          const cellX1 = cellX0 + cellSize;
+          const dxCell =
+            cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+          if (dxCell * dxCell > remRSq) continue;
+          while (idx !== -1) {
+            if (!skipFlyerCells || flying[idx] === 0) {
               const dx = posX[idx] - tx;
               const dz = posZ[idx] - tz;
               const dSq = dx * dx + dz * dz;
               if (dSq <= maxRSq && dSq >= minRSq) {
                 const e = items[idx];
                 if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                  const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+                  const score = e.hp;
                   if (score > bestScore) {
                     bestScore = score;
+                    bestProgDist = e.dist + e.laneProgressOffset;
                     best = e;
-                  }
-                }
-              }
-              idx = next[idx];
-            }
-          }
-        }
-      }
-      return best;
-    }
-
-    if (mode === 'strongest') {
-      let bestScore = -Infinity;
-      let bestProgDist = -Infinity;
-      const skipFlyerCells = !hitsFlyers && this.hasEnemyMeta;
-      const cellMaxGround = this.cellMaxGroundProgress;
-      const flying = this.flying;
-      if (useRowMask) {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          let mask = (rowMask[cz] & colMask) >>> 0;
-          if (mask === 0) continue;
-          const cellZ0 = oz + cz * cellSize;
-          const cellZ1 = cellZ0 + cellSize;
-          const dzCell =
-            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-          const remRSq = maxRSq - dzCell * dzCell + 1e-9;
-          if (remRSq < 0) continue;
-          const rowBase = cz * cols;
-          while (mask !== 0) {
-            const cx = 31 - Math.clz32(mask & -mask);
-            mask &= mask - 1;
-            const b = rowBase + cx;
-            if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
-            const cellX0 = ox + cx * cellSize;
-            const cellX1 = cellX0 + cellSize;
-            const dxCell =
-              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-            if (dxCell * dxCell > remRSq) continue;
-            let idx = head[b];
-            while (idx !== -1) {
-              if (!skipFlyerCells || flying[idx] === 0) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                    const score = e.hp;
-                    if (score > bestScore) {
-                      bestScore = score;
-                      bestProgDist = e.dist + e.laneProgressOffset;
+                  } else if (score === bestScore && best !== null) {
+                    const progDist = e.dist + e.laneProgressOffset;
+                    if (progDist > bestProgDist) {
+                      bestProgDist = progDist;
                       best = e;
-                    } else if (score === bestScore && best !== null) {
-                      const progDist = e.dist + e.laneProgressOffset;
-                      if (progDist > bestProgDist) {
-                        bestProgDist = progDist;
-                        best = e;
-                      }
                     }
                   }
                 }
               }
-              idx = next[idx];
             }
-          }
-        }
-      } else {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          const cellZ0 = oz + cz * cellSize;
-          const cellZ1 = cellZ0 + cellSize;
-          const dzCell =
-            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-          const remRSq = maxRSq - dzCell * dzCell + 1e-9;
-          if (remRSq < 0) continue;
-          const rowBase = cz * cols;
-          for (let cx = minCx; cx <= maxCx; cx++) {
-            const b = rowBase + cx;
-            let idx = head[b];
-            if (idx === -1 || (skipFlyerCells && cellMaxGround[b] === -Infinity)) continue;
-            const cellX0 = ox + cx * cellSize;
-            const cellX1 = cellX0 + cellSize;
-            const dxCell =
-              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-            if (dxCell * dxCell > remRSq) continue;
-            while (idx !== -1) {
-              if (!skipFlyerCells || flying[idx] === 0) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                    const score = e.hp;
-                    if (score > bestScore) {
-                      bestScore = score;
-                      bestProgDist = e.dist + e.laneProgressOffset;
-                      best = e;
-                    } else if (score === bestScore && best !== null) {
-                      const progDist = e.dist + e.laneProgressOffset;
-                      if (progDist > bestProgDist) {
-                        bestProgDist = progDist;
-                        best = e;
-                      }
-                    }
-                  }
-                }
-              }
-              idx = next[idx];
-            }
+            idx = next[idx];
           }
         }
       }
-      return best;
     }
+    return best;
+  }
 
-    if (mode === 'closest') {
-      let bestScore = Infinity;
-      const skipFlyerCells = !hitsFlyers && this.hasEnemyMeta;
-      const cellMaxGround = this.cellMaxGroundProgress;
-      const flying = this.flying;
-      if (useRowMask) {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          let mask = (rowMask[cz] & colMask) >>> 0;
-          if (mask === 0) continue;
-          const cellZ0 = oz + cz * cellSize;
-          const cellZ1 = cellZ0 + cellSize;
-          const dzCell =
-            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-          const dzCellSq = dzCell * dzCell;
-          const limitSq = bestScore < maxRSq ? bestScore : maxRSq;
-          if (dzCellSq > limitSq + 1e-9) continue;
-          const rowBase = cz * cols;
-          while (mask !== 0) {
-            const cx = 31 - Math.clz32(mask & -mask);
-            mask &= mask - 1;
-            const b = rowBase + cx;
-            if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
-            const cellX0 = ox + cx * cellSize;
-            const cellX1 = cellX0 + cellSize;
-            const dxCell =
-              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-            const curLim = bestScore < maxRSq ? bestScore : maxRSq;
-            if (dxCell * dxCell + dzCellSq > curLim + 1e-9) continue;
-            let idx = head[b];
-            while (idx !== -1) {
-              if (!skipFlyerCells || flying[idx] === 0) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq < bestScore && dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                    bestScore = dSq;
-                    best = e;
-                  }
+  private pickClosest(
+    items: readonly EnemyEntity[],
+    hitsFlyers: boolean,
+    minCx: number,
+    maxCx: number,
+    minCz: number,
+    maxCz: number,
+    colMask: number,
+  ): EnemyEntity | null {
+    const qb = this.queryBuf;
+    const tx = qb[0];
+    const tz = qb[1];
+    const maxRSq = qb[4];
+    const minRSq = qb[5];
+    const cols = this.gridCols;
+    const colsMinus1 = cols - 1;
+    const rowsMinus1 = this.gridRows - 1;
+    const ox = this.originX;
+    const oz = this.originZ;
+    const cellSize = this.cellSize;
+    const head = this.head;
+    const next = this.next;
+    const posX = this.posX;
+    const posZ = this.posZ;
+    const useRowMask = this.useRowMask;
+    const rowMask = this.rowMask;
+    let best: EnemyEntity | null = null;
+    let bestScore = Infinity;
+    const skipFlyerCells = !hitsFlyers && this.hasEnemyMeta;
+    const cellMaxGround = this.cellMaxGroundProgress;
+    const flying = this.flying;
+
+    if (useRowMask) {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        let mask = rowMask[cz] & colMask;
+        if (mask === 0) continue;
+        const cellZ0 = oz + cz * cellSize;
+        const cellZ1 = cellZ0 + cellSize;
+        const dzCell =
+          cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+        const dzCellSq = dzCell * dzCell;
+        const limitSq = bestScore < maxRSq ? bestScore : maxRSq;
+        if (dzCellSq > limitSq + 1e-9) continue;
+        const rowBase = cz * cols;
+        while (mask !== 0) {
+          const cx = 31 - Math.clz32(mask & -mask);
+          mask &= mask - 1;
+          const b = rowBase + cx;
+          if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
+          const cellX0 = ox + cx * cellSize;
+          const cellX1 = cellX0 + cellSize;
+          const dxCell =
+            cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+          const curLim = bestScore < maxRSq ? bestScore : maxRSq;
+          if (dxCell * dxCell + dzCellSq > curLim + 1e-9) continue;
+          let idx = head[b];
+          while (idx !== -1) {
+            if (!skipFlyerCells || flying[idx] === 0) {
+              const dx = posX[idx] - tx;
+              const dz = posZ[idx] - tz;
+              const dSq = dx * dx + dz * dz;
+              if (dSq < bestScore && dSq <= maxRSq && dSq >= minRSq) {
+                const e = items[idx];
+                if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
+                  bestScore = dSq;
+                  best = e;
                 }
               }
-              idx = next[idx];
             }
-          }
-        }
-      } else {
-        for (let cz = minCz; cz <= maxCz; cz++) {
-          const cellZ0 = oz + cz * cellSize;
-          const cellZ1 = cellZ0 + cellSize;
-          const dzCell =
-            cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
-          const dzCellSq = dzCell * dzCell;
-          const limitSq = bestScore < maxRSq ? bestScore : maxRSq;
-          if (dzCellSq > limitSq + 1e-9) continue;
-          const rowBase = cz * cols;
-          for (let cx = minCx; cx <= maxCx; cx++) {
-            const b = rowBase + cx;
-            let idx = head[b];
-            if (idx === -1 || (skipFlyerCells && cellMaxGround[b] === -Infinity)) continue;
-            const cellX0 = ox + cx * cellSize;
-            const cellX1 = cellX0 + cellSize;
-            const dxCell =
-              cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
-            const curLim = bestScore < maxRSq ? bestScore : maxRSq;
-            if (dxCell * dxCell + dzCellSq > curLim + 1e-9) continue;
-            while (idx !== -1) {
-              if (!skipFlyerCells || flying[idx] === 0) {
-                const dx = posX[idx] - tx;
-                const dz = posZ[idx] - tz;
-                const dSq = dx * dx + dz * dz;
-                if (dSq < bestScore && dSq <= maxRSq && dSq >= minRSq) {
-                  const e = items[idx];
-                  if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
-                    bestScore = dSq;
-                    best = e;
-                  }
-                }
-              }
-              idx = next[idx];
-            }
+            idx = next[idx];
           }
         }
       }
-      return best;
+    } else {
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        const cellZ0 = oz + cz * cellSize;
+        const cellZ1 = cellZ0 + cellSize;
+        const dzCell =
+          cz > 0 && tz < cellZ0 ? cellZ0 - tz : cz < rowsMinus1 && tz > cellZ1 ? tz - cellZ1 : 0;
+        const dzCellSq = dzCell * dzCell;
+        const limitSq = bestScore < maxRSq ? bestScore : maxRSq;
+        if (dzCellSq > limitSq + 1e-9) continue;
+        const rowBase = cz * cols;
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          const b = rowBase + cx;
+          let idx = head[b];
+          if (idx === -1 || (skipFlyerCells && cellMaxGround[b] === -Infinity)) continue;
+          const cellX0 = ox + cx * cellSize;
+          const cellX1 = cellX0 + cellSize;
+          const dxCell =
+            cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
+          const curLim = bestScore < maxRSq ? bestScore : maxRSq;
+          if (dxCell * dxCell + dzCellSq > curLim + 1e-9) continue;
+          while (idx !== -1) {
+            if (!skipFlyerCells || flying[idx] === 0) {
+              const dx = posX[idx] - tx;
+              const dz = posZ[idx] - tz;
+              const dSq = dx * dx + dz * dz;
+              if (dSq < bestScore && dSq <= maxRSq && dSq >= minRSq) {
+                const e = items[idx];
+                if (e.active && e.hp > 0 && !e.burrowed && (hitsFlyers || !e.flying)) {
+                  bestScore = dSq;
+                  best = e;
+                }
+              }
+            }
+            idx = next[idx];
+          }
+        }
+      }
     }
+    return best;
+  }
 
-    // mode === 'last'
+  private pickLast(
+    items: readonly EnemyEntity[],
+    hitsFlyers: boolean,
+    minCx: number,
+    maxCx: number,
+    minCz: number,
+    maxCz: number,
+    colMask: number,
+  ): EnemyEntity | null {
+    const qb = this.queryBuf;
+    const tx = qb[0];
+    const tz = qb[1];
+    const maxRSq = qb[4];
+    const minRSq = qb[5];
+    const cols = this.gridCols;
+    const colsMinus1 = cols - 1;
+    const rowsMinus1 = this.gridRows - 1;
+    const ox = this.originX;
+    const oz = this.originZ;
+    const cellSize = this.cellSize;
+    const head = this.head;
+    const next = this.next;
+    const posX = this.posX;
+    const posZ = this.posZ;
+    const useRowMask = this.useRowMask;
+    const rowMask = this.rowMask;
+    let best: EnemyEntity | null = null;
+
     if (this.hasEnemyMeta) {
       const cellMin = hitsFlyers ? this.cellMinProgress : this.cellMinGroundProgress;
       const buckets = this.pickBuckets;
@@ -747,7 +874,7 @@ export class SpatialHashGrid {
 
       if (useRowMask) {
         for (let cz = minCz; cz <= maxCz; cz++) {
-          let mask = (rowMask[cz] & colMask) >>> 0;
+          let mask = rowMask[cz] & colMask;
           if (mask === 0) continue;
           const cellZ0 = oz + cz * cellSize;
           const cellZ1 = cellZ0 + cellSize;
@@ -759,14 +886,14 @@ export class SpatialHashGrid {
           while (mask !== 0) {
             const cx = 31 - Math.clz32(mask & -mask);
             mask &= mask - 1;
+            const b = rowBase + cx;
+            const cMin = cellMin[b];
+            if (cMin === Infinity) continue;
             const cellX0 = ox + cx * cellSize;
             const cellX1 = cellX0 + cellSize;
             const dxCell =
               cx > 0 && tx < cellX0 ? cellX0 - tx : cx < colsMinus1 && tx > cellX1 ? tx - cellX1 : 0;
             if (dxCell * dxCell > remRSq) continue;
-            const b = rowBase + cx;
-            const cMin = cellMin[b];
-            if (cMin === Infinity) continue;
             buckets[bucketCount++] = b;
             if (cMin < topMin) {
               topMin = cMin;
@@ -882,7 +1009,7 @@ export class SpatialHashGrid {
     let bestScore = Infinity;
     if (useRowMask) {
       for (let cz = minCz; cz <= maxCz; cz++) {
-        let mask = (rowMask[cz] & colMask) >>> 0;
+        let mask = rowMask[cz] & colMask;
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
@@ -973,17 +1100,14 @@ export class SpatialHashGrid {
     let count = 0;
 
     if (this.useRowMask) {
-      const loMask = minCx === 0 ? 0xffffffff : (~((1 << minCx) - 1)) >>> 0;
-      const hiMask = maxCx === 31 ? 0xffffffff : ((1 << (maxCx + 1)) - 1) >>> 0;
-      const colMask = (loMask & hiMask) >>> 0;
+      const colMask = ((-1) << minCx) & (maxCx === 31 ? -1 : ~((-1) << (maxCx + 1)));
       const rowMask = this.rowMask;
       for (let cz = minCz; cz <= maxCz; cz++) {
-        let mask = (rowMask[cz] & colMask) >>> 0;
+        let mask = rowMask[cz] & colMask;
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const lowBit = mask & -mask;
-          const cx = 31 - Math.clz32(lowBit);
+          const cx = 31 - Math.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out[count++] = idx;
@@ -1042,17 +1166,14 @@ export class SpatialHashGrid {
     let count = 0;
 
     if (this.useRowMask) {
-      const loMask = minCx === 0 ? 0xffffffff : (~((1 << minCx) - 1)) >>> 0;
-      const hiMask = maxCx === 31 ? 0xffffffff : ((1 << (maxCx + 1)) - 1) >>> 0;
-      const colMask = (loMask & hiMask) >>> 0;
+      const colMask = ((-1) << minCx) & (maxCx === 31 ? -1 : ~((-1) << (maxCx + 1)));
       const rowMask = this.rowMask;
       for (let cz = minCz; cz <= maxCz; cz++) {
-        let mask = (rowMask[cz] & colMask) >>> 0;
+        let mask = rowMask[cz] & colMask;
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const lowBit = mask & -mask;
-          const cx = 31 - Math.clz32(lowBit);
+          const cx = 31 - Math.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             const dx = posX[idx] - x;
@@ -1113,17 +1234,14 @@ export class SpatialHashGrid {
     let count = 0;
 
     if (this.useRowMask) {
-      const loMask = minCx === 0 ? 0xffffffff : (~((1 << minCx) - 1)) >>> 0;
-      const hiMask = maxCx === 31 ? 0xffffffff : ((1 << (maxCx + 1)) - 1) >>> 0;
-      const colMask = (loMask & hiMask) >>> 0;
+      const colMask = ((-1) << minCx) & (maxCx === 31 ? -1 : ~((-1) << (maxCx + 1)));
       const rowMask = this.rowMask;
       for (let cz = minCz; cz <= maxCz; cz++) {
-        let mask = (rowMask[cz] & colMask) >>> 0;
+        let mask = rowMask[cz] & colMask;
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const lowBit = mask & -mask;
-          const cx = 31 - Math.clz32(lowBit);
+          const cx = 31 - Math.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out[count++] = idx;
@@ -1173,17 +1291,14 @@ export class SpatialHashGrid {
     const cols = this.gridCols;
 
     if (this.useRowMask) {
-      const loMask = minCx === 0 ? 0xffffffff : (~((1 << minCx) - 1)) >>> 0;
-      const hiMask = maxCx === 31 ? 0xffffffff : ((1 << (maxCx + 1)) - 1) >>> 0;
-      const colMask = (loMask & hiMask) >>> 0;
+      const colMask = ((-1) << minCx) & (maxCx === 31 ? -1 : ~((-1) << (maxCx + 1)));
       const rowMask = this.rowMask;
       for (let cz = minCz; cz <= maxCz; cz++) {
-        let mask = (rowMask[cz] & colMask) >>> 0;
+        let mask = rowMask[cz] & colMask;
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const lowBit = mask & -mask;
-          const cx = 31 - Math.clz32(lowBit);
+          const cx = 31 - Math.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out.push(idx);

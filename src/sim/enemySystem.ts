@@ -40,6 +40,18 @@ const BURROW_GOAL_MARGIN = 3.0;
 /** First burrow dive happens this long after spawning (so it's seen surfaced at the spawn). */
 const BURROW_FIRST_SURFACE_SEC = 1.6;
 const BURROW_SPEED_MUL = ENEMY_DEFS.burrower.burrowSpeedMul ?? 1.6;
+const TEMPEST_T1 = ENEMY_DEFS.tempest.phaseThresholds?.[0] ?? 0.66;
+const TEMPEST_T2 = ENEMY_DEFS.tempest.phaseThresholds?.[1] ?? 0.33;
+const TEMPEST_STORMWALL_RADIUS = ENEMY_DEFS.tempest.stormwallRadius ?? 5;
+const HEALER_INTERVAL = ENEMY_DEFS.healer.healInterval ?? 2.6;
+const HEALER_RADIUS = ENEMY_DEFS.healer.healRadius ?? 3.8;
+const HEALER_RADIUS_SQ = HEALER_RADIUS * HEALER_RADIUS;
+const HEALER_AMOUNT = ENEMY_DEFS.healer.healAmount ?? 22;
+const WARDEN_INTERVAL = ENEMY_DEFS.warden.wardInterval ?? 4;
+const WARDEN_RADIUS = ENEMY_DEFS.warden.wardRadius ?? 3.4;
+const WARDEN_RADIUS_SQ = WARDEN_RADIUS * WARDEN_RADIUS;
+const WARDEN_SHIELD = ENEMY_DEFS.warden.wardShield ?? 26;
+const _bossPulseOut = { count: 0, id1: -1, id2: -1 };
 const BOSS_PULSE_RADIUS = 7.6;
 const BOSS_PULSE_INTERVAL = 7.0;
 const BOSS_PULSE_RETRY_INTERVAL = 0.75;
@@ -159,7 +171,8 @@ export class EnemySystem {
   private readonly events: EventBus;
   /** Rime Beetle frost patches (fixed slots, `active` marks the live ones). Read by CombatSystem. */
   readonly frostPatches: FrostPatch[] = [];
-  private activeFrostPatchCount = 0;
+  /** Cached count of live frost patches (maintained by addFrostPatch/tickFrostPatches/clearFrostPatches). */
+  activeFrostPatchCount = 0;
   private pass2Actors: Int32Array;
   private pass2Count = 0;
   /** Ring buffer for mid-wave spawns (splits, drops, boss summons) deferred while the enemy pool is full. */
@@ -1077,14 +1090,14 @@ export class EnemySystem {
         case PASS2_REFRAIN: {
           const ability = ENEMY_DEFS[actor.type].ability;
           if (ability?.kind === 'refrain') {
-            this.updateRefrain(actor, dt, ability.interval, ability.channelSec, ability.radius);
+            this.updateRefrain(actor, dt, ability);
           }
           break;
         }
         case PASS2_DRAFT: {
           const ability = ENEMY_DEFS[actor.type].ability;
           if (ability?.kind === 'draft') {
-            actor.abilityTimer = this.hasDraftLeader(actor, ability.reach, ability.spacing)
+            actor.abilityTimer = this.hasDraftLeader(actor, ability)
               ? ability.coastSec
               : Math.max(0, actor.abilityTimer - dt);
           }
@@ -1093,7 +1106,7 @@ export class EnemySystem {
         case PASS2_GUARD: {
           const ability = ENEMY_DEFS[actor.type].ability;
           if (ability?.kind === 'guard') {
-            this.updateGuardShield(actor, dt, ability.shieldFrac, ability.regenSec);
+            this.updateGuardShield(actor, dt, ability);
           }
           break;
         }
@@ -1131,7 +1144,12 @@ export class EnemySystem {
   }
 
   /** Every moth samples the completed movement pass, independent of its pool slot. */
-  private hasDraftLeader(moth: EnemyEntity, reach: number, spacing: number): boolean {
+  private hasDraftLeader(
+    moth: EnemyEntity,
+    ability: { readonly reach: number; readonly spacing: number },
+  ): boolean {
+    const reach = ability.reach;
+    const spacing = ability.spacing;
     const cands = ensureHealCandidates(this.spatialHash.capacity);
     const qb = this.spatialHash.queryBuf;
     qb[0] = moth.x;
@@ -1148,14 +1166,24 @@ export class EnemySystem {
     return false;
   }
 
-  private updateRefrain(piper: EnemyEntity, dt: number, interval: number, channel: number, radius: number): void {
+  private updateRefrain(
+    piper: EnemyEntity,
+    dt: number,
+    ability: { readonly interval: number; readonly channelSec: number; readonly radius: number },
+  ): void {
     if (piper.stunTimer > 0 || piper.channelTimer > 0) return;
     if (piper.abilityTimer > 0) {
-      piper.abilityTimer = Math.max(0, piper.abilityTimer - dt);
-      if (piper.abilityTimer === 0) piper.channelTimer = channel;
+      const next = piper.abilityTimer - dt;
+      if (next <= 0) {
+        piper.abilityTimer = 0;
+        piper.channelTimer = ability.channelSec;
+      } else {
+        piper.abilityTimer = next;
+      }
       return;
     }
     // The last note sounds only after the full stationary channel.
+    const radius = ability.radius;
     const cands = ensureHealCandidates(this.spatialHash.capacity);
     const qb = this.spatialHash.queryBuf;
     qb[0] = piper.x;
@@ -1172,7 +1200,7 @@ export class EnemySystem {
       ally.slowTimer = 0;
       ally.slowRatio = 0;
     }
-    piper.abilityTimer = interval;
+    piper.abilityTimer = ability.interval;
   }
 
   /**
@@ -1187,10 +1215,9 @@ export class EnemySystem {
     currentHpScale: number,
   ): void {
     const def = ENEMY_DEFS.tempest;
-    const [t1, t2] = def.phaseThresholds ?? [0.66, 0.33];
-    const radius = def.stormwallRadius ?? 5;
+    const radius = TEMPEST_STORMWALL_RADIUS;
 
-    if (boss.bossPhase === 0 && boss.hp <= boss.maxHp * t1) {
+    if (boss.bossPhase === 0 && boss.hp <= boss.maxHp * TEMPEST_T1) {
       boss.bossPhase = 1;
       boss.channelTimer = def.stormwallChannelSec ?? 1.3;
       const selfShield = Math.round(boss.maxHp * (def.stormwallSelfFrac ?? 0.2));
@@ -1222,7 +1249,7 @@ export class EnemySystem {
       });
     }
 
-    if (boss.bossPhase === 1 && boss.hp <= boss.maxHp * t2) {
+    if (boss.bossPhase === 1 && boss.hp <= boss.maxHp * TEMPEST_T2) {
       boss.bossPhase = 2;
       boss.speed *= def.enrageSpeedMul ?? 1.35;
       boss.channelTimer = 0;
@@ -1289,16 +1316,20 @@ export class EnemySystem {
       boss.abilityTimer -= dt;
       if (boss.abilityTimer <= 0) {
         const jamRadius = def.jamRadius ?? 7.6;
-        const stunnedTowerIds = this.applyBossPulse(boss, towers, jamRadius);
-        if (stunnedTowerIds.length > 0) {
+        const stunnedCount = this.applyBossPulse(boss, towers, jamRadius);
+        if (stunnedCount > 0) {
           boss.abilityTimer = def.jamInterval ?? 6;
-          this.events.emit('bossPulse', {
-            x: boss.x,
-            y: boss.y + 0.45,
-            z: boss.z,
-            radius: jamRadius,
-            stunnedTowerIds,
-          });
+          if (this.events.hasListeners('bossPulse')) {
+            const stunnedTowerIds =
+              stunnedCount === 2 ? [_bossPulseOut.id1, _bossPulseOut.id2] : [_bossPulseOut.id1];
+            this.events.emit('bossPulse', {
+              x: boss.x,
+              y: boss.y + 0.45,
+              z: boss.z,
+              radius: jamRadius,
+              stunnedTowerIds,
+            });
+          }
         } else {
           boss.abilityTimer = BOSS_PULSE_RETRY_INTERVAL;
         }
@@ -1310,19 +1341,25 @@ export class EnemySystem {
    * Sledge Warden: `abilityTimer` counts seconds without damage (applyDamage resets it); after
    * `regenSec` the shield pool refreezes to full in one step.
    */
-  private updateGuardShield(e: EnemyEntity, dt: number, frac: number, regenSec: number): void {
+  private updateGuardShield(
+    e: EnemyEntity,
+    dt: number,
+    ability: { readonly shieldFrac: number; readonly regenSec: number },
+  ): void {
     e.abilityTimer += dt;
-    if (e.abilityTimer < regenSec) return;
-    const full = this.guardShieldOf(e.maxHp, frac);
+    if (e.abilityTimer < ability.regenSec) return;
+    const full = this.guardShieldOf(e.maxHp, ability.shieldFrac);
     if (e.shield >= full) return;
     e.shield = full;
     e.shieldMax = Math.max(e.shieldMax, full);
-    this.events.emit('guardShieldRestored', {
-      enemyId: e.uid,
-      x: e.x,
-      y: e.y + e.height * 0.6,
-      z: e.z,
-    });
+    if (this.events.hasListeners('guardShieldRestored')) {
+      this.events.emit('guardShieldRestored', {
+        enemyId: e.uid,
+        x: e.x,
+        y: e.y + e.height * 0.6,
+        z: e.z,
+      });
+    }
   }
 
   /**
@@ -1826,26 +1863,23 @@ export class EnemySystem {
 
   /** Aegis Warden: periodically tops up a shield on nearby allies (never itself or other wardens). */
   private updateWardenPulse(warden: EnemyEntity, dt: number): void {
-    const def = ENEMY_DEFS.warden;
     warden.abilityTimer -= dt;
     if (warden.abilityTimer > 0) return;
-    warden.abilityTimer += def.wardInterval ?? 4;
-    const radius = def.wardRadius ?? 3.4;
-    const shieldAmount = Math.max(1, Math.round((def.wardShield ?? 26) * this.hpScaleOf(warden)));
+    warden.abilityTimer += WARDEN_INTERVAL;
+    const shieldAmount = Math.max(1, Math.round(WARDEN_SHIELD * this.hpScaleOf(warden)));
     const cands = ensureHealCandidates(this.spatialHash.capacity);
     const qb = this.spatialHash.queryBuf;
     qb[0] = warden.x;
     qb[1] = warden.z;
-    qb[2] = radius;
+    qb[2] = WARDEN_RADIUS;
     const candCount = this.spatialHash.queryIntoFromBuf(cands);
-    const rSq = radius * radius;
     let shielded = 0;
     for (let k = 0; k < candCount; k++) {
       const ally = this.pool.items[cands[k]];
       if (!ally.active || ally.hp <= 0 || ally === warden || ally.type === 'warden') continue;
       const dx = ally.x - warden.x;
       const dz = ally.z - warden.z;
-      if (dx * dx + dz * dz > rSq) continue;
+      if (dx * dx + dz * dz > WARDEN_RADIUS_SQ) continue;
       if (ally.shield < shieldAmount) {
         ally.shield = shieldAmount;
         ally.shieldMax = shieldAmount;
@@ -1857,36 +1891,30 @@ export class EnemySystem {
         x: warden.x,
         y: warden.y + 0.12,
         z: warden.z,
-        radius,
+        radius: WARDEN_RADIUS,
         shieldedCount: shielded,
       });
     }
   }
 
   private updateHealerAura(healer: EnemyEntity, dt: number): void {
-    const def = ENEMY_DEFS.healer;
-    const interval = def.healInterval ?? 2.6;
-    const radius = def.healRadius ?? 3.8;
-    const healAmount = def.healAmount ?? 22;
-
     healer.healTimer -= dt;
     if (healer.healTimer <= 0) {
-      healer.healTimer += interval;
+      healer.healTimer += HEALER_INTERVAL;
       const cands = ensureHealCandidates(this.spatialHash.capacity);
       const qb = this.spatialHash.queryBuf;
       qb[0] = healer.x;
       qb[1] = healer.z;
-      qb[2] = radius;
+      qb[2] = HEALER_RADIUS;
       const candCount = this.spatialHash.queryIntoFromBuf(cands);
-      const rSq = radius * radius;
       let healedAny = false;
       for (let k = 0; k < candCount; k++) {
         const ally = this.pool.items[cands[k]];
         if (!ally.active || ally.hp >= ally.maxHp) continue;
         const dx = ally.x - healer.x;
         const dz = ally.z - healer.z;
-        if (dx * dx + dz * dz <= rSq) {
-          ally.hp = Math.min(ally.maxHp, ally.hp + healAmount);
+        if (dx * dx + dz * dz <= HEALER_RADIUS_SQ) {
+          ally.hp = Math.min(ally.maxHp, ally.hp + HEALER_AMOUNT);
           healedAny = true;
         }
       }
@@ -1895,7 +1923,7 @@ export class EnemySystem {
           x: healer.x,
           y: healer.y + 0.12,
           z: healer.z,
-          radius,
+          radius: HEALER_RADIUS,
         });
       }
     }
@@ -1961,16 +1989,20 @@ export class EnemySystem {
     if (towers && towers.length > 0) {
       boss.bossPulseTimer -= dt;
       if (boss.bossPulseTimer <= 0) {
-        const stunnedTowerIds = this.applyBossPulse(boss, towers, BOSS_PULSE_RADIUS);
-        if (stunnedTowerIds.length > 0) {
+        const stunnedCount = this.applyBossPulse(boss, towers, BOSS_PULSE_RADIUS);
+        if (stunnedCount > 0) {
           boss.bossPulseTimer = BOSS_PULSE_INTERVAL;
-          this.events.emit('bossPulse', {
-            x: boss.x,
-            y: boss.y + 0.45,
-            z: boss.z,
-            radius: BOSS_PULSE_RADIUS,
-            stunnedTowerIds,
-          });
+          if (this.events.hasListeners('bossPulse')) {
+            const stunnedTowerIds =
+              stunnedCount === 2 ? [_bossPulseOut.id1, _bossPulseOut.id2] : [_bossPulseOut.id1];
+            this.events.emit('bossPulse', {
+              x: boss.x,
+              y: boss.y + 0.45,
+              z: boss.z,
+              radius: BOSS_PULSE_RADIUS,
+              stunnedTowerIds,
+            });
+          }
         } else {
           boss.bossPulseTimer = BOSS_PULSE_RETRY_INTERVAL;
         }
@@ -1982,7 +2014,7 @@ export class EnemySystem {
     boss: EnemyEntity,
     towers: readonly TowerEntity[],
     pulseRadius: number,
-  ): number[] {
+  ): number {
     let best1: TowerEntity | null = null;
     let best1Stunned = false;
     let best1Dist = Infinity;
@@ -2023,16 +2055,19 @@ export class EnemySystem {
       }
     }
 
-    const stunnedTowerIds: number[] = [];
+    let count = 0;
     if (best1) {
       best1.stunTimer = BOSS_STUN_DURATION;
-      stunnedTowerIds.push(best1.id);
+      _bossPulseOut.id1 = best1.id;
+      count = 1;
     }
     if (best2) {
       best2.stunTimer = BOSS_STUN_DURATION;
-      stunnedTowerIds.push(best2.id);
+      _bossPulseOut.id2 = best2.id;
+      count = 2;
     }
-    return stunnedTowerIds;
+    _bossPulseOut.count = count;
+    return count;
   }
 }
 
