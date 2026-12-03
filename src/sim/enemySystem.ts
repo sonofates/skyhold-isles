@@ -60,6 +60,24 @@ const SOVEREIGN_SUMMON_STEP = 0.45;
 const SOVEREIGN_SUMMON_REWARD = 2;
 /** Radius reported with the Sovereign's `bossPhase` events (FX ring only). */
 const SOVEREIGN_PHASE_RADIUS = 4.2;
+/** Power-of-two capacity for deferred mid-wave spawns queued when the enemy pool is full (360/360). */
+const MAX_DEFERRED_SPAWNS = 512;
+
+interface DeferredMidWaveSpawn {
+  type: EnemyType;
+  lane: number;
+  dist: number;
+  maxHp: number;
+  speed: number;
+  reward: number;
+  livesCost: number;
+  scaleOverride: number;
+  isSplitChild: boolean;
+  rawSpeed: boolean;
+  elite: boolean;
+  isDropped: boolean;
+  bossPhase: number;
+}
 
 /** A Rime Beetle frost patch: towers within `radius` fire at `rateMul` while `timeLeft > 0`. */
 export interface FrostPatch {
@@ -85,6 +103,10 @@ export class EnemySystem {
   private readonly events: EventBus;
   /** Rime Beetle frost patches (fixed slots, `active` marks the live ones). Read by CombatSystem. */
   readonly frostPatches: FrostPatch[] = [];
+  /** Ring buffer for mid-wave spawns (splits, drops, boss summons) deferred while the enemy pool is full. */
+  private deferredRing: DeferredMidWaveSpawn[] | null = null;
+  private deferredHead = 0;
+  private deferredCount = 0;
   /**
    * Eclipse Sovereign eclipse: seconds left (0 = clear sky), its full length and the attack-range
    * share every firing tower loses while it lasts. Read by CombatSystem and the renderer.
@@ -119,6 +141,110 @@ export class EnemySystem {
     let n = 0;
     for (let i = 0; i < this.frostPatches.length; i++) if (this.frostPatches[i].active) n++;
     return n;
+  }
+
+  /** Number of mid-wave spawns (split children, carrier raiders, boss summons) waiting for a pool slot. */
+  get pendingSpawnCount(): number {
+    return this.deferredCount;
+  }
+
+  /** Drops any deferred mid-wave spawns (run end, skip, dispose). */
+  clearDeferredSpawns(): void {
+    this.deferredHead = 0;
+    this.deferredCount = 0;
+  }
+
+  private enqueueDeferredSpawn(
+    type: EnemyType,
+    lane: number,
+    dist: number,
+    maxHp: number,
+    speed: number,
+    reward: number,
+    livesCost: number,
+    scaleOverride: number,
+    isSplitChild: boolean,
+    rawSpeed: boolean,
+    elite: boolean,
+    isDropped: boolean,
+    bossPhase: number,
+  ): boolean {
+    if (this.deferredCount >= MAX_DEFERRED_SPAWNS) return false;
+    let ring = this.deferredRing;
+    if (ring === null) {
+      ring = new Array<DeferredMidWaveSpawn>(MAX_DEFERRED_SPAWNS);
+      this.deferredRing = ring;
+    }
+    const slotIdx = (this.deferredHead + this.deferredCount) & (MAX_DEFERRED_SPAWNS - 1);
+    let slot = ring[slotIdx];
+    if (!slot) {
+      slot = {
+        type,
+        lane,
+        dist,
+        maxHp,
+        speed,
+        reward,
+        livesCost,
+        scaleOverride,
+        isSplitChild,
+        rawSpeed,
+        elite,
+        isDropped,
+        bossPhase,
+      };
+      ring[slotIdx] = slot;
+    } else {
+      slot.type = type;
+      slot.lane = lane;
+      slot.dist = dist;
+      slot.maxHp = maxHp;
+      slot.speed = speed;
+      slot.reward = reward;
+      slot.livesCost = livesCost;
+      slot.scaleOverride = scaleOverride;
+      slot.isSplitChild = isSplitChild;
+      slot.rawSpeed = rawSpeed;
+      slot.elite = elite;
+      slot.isDropped = isDropped;
+      slot.bossPhase = bossPhase;
+    }
+    this.deferredCount++;
+    return true;
+  }
+
+  private flushDeferredSpawns(insertIntoHash: boolean): void {
+    const ring = this.deferredRing;
+    if (ring === null || this.deferredCount === 0) return;
+    const cap = this.pool.items.length;
+    while (this.deferredCount > 0 && this.pool.getActiveCount() < cap) {
+      const slot = ring[this.deferredHead];
+      this.deferredHead = (this.deferredHead + 1) & (MAX_DEFERRED_SPAWNS - 1);
+      this.deferredCount--;
+      const entity = this.initEnemyAt(
+        slot.type,
+        slot.lane,
+        slot.dist,
+        slot.maxHp,
+        slot.speed,
+        slot.reward,
+        slot.livesCost,
+        slot.scaleOverride,
+        slot.isSplitChild,
+        slot.rawSpeed,
+      );
+      if (!entity) break;
+      if (slot.isDropped) entity.isDropped = true;
+      if (slot.bossPhase > 0) entity.bossPhase = slot.bossPhase;
+      if (slot.elite) {
+        entity.elite = true;
+        entity.armor += ELITE_MODIFIERS.armorBonus;
+        entity.baseArmor = entity.armor;
+      }
+      if (insertIntoHash && !entity.burrowed) {
+        this.spatialHash.insert(entity.poolIndex, entity.x, entity.z);
+      }
+    }
   }
 
   /** Ends an eclipse at once (run end, skip, dispose). */
@@ -262,13 +388,15 @@ export class EnemySystem {
     let spawned = 0;
     for (let k = 0; k < count; k++) {
       // Spread raiders out behind the landing point so none spawns further ahead.
+      const dropDist = Math.max(0, landDist - k * 0.45);
+      const reward = this.scaleReward(2);
       const raider = this.initEnemyAt(
         'grunt',
         lane,
-        Math.max(0, landDist - k * 0.45),
+        dropDist,
         hp,
         gruntDef.speed,
-        this.scaleReward(2),
+        reward,
         gruntDef.livesCost,
         0.86,
         false,
@@ -276,6 +404,22 @@ export class EnemySystem {
       if (raider) {
         raider.isDropped = true;
         spawned++;
+      } else {
+        this.enqueueDeferredSpawn(
+          'grunt',
+          lane,
+          dropDist,
+          hp,
+          gruntDef.speed,
+          reward,
+          gruntDef.livesCost,
+          0.86,
+          false,
+          false,
+          false,
+          true,
+          0,
+        );
       }
     }
     if (spawned > 0) {
@@ -296,7 +440,26 @@ export class EnemySystem {
   private spawnSplitChild(parent: EnemyEntity, dist: number): EnemyEntity | null {
     const maxHp = Math.max(18, Math.round(parent.maxHp * 0.34));
     const speed = parent.speed * 1.45;
-    return this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, this.scaleReward(1), 1, 0.72, true);
+    const reward = this.scaleReward(1);
+    const child = this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, reward, 1, 0.72, true);
+    if (!child) {
+      this.enqueueDeferredSpawn(
+        'runner',
+        parent.lane,
+        dist,
+        maxHp,
+        speed,
+        reward,
+        1,
+        0.72,
+        true,
+        true,
+        false,
+        false,
+        0,
+      );
+    }
+    return child;
   }
 
   private initEnemyAt(
@@ -707,6 +870,9 @@ export class EnemySystem {
     // Dusk Hound deaths this tick enrage the pack mates around them (uses the new spatial hash).
     if (_packDeathCount > 0) this.applyPackEnrage();
 
+    // Materialize any mid-wave spawns that waited for a pool slot freed during Pass 1.
+    if (this.deferredCount > 0) this.flushDeferredSpawns(true);
+
     // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash).
     // Hex, veil and refrain hold or break while stunned; heal / ward pulses and boss jams keep their clocks
     // (design call, docs/audit-logic.md U1).
@@ -833,13 +999,15 @@ export class EnemySystem {
       const count = def.enrageSummonCount ?? 6;
       let spawned = 0;
       for (let k = 0; k < count; k++) {
+        const miteDist = Math.max(0, boss.dist - 0.9 - k * 0.32);
+        const miteReward = this.scaleReward(1);
         const mite = this.initEnemyAt(
           'mite',
           boss.lane,
-          Math.max(0, boss.dist - 0.9 - k * 0.32),
+          miteDist,
           miteHp,
           miteDef.speed,
-          this.scaleReward(1),
+          miteReward,
           miteDef.livesCost,
           1,
           false,
@@ -847,6 +1015,22 @@ export class EnemySystem {
         if (mite) {
           this.spatialHash.insert(mite.poolIndex, mite.x, mite.z);
           spawned++;
+        } else {
+          this.enqueueDeferredSpawn(
+            'mite',
+            boss.lane,
+            miteDist,
+            miteHp,
+            miteDef.speed,
+            miteReward,
+            miteDef.livesCost,
+            1,
+            false,
+            false,
+            false,
+            false,
+            0,
+          );
         }
       }
       this.events.emit('bossPhase', {
@@ -960,13 +1144,15 @@ export class EnemySystem {
     const hp = Math.max(1, Math.round(beetle.maxHp * currentHpScale));
     let spawned = 0;
     for (let k = 0; k < ability.summonCount; k++) {
+      const childDist = Math.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP);
+      const childReward = this.scaleReward(GLACIER_SUMMON_REWARD);
       const child = this.initEnemyAt(
         'rimebeetle',
         boss.lane,
-        Math.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP),
+        childDist,
         hp,
         beetle.speed,
-        this.scaleReward(GLACIER_SUMMON_REWARD),
+        childReward,
         beetle.livesCost,
         1,
         false,
@@ -974,6 +1160,22 @@ export class EnemySystem {
       if (child) {
         this.spatialHash.insert(child.poolIndex, child.x, child.z);
         spawned++;
+      } else {
+        this.enqueueDeferredSpawn(
+          'rimebeetle',
+          boss.lane,
+          childDist,
+          hp,
+          beetle.speed,
+          childReward,
+          beetle.livesCost,
+          1,
+          false,
+          false,
+          false,
+          false,
+          0,
+        );
       }
     }
     if (spawned > 0) {
@@ -1140,10 +1342,11 @@ export class EnemySystem {
     });
     let halves = 0;
     for (let k = 0; k < 2; k++) {
+      const halfDist = Math.max(0, _sovereign.dist - k * SHADE_STEP);
       const half = this.initEnemyAt(
         'eclipse_shade',
         _sovereign.lane,
-        Math.max(0, _sovereign.dist - k * SHADE_STEP),
+        halfDist,
         halfHp,
         halfSpeed,
         halfReward,
@@ -1152,7 +1355,24 @@ export class EnemySystem {
         false,
         true,
       );
-      if (!half) continue;
+      if (!half) {
+        this.enqueueDeferredSpawn(
+          'eclipse_shade',
+          _sovereign.lane,
+          halfDist,
+          halfHp,
+          halfSpeed,
+          halfReward,
+          shade.livesCost,
+          1,
+          false,
+          true,
+          _sovereign.elite,
+          false,
+          2,
+        );
+        continue;
+      }
       half.bossPhase = 2;
       if (_sovereign.elite) {
         half.elite = true;
@@ -1174,18 +1394,38 @@ export class EnemySystem {
     const houndHp = Math.max(1, Math.round(hound.maxHp * currentHpScale));
     let summoned = 0;
     for (let k = 0; k < ability.summonCount; k++) {
+      const pupDist = Math.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP);
+      const pupReward = this.scaleReward(SOVEREIGN_SUMMON_REWARD);
       const pup = this.initEnemyAt(
         'duskhound',
         _sovereign.lane,
-        Math.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP),
+        pupDist,
         houndHp,
         hound.speed,
-        this.scaleReward(SOVEREIGN_SUMMON_REWARD),
+        pupReward,
         hound.livesCost,
         1,
         false,
       );
-      if (pup) summoned++;
+      if (pup) {
+        summoned++;
+      } else {
+        this.enqueueDeferredSpawn(
+          'duskhound',
+          _sovereign.lane,
+          pupDist,
+          houndHp,
+          hound.speed,
+          pupReward,
+          hound.livesCost,
+          1,
+          false,
+          false,
+          false,
+          false,
+          0,
+        );
+      }
     }
     if (summoned > 0) {
       this.events.emit('bossSummon', {
@@ -1430,13 +1670,15 @@ export class EnemySystem {
       const offsets = [0.8, 1.5];
       let spawnedCount = 0;
       for (let k = 0; k < offsets.length; k++) {
+        const escortDist = Math.max(0, boss.dist - offsets[k]);
+        const escortReward = this.scaleReward(2);
         const escort = this.initEnemyAt(
           'runner',
           boss.lane,
-          Math.max(0, boss.dist - offsets[k]),
+          escortDist,
           escortMaxHp,
           runnerDef.speed,
-          this.scaleReward(2),
+          escortReward,
           runnerDef.livesCost,
           1,
           false,
@@ -1444,6 +1686,22 @@ export class EnemySystem {
         if (escort) {
           this.spatialHash.insert(escort.poolIndex, escort.x, escort.z);
           spawnedCount++;
+        } else {
+          this.enqueueDeferredSpawn(
+            'runner',
+            boss.lane,
+            escortDist,
+            escortMaxHp,
+            runnerDef.speed,
+            escortReward,
+            runnerDef.livesCost,
+            1,
+            false,
+            false,
+            false,
+            false,
+            0,
+          );
         }
       }
       if (spawnedCount > 0) {

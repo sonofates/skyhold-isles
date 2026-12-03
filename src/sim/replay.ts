@@ -398,6 +398,10 @@ export function computeSimStateHash(world: SimWorld): string {
     h.f64(world.heroSystem.getEnemyBurnDps(idx, e.uid));
   }
 
+  if (world.enemySystem.pendingSpawnCount > 0) {
+    h.u32(world.enemySystem.pendingSpawnCount);
+  }
+
   _activeProjOrder.length = 0;
   for (let i = 0; i < world.projectilePool.getActiveCount(); i++) {
     const idx = world.projectilePool.getActiveIndex(i);

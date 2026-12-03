@@ -621,6 +621,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.spatialHash.clear();
     if (this.lives <= 0) {
       this.lives = this.startingLives;
@@ -658,6 +659,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.spatialHash.clear();
   }
 
@@ -668,6 +670,7 @@ export class SimWorld {
     this.projectilePool.clear();
     this.projectileSystem.clearBurnZones();
     this.clearFrost();
+    this.enemySystem.clearDeferredSpawns();
     this.abilitySystem.clearPending();
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
@@ -682,6 +685,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(true, this.towers, false);
     this.soldierSystem.clearAll();
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.projectilePool.clear();
     this.projectileSystem.clearBurnZones();
     this.clearFrost();
@@ -983,7 +987,8 @@ export class SimWorld {
     return null;
   }
 
-  private readonly getActiveEnemiesFn = (): number => this.enemyPool.getActiveCount();
+  private readonly getActiveEnemiesFn = (): number =>
+    this.enemyPool.getActiveCount() + this.enemySystem.pendingSpawnCount;
 
   private readonly onWaveSpawnFn = (
     enemyType: EnemyEntity['type'],
