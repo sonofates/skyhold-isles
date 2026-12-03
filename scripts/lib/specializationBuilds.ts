@@ -63,8 +63,8 @@ function roadDistance(level: LevelDef, x: number, z: number): number {
 /**
  * [sky6-tower] The campaign kit plays the Sun Lens from the island that introduces it (i46) on, never
  * before (towerUnlock.ts), so chapter one to five sims stay identical. When the island's own script
- * builds no Sun Lens, its first Skypiercer Ballista on a plot with road well inside a tier-I lens's
- * reach becomes a Sun Lens holding the strongest foe; once that lens reaches tier III it takes Solar
+ * builds no Sun Lens, its first Skypiercer Ballista (else Tesla, else Archer) on a plot with road well
+ * inside a tier-I lens's reach becomes a Sun Lens holding the strongest foe; once that lens reaches tier III it takes Solar
  * Flare and Corona (the boss branch), like the scripted tier-IV plans above.
  */
 export function withSunLens(level: LevelDef, order: readonly BalanceBuildAction[]): readonly BalanceBuildAction[] {
@@ -72,7 +72,13 @@ export function withSunLens(level: LevelDef, order: readonly BalanceBuildAction[
   if (order.some((a) => a.action === 'build' && a.towerType === 'sunlens')) return order;
   const reach = getTowerTierStats('sunlens', 1).range * 0.8;
   const plots = level.layout2d.plots;
-  const at = order.findIndex((a) => a.action === 'build' && a.towerType === 'ballista' && !!plots[a.col] && roadDistance(level, plots[a.col].x, plots[a.col].z) <= reach);
+  // The Ballista is the lens's closest relative (single target, armor, bosses); islands without one
+  // near the road give up their first Tesla, else their first Archer.
+  let at = -1;
+  for (const type of ['ballista', 'tesla', 'archer'] as const) {
+    at = order.findIndex((a) => a.action === 'build' && a.towerType === type && !!plots[a.col] && roadDistance(level, plots[a.col].x, plots[a.col].z) <= reach);
+    if (at >= 0) break;
+  }
   if (at < 0) return order;
   const swap = order[at] as ScriptedBuildAction;
   const out: BalanceBuildAction[] = [...order];

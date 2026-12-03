@@ -37,4 +37,15 @@ describe('campaign kit Sun Lens (scripts/lib/specializationBuilds.ts)', () => {
     // An island script that already builds a Sun Lens is played as written.
     expect(withSunLens(level, order)).toBe(order);
   });
+
+  it('an island without a Ballista near the road gives up its first Tesla (else Archer)', () => {
+    const src = LEVELS_2D.find((l) => l.id === 'i44')!;
+    const level = { ...src, id: 'i47' };
+    const noBallista = balanceBuildOrder(src, 'greedy').map((a) => (a.action === 'build' && a.towerType === 'ballista' ? { ...a, towerType: 'cannon' as const } : a));
+    const order = withSunLens(level, noBallista);
+    const swap = order.find((a) => a.action === 'build' && a.towerType === 'sunlens') as { col: number } | undefined;
+    expect(swap).toBeDefined();
+    const was = noBallista.find((a) => a.action === 'build' && a.col === swap!.col) as { towerType?: string };
+    expect(['tesla', 'archer']).toContain(was.towerType);
+  });
 });
