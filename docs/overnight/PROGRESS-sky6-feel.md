@@ -111,6 +111,7 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   --island=i01 --expect=7:Flyers,10:Final` (+ i25 TR 7:yarısı,12:Son) ok. Fast gate green at
   f64962ac (218/2574, build); merge check = only known damageNumbers2d x perf. Calibration script
   `.tune/rhythm.ts` (python3 .tune/run.py npx tsx .tune/rhythm.ts). Report "Round 15 addition".
+- round 15 FULL gate GREEN at 3276cf71 (vitest 218/2575, all 4 sims PASS, build) ~11:20 UTC.
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 

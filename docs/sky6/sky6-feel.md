@@ -457,6 +457,10 @@ Settings QA (`qa/feelsettings.mjs`, EN/TR desktop 1280×720 + TR phone 915×412)
 fit their row, Gentle default, Strong + moments-off persist, Reduced motion dims both — all ok, no
 page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `settings-tr-915x412.jpg`.
 
+## Latest gate (round 15, ~11:20 UTC, at `3276cf71`, all exit 0)
+tsc ok · lint ok · vitest 218 files / 2575 passed | 2 expected fail · sim:balance PASSED (62 levels)
+· sim:difficulty all PASS · sim:items all PASS · sim:heroes ok · build ok.
+
 ## Gate (2026-12-03 ~07:30 UTC, commit after `06adcd5d`, all exit 0)
 - `npx tsc --noEmit` ok · `npm run lint` ok
 - `npx vitest run --maxWorkers=2`: 200 files, 2488 passed | 2 expected fail
