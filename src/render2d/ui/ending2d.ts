@@ -14,7 +14,7 @@
  * `ProgressData.campaignComplete`, and `RunResultRecord2D.campaignComplete` on the winning run).
  * The full sequence never plays again on its own; Settings → General → "The ending" replays it.
  */
-import { CHAPTERS } from '../../data/chapters.ts';
+import { chapterOf, CHAPTERS, ENDING_CHAPTER_ID, isPastEnding, type ChapterDef } from '../../data/chapters.ts';
 import { t, type MsgKey, type Params } from '../../i18n/index.ts';
 import { spread } from './chapterCards.ts';
 import { openCreditsRoll, type CreditsRoll } from './creditsRoll2d.ts';
@@ -126,8 +126,16 @@ export interface CampaignSummary {
   readonly bestEndless: number;
 }
 
-/** The campaign's tally over every registered island (the Prologue included). Pure. */
-export function campaignSummary(states: readonly IslandState[]): CampaignSummary {
+/**
+ * The campaign's tally over every registered island of the story campaign (the Prologue up to the
+ * ending chapter). Islands of chapters past the ending (Chapter 6) are not part of it: they open
+ * only now. Pure.
+ */
+export function campaignSummary(allStates: readonly IslandState[]): CampaignSummary {
+  const states = allStates.filter((s) => {
+    const c = chapterOf(s.level.id);
+    return !c || !isPastEnding(c);
+  });
   return {
     islands: states.length,
     stars: states.reduce((a, s) => a + s.stars, 0),
@@ -160,6 +168,8 @@ export function campaignNudges(s: CampaignSummary): Nudge[] {
 
 export interface CampaignCardOptions {
   readonly summary: CampaignSummary;
+  /** A playable chapter past the ending that is open now (Chapter 6): the card points to it. */
+  readonly horizon?: ChapterDef | null;
   /** The card's painting (the third ending beat's). */
   readonly art: string | null;
   readonly onDone: () => void;
@@ -189,12 +199,15 @@ export function showCampaignCard(o: CampaignCardOptions): { close(): void } {
   );
   const mastered = el('div', 'pu-chapter-blurb', { 'data-testid': 'campaign2d-mastered' }, t('ending.cardMastered', { n: s.mastered, total: s.islands }));
   const list = el('ul', 'pu-campaign-nudges', { 'data-testid': 'campaign2d-nudges' });
+  if (o.horizon) {
+    list.append(el('li', 'pu-ink', { 'data-nudge': 'horizon' }, t('ending.nudgeHorizon', { n: o.horizon.n, name: t(o.horizon.nameKey) })));
+  }
   for (const n of campaignNudges(s)) list.append(el('li', 'pu-ink', { 'data-nudge': n.id }, t(n.key, n.params)));
   const left = el('div', 'pu-campaign-left', {}, el('div', 'pu-campaign-left-head pu-ink-soft', {}, t('ending.cardLeft')), list);
   const go = plank(t('ending.cardGo'), { kind: 'primary', icon: 'islands', testid: 'campaign2d-go' });
   go.dataset.navDefault = '';
   go.addEventListener('click', () => sheet.close());
-  const accent = CHAPTERS[CHAPTERS.length - 1]?.accent ?? '#f2b33d';
+  const accent = CHAPTERS.find((c) => c.id === ENDING_CHAPTER_ID)?.accent ?? CHAPTERS[CHAPTERS.length - 1]?.accent ?? '#f2b33d';
   sheet.body.append(
     kicker,
     spread(o.art, accent, name, el('div', 'pu-chapter-starline', {}, row, tally), mastered, left),

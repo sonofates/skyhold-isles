@@ -7,7 +7,7 @@
  * what opens the next chapter's first island. A chapter counts as open as soon as any of its own
  * islands is unlocked; nothing here can lock an island the save already reached.
  */
-import { chapterOf, chapterPages, nextChapter, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
+import { chapterOf, chapterPages, ENDING_CHAPTER_ID, nextChapter, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
 import type { IslandState } from './progress2d.ts';
 
 export interface ChapterState {
@@ -92,7 +92,8 @@ export interface CardsDue {
  * - The title card of an open chapter none of whose islands was won yet (just opened), once.
  *   Chapters a save already plays in are marked seen silently: no stack of cards after an update.
  * - "Campaign complete" once `campaignComplete` (progress2d.ts `isCampaignComplete`), once; it
- *   replaces the last chapter's "Chapter complete" card.
+ *   replaces the ending chapter's (Chapter 5's) "Chapter complete" card. A chapter past the ending
+ *   that just opened (Chapter 6) follows it as its "new horizon" title card.
  */
 export function cardsDue(chapters: readonly ChapterState[], seen: CardsSeen, campaignComplete = false): CardsDue {
   const title = new Set(seen.title);
@@ -113,8 +114,9 @@ export function cardsDue(chapters: readonly ChapterState[], seen: CardsSeen, cam
     }
   }
   const campaign = campaignComplete && seen.campaign !== true;
-  // The campaign card says everything the last chapter's card would (and that one has no next chapter).
-  if (campaign && showDone && !nextChapter(showDone)) showDone = null;
+  // The campaign card says everything the ending chapter's card would (Chapter 5's; the chapters past
+  // the ending, like Chapter 6, keep their own "Chapter complete" card).
+  if (campaign && showDone && showDone.id === ENDING_CHAPTER_ID) showDone = null;
   // Only the latest of each kind (a fresh update could find two "just opened" chapters).
   return {
     done: showDone,

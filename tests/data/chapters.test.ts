@@ -37,6 +37,14 @@ const ids = (levels: readonly { id: string }[]): string[] => levels.map((l) => l
 const FROSTVEIL = ['i28', 'i29', 'i30', 'i31', 'i32', 'i33', 'i34', 'i35', 'i36'];
 const ECLIPSE_SLOTS = ['i37', 'i38', 'i39', 'i40', 'i41', 'i42', 'i43', 'i44', 'i45'];
 const ECLIPSE = ECLIPSE_SLOTS.filter(id => PLAYABLE_ISLAND_IDS.includes(id));
+/**
+ * Chapter 6 (Sunspire Dunes) slots. Its islands are built on another branch (codex/ch6-isles): until
+ * they are registered, the chapter is in the list with no islands on the map (docs/sky6/sky6-foes.md).
+ */
+const SUNSPIRE_SLOTS = ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'];
+const SUNSPIRE = SUNSPIRE_SLOTS.filter(id => LEVELS_2D.some(l => l.id === id));
+/** Published slots that are registered in this build (Chapter 6 may still be on its way). */
+const PUBLISHED = PLAYABLE_ISLAND_IDS.filter(id => !SUNSPIRE_SLOTS.includes(id) || SUNSPIRE.includes(id));
 /** The real roster: the three new islands (i25 Galeglass Orrery, i26, i27) are registered. */
 const WITH_NEW: readonly LevelDef[] = LEVELS_2D;
 /** A synthetic pool with two chapter slots unfilled (i25 in Chapter 2, i27 in Chapter 3). */
@@ -61,16 +69,17 @@ function memStorage(): Storage {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('chapter list', () => {
-  it('five playable chapters reserve nine slots each and end at Eclipse Throne', () => {
+  it('six playable chapters reserve nine slots each; Sunspire Dunes follows Eclipse Throne', () => {
     expect(PROLOGUE.islands).toEqual(['l1c']);
-    expect(CHAPTERS.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
+    expect(CHAPTERS.map((c) => c.n)).toEqual([1, 2, 3, 4, 5, 6]);
     for (const c of CHAPTERS) {
       expect(c.status, c.id).toBe('playable');
       expect(c.islands, c.id).toHaveLength(9);
       expect(c.islands.at(-1), c.id).toBe(c.finale);
     }
-    expect(CHAPTERS.map((c) => c.finale)).toEqual(['i09', 'i16', 'i24', 'i36', 'i45']);
+    expect(CHAPTERS.map((c) => c.finale)).toEqual(['i09', 'i16', 'i24', 'i36', 'i45', 'i54']);
     expect(chapterOf('i37')).toMatchObject({ islands: ECLIPSE_SLOTS, playableThrough: 'i45' });
+    expect(chapterOf('i46')).toMatchObject({ id: 'ch6', n: 6, islands: SUNSPIRE_SLOTS, finale: 'i54', playableThrough: 'i54', accent: '#d9a441' });
     expect(new Set(CAMPAIGN_ORDER).size).toBe(CAMPAIGN_ORDER.length);
   });
 
@@ -83,6 +92,8 @@ describe('chapter list', () => {
     }
     expect(EN['chapter.ch2.name']).toBe('Stormcrown Reach');
     expect(TR['chapter.ch3.name']).toBe('Çan ve Fener Adaları');
+    expect(EN['chapter.ch6.name']).toBe('Sunspire Dunes');
+    expect(TR['chapter.ch6.name']).toBe('Güneş Kumulları');
   });
 
   it('chapterOf / nextChapter', () => {
@@ -94,22 +105,24 @@ describe('chapter list', () => {
     expect(nextChapter(PROLOGUE)?.n).toBe(1);
     expect(nextChapter(chapterOf('i24')!)?.id).toBe('ch4');
     expect(nextChapter(chapterOf('i36')!)).toMatchObject({ id: 'ch5', status: 'playable' });
-    expect(nextChapter(CHAPTERS[4])).toBeNull();
+    expect(nextChapter(chapterOf('i45')!)).toMatchObject({ id: 'ch6', status: 'playable' });
+    expect(chapterOf('i54')?.n).toBe(6);
+    expect(nextChapter(CHAPTERS[5])).toBeNull();
   });
 });
 
 describe('LEVELS_2D order comes from the chapters', () => {
-  it('orders the published islands through Eclipse Throne', () => {
-    expect(ids(LEVELS_2D)).toEqual(CAMPAIGN_ORDER.filter(id => PLAYABLE_ISLAND_IDS.includes(id)));
-    expect(PLAYABLE_ISLAND_IDS).toEqual(ids(LEVELS_2D));
-    expect(ids(LEVELS_2D).slice(-3)).toEqual(['i43', 'i44', 'i45']);
+  it('orders the published islands through Eclipse Throne (and Sunspire Dunes once registered)', () => {
+    expect(ids(LEVELS_2D)).toEqual(CAMPAIGN_ORDER.filter(id => PUBLISHED.includes(id)));
+    expect(PUBLISHED).toEqual(ids(LEVELS_2D));
+    expect(ids(LEVELS_2D).slice(-3)).toEqual(SUNSPIRE.length >= 3 ? SUNSPIRE.slice(-3) : ['i43', 'i44', 'i45', ...SUNSPIRE].slice(-3));
     // The new islands moved i16..i24 off their flat (pre-chapter) indexes.
     expect(ids(LEVELS_2D)).not.toEqual([...LEGACY_2D_ORDER]);
     for (const l of LEVELS_2D) expect(chapterOf(l.id), l.id).not.toBeNull();
   });
 
   it('an unregistered slot is skipped (synthetic pool without i25 / i27)', () => {
-    expect(ids(PARTIAL)).toEqual(PLAYABLE_ISLAND_IDS.filter((id) => id !== 'i25' && id !== 'i27'));
+    expect(ids(PARTIAL)).toEqual(PUBLISHED.filter((id) => id !== 'i25' && id !== 'i27'));
     // Without any of the three new islands the order is exactly the old flat one.
     expect(ids(PRE_NEW)).toEqual([...LEGACY_2D_ORDER]);
   });
@@ -117,13 +130,13 @@ describe('LEVELS_2D order comes from the chapters', () => {
   it('a registered new island takes its chapter slot, before the finale', () => {
     const order = ids(WITH_NEW);
     expect(order.slice(order.indexOf('i15'), order.indexOf('i17'))).toEqual(['i15', 'i25', 'i26', 'i16']);
-    expect(order.slice(order.indexOf('i23'))).toEqual(['i23', 'i27', 'i24', ...FROSTVEIL, ...ECLIPSE]);
-    expect(order).toHaveLength(37 + ECLIPSE.length);
+    expect(order.slice(order.indexOf('i23'))).toEqual(['i23', 'i27', 'i24', ...FROSTVEIL, ...ECLIPSE, ...SUNSPIRE]);
+    expect(order).toHaveLength(37 + ECLIPSE.length + SUNSPIRE.length);
   });
 
   it('the first four chapters each show their nine islands', () => {
     const pages = chapterPages(ids(LEVELS_2D));
-    expect(pages.map((p) => p.own.length)).toEqual([9, 9, 9, 9, ECLIPSE.length]);
+    expect(pages.map((p) => p.own.length)).toEqual([9, 9, 9, 9, ECLIPSE.length, SUNSPIRE.length]);
     expect(pages[0].indexes).toEqual([0, ...pages[0].own]);
     expect(ids(pages[1].own.map((i) => LEVELS_2D[i]))).toEqual([...CHAPTERS[1].islands]);
     expect(ids(pages[2].own.map((i) => LEVELS_2D[i]))).toEqual([...CHAPTERS[2].islands]);
@@ -133,7 +146,7 @@ describe('LEVELS_2D order comes from the chapters', () => {
 
   it('missing slots leave a shorter chapter page that still works', () => {
     const pages = chapterPages(ids(PARTIAL));
-    expect(pages.map((p) => p.own.length)).toEqual([9, 8, 8, 9, ECLIPSE.length]);
+    expect(pages.map((p) => p.own.length)).toEqual([9, 8, 8, 9, ECLIPSE.length, SUNSPIRE.length]);
     // Chapter 1's page leads with the Prologue.
     expect(pages[0].indexes).toEqual([0, ...pages[0].own]);
     expect(ids(pages[1].own.map((i) => PARTIAL[i]))).toEqual(['i10', 'i11', 'i12', 'i13', 'i14', 'i15', 'i26', 'i16']);
@@ -142,7 +155,7 @@ describe('LEVELS_2D order comes from the chapters', () => {
     expect(pageOfIsland(pages, ids(PARTIAL).indexOf('i17'))).toBe(2);
     // QA stand-ins (no chapter) go on the last page with islands.
     const mock = chapterPages([...ids(LEVELS_2D), 'mock-1']);
-    expect(mock.find(p => p.chapter.id === 'ch5')!.indexes.at(-1)).toBe(LEVELS_2D.length);
+    expect(mock.find(p => p.chapter.id === (SUNSPIRE.length > 0 ? 'ch6' : 'ch5'))!.indexes.at(-1)).toBe(LEVELS_2D.length);
   });
 });
 
@@ -151,9 +164,9 @@ describe('unlock chain', () => {
     const roster = WITH_NEW;
     const p = createDefaultProgress(roster.length);
     const chapters = () => chapterStates(islandStates(p, roster as LevelDef[]));
-    expect(chapters().map((c) => c.opened)).toEqual([false, false, false, false, false]);
+    expect(chapters().map((c) => c.opened)).toEqual([false, false, false, false, false, false]);
     applyWin(p, 0, roster.length, 3, 10, []); // the Prologue
-    expect(chapters().map((c) => c.opened)).toEqual([true, false, false, false, false]);
+    expect(chapters().map((c) => c.opened)).toEqual([true, false, false, false, false, false]);
     const win = (id: string) => applyWin(p, ids(roster).indexOf(id), roster.length, 2, 10, []);
     for (const id of ['i01', 'i02', 'i03', 'i04', 'i05', 'i06', 'i07', 'i08']) win(id);
     expect(chapters()[1].opened).toBe(false);
@@ -179,6 +192,7 @@ describe('unlock chain', () => {
       [true, true],
       [true, false],
       [false, false],
+      [false, false],
     ]);
     for (const id of FROSTVEIL) {
       expect(roster[p.unlockedLevelIndex].id).toBe(id);
@@ -200,8 +214,9 @@ describe('unlock chain', () => {
       opened: true, cleared: ECLIPSE.length, total: ECLIPSE.length, complete: true,
     });
     const finalCard = cardsDue(chapters(), due.seen);
-    expect(finalCard).toMatchObject({ done: { id: 'ch5' }, title: null });
-    expect(nextChapter(finalCard.done!)).toBeNull();
+    // Chapter 6 opens after the Eclipse Throne once its islands are registered (its title card follows).
+    expect(finalCard).toMatchObject({ done: { id: 'ch5' }, title: SUNSPIRE.length > 0 ? { id: 'ch6' } : null });
+    expect(nextChapter(finalCard.done!)?.id).toBe('ch6');
     expect(cardsDue(chapters(), finalCard.seen)).toMatchObject({ done: null, title: null });
     expect(chapters()[1]).toMatchObject({ cleared: 9, total: 9, stars: 18, maxStars: 27 });
   });

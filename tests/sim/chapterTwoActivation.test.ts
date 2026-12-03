@@ -23,7 +23,10 @@ describe('chapter two is in the shipping campaign', () => {
   it('LEVELS_2D registers every shipping island exactly once, in chapter order', () => {
     const ids = LEVELS_2D.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(PLAYABLE_ISLAND_IDS);
+    // Chapter 6's islands are built on another branch (codex/ch6-isles): until they land, its slots are
+    // published but not registered (docs/sky6/sky6-foes.md). Every other published slot is registered.
+    const SUNSPIRE = ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'];
+    expect(ids).toEqual(PLAYABLE_ISLAND_IDS.filter((id) => !SUNSPIRE.includes(id) || getLevelById(id) !== null));
     expect(ids).toEqual(CAMPAIGN_ORDER.filter((id) => getLevelById(id) !== null));
     expect(registeredChapterIslands().map((l) => l.id)).toEqual(CHAPTER);
     for (const id of CHAPTER) expect(getLevelById(id)).toBe(LEVELS_2D[ids.indexOf(id)]);

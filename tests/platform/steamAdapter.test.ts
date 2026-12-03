@@ -7,6 +7,7 @@ import { challengesForLevel } from '../../src/data/challenges.ts';
 import { HERO_IDS, HERO_LEVEL_XP } from '../../src/data/heroes.ts';
 import { LEVELS } from '../../src/data/levels/index.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
+import { PLAYABLE_ISLAND_IDS } from '../../src/data/chapters.ts';
 import { combineRunModifiers } from '../../src/data/runModifiers.ts';
 import { starWallet } from '../../src/game/progression.ts';
 import { applyNode, createFreshHeroSaveData, respec, selectHero } from '../../src/render2d/heroes2d.ts';
@@ -65,6 +66,13 @@ function createMemStorage(): CloudStorageLike & { readonly map: Map<string, stri
     setItem: (k, v) => void map.set(k, v),
   };
 }
+
+/**
+ * Every published island is registered in this build. False while Chapter 6's slots are published but
+ * its islands are still on their own branch (codex/ch6-isles; docs/sky6/sky6-foes.md): "every island"
+ * achievements then wait for them.
+ */
+const ALL_PUBLISHED_REGISTERED = PLAYABLE_ISLAND_IDS.every((id) => LEVELS_2D.some((l) => l.id === id));
 
 describe('platform adapter: web fallback & Steam offline fallback', () => {
   it('web fallback reports isSteam=false, overlayActive=false, no-op achievements, and localStorage cloud save', async () => {
@@ -638,7 +646,7 @@ describe('Steam achievements map, cloud hydration, and desktop config invariants
     }
     earned = new Set(earnedSteamAchievementIds(pCh2, LEVELS_2D));
     expect(earned.has('FEAT_FULL_FIRMAMENT')).toBe(true);
-    expect(earned.has('STARS_ALL_ISLANDS')).toBe(true);
+    expect(earned.has('STARS_ALL_ISLANDS')).toBe(ALL_PUBLISHED_REGISTERED);
     // Legacy save without difficultyWins has 0 Hard ribbons even at 25×3★ Normal
     expect(earned.has('HARD_FIRST_RIBBON')).toBe(false);
 
@@ -702,7 +710,7 @@ describe('Steam achievements map, cloud hydration, and desktop config invariants
     pHard.difficultyWins.hard.fill(3);
     const atHardAll3 = earnedSteamAchievementIds(pHard, LEVELS_2D);
     expect(atHardAll3).toContain('HARD_ALL_ISLANDS');
-    expect(atHardAll3).toContain('STARS_ALL_ISLANDS');
+    expect(atHardAll3.includes('STARS_ALL_ISLANDS')).toBe(ALL_PUBLISHED_REGISTERED);
     expect(atHardAll3).toContain('CHAPTER_THREE_THREE_STARS');
 
     // 4. Endless milestones (Bronze 3, Silver 6, Gold 10, Deep 20, 5 Golds)
@@ -2498,7 +2506,7 @@ describe('Steam achievements map, cloud hydration, and desktop config invariants
     expect(batchEarned.has('HARD_BOSS_I24')).toBe(true);
     expect(batchEarned.has('HARD_ALL_ISLANDS')).toBe(true);
     expect(batchEarned.has('CROWN_ALL_ISLANDS')).toBe(true);
-    expect(batchEarned.has('STARS_ALL_ISLANDS')).toBe(true);
+    expect(batchEarned.has('STARS_ALL_ISLANDS')).toBe(ALL_PUBLISHED_REGISTERED);
     expect(batchEarned.has('DAILY_STREAK_14')).toBe(true);
     expect(batchEarned.has('HERO_ALL_ROSTER')).toBe(true);
     expect(batchEarned.has('HERO_BRAN_LV20')).toBe(true);
