@@ -1211,8 +1211,10 @@ export class Game2D {
     }
     audio?.sound.setMusicDucked(this.stepper.paused);
     const world = this.world;
+    this.ring.reducedMotion = this.reducedMotion;
     const uiTick = this.uiTicks.observe(this.stepper.paused, this.stepper.speed, this.ring.isOpen ? this.ring.plot : -1,
-      !this.end.visible && (world.outcome === 'ongoing' || !!this.hooks.endless) && !document.hidden);
+      !this.end.visible && (world.outcome === 'ongoing' || !!this.hooks.endless) && !document.hidden,
+      this.ring.selects, this.ring.denied);
     if (uiTick && audio) {
       audio.sound.setScreenPan(0);
       audio.sound.playUiTick(uiTick, this.stepper.speed);

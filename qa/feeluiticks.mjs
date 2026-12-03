@@ -20,6 +20,7 @@ function findCachedShell() {
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
 const BASE = arg('base', 'http://127.0.0.1:4631');
 const ISLAND = arg('island', 'i01');
+const OUT = 'docs/sky6/shots/sky6-feel';
 
 const exe = existsSync(chromium.executablePath()) ? undefined : findCachedShell();
 const browser = await chromium.launch({
@@ -72,6 +73,22 @@ try {
   const ring = await page.evaluate(() => window.__p0.state().ring?.open);
   if (!ring) problems.push('ring did not open on plot 0');
   await step('idle frames', () => page.waitForTimeout(400), 0);
+  // Broke: a build token is refused. First tap previews it (tick), the second is refused (buzz + wiggle).
+  await page.evaluate(() => window.__p0.setGold(0));
+  await page.waitForTimeout(300);
+  const tok = await page.evaluate(() => window.__p0.state().ring.tokens.find((t) => !t.enabled) ?? null);
+  if (!tok) problems.push('no disabled token with 0 gold');
+  else {
+    const tapTok = () => page.evaluate((t) => window.__p0.hero.tap(t.x, t.y), tok);
+    await step('first tap on a too-dear token (preview)', tapTok, 1);
+    await tapTok();
+    // Mid-wiggle (the swing lasts 0.32 s, so the exact phase varies run to run).
+    await page.screenshot({ path: `${OUT}/after-ring-denied.jpg`, type: 'jpeg', quality: 80, clip: { x: Math.max(0, tok.x - 200), y: Math.max(0, tok.y - 140), width: 400, height: 280 } });
+    await page.waitForTimeout(400);
+    const n = await page.evaluate(() => window.__p0.state().uiTicks);
+    console.log(`after the refused tap: ${n} tick(s) total`);
+    if (n !== 7) problems.push(`refused tap: want 7 ticks total, got ${n}`);
+  }
 } finally {
   await browser.close();
 }

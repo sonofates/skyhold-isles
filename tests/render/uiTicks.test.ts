@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SoundManager } from '../../src/audio/soundManager.ts';
-import { UiTickWatch } from '../../src/render2d/fx/uiTicks.ts';
+import { DENY_WIGGLE_S, denyWiggle, UiTickWatch } from '../../src/render2d/fx/uiTicks.ts';
 
 describe('battle UI ticks (fx/uiTicks.ts)', () => {
   it('stays quiet on the first frame and reports pause, resume, speed and ring opens', () => {
@@ -35,12 +35,40 @@ describe('battle UI ticks (fx/uiTicks.ts)', () => {
     expect(w.count).toBe(0);
   });
 
+  it('voices ring previews and refused taps from the ring counters; a refusal outranks speed', () => {
+    const w = new UiTickWatch();
+    w.observe(false, 1, 3, true, 5, 2);
+    expect(w.observe(false, 1, 3, true, 6, 2)).toBe('select');
+    expect(w.observe(false, 1, 3, true, 6, 3)).toBe('deny');
+    expect(w.observe(false, 2, 3, true, 6, 4)).toBe('deny');
+    expect(w.observe(false, 2, 3, true, 6, 4)).toBeNull();
+  });
+
+  it('the refused token shakes three damped swings within the window, never with Reduced motion', () => {
+    expect(denyWiggle(-0.01, false)).toBe(0);
+    expect(denyWiggle(DENY_WIGGLE_S, false)).toBe(0);
+    expect(denyWiggle(0.05, true)).toBe(0);
+    let peak = 0;
+    let flips = 0;
+    let prev = 0;
+    for (let t = 0; t < DENY_WIGGLE_S; t += 1 / 240) {
+      const v = denyWiggle(t, false);
+      peak = Math.max(peak, Math.abs(v));
+      if (prev !== 0 && Math.sign(v) !== Math.sign(prev) && v !== 0) flips++;
+      prev = v;
+    }
+    expect(peak).toBeGreaterThan(0.08);
+    expect(peak).toBeLessThanOrEqual(0.16);
+    expect(flips).toBeGreaterThanOrEqual(4);
+    expect(Math.abs(denyWiggle(DENY_WIGGLE_S * 0.9, false))).toBeLessThan(0.01);
+  });
+
   it('the sound manager accepts every tick kind without an audio context', () => {
     const sound = new SoundManager({ muted: false, masterVolume: 1 });
     const spy = vi.spyOn(sound, 'playUiTick');
-    for (const k of ['pause', 'resume', 'speed', 'open'] as const) sound.playUiTick(k, 3);
+    for (const k of ['pause', 'resume', 'speed', 'open', 'select', 'deny'] as const) sound.playUiTick(k, 3);
     sound.playOrder();
-    expect(spy).toHaveBeenCalledTimes(4);
+    expect(spy).toHaveBeenCalledTimes(6);
     sound.dispose();
   });
 });
