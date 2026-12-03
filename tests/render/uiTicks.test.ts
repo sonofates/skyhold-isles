@@ -86,6 +86,11 @@ describe('battle UI ticks (fx/uiTicks.ts)', () => {
     for (const k of ['pause', 'resume', 'speed', 'open', 'select', 'deny', 'ready'] as const) sound.playUiTick(k, 3);
     sound.playOrder();
     expect(spy).toHaveBeenCalledTimes(7);
+    // The tier-IV gong (game2d specFlourish) and the shield tunk are safe without a context too.
+    expect(() => {
+      sound.playSpecUnlock();
+      sound.playShieldAbsorb();
+    }).not.toThrow();
     sound.dispose();
   });
 });

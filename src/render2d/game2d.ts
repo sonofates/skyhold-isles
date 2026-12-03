@@ -817,6 +817,8 @@ export class Game2D {
   private specFlourish(px: number, py: number): void {
     const reduce = typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
     this.specFlourishes++;
+    // [sky6-feel] The branch itself (not a later ability buy) gets a gong under the upgrade chime.
+    audio?.sound.playSpecUnlock();
     if (reduce) {
       this.fx.spawn('ring', px, py + 4, 64, 0, 0, 0.7, 0xffd76a);
       this.fx.spawn('glow', px, py - 60, 120, 0, 0, 0.8, 0xffe7a0);

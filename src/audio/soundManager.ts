@@ -695,6 +695,15 @@ export class SoundManager {
     this.tone('sine', 1568, 1568, 0.26, 0.04, 0.14);
   }
 
+  /** A tier-IV branch is bought (render2d specFlourish): a low gong swell under the upgrade chime. */
+  playSpecUnlock(): void {
+    if (!this.canPlay('spec_unlock', 800)) return;
+    this.tone('sine', 98, 92, 0.9, 0.24, 0.04);
+    this.tone('triangle', 196, 185, 0.7, 0.1, 0.04);
+    this.tone('sine', 294, 277, 0.6, 0.06, 0.06);
+    this.tone('sine', 1568, 2093, 0.5, 0.04, 0.32);
+  }
+
   /** The end board's hero XP bar bursts into a new level: a quick bright run up and a sparkle. */
   playHeroLevelUp(): void {
     if (!this.canPlay('hero_level', 1500)) return;
@@ -723,7 +732,7 @@ export class SoundManager {
 
   /** A blow soaked by a ward / shield: a dull glassy "tunk", quieter than the armour clink. */
   playShieldAbsorb(): void {
-    if (!this.canPlay('shield_absorb', 160)) return;
+    if (!this.canPlay('shield_absorb', 250)) return;
     this.jitter = 0.05;
     this.tone('sine', 880, 700, 0.06, 0.04);
     this.resetVoice();
