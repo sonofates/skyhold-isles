@@ -1086,6 +1086,11 @@
     "tower": "beacon",
     "tint": "#ffd27a"
    },
+   "ring": [
+    "auto",
+    "auto",
+    "auto"
+   ],
    "muzzleFrac": 0.86
   }
  },
