@@ -26,6 +26,8 @@
  *    counter on the HUD (coinFlight.ts); each landing bumps the counter and ticks a rising note.
  *  - Last ones: once a wave has marched out and only one or two foes remain, a white ring with a
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
+ *  - Stunned: three small gold stars circle the head of a stunned (not frozen) foe while the stun
+ *    lasts (stunStars.ts; capped per tier, still with Reduced motion).
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
@@ -34,12 +36,14 @@
 import type { Container, Text, Texture } from 'pixi.js';
 import type { SoundManager } from '../../audio/soundManager.ts';
 import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
+import type { EnemyType } from '../../core/types.ts';
 import { BALANCE } from '../../data/balance.ts';
 import { ENEMY_DEFS } from '../../data/enemies.ts';
 import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
 import type { SimWorld } from '../../sim/world.ts';
 import type { FxLayer } from '../fxLayer.ts';
+import { HEIGHT_TO_SCREEN } from '../layers.ts';
 import { paintedText, setFontSize, setText } from '../hudText.ts';
 import { waveEntranceCounts } from '../lanePath.ts';
 import type { MapView } from '../mapView.ts';
@@ -56,6 +60,7 @@ import { LowLivesCue } from './lowLivesCue.ts';
 import { PopMerger } from './popMerge.ts';
 import { SlowMo } from './slowMo.ts';
 import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from './stragglers.ts';
+import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -100,6 +105,8 @@ export interface FeelDeps {
   readonly reducedMotion: () => boolean;
   /** Bench / endless debug scenes: no pops, no moments. */
   readonly bench: boolean;
+  /** Painted height (world units) a foe type is drawn at; 0 while unknown (the stun stars sit on it). */
+  readonly artHeight?: (type: EnemyType, flying: boolean) => number;
 }
 
 export interface FeelDebug {
@@ -116,6 +123,7 @@ export interface FeelDebug {
   readonly bossBar: { shown: boolean; frac: number; tracked: number };
   readonly lowLivesCues: number;
   readonly coins: { active: number; landed: number; flights: number };
+  readonly stunStars: number;
 }
 
 export interface FeelCounts {
@@ -137,6 +145,10 @@ export class FeelFx {
   private readonly hearts: TextPops;
   private readonly stragglerWatch = new StragglerWatch();
   private readonly stragglers: StragglerMarks;
+  /** Dizzy stars over stunned foes (stunStars.ts). */
+  private readonly stunStars: StunStars;
+  /** Painted height per foe type (world units), read once per type. */
+  private readonly artHeights = new Map<EnemyType, number>();
   private readonly bosses = new BossTrack();
   private readonly lowLives = new LowLivesCue();
   private readonly bossBar: BossBar;
@@ -169,6 +181,7 @@ export class FeelFx {
     this.popMerge = new PopMerger((amount, x, y) => deps.goldPops.spawn(amount, x, y));
     this.hearts = new TextPops(deps.fxParent, HEART_FONT_PX, '#ff8f7e', 6, 1.15, 58);
     this.stragglers = new StragglerMarks(deps.fxParent);
+    this.stunStars = new StunStars(deps.fxParent);
     this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -193,6 +206,7 @@ export class FeelFx {
   setTier(tier: QualityTier): void {
     this.budget.setTier(tier);
     this.coinFlight.setTier(tier);
+    this.stunStars.setTier(tier);
   }
 
   /** New run: drop everything in flight. */
@@ -203,6 +217,7 @@ export class FeelFx {
     this.hearts.clear();
     this.stragglerWatch.reset();
     this.stragglers.clear();
+    this.stunStars.clear();
     this.bosses.reset();
     this.lowLives.reset();
     this.bossBar.clear();
@@ -271,6 +286,7 @@ export class FeelFx {
     this.hearts.baseScale = minScreenScale(HEART_FONT_PX, this.deps.fxParent.worldTransform.a, HEART_MIN_SCREEN_PX);
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
+    this.updateStunStars(simDt > 0 ? realDt : 0, alpha);
     this.updateBossBar(realDt);
     if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
@@ -328,6 +344,40 @@ export class FeelFx {
       }
     }
     marks.end(realDt, used);
+  }
+
+  /** Dizzy stars: one pool scan (a numeric check per foe), stars for the first `cap` stunned foes. */
+  private updateStunStars(realDt: number, alpha: number): void {
+    const stars = this.stunStars;
+    stars.begin(realDt);
+    if (!this.deps.bench) {
+      const w = this.deps.world();
+      const pool = w.enemyPool;
+      const m = this.deps.map;
+      const ppu = m.layout.pxPerUnit;
+      const calm = this.deps.reducedMotion();
+      for (let i = 0; i < pool.getActiveCount() && !stars.full; i++) {
+        const en = pool.items[pool.getActiveIndex(i)];
+        if (!en.active || !wantsStars(en.stunTimer, en.frozenTimer, en.hp, en.burrowed)) continue;
+        const x = en.prevX + (en.x - en.prevX) * alpha;
+        const z = en.prevZ + (en.z - en.prevZ) * alpha;
+        // Round the crown of the painted figure (the health bar sits just above it), the ring a
+        // little wider than the body.
+        const headPx = this.artHeightOf(en.type, en.flying) * ppu || en.height * HEIGHT_TO_SCREEN * ppu;
+        const y = m.pxY(z) - en.y * HEIGHT_TO_SCREEN * ppu - headPx * 0.93;
+        const r = Math.max(11, (0.35 + en.radius) * ppu * 0.9);
+        stars.place(m.pxX(x), y, r, Math.max(5, r * 0.4), starAlpha(en.stunTimer), en.uid * 1.7, calm);
+      }
+    }
+    stars.end();
+  }
+
+  private artHeightOf(type: EnemyType, flying: boolean): number {
+    const known = this.artHeights.get(type);
+    if (known !== undefined) return known;
+    const h = this.deps.artHeight?.(type, flying) ?? 0;
+    if (h > 0) this.artHeights.set(type, h);
+    return h;
   }
 
   /** Top-centre slot for the boss bar, between the info cards and the buttons (game2d, on layout). */
@@ -554,6 +604,7 @@ export class FeelFx {
       stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },
       lowLivesCues: this.lowLives.fired,
       coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
+      stunStars: this.stunStars.shown,
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }

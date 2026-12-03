@@ -450,6 +450,12 @@ export class Game2D {
       coinLanded: () => this.hud.tapGold(),
       reducedMotion: () => this.reducedMotion,
       bench: !!hooks.endless,
+      artHeight: (type, flying) => {
+        // The painted height enemyLayer draws a foe at (world units; 0 while its art still loads).
+        const entry = enemyArtFor(art.manifest, type, flying) as { art: string; scale?: number };
+        const a = art.enemies[entry.art];
+        return a ? a.spec.height * (entry.scale ?? 1) * a.scaleMul : 0;
+      },
     });
     // Bonus coins fly above the HUD plaque (they drop into the gold counter), under the ring and end board.
     this.screen.addChildAt(this.feel.coinLayer, this.screen.getChildIndex(this.hud.root) + 1);
