@@ -31,6 +31,8 @@
  *  - Burning: two flame tongues lick up a foe Mira set alight while the burn lasts (burnFlames.ts).
  *  - Castle smoke: at half lives a grey wisp rises from the keep's roof; in the low band the smoke
  *    turns dark, a second plume joins and embers float up (castleSmoke.ts).
+ *  - Gate under threat: a red ring pulses at the gate mouth while a foe is ~2 s from getting in,
+ *    and a watch-bell rings when such a threat starts after a quiet spell (gateThreat.ts).
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
@@ -68,6 +70,7 @@ import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
 import { BurnFlames, flameStrength } from './burnFlames.ts';
 import { CastleSmoke, castleVents, smokeStage, type Vent } from './castleSmoke.ts';
 import { SmokePlume } from './smokePlume.ts';
+import { GATE_NEAR, GateRing, GateWatch } from './gateThreat.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -138,6 +141,7 @@ export interface FeelDebug {
   readonly coins: { active: number; landed: number; flights: number };
   readonly stunStars: number;
   readonly burnFlames: number;
+  readonly gate: { near: number; level: number; bells: number };
   readonly castleSmoke: { stage: number; puffs: number; embers: number; alive: number };
 }
 
@@ -172,6 +176,9 @@ export class FeelFx {
   private readonly plume: SmokePlume;
   private smokeVents: [Vent, Vent] | null = null;
   private smokeVentsFor: unknown = null;
+  private readonly gateWatch = new GateWatch();
+  private readonly gateRing: GateRing;
+  private gateNear = 0;
   private readonly emitSmoke = (ember: boolean, x: number, y: number, size: number, vx: number, vy: number, life: number, tint: number): void => {
     this.plume.spawn(ember, x, y, size, vx, vy, life, tint);
   };
@@ -211,6 +218,7 @@ export class FeelFx {
     this.stunStars = new StunStars(deps.fxParent);
     this.burnFlames = new BurnFlames(deps.fxParent);
     this.plume = new SmokePlume(deps.fxParent);
+    this.gateRing = new GateRing(deps.fxParent);
     this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -253,6 +261,9 @@ export class FeelFx {
     this.burnFlames.clear();
     this.castleSmoke.reset();
     this.plume.clear();
+    this.gateWatch.reset();
+    this.gateRing.set(0, 0, 1, 1, 0);
+    this.gateNear = 0;
     this.smokeVents = null;
     this.smokeVentsFor = null;
     this.bosses.reset();
@@ -327,6 +338,7 @@ export class FeelFx {
     // Sim time: the puffs age on sim time too (FxLayer), so the plume keeps its body at 2x/3x.
     this.updateCastleSmoke(simDt);
     this.plume.update(simDt);
+    this.updateGate(simDt);
     this.updateBossBar(realDt);
     if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
@@ -447,6 +459,30 @@ export class FeelFx {
       this.smokeVentsFor = lay;
     }
     this.castleSmoke.update(dt, stage, this.smokeVents, this.deps.reducedMotion(), this.smokeRand, this.emitSmoke);
+  }
+
+  /** Foes within GATE_NEAR of the keep (one numeric check per foe) → the gate ring and its bell. */
+  private updateGate(simDt: number): void {
+    const w = this.deps.world();
+    const lay = w.level.layout2d;
+    const active = !this.deps.bench && w.outcome === 'ongoing' && !!lay;
+    let near = 0;
+    if (active) {
+      const pool = w.enemyPool;
+      const es = w.enemySystem;
+      for (let i = 0; i < pool.getActiveCount(); i++) {
+        const en = pool.items[pool.getActiveIndex(i)];
+        if (!en.active || en.hp <= 0) continue;
+        if (es.getPath(en.flying, en.lane).totalLength - en.dist < GATE_NEAR) near++;
+      }
+    }
+    this.gateNear = near;
+    const calm = this.deps.reducedMotion();
+    if (this.gateWatch.observe(simDt, near, active, calm) && lay) this.cue(lay.goal.x, (s) => s.playGateAlarm());
+    if (!lay) return;
+    const m = this.deps.map;
+    const look = this.gateWatch.look(calm);
+    this.gateRing.set(m.pxX(lay.goal.x), m.pxY(lay.goal.z), Math.max(26, m.layout.pxPerUnit * 1.1), look.scale, look.alpha);
   }
 
   private artHeightOf(type: EnemyType, flying: boolean): number {
@@ -683,6 +719,7 @@ export class FeelFx {
       coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
       stunStars: this.stunStars.shown,
       burnFlames: this.burnFlames.shown,
+      gate: { near: this.gateNear, level: Math.round(this.gateWatch.level * 100) / 100, bells: this.gateWatch.bells },
       castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers, alive: this.plume.alive },
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };

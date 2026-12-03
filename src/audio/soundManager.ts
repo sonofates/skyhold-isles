@@ -652,6 +652,16 @@ export class SoundManager {
     this.tone('triangle', f * 2, f * 2, 0.04, 0.025, 0.01);
   }
 
+  /** A foe is about to reach the keep (fx/gateThreat.ts): two quick taps of a watch-bell. */
+  playGateAlarm(): void {
+    if (!this.canPlay('gate_alarm', 6000)) return;
+    for (let i = 0; i < 2; i++) {
+      const at = i * 0.17;
+      this.tone('triangle', 988, 962, 0.16, 0.09, at);
+      this.tone('sine', 1976, 1930, 0.08, 0.03, at + 0.005);
+    }
+  }
+
   /** The island's final blow: a low swell under the victory fanfare. */
   playFinalBlow(): void {
     if (!this.canPlay('final_blow', 1000)) return;
