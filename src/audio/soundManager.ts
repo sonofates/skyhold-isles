@@ -605,6 +605,13 @@ export class SoundManager {
     this.tone('sawtooth', 147, 104, 0.6, 0.07, 0.12);
   }
 
+  /** A boss's heavy footfall (fx/bossSteps.ts, every second step): a soft, low thud. */
+  playBossStep(): void {
+    if (!this.canPlay('boss_step', 380)) return;
+    this.tone('sine', 66, 42, 0.18, 0.13);
+    this.noiseBurst(220, 0.09, 0.05);
+  }
+
   /** A blow mostly turned by armour: a short metallic tick. */
   playArmorClink(): void {
     if (!this.canPlay('armor_clink', 90)) return;

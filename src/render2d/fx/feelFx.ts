@@ -59,6 +59,7 @@ import { screenGrowth } from '../uiGrowth.ts';
 import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { BossBar, BossTrack } from './bossBar.ts';
+import { BossSteps, STEP_THUD_MS, stepPuffs } from './bossSteps.ts';
 import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
 import { CoinFlight } from './coinFlight.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
@@ -84,6 +85,8 @@ export const BOSS_BEAT_FLOOR = 0.5;
 const FINAL_KILL_WINDOW = 0.75;
 /** The red "−N" over the keep: font (map px) and the least it may show on screen (css px). */
 const HEART_FONT_PX = 22;
+/** Boss footfall dust: a warm, pale earth that reads on grass, sand and snow alike. */
+const STEP_DUST = 0xc9b596;
 export const HEART_MIN_SCREEN_PX = 18;
 /** "Wave N cleared!" lettering length (real s). */
 export const STINGER_SEC = 1.7;
@@ -140,6 +143,7 @@ export interface FeelDebug {
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
   readonly bossBar: { shown: boolean; frac: number; tracked: number };
+  readonly bossSteps: { steps: number; paced: number };
   readonly lowLivesCues: number;
   readonly coins: { active: number; landed: number; flights: number };
   readonly stunStars: number;
@@ -189,6 +193,9 @@ export class FeelFx {
   };
   private readonly smokeRand = (): number => this.deps.fx.random();
   private readonly bosses = new BossTrack();
+  /** Boss footfalls: dust at the feet per stride, a thud every second one (bossSteps.ts). */
+  private readonly bossSteps = new BossSteps();
+  private lastThudMs = -Infinity;
   private readonly lowLives = new LowLivesCue();
   private readonly bossBar: BossBar;
   /** The type whose name the bar shows (enemyName is looked up only when it changes). */
@@ -272,6 +279,8 @@ export class FeelFx {
     this.smokeVents = null;
     this.smokeVentsFor = null;
     this.bosses.reset();
+    this.bossSteps.reset();
+    this.lastThudMs = -Infinity;
     this.lowLives.reset();
     this.bossBar.clear();
     this.stingerT = -1;
@@ -352,8 +361,8 @@ export class FeelFx {
     this.updateCastleSmoke(simDt);
     this.plume.update(simDt);
     this.updateGate(simDt);
-    this.updateBossBar(realDt);
-    if (this.coinFlight.active > 0) {
+    this.updateBossBar(realDt, alpha);
+  if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
       this.deps.goldScreen(this.goldAt);
       this.coinFlight.setTarget(this.goldAt.x, this.goldAt.y);
@@ -530,15 +539,19 @@ export class FeelFx {
   }
 
   /** The boss bar: sum the tracked bosses' health (≤ 4 uids; the pool is scanned only while one lives). */
-  private updateBossBar(realDt: number): void {
+  private updateBossBar(realDt: number, alpha: number): void {
     const track = this.bosses;
     const calm = this.deps.reducedMotion();
     const w = this.deps.world();
+    const steps = this.bossSteps;
+    steps.begin();
     if (track.count === 0 || this.deps.bench || w.outcome !== 'ongoing') {
+      steps.end();
       this.bossBar.update(realDt, null, 0, calm);
       return;
     }
     const pool = w.enemyPool;
+    const puffs = stepPuffs(this.budget.qualityTier, calm, this.budget.load);
     let seen = 0;
     let hp = 0;
     let max = 0;
@@ -556,7 +569,13 @@ export class FeelFx {
         lead = k;
         leadType = ENEMY_DEFS[en.type].partOf ?? en.type;
       }
+      // Footfalls: ground bosses on foot (the Glacier Warden leaves its own ice trail).
+      if (!en.flying && !en.burrowed && en.hp > 0 && en.type !== 'glacier_warden') {
+        const foot = steps.advance(en.uid, en.dist, en.radius);
+        if (foot !== 0) this.footfall(en.x, en.prevX + (en.x - en.prevX) * alpha, en.prevZ + (en.z - en.prevZ) * alpha, en.radius, foot, puffs, calm);
+      }
     }
+    steps.end();
     track.keep(seen);
     if (lead < 0) {
       this.bossBar.update(realDt, null, 0, calm);
@@ -567,6 +586,26 @@ export class FeelFx {
       this.bossLabel = enemyName(leadType);
     }
     this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm);
+  }
+
+  /** One boss footfall at world (x, z): dust rolling out from the landing foot, a thud on the right. */
+  private footfall(worldX: number, x: number, z: number, radius: number, foot: 1 | 2, puffs: number, calm: boolean): void {
+    if (puffs > 0) {
+      const m = this.deps.map;
+      const r = Math.max(8, radius * m.layout.pxPerUnit);
+      const side = foot === 1 ? -1 : 1;
+      const fx = this.deps.fx;
+      const px = m.pxX(x) + side * r * 0.38;
+      const py = m.pxY(z) + 1;
+      const roll = calm ? 0 : side * (14 + fx.random() * 8);
+      fx.spawn('puff', px, py, r * (0.5 + 0.12 * fx.random()), roll, calm ? 0 : -5, 0.55, STEP_DUST);
+      if (puffs > 1) fx.spawn('puff', px - side * r * 0.22, py + 1, r * 0.32, -roll * 0.5, -3, 0.42, STEP_DUST);
+    }
+    if (foot !== 2) return;
+    const now = performance.now();
+    if (now - this.lastThudMs < STEP_THUD_MS) return;
+    this.lastThudMs = now;
+    this.cue(worldX, (s) => s.playBossStep());
   }
 
   private onKill(e: GameEventMap['enemyKilled']): void {
@@ -753,6 +792,7 @@ export class FeelFx {
       gate: { near: this.gateNear, level: Math.round(this.gateWatch.level * 100) / 100, bells: this.gateWatch.bells },
       castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers, alive: this.plume.alive },
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
+      bossSteps: { steps: this.bossSteps.steps, paced: this.bossSteps.tracked },
     };
   }
 }
