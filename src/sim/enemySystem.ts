@@ -653,12 +653,25 @@ export class EnemySystem {
   /**
    * Zero-allocation variant of `applyDamage` for internal sim hot loops that consume
    * `actualDamage` / `killed` immediately before the next damage call.
+   * Forwards through `this.applyDamage` if a test spy has overridden it.
    */
   applyDamageFast(
     entity: EnemyEntity,
     rawDamage: number,
     ignoreArmor = false,
     breaker = false,
+  ): { readonly actualDamage: number; readonly killed: boolean } {
+    if (this.applyDamage !== DEFAULT_APPLY_DAMAGE) {
+      return this.applyDamage(entity, rawDamage, ignoreArmor, breaker);
+    }
+    return this.applyDamageCore(entity, rawDamage, ignoreArmor, breaker);
+  }
+
+  private applyDamageCore(
+    entity: EnemyEntity,
+    rawDamage: number,
+    ignoreArmor: boolean,
+    breaker: boolean,
   ): { readonly actualDamage: number; readonly killed: boolean } {
     if (!entity.active || entity.hp <= 0 || entity.burrowed) {
       _dmgOut.actualDamage = 0;
@@ -746,7 +759,7 @@ export class EnemySystem {
     ignoreArmor = false,
     breaker = false,
   ): { actualDamage: number; killed: boolean } {
-    const res = this.applyDamageFast(entity, rawDamage, ignoreArmor, breaker);
+    const res = this.applyDamageCore(entity, rawDamage, ignoreArmor, breaker);
     return { actualDamage: res.actualDamage, killed: res.killed };
   }
 
@@ -2007,3 +2020,5 @@ export class EnemySystem {
     return stunnedTowerIds;
   }
 }
+
+const DEFAULT_APPLY_DAMAGE = EnemySystem.prototype.applyDamage;
