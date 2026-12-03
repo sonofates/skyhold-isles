@@ -159,7 +159,7 @@ export class SimWorld {
   private tickAbortGen = 0;
   private poolClearGen = 0;
   private readonly commandLog: StampedSimCommand[] = [];
-  private readonly hoverCandidates: number[] = [];
+  private readonly hoverCandidates: Int32Array;
   private readonly abilityStateCache: Partial<Record<AbilityId, AbilityRuntimeState>> = {};
   private abilitiesListCache: readonly [AbilityRuntimeState, AbilityRuntimeState] | null = null;
 
@@ -212,6 +212,7 @@ export class SimWorld {
     const worldW = layout ? layout.imageSize[0] / layout.pxPerUnit : level.cols * BALANCE.tileSize;
     const worldD = layout ? layout.imageSize[1] / layout.pxPerUnit : level.rows * BALANCE.tileSize;
     this.spatialHash = new SpatialHashGrid(worldW, worldD, BALANCE.pools.maxEnemies);
+    this.hoverCandidates = new Int32Array(this.spatialHash.capacity);
     this.enemyPool = new ObjectPool<EnemyEntity>(BALANCE.pools.maxEnemies, createEnemyEntity);
     this.projectilePool = new ObjectPool<ProjectileEntity>(
       BALANCE.pools.maxProjectiles,
@@ -1177,8 +1178,8 @@ export class SimWorld {
     let bestDistSq = Infinity;
     const hoverCandidates = this.hoverCandidates;
 
-    this.spatialHash.query(flyerHitX, flyerHitZ, 1.4, hoverCandidates);
-    for (let i = 0; i < hoverCandidates.length; i++) {
+    const flyerCount = this.spatialHash.queryInto(flyerHitX, flyerHitZ, 1.4, hoverCandidates);
+    for (let i = 0; i < flyerCount; i++) {
       const e = this.enemyPool.items[hoverCandidates[i]];
       if (!e.active || e.hp <= 0 || !e.flying) continue;
       const dx = e.x - flyerHitX;
@@ -1192,8 +1193,8 @@ export class SimWorld {
     }
     if (best) return best;
 
-    this.spatialHash.query(groundHitX, groundHitZ, 1.4, hoverCandidates);
-    for (let i = 0; i < hoverCandidates.length; i++) {
+    const groundCount = this.spatialHash.queryInto(groundHitX, groundHitZ, 1.4, hoverCandidates);
+    for (let i = 0; i < groundCount; i++) {
       const e = this.enemyPool.items[hoverCandidates[i]];
       if (!e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
       const dx = e.x - groundHitX;

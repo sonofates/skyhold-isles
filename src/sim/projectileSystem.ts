@@ -1,20 +1,36 @@
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType } from '../core/types.ts';
+import { BALANCE } from '../data/balance.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { TOWER_DEFS, towerStats } from '../data/towers.ts';
 import type { EnemyEntity, ProjectileEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
-const _burnCandidates: number[] = [];
-const _splashCandidates: number[] = [];
-const _pierceCandidates: number[] = [];
+const INITIAL_PROJ_CAND_CAP = Math.max(512, BALANCE.pools.maxEnemies);
+let _burnCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
+let _splashCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
+let _pierceCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
 /** Seconds between burn ticks (all patches tick together so overlapping patches never double-hit). */
 export const BURN_TICK_INTERVAL = 0.5;
 const MAX_BURN_ZONES = 14;
-const _burnHit = new Set<number>();
-const _pierceUsed = new Set<number>();
+let _burnStamp = new Uint32Array(INITIAL_PROJ_CAND_CAP);
+let _burnStampGen = 0;
+let _pierceStamp = new Uint32Array(INITIAL_PROJ_CAND_CAP);
+let _pierceStampGen = 0;
+
+function ensureProjScratch(cap: number): void {
+  if (_splashCandidates.length < cap) {
+    _burnCandidates = new Int32Array(cap);
+    _splashCandidates = new Int32Array(cap);
+    _pierceCandidates = new Int32Array(cap);
+    _burnStamp = new Uint32Array(cap);
+    _burnStampGen = 0;
+    _pierceStamp = new Uint32Array(cap);
+    _pierceStampGen = 0;
+  }
+}
 /** Half-width of the corridor a piercing bolt can hit enemies in. */
 const PIERCE_HALF_WIDTH = 0.55;
 const _leadVec = { x: 0, y: 0, z: 0 };
@@ -162,22 +178,27 @@ export class ProjectileSystem {
     zones.length = 0;
     for (const zone of this.burnZones) if (zone.active) zones.push(zone);
     zones.sort((a, b) => b.damage - a.damage);
-    _burnHit.clear();
+    ensureProjScratch(this.spatialHash.capacity);
+    if (++_burnStampGen === 0) {
+      _burnStamp.fill(0);
+      _burnStampGen = 1;
+    }
+    const bStamp = _burnStampGen;
     const gen = this.resetGen;
     for (const z of zones) {
       if (this.resetGen !== gen) return;
-      this.spatialHash.query(z.x, z.z, z.radius, _burnCandidates);
+      const candCount = this.spatialHash.queryInto(z.x, z.z, z.radius, _burnCandidates);
       const rSq = z.radius * z.radius;
-      for (let k = 0; k < _burnCandidates.length; k++) {
+      for (let k = 0; k < candCount; k++) {
         if (this.resetGen !== gen) return;
         const idx = _burnCandidates[k];
-        if (_burnHit.has(idx)) continue;
+        if (_burnStamp[idx] === bStamp) continue;
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
         const dx = e.x - z.x;
         const dz = e.z - z.z;
         if (dx * dx + dz * dz > rSq) continue;
-        _burnHit.add(idx);
+        _burnStamp[idx] = bStamp;
         const res = this.enemySystem.applyDamage(e, z.damage, true);
         if (res.actualDamage > 0) {
           const src = this.findTowerById(towers, z.towerId);
@@ -523,18 +544,21 @@ export class ProjectileSystem {
     gen = this.resetGen,
   ): boolean {
     let hitBoss = false;
-    this.spatialHash.query(cx, cz, radius, _splashCandidates);
+    ensureProjScratch(this.spatialHash.capacity);
+    const candCount = this.spatialHash.queryInto(cx, cz, radius, _splashCandidates);
     const rSq = radius * radius;
-    for (let i = 0; i < _splashCandidates.length; i++) {
+    const posX = this.spatialHash.posX;
+    const posZ = this.spatialHash.posZ;
+    for (let i = 0; i < candCount; i++) {
       if (this.resetGen !== gen) return hitBoss;
-      const e = this.enemyPool.items[_splashCandidates[i]];
-      if (!e.active || e.hp <= 0 || e.burrowed) continue;
-      if (e.flying && !hitsFlyers) continue;
-
-      const dx = e.x - cx;
-      const dz = e.z - cz;
+      const idx = _splashCandidates[i];
+      const dx = posX[idx] - cx;
+      const dz = posZ[idx] - cz;
       const dSq = dx * dx + dz * dz;
       if (dSq > rSq) continue;
+      const e = this.enemyPool.items[idx];
+      if (!e.active || e.hp <= 0 || e.burrowed) continue;
+      if (e.flying && !hitsFlyers) continue;
 
       const dist = Math.sqrt(dSq);
       const falloff = computeSplashMultiplier(dist, radius, p.splashFalloffMin);
@@ -609,21 +633,26 @@ export class ProjectileSystem {
     dirZ /= dirLen;
 
     const reach = p.pierceLength;
-    this.spatialHash.query(
+    ensureProjScratch(this.spatialHash.capacity);
+    const candCount = this.spatialHash.queryInto(
       primary.x + dirX * reach * 0.5,
       primary.z + dirZ * reach * 0.5,
       reach * 0.5 + 0.9,
       _pierceCandidates,
     );
-    _pierceUsed.clear();
+    if (++_pierceStampGen === 0) {
+      _pierceStamp.fill(0);
+      _pierceStampGen = 1;
+    }
+    const pStamp = _pierceStampGen;
     const dmg = Math.round(p.damage * p.pierceFalloff);
     for (let n = 0; n < p.pierceCount; n++) {
       if (this.resetGen !== gen) return hitBoss;
       let best: EnemyEntity | null = null;
       let bestAlong = Infinity;
-      for (let i = 0; i < _pierceCandidates.length; i++) {
+      for (let i = 0; i < candCount; i++) {
         const idx = _pierceCandidates[i];
-        if (idx === primary.poolIndex || _pierceUsed.has(idx)) continue;
+        if (idx === primary.poolIndex || _pierceStamp[idx] === pStamp) continue;
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.burrowed) continue;
         if (e.flying && !hitsFlyers) continue;
@@ -639,7 +668,7 @@ export class ProjectileSystem {
         }
       }
       if (!best) break;
-      _pierceUsed.add(best.poolIndex);
+      _pierceStamp[best.poolIndex] = pStamp;
       const res = this.enemySystem.applyDamage(best, dmg + Math.min(best.armor, p.armorPierce));
       if (ENEMY_DEFS[best.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
       if (sourceTower) {

@@ -1,10 +1,18 @@
 import type { ObjectPool } from '../core/pool.ts';
 import type { TargetingMode } from '../core/types.ts';
+import { BALANCE } from '../data/balance.ts';
 import { TOWER_DEFS, type TowerTierStats } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
-const _candidates: number[] = [];
+let _candidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
+
+function ensureCandidates(cap: number): Int32Array {
+  if (_candidates.length < cap) {
+    _candidates = new Int32Array(cap);
+  }
+  return _candidates;
+}
 
 /**
  * A firing tower's attack reach: base range x (1 + Beacon aura + hero bonus) x (1 - rangeCut), the
@@ -20,66 +28,105 @@ export function acquireTarget(
   enemyPool: ObjectPool<EnemyEntity>,
   spatialHash: SpatialHashGrid,
 ): EnemyEntity | null {
-  const def = TOWER_DEFS[tower.type];
+  const hitsFlyers = TOWER_DEFS[tower.type].hitsFlyers;
   const maxR = attackReach(tower, stats.range);
   const maxRSq = maxR * maxR;
   const minRSq = stats.minRange * stats.minRange;
+  const tx = tower.x;
+  const tz = tower.z;
+
+  const candidates = ensureCandidates(spatialHash.capacity);
+  const count = spatialHash.queryInto(tx, tz, maxR, candidates);
+  if (count === 0) return null;
+
+  const items = enemyPool.items;
+  const posX = spatialHash.posX;
+  const posZ = spatialHash.posZ;
   const mode: TargetingMode = tower.targetingMode;
 
-  spatialHash.query(tower.x, tower.z, maxR, _candidates);
-
   let best: EnemyEntity | null = null;
-  let bestScore = mode === 'last' || mode === 'closest' ? Infinity : -Infinity;
 
-  for (let i = 0; i < _candidates.length; i++) {
-    const e = enemyPool.items[_candidates[i]];
-    if (!e.active || e.hp <= 0 || e.burrowed) continue;
-    if (e.flying && !def.hitsFlyers) continue;
-
-    const dx = e.x - tower.x;
-    const dz = e.z - tower.z;
-    const distSq = dx * dx + dz * dz;
-    if (distSq > maxRSq || distSq < minRSq) continue;
-
-    let score: number;
-    switch (mode) {
-      case 'first':
-        // Progress toward the goal; the lane offset makes unequal spawn lanes comparable.
-        score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
-        if (score > bestScore) {
-          bestScore = score;
-          best = e;
-        }
-        break;
-      case 'last':
-        score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
-        if (score < bestScore) {
-          bestScore = score;
-          best = e;
-        }
-        break;
-      case 'strongest':
-        score = e.hp;
-        // Ties (e.g. fresh units of one type) go to the one nearest the goal, lane-aware.
-        if (
-          score > bestScore ||
-          (score === bestScore &&
-            best &&
-            e.dist + e.laneProgressOffset > best.dist + best.laneProgressOffset)
-        ) {
-          bestScore = score;
-          best = e;
-        }
-        break;
-      case 'closest':
-        score = distSq;
-        if (score < bestScore) {
-          bestScore = score;
-          best = e;
-        }
-        break;
+  if (mode === 'first') {
+    let bestScore = -Infinity;
+    for (let i = 0; i < count; i++) {
+      const idx = candidates[i];
+      const dx = posX[idx] - tx;
+      const dz = posZ[idx] - tz;
+      const distSq = dx * dx + dz * dz;
+      if (distSq > maxRSq || distSq < minRSq) continue;
+      const e = items[idx];
+      if (!e.active || e.hp <= 0 || e.burrowed) continue;
+      if (e.flying && !hitsFlyers) continue;
+      const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+      if (score > bestScore) {
+        bestScore = score;
+        best = e;
+      }
     }
+    return best;
   }
 
+  if (mode === 'strongest') {
+    let bestScore = -Infinity;
+    let bestProgDist = -Infinity;
+    for (let i = 0; i < count; i++) {
+      const idx = candidates[i];
+      const dx = posX[idx] - tx;
+      const dz = posZ[idx] - tz;
+      const distSq = dx * dx + dz * dz;
+      if (distSq > maxRSq || distSq < minRSq) continue;
+      const e = items[idx];
+      if (!e.active || e.hp <= 0 || e.burrowed) continue;
+      if (e.flying && !hitsFlyers) continue;
+      const score = e.hp;
+      if (score > bestScore) {
+        bestScore = score;
+        bestProgDist = e.dist + e.laneProgressOffset;
+        best = e;
+      } else if (score === bestScore && best !== null) {
+        const progDist = e.dist + e.laneProgressOffset;
+        if (progDist > bestProgDist) {
+          bestProgDist = progDist;
+          best = e;
+        }
+      }
+    }
+    return best;
+  }
+
+  if (mode === 'closest') {
+    let bestScore = Infinity;
+    for (let i = 0; i < count; i++) {
+      const idx = candidates[i];
+      const dx = posX[idx] - tx;
+      const dz = posZ[idx] - tz;
+      const distSq = dx * dx + dz * dz;
+      if (distSq > maxRSq || distSq < minRSq || distSq >= bestScore) continue;
+      const e = items[idx];
+      if (!e.active || e.hp <= 0 || e.burrowed) continue;
+      if (e.flying && !hitsFlyers) continue;
+      bestScore = distSq;
+      best = e;
+    }
+    return best;
+  }
+
+  // mode === 'last'
+  let bestScore = Infinity;
+  for (let i = 0; i < count; i++) {
+    const idx = candidates[i];
+    const dx = posX[idx] - tx;
+    const dz = posZ[idx] - tz;
+    const distSq = dx * dx + dz * dz;
+    if (distSq > maxRSq || distSq < minRSq) continue;
+    const e = items[idx];
+    if (!e.active || e.hp <= 0 || e.burrowed) continue;
+    if (e.flying && !hitsFlyers) continue;
+    const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
+    if (score < bestScore) {
+      bestScore = score;
+      best = e;
+    }
+  }
   return best;
 }

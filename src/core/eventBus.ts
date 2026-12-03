@@ -452,6 +452,13 @@ export class EventBus {
     };
   }
 
+  /** Fast check to skip payload allocation when muted or no listener is subscribed. */
+  hasListeners<K extends keyof GameEventMap>(event: K): boolean {
+    if (this.muted) return false;
+    const list = this.listeners[event];
+    return list !== undefined && list.length > 0;
+  }
+
   emit<K extends keyof GameEventMap>(event: K, payload: GameEventMap[K]): void {
     if (this.muted) return;
     const list = this.listeners[event];

@@ -11,7 +11,14 @@ import type { SpatialHashGrid } from './spatialHash.ts';
 
 const _sampleVec = { x: 0, y: 0, z: 0 };
 const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
-const _healCandidates: number[] = [];
+let _healCandidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
+
+function ensureHealCandidates(cap: number): Int32Array {
+  if (_healCandidates.length < cap) {
+    _healCandidates = new Int32Array(cap);
+  }
+  return _healCandidates;
+}
 const _blinkFrom = { x: 0, y: 0, z: 0 };
 /** Scratch copy of a downed Cloud Hauler (its pool slot is released before raiders spawn). */
 const _wreck = { x: 0, y: 0, z: 0, hpScale: 1 };
@@ -914,9 +921,10 @@ export class EnemySystem {
 
   /** Every moth samples the completed movement pass, independent of its pool slot. */
   private hasDraftLeader(moth: EnemyEntity, reach: number, spacing: number): boolean {
-    this.spatialHash.query(moth.x, moth.z, reach, _healCandidates);
-    for (const idx of _healCandidates) {
-      const other = this.pool.items[idx];
+    const cands = ensureHealCandidates(this.spatialHash.capacity);
+    const count = this.spatialHash.queryInto(moth.x, moth.z, reach, cands);
+    for (let k = 0; k < count; k++) {
+      const other = this.pool.items[cands[k]];
       if (other.type !== moth.type) continue;
       // All moths use the same flight path. Arc length excludes a leader on a distant switchback.
       const gap = other.dist - moth.dist;
@@ -933,13 +941,15 @@ export class EnemySystem {
       return;
     }
     // The last note sounds only after the full stationary channel.
-    this.spatialHash.query(piper.x, piper.z, radius, _healCandidates);
-    for (const idx of _healCandidates) {
-      const ally = this.pool.items[idx];
+    const cands = ensureHealCandidates(this.spatialHash.capacity);
+    const count = this.spatialHash.queryInto(piper.x, piper.z, radius, cands);
+    const rSq = radius * radius;
+    for (let k = 0; k < count; k++) {
+      const ally = this.pool.items[cands[k]];
       if (ally.flying || ally.slowTimer <= 0) continue;
       const dx = ally.x - piper.x;
       const dz = ally.z - piper.z;
-      if (dx * dx + dz * dz > radius * radius) continue;
+      if (dx * dx + dz * dz > rSq) continue;
       ally.slowTimer = 0;
       ally.slowRatio = 0;
     }
@@ -967,10 +977,11 @@ export class EnemySystem {
       const selfShield = Math.round(boss.maxHp * (def.stormwallSelfFrac ?? 0.2));
       boss.shield = Math.max(boss.shield, selfShield);
       boss.shieldMax = Math.max(boss.shieldMax, boss.shield);
-      this.spatialHash.query(boss.x, boss.z, radius, _healCandidates);
+      const cands = ensureHealCandidates(this.spatialHash.capacity);
+      const candCount = this.spatialHash.queryInto(boss.x, boss.z, radius, cands);
       const rSq = radius * radius;
-      for (let k = 0; k < _healCandidates.length; k++) {
-        const ally = this.pool.items[_healCandidates[k]];
+      for (let k = 0; k < candCount; k++) {
+        const ally = this.pool.items[cands[k]];
         if (!ally.active || ally.hp <= 0 || ally === boss) continue;
         const dx = ally.x - boss.x;
         const dz = ally.z - boss.z;
@@ -1212,12 +1223,13 @@ export class EnemySystem {
     const ability = ENEMY_DEFS.duskhound.ability;
     if (ability?.kind !== 'pack') return;
     const rSq = ability.radius * ability.radius;
+    const cands = ensureHealCandidates(this.spatialHash.capacity);
     for (let d = 0; d < _packDeathCount; d++) {
       const at = _packDeaths[d];
-      this.spatialHash.query(at.x, at.z, ability.radius, _healCandidates);
+      const candCount = this.spatialHash.queryInto(at.x, at.z, ability.radius, cands);
       let count = 0;
-      for (let k = 0; k < _healCandidates.length; k++) {
-        const mate = this.pool.items[_healCandidates[k]];
+      for (let k = 0; k < candCount; k++) {
+        const mate = this.pool.items[cands[k]];
         if (!mate.active || mate.hp <= 0 || mate.type !== 'duskhound') continue;
         const dx = mate.x - at.x;
         const dz = mate.z - at.z;
@@ -1601,11 +1613,12 @@ export class EnemySystem {
     warden.abilityTimer += def.wardInterval ?? 4;
     const radius = def.wardRadius ?? 3.4;
     const shieldAmount = Math.max(1, Math.round((def.wardShield ?? 26) * this.hpScaleOf(warden)));
-    this.spatialHash.query(warden.x, warden.z, radius, _healCandidates);
+    const cands = ensureHealCandidates(this.spatialHash.capacity);
+    const candCount = this.spatialHash.queryInto(warden.x, warden.z, radius, cands);
     const rSq = radius * radius;
     let shielded = 0;
-    for (let k = 0; k < _healCandidates.length; k++) {
-      const ally = this.pool.items[_healCandidates[k]];
+    for (let k = 0; k < candCount; k++) {
+      const ally = this.pool.items[cands[k]];
       if (!ally.active || ally.hp <= 0 || ally === warden || ally.type === 'warden') continue;
       const dx = ally.x - warden.x;
       const dz = ally.z - warden.z;
@@ -1636,11 +1649,12 @@ export class EnemySystem {
     healer.healTimer -= dt;
     if (healer.healTimer <= 0) {
       healer.healTimer += interval;
-      this.spatialHash.query(healer.x, healer.z, radius, _healCandidates);
+      const cands = ensureHealCandidates(this.spatialHash.capacity);
+      const candCount = this.spatialHash.queryInto(healer.x, healer.z, radius, cands);
       const rSq = radius * radius;
       let healedAny = false;
-      for (let k = 0; k < _healCandidates.length; k++) {
-        const ally = this.pool.items[_healCandidates[k]];
+      for (let k = 0; k < candCount; k++) {
+        const ally = this.pool.items[cands[k]];
         if (!ally.active || ally.hp >= ally.maxHp) continue;
         const dx = ally.x - healer.x;
         const dz = ally.z - healer.z;

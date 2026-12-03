@@ -1,6 +1,7 @@
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType, Vec3 } from '../core/types.ts';
+import { BALANCE } from '../data/balance.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { TOWER_DEFS, towerStats } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
@@ -18,11 +19,30 @@ const VEIL_RANGE_CUT = (() => {
 /** Seconds between Beacon aura pulse effects. */
 export const BEACON_PULSE_INTERVAL = 2.6;
 
-const _chainCandidates: number[] = [];
-const _volleyCandidates: number[] = [];
-const _stepTowerIds: number[] = [];
-const _hitPoolIndices = new Set<number>();
-const _volleyUsed = new Set<number>();
+const INITIAL_CAND_CAP = Math.max(512, BALANCE.pools.maxEnemies);
+let _chainCandidates = new Int32Array(INITIAL_CAND_CAP);
+let _volleyCandidates = new Int32Array(INITIAL_CAND_CAP);
+let _stepTowerIds = new Int32Array(64);
+let _hitStamp = new Uint32Array(INITIAL_CAND_CAP);
+let _hitStampGen = 0;
+let _volleyStamp = new Uint32Array(INITIAL_CAND_CAP);
+let _volleyStampGen = 0;
+
+function ensureChainScratch(cap: number): void {
+  if (_chainCandidates.length < cap) {
+    _chainCandidates = new Int32Array(cap);
+    _hitStamp = new Uint32Array(cap);
+    _hitStampGen = 0;
+  }
+}
+
+function ensureVolleyScratch(cap: number): void {
+  if (_volleyCandidates.length < cap) {
+    _volleyCandidates = new Int32Array(cap);
+    _volleyStamp = new Uint32Array(cap);
+    _volleyStampGen = 0;
+  }
+}
 
 function shortestAngleDiff(from: number, to: number): number {
   let diff = (to - from) % (Math.PI * 2);
@@ -161,12 +181,15 @@ export class CombatSystem {
     this.applyFrostPatches(towers);
     this.applyRangeCuts(towers, dt);
 
-    _stepTowerIds.length = 0;
-    for (let i = 0; i < towers.length; i++) {
-      _stepTowerIds.push(towers[i].id);
+    const stepCount = towers.length;
+    if (_stepTowerIds.length < stepCount) {
+      _stepTowerIds = new Int32Array(Math.max(stepCount, _stepTowerIds.length * 2));
+    }
+    for (let i = 0; i < stepCount; i++) {
+      _stepTowerIds[i] = towers[i].id;
     }
 
-    for (let stepIdx = 0; stepIdx < _stepTowerIds.length; stepIdx++) {
+    for (let stepIdx = 0; stepIdx < stepCount; stepIdx++) {
       if (this.resetGen !== gen) return;
       const wantId = _stepTowerIds[stepIdx];
       let tower: TowerEntity | undefined;
@@ -304,15 +327,20 @@ export class CombatSystem {
     // has a circular spread within those cells, independent of the lane's grid alignment.
     const radius = stats.volleyRadius;
     const radiusSq = radius === undefined ? Infinity : radius * radius;
-    this.spatialHash.query(primary.x, primary.z, radius ?? 3.2, _volleyCandidates);
-    _volleyUsed.clear();
-    _volleyUsed.add(primary.poolIndex);
+    ensureVolleyScratch(this.spatialHash.capacity);
+    const candCount = this.spatialHash.queryInto(primary.x, primary.z, radius ?? 3.2, _volleyCandidates);
+    if (++_volleyStampGen === 0) {
+      _volleyStamp.fill(0);
+      _volleyStampGen = 1;
+    }
+    const vStamp = _volleyStampGen;
+    _volleyStamp[primary.poolIndex] = vStamp;
     for (let n = 0; n < extra; n++) {
       let best: EnemyEntity | null = null;
       let bestSq = Infinity;
-      for (let k = 0; k < _volleyCandidates.length; k++) {
+      for (let k = 0; k < candCount; k++) {
         const idx = _volleyCandidates[k];
-        if (_volleyUsed.has(idx)) continue;
+        if (_volleyStamp[idx] === vStamp) continue;
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.burrowed) continue;
         if (e.flying && !def.hitsFlyers) continue;
@@ -325,7 +353,7 @@ export class CombatSystem {
           best = e;
         }
       }
-      if (best) _volleyUsed.add(best.poolIndex);
+      if (best) _volleyStamp[best.poolIndex] = vStamp;
       const lateral = (n % 2 === 0 ? 1 : -1) * 0.2 * (1 + Math.floor(n / 2));
       this.projectileSystem.spawnProjectile(
         tower,
@@ -345,20 +373,30 @@ export class CombatSystem {
     gen = this.resetGen,
   ): void {
     const def = TOWER_DEFS.tesla;
-    const points: Vec3[] = [{ x: tower.x, y: def.turretHeight + 0.35, z: tower.z }];
-    _hitPoolIndices.clear();
+    const emitChain = this.events.hasListeners('lightningChain');
+    const points: Vec3[] | null = emitChain
+      ? [{ x: tower.x, y: def.turretHeight + 0.35, z: tower.z }]
+      : null;
+    ensureChainScratch(this.spatialHash.capacity);
+    if (++_hitStampGen === 0) {
+      _hitStamp.fill(0);
+      _hitStampGen = 1;
+    }
+    const hStamp = _hitStampGen;
 
     let current: EnemyEntity | null = initialTarget;
     let currentDamage = stats.damage * (overload ? (stats.overloadDamage ?? 1) : 1);
     const maxJumps = Math.max(1, stats.chainCount + (overload ? (stats.overloadChain ?? 0) : 0));
 
     for (let jump = 0; jump < maxJumps && current !== null; jump++) {
-      _hitPoolIndices.add(current.poolIndex);
-      points.push({
-        x: current.x,
-        y: current.y + current.height * 0.55,
-        z: current.z,
-      });
+      _hitStamp[current.poolIndex] = hStamp;
+      if (points !== null) {
+        points.push({
+          x: current.x,
+          y: current.y + current.height * 0.55,
+          z: current.z,
+        });
+      }
 
       // Tesla chains are shield breakers (Sledge Warden shields take 2x).
       const res = this.enemySystem.applyDamage(current, Math.round(currentDamage), false, true);
@@ -369,19 +407,16 @@ export class CombatSystem {
       if (jump === maxJumps - 1) break;
 
       // Find closest unhit enemy within chainRange
-      this.spatialHash.query(current.x, current.z, stats.chainRange, _chainCandidates);
+      const candCount = this.spatialHash.queryInto(current.x, current.z, stats.chainRange, _chainCandidates);
       const maxRSq = stats.chainRange * stats.chainRange;
       let nextTarget: EnemyEntity | null = null;
       let bestDistSq = Infinity;
 
-      for (let k = 0; k < _chainCandidates.length; k++) {
-        const candidate = this.enemyPool.items[_chainCandidates[k]];
-        if (
-          !candidate.active ||
-          candidate.hp <= 0 ||
-          candidate.burrowed ||
-          _hitPoolIndices.has(candidate.poolIndex)
-        ) {
+      for (let k = 0; k < candCount; k++) {
+        const candIdx = _chainCandidates[k];
+        if (_hitStamp[candIdx] === hStamp) continue;
+        const candidate = this.enemyPool.items[candIdx];
+        if (!candidate.active || candidate.hp <= 0 || candidate.burrowed) {
           continue;
         }
         const dx = candidate.x - current.x;
@@ -397,6 +432,8 @@ export class CombatSystem {
       currentDamage *= stats.chainFalloff;
     }
 
-    this.events.emit('lightningChain', { points, overload });
+    if (points !== null) {
+      this.events.emit('lightningChain', { points, overload });
+    }
   }
 }
