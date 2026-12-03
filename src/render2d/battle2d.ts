@@ -36,6 +36,7 @@ import {
   type QualityTier,
 } from './renderResolution.ts';
 import { setFxPrefs } from './fxLayer.ts';
+import { setFeelPrefs } from './fx/feelPrefs.ts';
 import type { GameSettings } from '../core/types.ts';
 import { isTouchDevice, loadSettings } from '../platform/storage.ts';
 import { GRAPHICS_EVENT, loadGraphics, type GraphicsEngineState, type GraphicsSettings } from './ui/graphicsSettings.ts';
@@ -187,6 +188,7 @@ declare global {
 function applyGraphics(g: GraphicsSettings, quality: GameSettings['quality'], desktop: boolean): GraphicsEngineState {
   const engine = applyPageGraphics(g, quality, desktop);
   setFxPrefs(engine.fx);
+  setFeelPrefs(engine.feel);
   return engine;
 }
 
@@ -231,6 +233,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   let gfx = boot.gfx;
   let engine = boot.engine;
   setFxPrefs(engine.fx);
+  setFeelPrefs(engine.feel);
   // A battle is loading: the boot screen names the island and shows a tip.
   const bootLevel = getLevelById(q.get('level') ?? '');
   if (bootLevel && !q.has('bench') && !q.has('ab')) setBootText(t('boot.course', { name: islandName(bootLevel) }));

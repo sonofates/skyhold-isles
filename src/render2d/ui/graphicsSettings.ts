@@ -15,6 +15,7 @@
  */
 import type { QualityLevel } from '../../core/types.ts';
 import type { GraphicsPrefs, QualityTier } from '../renderResolution.ts';
+import { parseShakeStrength, type FeelPrefs, type ShakeStrength } from '../fx/feelPrefs.ts';
 
 export type EffectsDensity = 'low' | 'normal' | 'high';
 export type FpsCap = 30 | 60 | 120 | 144 | 0;
@@ -33,6 +34,10 @@ export interface GraphicsSettings {
   reducedMotion: boolean;
   /** Interface size (menus, boards, the battle HUD): 0.9..1.3, steps of 0.05; 1 = as designed. */
   uiScale: number;
+  /** [sky6-feel] Screen-shake strength (Gentle = default; the Screen shake toggle still turns it off). */
+  shakeStrength: ShakeStrength;
+  /** [sky6-feel] Battle moments: slow-motion final blow, boss-arrival and castle-hit emphasis. */
+  moments: boolean;
 }
 
 export const UI_SCALE_MIN = 0.9;
@@ -59,7 +64,7 @@ function prefersReducedMotion(): boolean {
 
 export function defaultGraphics(reduced = prefersReducedMotion(), uiScale = DEFAULT_UI_SCALE): GraphicsSettings {
   // Unlimited (= the display's refresh rate) is what the game always did, so it stays the default.
-  return { renderScale: null, effects: 'normal', fpsCap: 0, showFps: false, reducedMotion: reduced, uiScale };
+  return { renderScale: null, effects: 'normal', fpsCap: 0, showFps: false, reducedMotion: reduced, uiScale, shakeStrength: 'gentle', moments: true };
 }
 
 /**
@@ -81,6 +86,8 @@ export function parseGraphics(raw: unknown, defaults: GraphicsSettings = default
     showFps: typeof o.showFps === 'boolean' ? o.showFps : defaults.showFps,
     reducedMotion: typeof o.reducedMotion === 'boolean' ? o.reducedMotion : defaults.reducedMotion,
     uiScale: o.uiScale === undefined ? defaults.uiScale : clampUiScale(o.uiScale),
+    shakeStrength: o.shakeStrength === undefined ? defaults.shakeStrength : parseShakeStrength(o.shakeStrength),
+    moments: typeof o.moments === 'boolean' ? o.moments : defaults.moments,
   };
 }
 
@@ -148,6 +155,8 @@ export interface GraphicsEngineState {
   readonly fx: { readonly density: number; readonly reduceFlashes: boolean };
   /** Pixi ticker `maxFPS` (0 = no cap). */
   readonly maxFps: number;
+  /** [sky6-feel] fx/feelPrefs.ts `setFeelPrefs`. */
+  readonly feel: FeelPrefs;
 }
 
 /**
@@ -159,6 +168,7 @@ export function graphicsEngineState(quality: QualityLevel | undefined, g: Graphi
     prefs: { lock: qualityLock(quality), renderScale: desktop && g.renderScale !== null ? g.renderScale : 1, fpsCap: g.fpsCap },
     fx: { density: EFFECTS_DENSITY[g.effects], reduceFlashes: g.reducedMotion },
     maxFps: g.fpsCap,
+    feel: { shakeStrength: g.shakeStrength, moments: g.moments, reducedMotion: g.reducedMotion },
   };
 }
 

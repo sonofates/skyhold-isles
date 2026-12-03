@@ -18,6 +18,7 @@ import {
   SHAKE_STRENGTH_MUL,
   shakeMultiplier,
 } from '../../src/render2d/fx/feelPrefs.ts';
+import { defaultGraphics, graphicsEngineState, parseGraphics } from '../../src/render2d/ui/graphicsSettings.ts';
 import { SLOWMO_MAX_SEC, SLOWMO_MIN_FLOOR, SlowMo } from '../../src/render2d/fx/slowMo.ts';
 
 describe('feel prefs (sky6-feel)', () => {
@@ -204,5 +205,35 @@ describe('slow-motion beat (sky6-feel)', () => {
       prev = v;
     }
     expect(worst).toBeLessThan(0.2);
+  });
+});
+
+describe('feel settings in Settings → Graphics (sky6-feel)', () => {
+  it('defaults to Gentle + moments on, and old saves without the fields load that', () => {
+    const d = defaultGraphics(false);
+    expect(d.shakeStrength).toBe('gentle');
+    expect(d.moments).toBe(true);
+    // A save from before sky6-feel has neither field.
+    const old = parseGraphics({ renderScale: null, effects: 'normal', fpsCap: 0, showFps: false, reducedMotion: false, uiScale: 1 }, d);
+    expect(old.shakeStrength).toBe('gentle');
+    expect(old.moments).toBe(true);
+  });
+
+  it('keeps valid choices and repairs junk', () => {
+    const d = defaultGraphics(false);
+    expect(parseGraphics({ shakeStrength: 'strong', moments: false }, d)).toMatchObject({ shakeStrength: 'strong', moments: false });
+    expect(parseGraphics({ shakeStrength: 'earthquake', moments: 'yes' }, d)).toMatchObject({ shakeStrength: 'gentle', moments: true });
+  });
+
+  it('hands the renderer the feel prefs, with Reduced motion carried along', () => {
+    const g = { ...defaultGraphics(false), shakeStrength: 'strong' as const, moments: false, reducedMotion: true };
+    const feel = graphicsEngineState('auto', g, true).feel;
+    expect(feel).toEqual({ shakeStrength: 'strong', moments: false, reducedMotion: true });
+    expect(shakeMultiplier(feel, { cameraShake: true, tier: 'high', phone: false })).toBe(0);
+    expect(momentsEnabled(feel)).toBe(false);
+    const on = graphicsEngineState('auto', { ...g, reducedMotion: false, moments: true }, false).feel;
+    expect(shakeMultiplier(on, { cameraShake: true, tier: 'high', phone: false })).toBe(1);
+    expect(shakeMultiplier(on, { cameraShake: true, tier: 'low', phone: true })).toBe(0);
+    expect(momentsEnabled(on)).toBe(true);
   });
 });
