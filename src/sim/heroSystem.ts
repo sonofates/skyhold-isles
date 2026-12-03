@@ -198,7 +198,7 @@ export class HeroSystem {
   private readonly burnLeft: Float64Array;
   private readonly burnDps: Float64Array;
   private readonly burnUid: Int32Array;
-  private activeBurnCount = 0;
+  private hasActiveBurns = false;
   private hasActiveHeroHolds = false;
   private burnTickTimer = BURN_TICK_INTERVAL;
   private calmHealTimer = 1.0;
@@ -434,7 +434,7 @@ export class HeroSystem {
     this.burnLeft.fill(0);
     this.burnDps.fill(0);
     this.burnUid.fill(0);
-    this.activeBurnCount = 0;
+    this.hasActiveBurns = false;
     this.hasActiveHeroHolds = false;
     this.burnTickTimer = BURN_TICK_INTERVAL;
     if (includeGizmos) {
@@ -1438,17 +1438,15 @@ export class HeroSystem {
   private igniteEnemy(e: EnemyEntity, dps: number, durationSec: number): void {
     if (!e.active || e.hp <= 0 || e.burrowed || dps <= 0 || durationSec <= 0) return;
     const idx = e.poolIndex;
-    const wasBurning = this.burnLeft[idx] > 0;
+    this.hasActiveBurns = true;
     if (this.burnUid[idx] !== e.uid) {
       this.burnUid[idx] = e.uid;
       this.burnDps[idx] = dps;
       this.burnLeft[idx] = durationSec;
-      if (!wasBurning) this.activeBurnCount++;
       return;
     }
     this.burnDps[idx] = Math.max(this.burnDps[idx], dps);
     this.burnLeft[idx] = Math.max(this.burnLeft[idx], durationSec);
-    if (!wasBurning) this.activeBurnCount++;
   }
 
   private fillPickedEnemies(cx: number, cz: number, r: number, preferStrongest: boolean): void {
@@ -1696,8 +1694,8 @@ export class HeroSystem {
       }
     }
 
-    if (this.activeBurnCount > 0) {
-      let liveBurns = 0;
+    if (this.hasActiveBurns) {
+      let anyBurnLive = false;
       const activeCount = this.pool.getActiveCount();
       for (let i = 0; i < activeCount; i++) {
         const idx = this.pool.getActiveIndex(i);
@@ -1709,12 +1707,12 @@ export class HeroSystem {
             this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
             if (this.burnLeft[idx] > 0) {
               anyFire = true;
-              liveBurns++;
+              anyBurnLive = true;
             }
           }
         }
       }
-      this.activeBurnCount = liveBurns;
+      this.hasActiveBurns = anyBurnLive;
     }
 
     if (!anyFire && this.fireRings.length === 0) {
@@ -1740,7 +1738,7 @@ export class HeroSystem {
             if (res.killed) h.kills++;
           }
         }
-        if (this.activeBurnCount > 0) {
+        if (this.hasActiveBurns) {
           for (let i = 0; i < this.pool.getActiveCount(); i++) {
             if (this.abortedStep) return;
             const idx = this.pool.getActiveIndex(i);
