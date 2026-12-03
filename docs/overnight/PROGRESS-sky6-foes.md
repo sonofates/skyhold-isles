@@ -57,5 +57,15 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
 3. Otherwise: BACKLOG BİTTİ for this agent (everything in the brief is delivered; final ch6 waves come
    after the merge with codex/ch6-isles + codex/waves).
 
+## Round 2 (05:10 UTC) — merge-readiness with sibling branches
+- Trial merges (git merge-tree): sky6-tower clean, sky6-perf clean, **sky6-simperf CONFLICTS** in
+  src/sim/enemySystem.ts (5 hunks) + src/sim/entities.ts (2 hunks). Simperf moved applyDamage body into
+  `applyDamageCore` (also used by `applyDamageFast`) and replaced type dispatch with pass1Kind/pass2Kind
+  tags → a naive resolution silently drops the glasswing cap / mirage no-kill / mirage pass-2 cast.
+- Doing: temporary `git merge --no-commit hermes/sky6-simperf` IN this worktree, resolve, run tsc + tests,
+  save resolved files + guide to docs/sky6/merge/, then `git merge --abort` (branch head unchanged).
+  **If you find a merge in progress (git status "All conflicts fixed"/MERGE_HEAD): copy the resolved
+  src/sim/enemySystem.ts + entities.ts to docs/sky6/merge/*.ts.txt if not done, then `git merge --abort`.**
+
 ## Known issues / blockers
 - Tests comparing published vs registered islands are tolerant until codex/ch6-isles merges (documented).
