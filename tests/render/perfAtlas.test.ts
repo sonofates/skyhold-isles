@@ -1,0 +1,115 @@
+import { Container, Texture } from 'pixi.js';
+import { describe, expect, it, vi } from 'vitest';
+import { getDigitAtlas, PooledNumberLabel } from '../../src/render2d/digitAtlas.ts';
+import { createProcTextures } from '../../src/render2d/procTextures.ts';
+import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
+
+function fakeCanvas2D() {
+  const noop = () => undefined;
+  const ctx = {
+    createRadialGradient: () => ({ addColorStop: noop }),
+    createLinearGradient: () => ({ addColorStop: noop }),
+    fillRect: noop,
+    clearRect: noop,
+    beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    arc: noop,
+    ellipse: noop,
+    bezierCurveTo: noop,
+    quadraticCurveTo: noop,
+    rect: noop,
+    fill: noop,
+    stroke: noop,
+    setLineDash: noop,
+    drawImage: noop,
+    scale: noop,
+    save: noop,
+    restore: noop,
+    strokeText: noop,
+    fillText: noop,
+    measureText: (s: string) => ({ width: s.length * 12 }),
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    font: '',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+  };
+  return {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ctx,
+    }),
+  };
+}
+
+describe('procedural texture atlas & painted digit atlas', () => {
+  it('packs all 21 procedural textures into one shared atlas without overlapping tiles', () => {
+    vi.stubGlobal('document', fakeCanvas2D());
+    try {
+      const tex = createProcTextures();
+      const entries = Object.entries(tex).filter(([k]) => k !== 'white');
+      expect(entries.length).toBe(21);
+      const sources = new Set(entries.map(([, t]) => t.source));
+      expect(sources.size).toBe(1);
+      const atlasW = entries[0][1].source.width;
+      const atlasH = entries[0][1].source.height;
+      expect(atlasW).toBe(1024);
+      expect(atlasH).toBe(384);
+
+      const rects = entries.map(([k, t]) => ({ k, x: t.frame.x, y: t.frame.y, w: t.frame.width, h: t.frame.height }));
+      for (const r of rects) {
+        expect(r.x, `${r.k} left gutter`).toBeGreaterThanOrEqual(4);
+        expect(r.y, `${r.k} top gutter`).toBeGreaterThanOrEqual(4);
+        expect(r.x + r.w, `${r.k} right bound`).toBeLessThanOrEqual(atlasW - 4);
+        expect(r.y + r.h, `${r.k} bottom bound`).toBeLessThanOrEqual(atlasH - 4);
+      }
+      for (let i = 0; i < rects.length; i++) {
+        for (let j = i + 1; j < rects.length; j++) {
+          const a = rects[i];
+          const b = rects[j];
+          const sep = a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y;
+          expect(sep, `${a.k} overlaps ${b.k}`).toBe(true);
+        }
+      }
+      expect(tex.shadow.width).toBe(128);
+      expect(tex.shadow.height).toBe(128);
+      expect(tex.rangeDisc.width).toBe(256);
+      expect(tex.frost.width).toBe(256);
+      expect(tex.arrow.width).toBe(64);
+      expect(tex.arrow.height).toBe(12);
+      expect(tex.bolt.width).toBe(96);
+      expect(tex.bolt.height).toBe(16);
+      expect(tex.white).toBe(Texture.WHITE);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('formats floating numbers into pooled digit sprites sharing one atlas source', () => {
+    const atlas = getDigitAtlas();
+    const label = new PooledNumberLabel(atlas);
+    label.setNumber(245, true, 0xffd75a);
+    const visible = label.root.children.filter((c) => c.visible);
+    expect(visible.length).toBe(4); // "+245"
+    label.setNumber(7, false, 0xfff4dc);
+    expect(label.root.children.filter((c) => c.visible).length).toBe(1); // "7"
+    label.setNumber(0, false, 0xfff4dc);
+    expect(label.root.children.filter((c) => c.visible).length).toBe(1); // "0"
+
+    const parent = new Container();
+    const pops = new GoldPops2D(parent);
+    pops.spawn(15, 100, 200);
+    expect(pops.active).toBe(1);
+    expect(pops.spawned).toBe(1);
+    pops.update(0.2);
+    expect(pops.active).toBe(1);
+    pops.update(1.0);
+    expect(pops.active).toBe(0);
+  });
+});

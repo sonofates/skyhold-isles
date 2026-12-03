@@ -1,4 +1,4 @@
-import { Texture } from 'pixi.js';
+import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 
 /**
  * Small baked textures for shadows, FX and projectiles (drawn once on a 2D canvas, then batched
@@ -410,28 +410,38 @@ export function createProcTextures(): ProcTextures {
   fc.arc(128, 128, 121, 0, Math.PI * 2);
   fc.stroke();
 
+  // Pack all 21 procedural canvases into one shared 1024×384 atlas with 4 px transparent gutters
+  // so shadows, projectiles, FX particles and status overlays share a single GPU texture source
+  // and batch without texture-unit flushes (1 upload instead of 21).
+  const [atlasC, actxAtlas] = canvas(1024, 384);
+  const atlasSource = new CanvasSource({ resource: atlasC, scaleMode: 'linear' });
+  const pack = (src: HTMLCanvasElement, x: number, y: number): Texture => {
+    actxAtlas.drawImage(src, x, y);
+    return new Texture({ source: atlasSource, frame: new Rectangle(x, y, src.width, src.height) });
+  };
+
   return {
-    ice: Texture.from(iceC),
-    frost: Texture.from(frostC),
-    wring: Texture.from(wringC),
-    orb: Texture.from(orb),
-    crater: Texture.from(crater),
-    shard: Texture.from(shardC),
-    bubble: Texture.from(bubbleC),
-    crack: Texture.from(crackC),
-    crown: Texture.from(crownC),
-    jam: Texture.from(jamC),
-    mound: Texture.from(moundC),
-    bolt: Texture.from(boltC),
-    star: Texture.from(starC),
-    shadow: Texture.from(shadow),
-    puff: Texture.from(puff),
-    ring: Texture.from(ringC),
-    spark: Texture.from(spark),
-    arrow: Texture.from(arrowC),
-    ball: Texture.from(ballC),
-    glow: Texture.from(glow),
+    rangeDisc: pack(discC, 4, 4),
+    frost: pack(frostC, 264, 4),
+    shadow: pack(shadow, 524, 4),
+    ring: pack(ringC, 656, 4),
+    crater: pack(crater, 788, 4),
+    puff: pack(puff, 920, 4),
+    glow: pack(glow, 920, 72),
+    wring: pack(wringC, 524, 140),
+    bubble: pack(bubbleC, 656, 140),
+    crack: pack(crackC, 788, 140),
+    orb: pack(orb, 920, 140),
+    jam: pack(jamC, 920, 208),
+    mound: pack(moundC, 4, 276),
+    ice: pack(iceC, 136, 276),
+    shard: pack(shardC, 204, 276),
+    crown: pack(crownC, 240, 276),
+    spark: pack(spark, 292, 276),
+    ball: pack(ballC, 328, 276),
+    star: pack(starC, 364, 276),
+    bolt: pack(boltC, 400, 276),
+    arrow: pack(arrowC, 400, 296),
     white: Texture.WHITE,
-    rangeDisc: Texture.from(discC),
   };
 }

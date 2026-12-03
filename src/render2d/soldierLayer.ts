@@ -328,23 +328,25 @@ function drawSlash(): HTMLCanvasElement {
   return c;
 }
 
-let _placeholders: {
-  soldier: Texture[];
-  flag: Texture;
-  barracks: Texture[];
-  slash: Texture;
-} | null = null;
+let _flagTex: Texture | null = null;
+let _slashTex: Texture | null = null;
+let _soldierTex: Texture[] | null = null;
+let _barracksTex: Texture[] | null = null;
 
-function placeholders(): NonNullable<typeof _placeholders> {
-  if (!_placeholders) {
-    _placeholders = {
-      soldier: [drawSoldier(0), drawSoldier(1), drawSoldier(-1)].map((cv) => Texture.from(cv)),
-      flag: Texture.from(drawFlag()),
-      barracks: [1, 2, 3].map((t) => Texture.from(drawBarracks(t))),
-      slash: Texture.from(drawSlash()),
-    };
-  }
-  return _placeholders;
+function placeholderFlag(): Texture {
+  return (_flagTex ??= Texture.from(drawFlag()));
+}
+
+function placeholderSlash(): Texture {
+  return (_slashTex ??= Texture.from(drawSlash()));
+}
+
+function placeholderSoldiers(): Texture[] {
+  return (_soldierTex ??= [drawSoldier(0), drawSoldier(1), drawSoldier(-1)].map((cv) => Texture.from(cv)));
+}
+
+function placeholderBarracks(): Texture[] {
+  return (_barracksTex ??= [1, 2, 3].map((t) => Texture.from(drawBarracks(t))));
 }
 
 const PLACEHOLDER_BARRACKS_SPEC: TowerArt = {
@@ -372,7 +374,7 @@ export function withBarracksArt(art: LoadedArt): LoadedArt {
   const loaded = art.towers.barracks;
   const ok = loaded && loaded.tiers.length > 0 && loaded.tiers[0] !== Texture.WHITE;
   // Placeholder textures always go with the placeholder spec (a manifest anchor/height is for its own PNGs).
-  const barracks: TowerArtRuntime = ok ? loaded : { spec: PLACEHOLDER_BARRACKS_SPEC, tiers: placeholders().barracks, tierFiles: [null, null, null], tint: 0xffffff, fallbackOf: null, rings: [null, null, null], attack: [null, null, null], idle: [null, null, null], turrets: [null, null, null] };
+  const barracks: TowerArtRuntime = ok ? loaded : { spec: PLACEHOLDER_BARRACKS_SPEC, tiers: placeholderBarracks(), tierFiles: [null, null, null], tint: 0xffffff, fallbackOf: null, rings: [null, null, null], attack: [null, null, null], idle: [null, null, null], turrets: [null, null, null] };
   const ring = art.manifest.buildRing.includes('barracks') ? art.manifest.buildRing : [...art.manifest.buildRing, 'barracks' as const];
   return {
     ...art,
@@ -418,12 +420,12 @@ function soldierArt(art: LoadedArt): SoldierArt {
       attack: m.attack,
     };
   }
-  const p = placeholders();
-  const frames = [p.soldier[0], p.soldier[1], p.soldier[0], p.soldier[2]];
+  const soldier = placeholderSoldiers();
+  const frames = [soldier[0], soldier[1], soldier[0], soldier[2]];
   return {
     mode: 'cheap',
     frames,
-    base: p.soldier[0],
+    base: soldier[0],
     anchors: frames.map(() => [0.5, 150 / 160] as const),
     sheet: null,
     cheap: SOLDIER_CHEAP,
@@ -504,15 +506,16 @@ export class SoldierLayer {
     this.tex = tex;
     this.fx = fx;
     this.look = soldierArt(art);
-    this.flagTexture = placeholders().flag;
+    this.flagTexture = placeholderFlag();
     for (let i = 0; i < MAX_FALLEN; i++) {
       const sprite = new Sprite(Texture.EMPTY);
       sprite.visible = false;
       layers.actors.addChild(sprite);
       this.fallen.push({ sprite, t: 0, dir: 1, active: false });
     }
+    const slashTex = placeholderSlash();
     for (let i = 0; i < MAX_SLASHES; i++) {
-      const sprite = new Sprite(placeholders().slash);
+      const sprite = new Sprite(slashTex);
       sprite.anchor.set(0.5);
       sprite.visible = false;
       sprite.blendMode = 'add';

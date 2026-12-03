@@ -839,9 +839,12 @@ export class Game2D {
       }
     }
     const { arrow, bolt, ball, shard, glow } = this.tex;
-    return collectArtTextureSources(this.art, enemies, [
+    const sources = collectArtTextureSources(this.art, enemies, [
       arrow, bolt, ball, shard, glow, ...Object.values(this.tex), this.soldiers.flagTexture,
     ]);
+    const digitSrc = this.damageNumbers.textureSource;
+    if (digitSrc !== Texture.WHITE.source && !sources.includes(digitSrc)) sources.push(digitSrc);
+    return sources;
   }
 
   /**
