@@ -174,9 +174,16 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - Browser: `python3 qa/withDev.py --port=4621 node qa/sunlensshots.mjs --out=…` (dev server; serves
   `towerUnlock.ts` with the unlock moved to l1c). Shots below.
 
-## Gate
+## Gate (hermes, 2026-12-03, commit d8c910ad + later UI-only fixes re-tested)
 
-(filled in at the end of the run)
+- `npx tsc --noEmit` — exit 0
+- `npm run lint` — exit 0
+- `npx vitest run --maxWorkers=2` — 202 files, 2495 passed, 2 expected fail (happy-dom + playwright installed `--no-save`, so the DOM suites ran too)
+- `npm run sim:balance` — `Balance check PASSED: Greedy & Weak targets met across 62 level(s)!`
+- `npm run sim:difficulty` — every check PASS (Easy 46/46 ≥12 lives, Normal 46/46, Hard 10/19 ch1, …)
+- `npm run sim:items -- --workers=2` — exit 0
+- `npm run sim:heroes` — exit 0
+- `npm run build` — exit 0
 
 ## Screenshots (`docs/sky6/shots/sky6-tower/`)
 
@@ -184,6 +191,15 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - `en-03-t1-beam-heating.jpg` T1 half heat · `en-04-t3-full-heat.jpg` T3 full heat
 - `en-05-prism-split.jpg` three beams · `en-06-prism-ring.jpg` tier-IV ring
 - `en-07-solar-flare.jpg` Solar Flare · `en-08-low-tier.jpg` low quality tier (core only)
+
+## Phone ring with nine tokens
+
+On a short phone screen the nine-token build ring (chapter six) is too tall to clear every HUD rect, so
+the old dodge left it in place with a medallion under the item belt (`en-09-phone-ring.jpg` before the
+fix had 1 covered token; the eight-token ring on the same plot, `en-09b-phone-ring-8.jpg`, had 0).
+`layoutRadial` (uiLayout.ts) now, only when the dodge fails, scans the safe bounds for the centre
+that covers the fewest medallions. Rings that already cleared the HUD are unchanged (all render tests
+unchanged). After the fix: 0 covered.
 
 ## Open
 
