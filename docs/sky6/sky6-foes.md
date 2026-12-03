@@ -218,12 +218,18 @@ swapped in one for one (lives lost of 20; the ch5 islands are tuned to lose 16�
 |---|---|---|
 | i45 as is | 20 | Sovereign finale |
 | i45 Sovereign → Dune Wyrm (×1.35 HP) | 20 | the wyrm never leaks: molt played, 4 coils broken; losses come from the same earlier waves. Guard 0.2 / 0.15 change nothing here. |
-| i40 / i42 / i44 Veilcaster → Mirage Dancer | 16→12 / 18→16 / 19→16 | a dancer is softer than a Veilcaster per unit; ~25 casts per island, 4.5–6.8 k damage spent on mirages |
-| i40 / i42 / i44 Dusk Hound → Mirage Dancer | 16→13 / 18→13 / 19→20 | many dancers: up to 18 k damage spent on mirages |
+| i40 / i42 / i44 Veilcaster → Mirage Dancer | 16→16 / 18→18 / 19→16 | about even with a Veilcaster; ~25 casts per island, 4.7–6.8 k damage spent on mirages |
+| i40 / i42 / i44 Dusk Hound → Mirage Dancer | 16→16 / 18→16 / 19→**22 (lost)** | many dancers: 46–70 casts, 8–16 k damage spent on mirages; a whole hound pack of dancers on i44 breaks a maxed kit |
 | i40 / i42 / i44 Slipstream Moth → Glasswing | 16→19 / 18→20 / 19→18 | a Glasswing is a much tougher flyer (130 HP, cap) than a moth (47): 2–5 leak; the cap turned aside 8–34 % of the damage aimed at them |
 
 Reading: the boss is fair under a maxed kit (its threat is the long fight, not leaks), dancers are mid-tier
-support (use them in pairs/trios with tough walkers), Glasswings should come in smaller flights than moths.
+support (use them in pairs/trios with tough walkers — never in hound-pack numbers), Glasswings should come
+in smaller flights than moths.
+
+Numbers above are after 4b62cdae (a fresh Mirage joins the spatial hash the tick it is cast, so towers and
+the hero can be fooled by it at once); before that fix the Mirage rows read 16→12 / 18→16 / 19→16 and
+16→13 / 18→13 / 19→20. The same probe gives identical output on the trial merge with sky6-simperf
+(see `docs/sky6/merge/README.md`).
 
 ## 8. Open / doubtful
 1. **Balance** is first-guess (no island uses the foes). The biggest risk is the wyrm: towers on "first"
@@ -236,3 +242,6 @@ support (use them in pairs/trios with tough walkers), Glasswings should come in 
 4. Steam achievements for ch6 are a proposal only (owner-gated IDs).
 5. Story paintings for i46–i54 and real foe art are not made (see foe-art-needs.md).
 6. Tests that compare published vs registered islands are tolerant until codex/ch6-isles merges.
+7. **Merging with sky6-simperf needs a hand resolution** (enemySystem.ts / entities.ts): a "keep theirs"
+   resolution compiles but silently drops the Glasswing cap, the wyrm guard, Mirage casts and the
+   Mirage no-kill rule. Verified resolved files + patch + steps: `docs/sky6/merge/README.md`.

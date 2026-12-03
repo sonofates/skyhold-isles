@@ -1,0 +1,357 @@
+diff --git a/src/sim/enemySystem.ts b/src/sim/enemySystem.ts
+index af7ec3f3..b8ce6709 100644
+--- a/src/sim/enemySystem.ts
++++ b/src/sim/enemySystem.ts
+@@ -8,6 +8,7 @@ import { TOWER_DEFS } from '../data/towers.ts';
+ import type { EnemyEntity, TowerEntity } from './entities.ts';
+ import type { CompiledPath } from './path.ts';
+ import type { SpatialHashGrid } from './spatialHash.ts';
++import { SunspireFoes } from './sunspireFoes.ts';
+ 
+ const _sampleVec = { x: 0, y: 0, z: 0 };
+ const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
+@@ -107,6 +108,8 @@ const PASS2_WARDEN = 7;
+ const PASS2_HEXER = 8;
+ const PASS2_TEMPEST = 9;
+ const PASS2_BOSS = 10;
++/** Chapter six: Mirage Dancer casts (sunspireFoes.ts). */
++const PASS2_MIRAGE = 11;
+ 
+ function computePass1Kind(type: EnemyType): number {
+   if (type === 'eclipse_sovereign') return PASS1_SOVEREIGN;
+@@ -126,6 +129,7 @@ function computePass2Kind(type: EnemyType): number {
+   if (kind === 'guard') return PASS2_GUARD;
+   if (kind === 'glacier') return PASS2_GLACIER;
+   if (kind === 'veil') return PASS2_VEIL;
++  if (kind === 'mirage') return PASS2_MIRAGE;
+   if (type === 'healer') return PASS2_HEALER;
+   if (type === 'warden') return PASS2_WARDEN;
+   if (type === 'hexer') return PASS2_HEXER;
+@@ -172,6 +176,8 @@ export class EnemySystem {
+   eclipseTimer = 0;
+   eclipseDuration = 0;
+   eclipseCut = 0;
++  /** Chapter six foes: Mirage Dancer casts, Glasswing cap, Dune Wyrm coils (sunspireFoes.ts). */
++  readonly sunspire: SunspireFoes;
+ 
+   constructor(
+     pool: ObjectPool<EnemyEntity>,
+@@ -189,6 +195,14 @@ export class EnemySystem {
+     this.hexRadius = hexRadius;
+     this.spatialHash = spatialHash;
+     this.events = events;
++    this.sunspire = new SunspireFoes({
++      pool,
++      events,
++      spawn: (type, lane, dist, maxHp, speed, reward, livesCost, scale, rawSpeed) =>
++        this.initEnemyAt(type, lane, dist, maxHp, speed, reward, livesCost, scale, false, rawSpeed),
++      scaleReward: (base) => this.scaleReward(base),
++      insertHash: (e) => this.spatialHash.insert(e.poolIndex, e.x, e.z),
++    });
+     this.pass2Actors = new Int32Array(Math.max(64, pool.items.length));
+     for (let i = 0; i < FROST_PATCH_CAP; i++) {
+       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });
+@@ -345,9 +359,7 @@ export class EnemySystem {
+     slot.timeLeft = duration;
+     slot.duration = duration;
+     slot.rateMul = rateMul;
+-    if (this.events.hasListeners('frostPatch')) {
+-      this.events.emit('frostPatch', { x, y, z, radius, duration });
+-    }
++    this.events.emit('frostPatch', { x, y, z, radius, duration });
+   }
+ 
+   private tickFrostPatches(dt: number): void {
+@@ -420,6 +432,8 @@ export class EnemySystem {
+       entity.armor += ELITE_MODIFIERS.armorBonus;
+       entity.baseArmor = entity.armor;
+     }
++    // Dune Wyrm: its coils arrive with it.
++    if (entity && def.ability?.kind === 'wyrm') this.sunspire.onSpawn(entity, hpScale * groupHpScale * hpMul, elite);
+     return entity;
+   }
+ 
+@@ -616,6 +630,11 @@ export class EnemySystem {
+               : 0;
+     if (def.ability?.kind === 'refrain') entity.abilityTimer = def.ability.interval * 0.5;
+     if (def.ability?.kind === 'veil') entity.abilityTimer = def.ability.firstSec;
++    if (def.ability?.kind === 'mirage') entity.abilityTimer = def.ability.firstSec;
++    entity.linkUid = 0;
++    entity.linkIndex = 0;
++    entity.linkedAlive = 0;
++    entity.linkLimit = Infinity;
+     entity.enrageStacks = 0;
+     entity.enrageTimer = 0;
+     if (def.ability?.kind === 'guard') {
+@@ -686,6 +705,8 @@ export class EnemySystem {
+     if (entity.markTimer > 0 && entity.markVuln > 0) {
+       reduced = Math.max(1, Math.round(reduced * (1 + entity.markVuln)));
+     }
++    // Glasswing cap / Dune Wyrm coil guard (chapter six).
++    if (entity.type === 'glasswing' || entity.type === 'dune_wyrm') reduced = this.sunspire.shapeDamage(entity, reduced);
+     entity.hitFlashTimer = 0.12;
+     const def = ENEMY_DEFS[entity.type];
+     const ability = def.ability;
+@@ -743,7 +764,8 @@ export class EnemySystem {
+     if (entity.hp <= 0) {
+       entity.hp = 0;
+       _dmgOut.actualDamage = actualDamage;
+-      _dmgOut.killed = true;
++      // A struck Mirage just fades (SunspireFoes): it is never a kill.
++      _dmgOut.killed = entity.type !== 'mirage_double';
+       return _dmgOut;
+     }
+     _dmgOut.actualDamage = actualDamage;
+@@ -823,6 +845,7 @@ export class EnemySystem {
+     currentHpScale = 1,
+   ): void {
+     this.spatialHash.clear();
++    this.sunspire.refreshLinks();
+     if (this.activeFrostPatchCount > 0 || this.frostPatches[0].active) this.tickFrostPatches(dt);
+     if (this.eclipseTimer > 0) {
+       this.eclipseTimer = Math.max(0, this.eclipseTimer - dt);
+@@ -954,6 +977,10 @@ export class EnemySystem {
+ 
+       // Eclipse Sovereign: eclipse / split thresholds (a split frees this slot for the halves).
+       if (p1 === PASS1_SOVEREIGN && this.updateSovereign(e, pos, currentHpScale)) continue;
++      // Chapter six: mirages fade / coils crumble without a kill; the Dune Wyrm's molt.
++      if (this.sunspire.linking || e.type === 'dune_wyrm') {
++        if (this.sunspire.beforeMove(e, pos, currentHpScale)) continue;
++      }
+ 
+       if (e.hp <= 0) {
+         this.handleEnemyDeath(e, pos, onKill);
+@@ -1033,7 +1060,12 @@ export class EnemySystem {
+         effectiveSpeed *= holdFactor > 0 ? holdFactor : 0;
+       }
+       const stepDist = effectiveSpeed * dt;
++      const prevDist = e.dist;
+       e.dist += stepDist;
++      if (e.linkUid > 0) {
++        this.sunspire.clampMove(e, prevDist);
++        if (this.sunspire.afterMove(e, pos, dt)) continue;
++      }
+       e.walkPhase += stepDist * 3.4;
+ 
+       if (p1 === PASS1_BLINKER && e.frozenTimer <= 0) {
+@@ -1046,7 +1078,7 @@ export class EnemySystem {
+       }
+ 
+       const path = e.flying ? flightPath : (groundPaths[e.lane] ?? groundPath);
+-      path.sampleEntityPose(e, _samplePose);
++      e.pathSeg = path.sampleWithHint(e.dist, e.pathSeg, _samplePose);
+       e.yaw = _samplePose.yaw;
+       e.x = _samplePose.x;
+       e.y = _samplePose.y;
+@@ -1129,6 +1161,9 @@ export class EnemySystem {
+         case PASS2_BOSS:
+           this.updateBossAbilities(actor, dt, towers, currentHpScale);
+           break;
++        case PASS2_MIRAGE:
++          this.sunspire.updateMirage(actor, dt);
++          break;
+       }
+     }
+   }
+@@ -1136,11 +1171,7 @@ export class EnemySystem {
+   /** Every moth samples the completed movement pass, independent of its pool slot. */
+   private hasDraftLeader(moth: EnemyEntity, reach: number, spacing: number): boolean {
+     const cands = ensureHealCandidates(this.spatialHash.capacity);
+-    const qb = this.spatialHash.queryBuf;
+-    qb[0] = moth.x;
+-    qb[1] = moth.z;
+-    qb[2] = reach;
+-    const count = this.spatialHash.queryIntoFromBuf(cands);
++    const count = this.spatialHash.queryInto(moth.x, moth.z, reach, cands);
+     for (let k = 0; k < count; k++) {
+       const other = this.pool.items[cands[k]];
+       if (other.type !== moth.type) continue;
+@@ -1160,11 +1191,7 @@ export class EnemySystem {
+     }
+     // The last note sounds only after the full stationary channel.
+     const cands = ensureHealCandidates(this.spatialHash.capacity);
+-    const qb = this.spatialHash.queryBuf;
+-    qb[0] = piper.x;
+-    qb[1] = piper.z;
+-    qb[2] = radius;
+-    const count = this.spatialHash.queryIntoFromBuf(cands);
++    const count = this.spatialHash.queryInto(piper.x, piper.z, radius, cands);
+     const rSq = radius * radius;
+     for (let k = 0; k < count; k++) {
+       const ally = this.pool.items[cands[k]];
+@@ -1836,11 +1863,7 @@ export class EnemySystem {
+     const radius = def.wardRadius ?? 3.4;
+     const shieldAmount = Math.max(1, Math.round((def.wardShield ?? 26) * this.hpScaleOf(warden)));
+     const cands = ensureHealCandidates(this.spatialHash.capacity);
+-    const qb = this.spatialHash.queryBuf;
+-    qb[0] = warden.x;
+-    qb[1] = warden.z;
+-    qb[2] = radius;
+-    const candCount = this.spatialHash.queryIntoFromBuf(cands);
++    const candCount = this.spatialHash.queryInto(warden.x, warden.z, radius, cands);
+     const rSq = radius * radius;
+     let shielded = 0;
+     for (let k = 0; k < candCount; k++) {
+@@ -1855,7 +1878,7 @@ export class EnemySystem {
+         shielded++;
+       }
+     }
+-    if (shielded > 0 && this.events.hasListeners('wardPulse')) {
++    if (shielded > 0) {
+       this.events.emit('wardPulse', {
+         x: warden.x,
+         y: warden.y + 0.12,
+@@ -1876,11 +1899,7 @@ export class EnemySystem {
+     if (healer.healTimer <= 0) {
+       healer.healTimer += interval;
+       const cands = ensureHealCandidates(this.spatialHash.capacity);
+-      const qb = this.spatialHash.queryBuf;
+-      qb[0] = healer.x;
+-      qb[1] = healer.z;
+-      qb[2] = radius;
+-      const candCount = this.spatialHash.queryIntoFromBuf(cands);
++      const candCount = this.spatialHash.queryInto(healer.x, healer.z, radius, cands);
+       const rSq = radius * radius;
+       let healedAny = false;
+       for (let k = 0; k < candCount; k++) {
+@@ -1893,7 +1912,7 @@ export class EnemySystem {
+           healedAny = true;
+         }
+       }
+-      if (healedAny && this.events.hasListeners('healerPulse')) {
++      if (healedAny) {
+         this.events.emit('healerPulse', {
+           x: healer.x,
+           y: healer.y + 0.12,
+diff --git a/src/sim/entities.ts b/src/sim/entities.ts
+index 693c2c89..982135e1 100644
+--- a/src/sim/entities.ts
++++ b/src/sim/entities.ts
+@@ -90,6 +90,20 @@ export interface EnemyEntity {
+   /** Dusk Hound pack enrage: stacks (0..maxStacks, +30 % speed each) and seconds left of them. */
+   enrageStacks: number;
+   enrageTimer: number;
++  /**
++   * Chapter six links (0 = none): the uid of the foe this one belongs to — a Mirage's Mirage Dancer,
++   * a Wyrm Coil's Dune Wyrm. `linkIndex` = a coil's place in the wyrm (1 = next to the head); on a Dune
++   * Wyrm, the last coil index it has grown.
++   */
++  linkUid: number;
++  linkIndex: number;
++  /** On a Mirage Dancer / Dune Wyrm: its living Mirages / Wyrm Coils (refreshed every tick). */
++  linkedAlive: number;
++  /**
++   * Scratch (not state, not hashed): the furthest a Wyrm Coil may walk this tick (its leader's
++   * distance minus the spacing); -Infinity = its owner is gone (the coil crumbles / the mirage fades).
++   */
++  linkLimit: number;
+   /** Internal monotonic segment hint for O(1) CompiledPath sampling (not part of gameplay state). */
+   pathSeg: number;
+   /** Internal integer dispatch tags set at spawn to avoid per-tick ENEMY_DEFS lookups. */
+@@ -157,6 +171,10 @@ export function createEnemyEntity(poolIndex: number): EnemyEntity {
+     heroMeleeTimer: 0,
+     enrageStacks: 0,
+     enrageTimer: 0,
++    linkUid: 0,
++    linkIndex: 0,
++    linkedAlive: 0,
++    linkLimit: Infinity,
+     pathSeg: 0,
+     pass1Kind: 0,
+     pass2Kind: 0,
+@@ -323,95 +341,3 @@ export function createProjectileEntity(poolIndex: number): ProjectileEntity {
+     prevYaw: 0,
+   };
+ }
+-
+-// Pre-generalize V8 hidden classes (Smi -> Double) once at module load so pooled entities never
+-// trigger mid-run `wrong map` deoptimizations across EnemySystem / CombatSystem / SoldierSystem.
+-{
+-  const e = createEnemyEntity(0);
+-  e.active = true;
+-  e.type = 'boss';
+-  e.hp = 0.5;
+-  e.maxHp = 0.5;
+-  e.speed = 0.5;
+-  e.armor = 0.5;
+-  e.radius = 0.5;
+-  e.height = 0.5;
+-  e.dist = 0.5;
+-  e.totalDist = 0.5;
+-  e.x = 0.5;
+-  e.y = 0.5;
+-  e.z = 0.5;
+-  e.prevX = 0.5;
+-  e.prevY = 0.5;
+-  e.prevZ = 0.5;
+-  e.yaw = 0.5;
+-  e.prevYaw = 0.5;
+-  e.frozenTimer = 0.5;
+-  e.slowTimer = 0.5;
+-  e.slowRatio = 0.5;
+-  e.hitFlashTimer = 0.5;
+-  e.healTimer = 0.5;
+-  e.walkPhase = 0.5;
+-  e.bossPulseTimer = 0.5;
+-  e.bossSummonedEscorts = true;
+-  e.scaleOverride = 0.5;
+-  e.isSplitChild = true;
+-  e.shield = 0.5;
+-  e.shieldMax = 0.5;
+-  e.burrowed = true;
+-  e.abilityTimer = 0.5;
+-  e.armorBreakTimer = 0.5;
+-  e.baseArmor = 0.5;
+-  e.elite = true;
+-  e.cargoHpScale = 0.5;
+-  e.isDropped = true;
+-  e.laneProgressOffset = 0.5;
+-  e.channelTimer = 0.5;
+-  e.meleeTimer = 0.5;
+-  e.stunTimer = 0.5;
+-  e.markTimer = 0.5;
+-  e.markVuln = 0.5;
+-  e.heroDamageReduction = 0.5;
+-  e.heroMeleeTimer = 0.5;
+-  e.enrageTimer = 0.5;
+-
+-  const p = createProjectileEntity(0);
+-  p.active = true;
+-  p.towerType = 'mortar';
+-  p.damage = 0.5;
+-  p.splashRadius = 0.5;
+-  p.splashFalloffMin = 0.5;
+-  p.slowRatio = 0.5;
+-  p.slowDuration = 0.5;
+-  p.parabolic = true;
+-  p.arcHeight = 0.5;
+-  p.speed = 0.5;
+-  p.armorPierce = 0.5;
+-  p.pierceLength = 0.5;
+-  p.pierceFalloff = 0.5;
+-  p.brittle = 0.5;
+-  p.clusterDamage = 0.5;
+-  p.clusterRadius = 0.5;
+-  p.clusterOffset = 0.5;
+-  p.burnDamage = 0.5;
+-  p.burnRadius = 0.5;
+-  p.burnDuration = 0.5;
+-  p.fromHero = true;
+-  p.hitsFlyersOverride = true;
+-  p.startX = 0.5;
+-  p.startY = 0.5;
+-  p.startZ = 0.5;
+-  p.endX = 0.5;
+-  p.endY = 0.5;
+-  p.endZ = 0.5;
+-  p.progress = 0.5;
+-  p.duration = 0.5;
+-  p.x = 0.5;
+-  p.y = 0.5;
+-  p.z = 0.5;
+-  p.prevX = 0.5;
+-  p.prevY = 0.5;
+-  p.prevZ = 0.5;
+-  p.yaw = 0.5;
+-  p.prevYaw = 0.5;
+-}
