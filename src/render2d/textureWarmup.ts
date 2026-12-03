@@ -99,6 +99,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
     renderer.type !== RendererType.CANVAS && !src.destroyed && !src._gpuData[renderer.uid];
   const allSources = [...sources];
   const sourceSet = new Set<TextureSource>(allSources);
+  const lazySources = new WeakSet<TextureSource>();
   let queue = allSources.filter(missing);
   // A slow or backgrounded pass can outlast Pixi's idle GC interval. Explicit unloads still work.
   const evictable = allSources.filter(src => src.autoGarbageCollect);
@@ -122,16 +123,17 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       fence = null;
       gpuConfirmed = status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED;
     }
-    const postBoot = allResidentAt !== null;
-    // After initial boot, prefetched wave-ahead & upgrade sheets must never starve active combat:
+    const curSrc = cursor < queue.length ? queue[cursor] : null;
+    const isLazy = curSrc !== null && (allResidentAt !== null || lazySources.has(curSrc));
+    // Lazily loaded tower upgrades & wave-ahead prefetches must never starve active combat:
     // upload at most one 64K-pixel strip per tick, and only every 4th tick while frames are slow.
-    if (postBoot && ticker.deltaMS > 24) {
+    if (isLazy && ticker.deltaMS > 24) {
       slowSkip = (slowSkip + 1) & 3;
       if (slowSkip !== 0) return;
     } else {
       slowSkip = 0;
     }
-    const maxPixels = postBoot ? STRIP_PIXELS : SLICE_PIXELS;
+    const maxPixels = isLazy ? STRIP_PIXELS : SLICE_PIXELS;
     const start = performance.now();
     let pixels = 0;
     while (cursor < queue.length) {
@@ -187,6 +189,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       if (!src || src.destroyed) continue;
       if (!sourceSet.has(src)) {
         sourceSet.add(src);
+        lazySources.add(src);
         allSources.push(src);
       }
       if (missing(src)) {
