@@ -695,9 +695,9 @@ export const EN = {
   // [sky6-foes] Chapter 6 (Sunspire Dunes): the new-horizon card after the ending, story, foes ---
   'chapter.cardKickerHorizon': 'A new horizon',
   'ending.nudgeHorizon': 'New horizon: Chapter {n}, {name}, is open',
-  'story.i46.intro': 'Warm wind, at last! The eclipse is behind us and the sand-sea runs south to the horizon. The lens makers here bend sunlight into a single beam. Let them raise one on the rock.',
+  'story.i46.intro': 'Warm wind, at last! The eclipse is behind us and the sand-sea runs south. The lens makers here bend sunlight into one beam. Let them raise one here.',
   'story.i46.outro': 'The beam held. A caravan captain waves from the dune crest. Her sails are patched, but they are full. She says the wells to the south have gone quiet.',
-  'story.i47.intro': 'Heat is shimmering over the road. Some of those dancers are not really there. A mirage fades in a few breaths, and when the real dancer falls, its mirages fall with it.',
+  'story.i47.intro': 'Heat shimmers over the road. Some of those dancers are not really there. Their mirages fade in a few breaths, and fall when their dancer does.',
   'story.i47.outro': 'The shimmer settles. Behind the last dune there is water, real water, ringed with palms. The caravan turns toward it, singing.',
   'story.i48.intro': 'Every caravan in the dunes drinks here. Keep the raiders off the well while the water carriers fill their skins.',
   'story.i48.outro': 'The skins are full. The old well keeper draws a map in the wet sand: a row of stone spires, and a wind that sings between them.',
@@ -711,7 +711,7 @@ export const EN = {
   'story.i52.outro': 'The last mirror flashes on a sandstone gate, taller than the Skyhold mill. Something huge is sleeping in the sand before it.',
   'story.i53.intro': 'The ground trembles under the gate. Whatever sleeps here is waking up. Hold this pass. The light needs a little longer to reach the spire.',
   'story.i53.outro': 'The light strikes the spire and the whole dune shivers. Rings of scale rise out of the sand. It is a wyrm, and it is coming.',
-  'story.i54.intro': 'The Dune Wyrm wears its coils like armour. Break the coils first, then strike the head. At half strength it sheds its skin and grows a coil back, so keep something in reserve.',
+  'story.i54.intro': 'The Dune Wyrm wears its coils like armour. Break the coils, then strike the head. At half strength it grows a coil back, so keep something in reserve.',
   'story.i54.outro': 'The wyrm sinks into the sand and the spire burns gold. The south is open now. Wherever the light can reach, Skyhold can follow.',
 
   // --- store (mobile builds: free-version scope) ---------------------------------------------

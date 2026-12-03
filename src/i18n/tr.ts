@@ -700,9 +700,9 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   // [sky6-foes] Chapter 6 (Sunspire Dunes): the new-horizon card after the ending, story, foes ---
   'chapter.cardKickerHorizon': 'Yeni bir ufuk',
   'ending.nudgeHorizon': 'Yeni ufuk: {n}. Bölüm, {name}, açıldı',
-  'story.i46.intro': 'Sonunda ılık bir rüzgâr! Tutulma geride kaldı, kum denizi ufka kadar güneye uzanıyor. Buranın mercek ustaları güneş ışığını tek bir ışına büker. Bırak, kayanın üstüne bir tane kursunlar.',
+  'story.i46.intro': 'Sonunda ılık bir rüzgâr! Tutulma geride kaldı, kum denizi güneye uzanıyor. Mercek ustaları güneşi tek bir ışına büker. Kayaya bir tane kursunlar.',
   'story.i46.outro': 'Işın dayandı. Kervan kaptanı kumulun tepesinden el sallıyor. Yelkenleri yamalı ama rüzgârla dolu. Güneydeki kuyuların sustuğunu söylüyor.',
-  'story.i47.intro': 'Yolun üstünde sıcak titreşiyor. O dansçıların bazıları gerçekte orada değil. Serap birkaç nefeste söner; gerçek dansçı düşünce serapları da onunla birlikte düşer.',
+  'story.i47.intro': 'Yolda sıcak titreşiyor. O dansçıların bazıları gerçek değil. Seraplar birkaç nefeste söner; dansçıları düşünce onlar da düşer.',
   'story.i47.outro': 'Titreşim duruluyor. Son kumulun ardında su var, gerçek su, çevresi hurma ağaçlarıyla dolu. Kervan şarkı söyleyerek o yöne dönüyor.',
   'story.i48.intro': 'Kumullardaki bütün kervanlar burada su içer. Sakalar tulumlarını doldururken akıncıları kuyudan uzak tut.',
   'story.i48.outro': 'Tulumlar doldu. Yaşlı kuyu bekçisi ıslak kuma bir harita çiziyor: bir sıra taş kule ve aralarında şarkı söyleyen bir rüzgâr.',
@@ -716,7 +716,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'story.i52.outro': 'Son ayna, Skyhold değirmeninden de yüksek, kumtaşından bir kapıyı aydınlatıyor. Kapının önünde, kumun içinde kocaman bir şey uyuyor.',
   'story.i53.intro': 'Kapının altında toprak titriyor. Burada uyuyan her neyse uyanıyor. Bu geçidi tut. Işığın kuleye ulaşması için biraz daha zaman gerek.',
   'story.i53.outro': 'Işık kuleye vuruyor ve bütün kumul ürperiyor. Kumdan pullu halkalar yükseliyor. Bu bir ejder ve buraya geliyor.',
-  'story.i54.intro': 'Kum Ejderi halkalarını zırh gibi giyer. Önce halkaları kır, sonra başı vur. Gücü yarıya inince deri değiştirip bir halkasını geri büyütür; elinde bir şey sakla.',
+  'story.i54.intro': 'Kum Ejderi halkalarını zırh gibi giyer. Önce halkaları kır, sonra başı vur. Gücü yarıya inince bir halkasını geri büyütür; elinde bir şey sakla.',
   'story.i54.outro': 'Ejder kuma gömülüyor, kule altın gibi yanıyor. Güney artık açık. Işığın ulaşabildiği her yere Skyhold da gidebilir.',
 
   // --- store (mobile builds: free-version scope) ---------------------------------------------
