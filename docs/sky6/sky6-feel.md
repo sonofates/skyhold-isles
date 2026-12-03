@@ -450,3 +450,7 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
   touched file, so the round-6 sim results stand.
 - Round 8 close (after `cb515989`: end-board bells, tier-IV gong, hero-select tick): tsc ok · lint
   ok · vitest 211 files / 2536 passed | 2 expected fail · build ok.
+- **Round 14 full gate** (after `0bc4775e`: castle smoke, gate under threat; ~10:30 UTC), all exit 0:
+  tsc ok · lint ok · vitest 217 files / 2567 passed | 2 expected fail · sim:balance PASSED (62
+  levels) · sim:difficulty all PASS · sim:items all PASS · sim:heroes ok · build ok
+  (`.tune/gate_full.py`, one sky-heavy job).

@@ -103,6 +103,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 14: gate under threat (fx/gateThreat.ts 28ff253a + ring outside the arch 0bc4775e;
   SoundManager.playGateAlarm; QA qa/feelgate.mjs i01 + i45 reduced, ok). Shots 7.4 MB.
   Full gate driver `.tune/gate_full.py` (tsc, lint, vitest, 4 sims, build; run under one sky-heavy).
+- round 14 FULL gate GREEN after 0bc4775e (vitest 217/2567, all 4 sims PASS, build) ~10:30 UTC.
+  Next round: only clearly valuable feel items; else BACKLOG BİTTİ.
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 
