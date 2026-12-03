@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Container, Texture, type Application, type TextureSource } from 'pixi.js';
+import { Assets, Container, Texture, type Application, type TextureSource } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { ObjectPool } from '../../src/core/pool.ts';
@@ -19,9 +19,11 @@ import { PlotLayer } from '../../src/render2d/plotLayer.ts';
 import { createProcTextures } from '../../src/render2d/procTextures.ts';
 import { ProjectileLayer } from '../../src/render2d/projectileLayer.ts';
 import { SoldierLayer } from '../../src/render2d/soldierLayer.ts';
+import { loadSpecPortrait, specPortrait } from '../../src/render2d/specArt.ts';
 import { warmTextureSources } from '../../src/render2d/textureWarmup.ts';
+import { TowerLayer } from '../../src/render2d/towerLayer.ts';
 import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
-import type { EnemyEntity, ProjectileEntity } from '../../src/sim/entities.ts';
+import type { EnemyEntity, ProjectileEntity, TowerEntity } from '../../src/sim/entities.ts';
 import type { SoldierEntity, SoldierSystem } from '../../src/sim/soldierSystem.ts';
 
 function fakeCanvas2D() {
@@ -499,6 +501,92 @@ describe('procedural texture atlas & painted digit atlas', () => {
       expect(layers.shadows.children.filter((c) => c.visible).length).toBe(0);
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('refreshes legacy non-ring TowerLayer sprites once lazy tier textures swap in', () => {
+    vi.stubGlobal('document', fakeCanvas2D());
+    try {
+      const root = new Container();
+      const layers = new WorldLayers(root);
+      const layout: Level2DLayout = { image: 'test', imageSize: [1024, 1024], pxPerUnit: 32, origin: [512, 512], safeArea: [0, 0, 1024, 1024] };
+      const map = new MapView(Texture.WHITE, layout);
+      map.resize(1280, 720);
+      const tex = createProcTextures();
+      const t1Tex = Texture.WHITE;
+      const t2Tex = new Texture({ source: Texture.WHITE.source });
+      const tiers: Texture[] = [t1Tex, t1Tex, t1Tex];
+      const fakeArt = {
+        baseUrl: '/art2d/',
+        towers: {
+          archer: {
+            tiers,
+            tierFiles: ['t1.webp', 't1.webp', 't1.webp'],
+            rings: [null, null, null],
+            attack: [null, null, null],
+            idle: [null, null, null],
+            turrets: [null, null, null],
+            tint: 0xffffff,
+            spec: { anchor: [0.5, 0.9], height: 3, muzzleFrac: 0.7, muzzlePx: [null, null, null], ring: [null, null, null] },
+          },
+        },
+      } as never;
+      const towerLayer = new TowerLayer(fakeArt, map, layers, tex);
+      const tower = {
+        id: 7,
+        type: 'archer',
+        tier: 2,
+        x: 0,
+        z: 0,
+        col: 0,
+        popAnimTimer: 0,
+        stunTimer: 0,
+        auraRate: 0,
+        auraRange: 0,
+        cooldownTimer: 1,
+        targetYaw: 0,
+      } as TowerEntity;
+
+      // Sync once while T2 still falls back to T1.
+      towerLayer.sync([tower], 0.016);
+      const sprite = layers.actors.children[0] as { texture: Texture };
+      expect(sprite.texture).toBe(t1Tex);
+
+      // Lazy static load finishes and replaces tiers[1] without t.tier changing again.
+      tiers[1] = t2Tex;
+      towerLayer.sync([tower], 0.016);
+      expect(sprite.texture).toBe(t2Tex);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('defers Tier-IV specialization portrait publication until warmup onDone runs', async () => {
+    const fakeTex = new Texture({ source: Texture.WHITE.source });
+    const loadSpy = vi.spyOn(Assets, 'load').mockResolvedValue(fakeTex);
+    const id = 'perf_test_spec_branch';
+    let releaseUpload: (() => void) | null = null;
+    let queuedCount = 0;
+    try {
+      const fakeArt = {
+        baseUrl: '/art2d/',
+        manifest: { specPortraits: { [id]: 'towers/test_spec.webp' } },
+      } as never;
+      const promise = loadSpecPortrait(fakeArt, id, (sources, onDone) => {
+        queuedCount = sources.length;
+        releaseUpload = onDone;
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(queuedCount).toBe(1);
+      expect(specPortrait(id)).toBeNull();
+      expect(releaseUpload).not.toBeNull();
+      releaseUpload!();
+      const loaded = await promise;
+      expect(loaded).toBe(fakeTex);
+      expect(specPortrait(id)).toBe(fakeTex);
+    } finally {
+      loadSpy.mockRestore();
     }
   });
 });

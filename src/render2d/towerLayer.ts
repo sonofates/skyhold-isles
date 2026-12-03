@@ -1,4 +1,4 @@
-import { Assets, Rectangle, Sprite, Texture } from 'pixi.js';
+import { Assets, Rectangle, Sprite, Texture, type TextureSource } from 'pixi.js';
 import type { EventBus, GameEventMap } from '../core/eventBus.ts';
 import type { TowerType } from '../core/types.ts';
 import type { TowerEntity } from '../sim/entities.ts';
@@ -212,6 +212,7 @@ export class TowerLayer {
   private readonly fx: FxLayer | null;
   private readonly plots: PlotGeometry | null;
   private readonly hasTarget: (t: TowerEntity) => boolean;
+  private readonly onBranchSources: ((sources: TextureSource[], onDone: () => void) => void) | null;
   /** Lifetime counters (QA). */
   firedSeen = 0;
   specialSeen = 0;
@@ -234,6 +235,7 @@ export class TowerLayer {
     fx: FxLayer | null = null,
     plots: PlotGeometry | null = null,
     hasTarget: (t: TowerEntity) => boolean = () => false,
+    onBranchSources: ((sources: TextureSource[], onDone: () => void) => void) | null = null,
   ) {
     this.art = art;
     this.map = map;
@@ -242,6 +244,7 @@ export class TowerLayer {
     this.fx = fx;
     this.plots = plots;
     this.hasTarget = hasTarget;
+    this.onBranchSources = onBranchSources;
   }
 
   /** New run: destroy and drop all tower views so recycled sim tower IDs never inherit stale state. */
@@ -619,7 +622,12 @@ export class TowerLayer {
         });
         const ring = { ringWidthPx: spec.ringW, ringCenterXPx: spec.anchor[0] * w, ringBottomPx: spec.anchor[1] * h };
         const sheet = { frames, ring, frameW: w, frameH: h, fps: spec.fps, release: spec.release };
-        state.art = { id, turret: null, sheet, muzzle: [tip[0], tip[1]] };
+        const built: BranchArt = { id, turret: null, sheet, muzzle: [tip[0], tip[1]] };
+        if (this.onBranchSources && strip.source) {
+          this.onBranchSources([strip.source], () => { state.art = built; });
+        } else {
+          state.art = built;
+        }
         return;
       }
       const spec = parseTurretJson(await Assets.load<unknown>(base + path));
@@ -631,7 +639,16 @@ export class TowerLayer {
       const frames = TURRET_DIRS.map((_, i) => new Texture({
         source: strip.source, frame: new Rectangle(i * spec.frameW, 0, spec.frameW, spec.frameH),
       }));
-      state.art = { id, turret: { body, bodyFile, frames, ring, spec }, sheet: null };
+      const built: BranchArt = { id, turret: { body, bodyFile, frames, ring, spec }, sheet: null };
+      if (this.onBranchSources) {
+        const srcs: TextureSource[] = [];
+        if (body.source) srcs.push(body.source);
+        if (strip.source && strip.source !== body.source) srcs.push(strip.source);
+        if (srcs.length > 0) this.onBranchSources(srcs, () => { state.art = built; });
+        else state.art = built;
+      } else {
+        state.art = built;
+      }
     } catch (err) {
       // Cached descriptors cannot repair invalid registration. A failed asset request can recover.
       if (!(err instanceof ManifestError || err instanceof TurretSpecError)) {
@@ -676,10 +693,6 @@ export class TowerLayer {
     }
     v.prevCd = t.cooldownTimer;
     let knownHasTarget = -1;
-    const checkHasTarget = (): boolean => {
-      if (knownHasTarget < 0) knownHasTarget = this.hasTarget(t) ? 1 : 0;
-      return knownHasTarget === 1;
-    };
     if (sheetNow) {
       if (v.cachedPlanSheet !== sheetNow || !v.cachedSheetPlan) {
         v.cachedPlanSheet = sheetNow;
@@ -691,8 +704,9 @@ export class TowerLayer {
       if (!busy && !v.armed && plan.releaseDelay > 0 && t.stunTimer <= 0) {
         const eta = shotEta(t.cooldownTimer, v.drain);
         if (eta <= plan.releaseDelay) {
+          if (knownHasTarget < 0) knownHasTarget = this.hasTarget(t) ? 1 : 0;
           const pr = this.prerollScratch;
-          pr.hasTarget = checkHasTarget();
+          pr.hasTarget = knownHasTarget === 1;
           pr.eta = eta;
           pr.releaseDelay = plan.releaseDelay;
           pr.armed = v.armed;
@@ -716,12 +730,15 @@ export class TowerLayer {
     v.muzzle = ringMuzzle(fit, ring, py, art.spec.muzzleFrac, HEIGHT_TO_SCREEN * ppu);
     v.turretArt = turret;
     const bodyAim = !turret && BODY_AIM_TOWERS.has(t.type);
-    if (bodyAim && t.stunTimer <= 0 && checkHasTarget()) {
-      const pose = bodyAimPose(yawToScreenAngle(t.targetYaw), v.aimed ? v.sector : -1, v.bodyMirror);
-      v.sector = pose.sector;
-      v.bodyMirror = pose.mirror;
-      v.bodyRot = pose.rotation;
-      v.aimed = true;
+    if (bodyAim && t.stunTimer <= 0) {
+      if (knownHasTarget < 0) knownHasTarget = this.hasTarget(t) ? 1 : 0;
+      if (knownHasTarget === 1) {
+        const pose = bodyAimPose(yawToScreenAngle(t.targetYaw), v.aimed ? v.sector : -1, v.bodyMirror);
+        v.sector = pose.sector;
+        v.bodyMirror = pose.mirror;
+        v.bodyRot = pose.rotation;
+        v.aimed = true;
+      }
     }
     const tip = v.branch?.sheet ? v.branch.muzzle : art.spec.muzzlePx[tierIdx];
     v.muzzlePt = !turret && tip
@@ -880,6 +897,10 @@ export class TowerLayer {
       const buffed = t.auraRate > 0 || t.auraRange > 0;
       if (!(art && ring && this.syncRing(v, t, ring, art, simDt, py))) {
         // Legacy art: height + anchor placement and the full procedural kick.
+        if (art) {
+          const tierTex = art.tiers[Math.min(art.tiers.length, t.tier) - 1];
+          if (v.sprite.texture !== tierTex) v.sprite.texture = tierTex;
+        }
         v.ring = null;
         v.turretArt = null;
         v.muzzlePt = null;

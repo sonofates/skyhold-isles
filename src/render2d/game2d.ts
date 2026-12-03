@@ -413,7 +413,16 @@ export class Game2D {
     this.enemies = new EnemyLayer(art, this.map, this.layers, this.tex, this.fx);
     this.plots = new PlotLayer(level.layout2d, art.plot, this.tex);
     this.layers.plots.addChild(this.plots.root);
-    this.towers = new TowerLayer(art, this.map, this.layers, this.tex, this.fx, this.plots.geometry, (t) => this.towerHasTarget(t));
+    this.towers = new TowerLayer(
+      art,
+      this.map,
+      this.layers,
+      this.tex,
+      this.fx,
+      this.plots.geometry,
+      (t) => this.towerHasTarget(t),
+      this.enqueueForWarmup,
+    );
     this.projectiles = new ProjectileLayer(
       this.map,
       this.layers.projectiles,
@@ -823,7 +832,7 @@ export class Game2D {
       this.towerArtDirty = true;
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
-      if (e.tier === 3) prefetchSpecPortraits(this.art, e.type);
+      if (e.tier === 3) prefetchSpecPortraits(this.art, e.type, this.enqueueForWarmup);
       // Tier IV with no ability yet = the specialization itself (an ability buy is a plain upgrade puff).
       if (e.tier === 4 && this.world.getTowerById(e.towerId)?.specialization?.abilities.length === 0) {
         this.specFlourish(px, py);
@@ -1245,15 +1254,15 @@ export class Game2D {
     const towers = this.world.towers;
     for (let i = 0; i < towers.length; i++) {
       const tw = towers[i];
-      if (tw.tier >= 1 && tw.tier <= 3) {
+      if (tw.tier >= 1) {
         const ty = tw.type;
-        const tr = tw.tier;
+        const tr = Math.min(3, tw.tier);
         void ensureTowerTierArt(
           this.art,
           ty,
           tr,
           this.enqueueForWarmup,
-          () => this.world.towers.some((t) => t.type === ty && t.tier === tr),
+          () => this.world.towers.some((t) => t.type === ty && Math.min(3, t.tier) === tr),
         );
       }
       if (tw.tier < 3) void ensureTowerTierStatic(this.art, tw.type, tw.tier + 1, this.enqueueForWarmup);
