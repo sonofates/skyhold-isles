@@ -289,6 +289,37 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   wave 2 clear an early call through the command layer pays and sends its own 3 (7 in the air);
   reduced motion → 0 flights. Stills `after-i01-coins-midflight.jpg`, `-landing.jpg`, `-earlycall.jpg`.
 
+## Round 13 additions — status marks on foes (stunned, burning)
+Survey gap: Bran's Shield Bash (1.5 s cone stun, his first skill) and the chain-lightning stun left
+foes simply standing still, and Mira's Kindling / Fire Ring burns showed only small tick numbers.
+In a crowd, neither read. Frost Lantern freezes already tint icy blue; hunter's marks already have
+a reticle. Both new marks are render-only and read sim state the render already sees (`stunTimer`,
+`frozenTimer`, and the hero system's public `getEnemyBurnRemaining`), so no sim, hash or replay
+change.
+- **Dizzy stars** (`fx/stunStars.ts`): three small gold stars (dark round-joined rim, reads on sand
+  and snow) circle the crown of a stunned, unfrozen foe while the stun lasts and fade over its last
+  0.25 s. Flat ring seen from above; the stars behind the head draw 80 % size / 75 % alpha. They
+  sit on the painted crown: a new `artHeight(type, flying)` dep in `game2d.ts` returns the height
+  enemyLayer draws the type at (cached per type in `FeelFx`), so `enemyLayer.ts` (heavily edited by
+  sky6-perf) is untouched. Reduced motion: the stars stand still (it is state, not juice).
+- **Flame tongues** (`fx/burnFlames.ts`): two orange/yellow tongues lick from the hips up the body of
+  a burning foe, uneven flicker, shrinking over the last 0.3 s. No flicker with reduced motion. The
+  burn lookups are skipped without a hero on the field.
+- **Budget:** one pool scan per frame for both (a numeric check per foe), at most 24 / 16 / 6 marked
+  foes per kind on High / Medium / Low; one shared `GraphicsContext` per shape, 72 + 48 Graphics
+  made up front; no allocation per frame. Nothing in bench / endless scenes.
+- Tests `tests/render/stunStars.test.ts` (4: who wears stars, fade, orbit ring + calm, tier cap +
+  hide unused) and `tests/render/burnFlames.test.ts` (3: strength fade, flicker band + calm, tier cap
+  + shrinking tongues).
+- QA `qa/feelstun.mjs` (frame-stepped autoplay; QA-only hp floor through the tick probe so the
+  marked foes live until the still): `--mode=stun` Bran walks up and bashes → stars on 1–2 foes,
+  0 stars 2.5 s later (i12 high + low, i20 high + reduced motion); `--mode=burn` Mira's hits set foes
+  alight → flames, 0 flames 2.5 s after she falls (i20 high, i20 low + reduced motion, i12 high).
+  Stills `after-stun-i20.jpg`, `after-burn-i20.jpg` (cropped).
+- Fast gate after both (b98d9593): tsc 0, lint 0, vitest 214 files / 2549 passed (+2 expected fail),
+  build ok. Merge check vs the sibling heads: still only the known `damageNumbers2d.ts` × perf
+  conflict; sky6-simperf's `heroSystem.ts` keeps `getEnemyBurnRemaining`.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:

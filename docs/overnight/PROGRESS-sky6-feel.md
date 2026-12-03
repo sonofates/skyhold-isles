@@ -90,6 +90,15 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   Fast gate green at 3aea2fd2 (tsc, lint, vitest 212/2542, build). Round 12 closed; backlog
   otherwise done (same verdict as round 9).
 
+- round 13: status marks — dizzy stars on stunned foes (fx/stunStars.ts, b47289c1) + flame tongues
+  on burning foes (fx/burnFlames.ts, b98d9593), one pool scan in FeelFx.updateStatusMarks, art
+  height via new `artHeight` dep in game2d. QA `qa/feelstun.mjs --mode=stun|burn` via
+  `sky-heavy timeout 1200 python3 .tune/dev.py qa/feelstun.mjs ...` (all ok). Fast gate green
+  (214/2549, build). Merge check: only the known damageNumbers2d x perf conflict. Shots 7.2 MB.
+  Report section "Round 13 additions".
+- still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
+  hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
+
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
 - remaining ideas are marginal (boss bar shield overlay, damage-type colours need a sim event field
