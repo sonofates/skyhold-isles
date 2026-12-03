@@ -71,8 +71,11 @@ On boss-heavy late islands the lens is moderately better than the Ballista it re
 the greedy sim is bimodal). That is the intended late-game reward; chapter-six waves get tuned with
 this kit (below), so it does not leak into ch1–ch5.
 
-## Sim behaviour (`src/sim/combatSystem.ts` `updateBeams`)
+## Sim behaviour (`src/sim/sunBeams.ts`; `combatSystem.ts` keeps a 4-line hook + the stun release)
 
+- **Default targeting = Strongest** (`TowerDef.defaultTargeting`, only the Sun Lens sets it; the codex
+  says so). On First a boss-burner locks onto the lead runner or a ch6 Mirage and never heats up.
+  Replays record a mode only when it differs from the tower's default, so older logs are byte-equal.
 - Slot 0 follows the tower's targeting order; the beam is **sticky**: it stays on its foe while it can
   and only picks a new one when the foe is lost (dead, burrowed, out of reach, flyer-rule). Each slot's
   heat clock (`times[i]`) runs on sim `dt`; a new foe starts at 0.
@@ -178,6 +181,10 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
   timing incl. Beacon haste, boss-vs-swarm duel, Prism, Flare, replays with both branches, no beam
   state without a lens.
 - `tests/sim/sunlensKit.test.ts` (2).
+- `tests/sim/sunlensCh6Foes.test.ts` (3): the lens against the sky6-foes foes — Glasswing caps every
+  pulse (needs ≥ 10 pulses, still dies), a Mirage steals a fresh beam on First but never on Strongest,
+  the beam holds the Dune Wyrm head through coils and molt. Skips itself until sky6-foes is merged;
+  green on a trial merge (20/20 with `sunlens.test.ts`).
 - Browser: `python3 qa/withDev.py --port=4621 node qa/sunlensshots.mjs --out=…` (dev server; serves
   `towerUnlock.ts` with the unlock moved to l1c). Shots below.
 
@@ -191,9 +198,29 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - `npm run sim:items -- --workers=2` — exit 0
 - `npm run sim:heroes` — exit 0
 - `npm run build` — exit 0
+- After the later commits (sim split into `sunBeams.ts`, Strongest default, ch6-foes test, merge-safe
+  hook 2ab4a149): `tsc` 0, `npm run lint` 0, `npx vitest run --maxWorkers=2` 203 files + 1 skipped,
+  2499 passed, 2 expected fail. Sims not re-run: those commits change no ch1–ch5 behaviour (the lens
+  can't be built there and the kit only adds it from i46).
 - Independent read-only review of the sim / unlock / kit code: no defects found. Design notes kept as
   they are: a flare still fires when the pulse that reached full heat kills the target (centred on the
   fallen foe), and the flare cooldown pauses while the tower is stunned.
+
+## Trial merges with the other hermes sky6 branches (2026-12-03, round 6)
+
+Throwaway trees (`git merge-tree` + `git archive` into /tmp, node_modules symlinked); nothing pushed.
+
+| merge | text | tsc | vitest |
+|---|---|---|---|
+| tower + sky6-foes (915a875a) | clean | 0 | `sunlens*` 20/20 incl. the 3 ch6-foe tests |
+| tower + foes + sky6-feel (026dd323) + sky6-perf (84a22215) | clean | 0 | 208 files, 2587 passed, 2 expected fail |
+| tower + sky6-simperf (b98a8ba5), before 2ab4a149 | clean | **TS2552** `stats` | — |
+| tower + sky6-simperf, after 2ab4a149 | clean | 0 | 204 files + 1 skipped (ch6 foes), 2508 passed, 2 expected fail |
+
+The simperf rewrite of `CombatSystem.update` caches per-tower fields and has no `stats` local, so the
+Sun Lens hook now keys on `tower.type === 'sunlens'` and `SunBeamSystem.update` reads `towerStats`
+itself. The only remaining conflict in the four-way merge is foes ↔ simperf (`enemySystem.ts`,
+`entities.ts`), which is theirs and resolved in the sky6-foes report.
 
 ## Phone ring with nine tokens
 

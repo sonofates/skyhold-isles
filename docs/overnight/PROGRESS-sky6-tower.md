@@ -21,6 +21,11 @@ Branch `hermes/sky6-tower` (base `7154008b` art-2d). Deadline 16:00 TR. Final re
 - [x] TR QA shots, codex QA step, codex 'New in Chapter 6' note, full-heat flash, heat as +% text, kit fallback
 - [x] final full gate green on 57323f62 (see report); independent code review: no defects
 
+- [x] round 6: ch6-foes test committed (green on trial merge with hermes/sky6-foes);
+      trial merges (python /tmp driver: git merge-tree + archive into /tmp, node_modules symlink):
+      tower+foes+feel+perf → tsc 0, vitest 208 files green. tower+simperf → text clean but tsc TS2552
+      (`stats` local gone) → fixed in 2ab4a149 (hook keys on type, SunBeamSystem reads towerStats).
+
 ## Remaining / for the merge
 - All deliverables done; report `docs/sky6/sky6-tower.md` is final (numbers, decisions, gate, art names, shots).
 - Not done on purpose: ch6 chapter entry (chapter-flow branch), painted art (codex/ch6-isles), ch6 wave tuning.
