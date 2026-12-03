@@ -7,6 +7,7 @@ import type { LevelDef } from '../../src/data/levels/types.ts';
 import { LEVEL_L1C } from '../../src/data/levels2d/index.ts';
 import { parseLevel2D, type Level2DJson } from '../../src/data/levels2d/loader.ts';
 import {
+  effectiveFireRate,
   specializationsFor,
   sunBeamFullHeatSec,
   sunBeamRamp,
@@ -141,10 +142,18 @@ describe('sun lens data', () => {
 describe('sun lens unlock', () => {
   it('opens on i46 and every island after it, never before', () => {
     expect(TOWER_UNLOCK_ISLAND.sunlens).toBe('i46');
-    const at = CAMPAIGN_ORDER.indexOf('i46');
-    expect(at).toBeGreaterThan(0);
-    CAMPAIGN_ORDER.forEach((id, i) => expect(towerUnlockedOn('sunlens', id), id).toBe(i >= at));
-    expect(towerUnlockedOn('sunlens', 'i54')).toBe(true);
+    // The shipping order: everything through the chapter-five finale stays locked.
+    const ch5End = CAMPAIGN_ORDER.indexOf('i45');
+    CAMPAIGN_ORDER.forEach((id, i) => {
+      if (i <= ch5End) expect(towerUnlockedOn('sunlens', id), id).toBe(false);
+    });
+    // With chapter six in the order, i46 on opens.
+    const withCh6 = [...CAMPAIGN_ORDER.filter((id) => !/^i(4[6-9]|5\d)$/.test(id)), 'i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'];
+    withCh6.forEach((id, i) => expect(towerUnlockedOn('sunlens', id, withCh6), id).toBe(i >= withCh6.indexOf('i46')));
+    // Chapter-six slots that are not registered yet compare by number.
+    expect(towerUnlockedOn('sunlens', 'i46', [])).toBe(true);
+    expect(towerUnlockedOn('sunlens', 'i54', [])).toBe(true);
+    expect(towerUnlockedOn('sunlens', 'i45', [])).toBe(false);
     expect(towerUnlockedOn('archer', 'l1c')).toBe(true);
     // Debug and test levels outside the campaign allow every tower.
     expect(towerUnlockedOn('sunlens', 'lensroad')).toBe(true);
@@ -177,12 +186,38 @@ describe('sun lens beam', () => {
     expect(early).toBeGreaterThan(0);
     tick(world, 4);
     const before = t.totalDamageDealt;
-    tick(world, 11 / 6);
-    // Full heat: 6 × 3 = 18 per pulse, 10 pulses in 110 ticks (5.45 a second; grunt armor 0).
-    expect(t.totalDamageDealt - before).toBe(180);
+    tick(world, 2.4);
+    // Full heat: 13 × 3 = 39 per pulse, 6 pulses in 144 ticks (2.5 a second; grunt armor 0).
+    expect(t.totalDamageDealt - before).toBe(234);
     expect(t.beam!.uids[0]).toBe(foe.uid);
     expect(t.beam!.times[0]).toBeGreaterThan(5);
     world.dispose();
+  });
+
+  it('pulses on the whole-tick reload clock (effectiveFireRate), Beacon haste included', () => {
+    for (const haste of [false, true]) {
+      const { world } = setup();
+      const t = lens(world, 2);
+      if (haste) {
+        // Plot 2 is 4 units off: a tier-III beacon (aura 4.6) covers the lens.
+        const b = world.placeTowerOnPlot(2, 'beacon')!;
+        expect(world.upgradeTower(b.id) && world.upgradeTower(b.id)).toBe(true);
+      }
+      parkAt(world, 'grunt', 0);
+      const at: number[] = [];
+      let last = t.shotCount;
+      for (let i = 0; i < 600; i++) {
+        world.fixedTick(DT);
+        if (t.shotCount !== last) at.push(i);
+        last = t.shotCount;
+      }
+      const gaps = at.slice(2).map((v, i) => v - at[i + 1]);
+      const rate = TOWER_DEFS.sunlens.tiers[1].fireRate;
+      const want = effectiveFireRate(rate, 1 + (haste ? t.auraRate : 0));
+      if (haste) expect(t.auraRate).toBeGreaterThan(0);
+      for (const g of gaps) expect(1 / (g * DT)).toBeCloseTo(want, 9);
+      world.dispose();
+    }
   });
 
   it('keeps its foe even when a closer one comes in, and resets the heat when the foe is lost', () => {
@@ -196,10 +231,12 @@ describe('sun lens beam', () => {
     tick(world, 0.5);
     expect(t.beam!.uids[0]).toBe(far.uid);
     // The far grunt (90 HP) dies; the beam moves to the near one and starts cold.
-    tick(world, 2.5);
+    let n = 0;
+    while (far.active && far.hp > 0 && n++ < 600) world.fixedTick(DT);
     expect(far.active && far.hp > 0).toBe(false);
+    world.fixedTick(DT);
     expect(t.beam!.uids[0]).toBe(near.uid);
-    expect(t.beam!.times[0]).toBeLessThan(2);
+    expect(t.beam!.times[0]).toBeLessThan(0.05);
     expect((log.towerFired ?? []).filter((e) => e.towerId === t.id).length).toBe(2);
     world.dispose();
   });
@@ -256,13 +293,13 @@ describe('sun lens beam', () => {
     expect(armor).toBeGreaterThan(8);
     tick(world, 0.25);
     const cold = t.totalDamageDealt;
-    // A cold pulse: 10 + pierce 8 against the armor.
+    // A cold pulse: 22 + pierce 8 against the armor.
     expect(cold).toBeGreaterThanOrEqual(1);
     tick(world, 5);
     const before = t.totalDamageDealt;
-    tick(world, 11 / 6);
-    // Full heat 10 × 3.8 = 38 per pulse, armor ignored: 10 pulses = 380.
-    expect(t.totalDamageDealt - before).toBe(380);
+    tick(world, 2.4);
+    // Full heat 22 × 3.8 = 83.6 → 84 per pulse, armor ignored: 6 pulses.
+    expect(t.totalDamageDealt - before).toBe(504);
     world.dispose();
   });
 
@@ -306,10 +343,10 @@ describe('sun lens tier IV', () => {
     const held = new Set(t.beam!.uids);
     expect(held).toEqual(new Set([a.uid, b.uid, c.uid]));
     tick(world, 5);
-    // Each beam caps at ×2.2: 7 × 2.2 = 15.4 → 15 per pulse, three beams, 10 pulses.
+    // Each beam caps at ×2.2: 15 × 2.2 = 33 per pulse, three beams, 6 pulses.
     const before = t.totalDamageDealt;
-    tick(world, 11 / 6);
-    expect(t.totalDamageDealt - before).toBe(450);
+    tick(world, 2.4);
+    expect(t.totalDamageDealt - before).toBe(594);
     world.dispose();
   });
 

@@ -8,7 +8,8 @@ import { ALL_TOWER_TYPES, specializationsFor, towerStats } from '../../src/data/
 import { computeSellRefund, parseSimReplay, serializeSimReplay, SimReplayPlayer, SimWorld } from '../../src/sim/world.ts';
 import { towerEntry } from '../../src/ui/content/codexData.ts';
 
-const level = { ...LEVEL_L1C, startingGold: 2500 };
+// Off-campaign id: every family can be built (the Sun Lens joins on chapter six, towerUnlock.ts).
+const level = { ...LEVEL_L1C, id: 'spec-test', startingGold: 2500 };
 function setup(type: TowerType) {
   const world = new SimWorld(level, new EventBus(), { recordCommands: true });
   const tower = world.placeTowerOnPlot(21, type)!;

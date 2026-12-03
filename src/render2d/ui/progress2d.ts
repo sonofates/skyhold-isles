@@ -1553,6 +1553,7 @@ export const RESET_SEEN_2D_KEYS: readonly string[] = [
   'skyhold2d_map_unlock_seen_v1', // worldMap.ts island unveil
   'skyhold2d_map_stars_seen_v1', // worldMap.ts star fill animation
   'skyhold2d_spechint_v1', // specHint2d.ts one-time specialization tip
+  'skyhold2d_towerhint_v1', // towerHint2d.ts new-tower tip (Sun Lens on i46)
   'skyhold_market_seen_v1', // marketModel.ts "new: Market" badge
   'skyhold2d_daily_pin_v1', // modes2d.ts today's pinned Daily island
 ];

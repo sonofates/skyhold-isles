@@ -43,7 +43,8 @@ function shotIntervals(type: TowerType, tier: 1 | 2 | 3, overcharge: boolean): n
   return at.slice(1).map((t, i) => t - at[i]);
 }
 
-const ATTACK = ALL_TOWER_TYPES.filter(type => TOWER_DEFS[type].role === 'attack');
+// Beam towers (Sun Lens) pulse without a towerFired per shot: tests/sim/sunlens.test.ts checks their timing.
+const ATTACK = ALL_TOWER_TYPES.filter(type => TOWER_DEFS[type].role === 'attack' && !TOWER_DEFS[type].tiers[0].beamRampRate);
 
 describe('effectiveFireRate matches the sim', () => {
   for (const type of ATTACK) {

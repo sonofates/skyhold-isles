@@ -11,6 +11,7 @@ import { ENEMY_DEFS } from '../data/enemies.ts';
 import type { LevelDef } from '../data/levels/types.ts';
 import { NEUTRAL_RUN_MODIFIERS, type RunModifiers } from '../data/runModifiers.ts';
 import { getTowerTierStats, specializationsFor, TOWER_DEFS, towerStats } from '../data/towers.ts';
+import { towersIntroducedOn, towerUnlockedOn } from '../data/towerUnlock.ts';
 import { bindHaptics, haptics } from '../platform/haptics.ts';
 import { isTouchDevice, loadSettings } from '../platform/storage.ts';
 import { isDesktopShell } from '../platform/desktopShell.ts';
@@ -414,11 +415,13 @@ export class Game2D {
     this.screen.addChild(this.eclipse.root, this.hud.root, this.ring.root, this.end.root);
     app.stage.addChild(this.map.root, this.screen);
     const banned = hooks.modifiers?.bannedTowers ?? [];
+    this.ring.lockedTowers = art.manifest.buildRing.filter((t) => !towerUnlockedOn(t, level.id));
+    this.ring.newTowers = towersIntroducedOn(level.id);
     let minAllowed = Infinity;
     for (const t of art.manifest.buildRing) {
       const c = getTowerTierStats(t, 1).upgradeCost;
       this.costs.set(t, c);
-      if (!banned.includes(t) && c < minAllowed) minAllowed = c;
+      if (!banned.includes(t) && !this.ring.lockedTowers.includes(t) && c < minAllowed) minAllowed = c;
     }
     this.minCost = Number.isFinite(minAllowed) ? minAllowed : Math.min(...this.costs.values());
     this.newRun();

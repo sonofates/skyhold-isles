@@ -15,14 +15,26 @@ export const TOWER_UNLOCK_ISLAND: Readonly<Partial<Record<TowerType, string>>> =
   sunlens: 'i46',
 };
 
-/** True when `type` may be built on island `levelId`. */
-export function towerUnlockedOn(type: TowerType, levelId: string): boolean {
+/**
+ * True when `type` may be built on island `levelId`. While the unlock island is not in the campaign
+ * order yet (chapter six not merged), the tower stays locked on every campaign island.
+ */
+export function towerUnlockedOn(type: TowerType, levelId: string, order: readonly string[] = CAMPAIGN_ORDER): boolean {
   const unlock = TOWER_UNLOCK_ISLAND[type];
   if (!unlock) return true;
-  const at = CAMPAIGN_ORDER.indexOf(levelId);
-  if (at < 0) return true;
-  const from = CAMPAIGN_ORDER.indexOf(unlock);
-  return from >= 0 && at >= from;
+  const at = order.indexOf(levelId);
+  const from = order.indexOf(unlock);
+  if (at >= 0) return from >= 0 && at >= from;
+  // Not in the order: an island slot from a chapter that is not registered yet (every new island id
+  // is numbered after the old ones) compares by number; debug / test levels allow every tower.
+  const n = islandNumber(levelId);
+  const u = islandNumber(unlock);
+  return n === null || u === null || n >= u;
+}
+
+function islandNumber(id: string): number | null {
+  const m = /^i(\d+)$/.exec(id);
+  return m ? Number(m[1]) : null;
 }
 
 /** True when `levelId` is the island that introduces `type` (coach hint, "New" badge). */

@@ -12,6 +12,7 @@ export { mountEnemyCard } from './enemyCard2d.ts';
 export * as coach from './coach2d.ts';
 export { SpecCardGate } from './specCardGate.ts';
 export * as specHint from './specHint2d.ts';
+export * as towerHint from './towerHint2d.ts';
 export * as newFoes from './newFoes2d.ts';
 export * as lanes from './laneMarks2d.ts';
 export * as waveBanner from './waveBanner2d.ts';

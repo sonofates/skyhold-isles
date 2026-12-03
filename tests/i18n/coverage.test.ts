@@ -123,7 +123,7 @@ describe('data lookups (by id, English data as fallback)', () => {
         }
       }
     }
-    expect(specIds.length).toBe(16);
+    expect(specIds.length).toBe(18);
     expect(Object.keys(DATA_TR.specs).sort()).toEqual([...specIds].sort());
     expect(Object.keys(DATA_TR.abilities).sort()).toEqual([...abilityIds].sort());
     setLocale('tr');

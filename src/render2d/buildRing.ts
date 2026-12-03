@@ -511,6 +511,11 @@ export class BuildRing {
   /** Mouse + hover client: hints say "Click" instead of "Tap" (game2d sets it). */
   desktop = false;
 
+  /** Towers this island does not offer yet (towerUnlock.ts): left out of the build ring. */
+  lockedTowers: readonly TowerType[] = [];
+  /** Towers this island introduces: their tooltip opens with a "new tower" line. */
+  newTowers: readonly TowerType[] = [];
+
   private hint(what: keyof typeof ACTION_HINT): string {
     return msg(ACTION_HINT[what][this.desktop ? 1 : 0]);
   }
@@ -803,7 +808,8 @@ export class BuildRing {
     this.gold = gold;
     this.openSeq++;
     this.infoTip = null;
-    const ring = this.art.manifest.buildRing;
+    const locked = this.lockedTowers;
+    const ring = locked.length > 0 ? this.art.manifest.buildRing.filter((ty) => !locked.includes(ty)) : this.art.manifest.buildRing;
     this.count = Math.min(MAX_TOKENS, ring.length);
     for (let i = 0; i < this.count; i++) {
       const type = ring[i];
@@ -820,6 +826,7 @@ export class BuildRing {
       t.confirm = true;
       t.preview = { type, tier: 1 };
       t.tip = { title: towerName(type), role: roleLine(type), rows: statRows(type, 1), next: null, hint: this.hint('build'), hintBad: '' };
+      if (this.newTowers.includes(type)) t.tip.desc = msg('ring.newTower');
       this.applyEnabled(t);
     }
     this.layout(cx, cy, evenAngles(this.count));

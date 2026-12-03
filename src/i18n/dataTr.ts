@@ -509,6 +509,8 @@ export const DATA_TR: DataTr = {
     Blocking: 'Yol keser',
     'Any foe': 'Her düşman',
     'Gold aura': 'Altın hale',
+    // [sky6-tower]
+    'Heating beam': 'Isınan ışın',
   },
   challenges: {
     thaw: { name: 'Çözülme', desc: 'Ayaz Kulesi kurulamaz' },

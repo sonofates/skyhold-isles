@@ -87,7 +87,8 @@ describe('hero skill text vs resolveHeroStats', () => {
 describe('checked and matching', () => {
   it('ring build / upgrade / spec / ability prices are the sim prices; refund = computeSellRefund(totalInvested)', () => {
     for (const type of ALL_TOWER_TYPES) {
-      const w = new SimWorld(LEVEL_L1C, new EventBus());
+      // The Sun Lens joins on chapter six (towerUnlock.ts): an off-campaign copy of the map builds every tower.
+      const w = new SimWorld({ ...LEVEL_L1C, id: 'numbers-ui' }, new EventBus());
       w.gold = 1e6;
       const t = w.placeTowerOnPlot(0, type)!;
       expect(t.totalInvested).toBe(getTowerTierStats(type, 1).upgradeCost);

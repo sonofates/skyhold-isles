@@ -13,7 +13,7 @@
  */
 import type { MsgKey } from '../i18n/en.ts';
 
-export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6';
+export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
 
 /**
  * Colour grade of the chapter's sea (the world map's water): per-channel multipliers and a
@@ -111,18 +111,6 @@ export const CHAPTERS: readonly ChapterDef[] = [
     status: 'playable',
     accent: '#8a6cc8',
     sea: [0.78, 0.68, 1.0, 0.7],
-  },
-  {
-    id: 'ch6',
-    n: 6,
-    nameKey: 'chapter.ch6.name',
-    blurbKey: 'chapter.ch6.blurb',
-    islands: ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'],
-    finale: 'i54',
-    playableThrough: 'i54',
-    status: 'playable',
-    accent: '#d9a441',
-    sea: [1.08, 1.0, 0.84, 0.55],
   },
 ];
 

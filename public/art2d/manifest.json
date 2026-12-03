@@ -1068,6 +1068,25 @@
     "anim-towers/t3-barracks-2-attack.json",
     "anim-towers/t3-barracks-3-attack.json"
    ]
+  },
+  "sunlens": {
+   "tiers": [
+    "tower-sunlens-t1.webp",
+    "tower-sunlens-t2.webp",
+    "tower-sunlens-t3.webp"
+   ],
+   "height": 3.1,
+   "anchor": [
+    0.5,
+    0.9
+   ],
+   "flipToTarget": false,
+   "muzzle": 2.6,
+   "fallback": {
+    "tower": "beacon",
+    "tint": "#ffd27a"
+   },
+   "muzzleFrac": 0.86
   }
  },
  "towerSpecializations": {
@@ -1134,6 +1153,12 @@
   "briar": {
    "portrait": "specializations/briar.webp",
    "attack": "specializations/briar-attack.json"
+  },
+  "prism": {
+   "portrait": "specializations/prism.webp"
+  },
+  "flare": {
+   "portrait": "specializations/flare.webp"
   }
  },
  "buildRing": [
@@ -1144,7 +1169,8 @@
   "mortar",
   "ballista",
   "beacon",
-  "barracks"
+  "barracks",
+  "sunlens"
  ],
  "enemies": {
   "raider": {

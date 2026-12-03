@@ -393,6 +393,15 @@ export function statRowsFor(type: TowerType, s: TowerTierStats): StatRow[] {
       { label: t('stat.damage'), pips: pipsFor(s.soldierDamage ?? s.damage, [1, 10, 18, 25, 40]) },
     ];
   }
+  if ((s.beamRampRate ?? 0) > 0) {
+    // Sun Lens: damage = a full-heat beam's damage per second over every beam it holds; heat = top heat.
+    const fullDps = s.damage * (1 + (s.beamRampMax ?? 0)) * s.fireRate * Math.max(1, s.beamTargets ?? 1);
+    return [
+      { label: t('stat.damage'), pips: pipsFor(fullDps, [1, 40, 80, 140, 240]) },
+      { label: t('stat.range'), pips: pipsFor(s.range, RANGE_STEPS) },
+      { label: t('stat.heat'), pips: pipsFor(s.beamRampMax ?? 0, [0.01, 1, 2, 2.6, 3.1]) },
+    ];
+  }
   return [
     { label: t('stat.damage'), pips: pipsFor(s.damage, DMG_STEPS) },
     { label: t('stat.range'), pips: pipsFor(s.range, RANGE_STEPS) },

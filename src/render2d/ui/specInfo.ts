@@ -15,7 +15,7 @@ import {
 } from '../../data/towers.ts';
 import { num, pct, t, type MsgKey } from '../../i18n/index.ts';
 
-type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'haste' | 'times' | 'every' | 'chill';
+type Fmt = 'num' | 'int' | 'pct' | 'sec' | 'rate' | 'haste' | 'times' | 'every' | 'chill' | 'heat';
 
 /** Stats the player can read, in display order, with their format. Others (projectile speed, splash falloff, offsets) stay internal. */
 const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
@@ -48,6 +48,11 @@ const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
   ['soldierArmor', 'int'],
   ['soldierRespawnSec', 'sec'],
   ['soldierCleave', 'pct'],
+  ['beamTargets', 'int'],
+  ['beamRampMax', 'heat'],
+  ['flareDamage', 'num'],
+  ['flareRadius', 'num'],
+  ['flareCooldown', 'sec'],
 ];
 
 /** Barracks mirror soldier damage into `damage` for old UI text: show it once. */
@@ -85,6 +90,9 @@ function fmt(v: number | undefined, f: Fmt): string {
     case 'chill':
       // The sim hits for × (1 + brittle × the foe's slow), so the most it adds is at the slow cap.
       return t('spec.times', { n: num(Math.round((1 + v * BALANCE.maxSlowRatio) * 100) / 100) });
+    case 'heat':
+      // Sun Lens top heat: a full-heat pulse deals × (1 + beamRampMax) of the beam's damage.
+      return t('spec.times', { n: num(Math.round((1 + v) * 100) / 100) });
     case 'every':
       return t('spec.every', { n: v });
     case 'int':

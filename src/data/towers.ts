@@ -685,8 +685,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
       {
         tier: 1,
         upgradeCost: 115,
-        damage: 6,
-        fireRate: 5.5,
+        damage: 13,
+        fireRate: 2.55,
         range: 5.0,
         minRange: 0,
         projectileSpeed: 0,
@@ -705,8 +705,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
       {
         tier: 2,
         upgradeCost: 110,
-        damage: 8,
-        fireRate: 5.5,
+        damage: 17,
+        fireRate: 2.55,
         range: 5.4,
         minRange: 0,
         projectileSpeed: 0,
@@ -725,8 +725,8 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
       {
         tier: 3,
         upgradeCost: 175,
-        damage: 10,
-        fireRate: 5.5,
+        damage: 22,
+        fireRate: 2.55,
         range: 5.8,
         minRange: 0,
         projectileSpeed: 0,
@@ -1007,7 +1007,7 @@ const SPECIALIZATIONS = {
     {
       id: 'prism', name: 'Prism Split', cost: 210,
       description: 'The beam splits to hold three foes at once. Each beam heats up to 2.2 times its base damage.',
-      changes: { damage: 7, beamTargets: 3, beamRampMax: 1.2 },
+      changes: { damage: 15, beamTargets: 3, beamRampMax: 1.2 },
       abilities: [{
         id: 'facets', name: 'Cut Facets', cost: 100,
         description: 'Each beam heats up to 2.8 times its base damage.', changes: { beamRampMax: 1.8 },
@@ -1016,7 +1016,7 @@ const SPECIALIZATIONS = {
     {
       id: 'flare', name: 'Solar Flare', cost: 220,
       description: 'The beam heats up to 4.2 times its base damage. At full heat it flares every 2 seconds for 90 damage around the target.',
-      changes: { damage: 12, beamRampMax: 3.2, flareDamage: 90, flareRadius: 2, flareCooldown: 2 },
+      changes: { damage: 26, beamRampMax: 3.2, flareDamage: 90, flareRadius: 2, flareCooldown: 2 },
       abilities: [{
         id: 'corona', name: 'Corona', cost: 110,
         description: 'Flares deal 150 damage in a wider circle.', changes: { flareDamage: 150, flareRadius: 2.6 },

@@ -476,6 +476,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   // The optional comparison card: pauses while open, always gives the pause back (specCardGate.ts).
   let specGate: import('./ui/specCardGate.ts').SpecCardGate | null = null;
   let specHint: import('./ui/specHint2d.ts').SpecHint2D | null = null;
+  let towerHint: import('./ui/towerHint2d.ts').TowerHint2D | null = null;
   let settingsWasPaused = false;
   let introWasPaused = false;
   let storyOpen = false;
@@ -932,6 +933,10 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     // The first tower at tier III: a one-time "choose a specialization" tip (?spechint=1 forces it).
     const sh = hud.specHint;
     if ((plainPlay && !sh.specHintDone()) || q.get('spechint') === '1') specHint = sh.mountSpecHint(!desktop || isTouchDevice(), q.get('spechint') === '1');
+    // [sky6-tower] The island that introduces a tower (Sun Lens on i46): a one-time "new tower" tip (?towerhint=1 forces it).
+    const th = hud.towerHint;
+    const introduce = th.towerToIntroduce(game.ring.newTowers, q.get('towerhint') === '1' ? [] : th.towerHintsDone());
+    if (introduce && (plainPlay || q.get('towerhint') === '1')) towerHint = th.mountTowerHint(introduce, !desktop || isTouchDevice());
     const nf = hud.newFoes;
     foesSeen = new nf.FoesSeen(nf.seenFromCleared(LEVELS_2D, (i) => (progress2d.bestStars[i] ?? 0) > 0));
     const seenRef = foesSeen;
@@ -1184,6 +1189,10 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       const busy = game.end.visible || storyOpen || anySheetOpen() || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.debug().shown;
       specHint.update(game.world.towers, (id) => game.towerTopScreen(id), busy);
     }
+    if (towerHint && !towerHint.done) {
+      const busy = game.end.visible || storyOpen || anySheetOpen() || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.debug().shown || !!specHint?.debug().shown;
+      towerHint.update(game.world.towers, busy);
+    }
     hudTipsFrame?.();
     if (foesSeen && newFoeToast && waveTypesOf) {
       // A wave just marched: its never-seen foes get the toast (live play only), then count as seen.
@@ -1271,6 +1280,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       card: specGate?.isOpen ?? false,
       cardState: specGate?.debugState ?? 'closed',
       hint: specHint?.debug() ?? null,
+      towerHint: towerHint?.debug() ?? null,
       flourishes: game.specFlourishes,
       ringTower: game.ringTower,
       tip: game.ring.layoutInfo.tooltip,
