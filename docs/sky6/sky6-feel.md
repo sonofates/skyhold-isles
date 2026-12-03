@@ -103,6 +103,10 @@ dropped 0 during the 30 s busy-wave pressure window on all three islands.
 - Damage-type colours on the numbers: the sim's `enemyHit` event carries no damage type (fire /
   frost / arcane / physical), and adding one is a sim event change outside this area. The numbers
   only tell "armour held" (grey) and "heavy" (gold) apart.
+- World map / title / menu sheets still have no click sounds (round 8 gave the *battle* its UI
+  ticks). The mixer lives in the lazy battle chunk and `tests/render/bundleSplit.test.ts` forbids
+  the entry from reaching it; a tiny entry-side click synth would be boot/bundle work (sky6-perf's
+  area), so it is left for after the merge.
 
 ## Cost in a busy late battle (round 6, measured)
 `qa/perfBattle.mjs` against the Vite dev server (so the CPU profile keeps file names), i42 from
@@ -223,7 +227,7 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   command succeeds; `rallyMoved` also fires on build, so it is not used) get a two-note
   acknowledgement.
 - **Battle UI ticks** (`fx/uiTicks.ts`, 6 lines in `game2d.ts`): pause / resume (falling / rising
-  blip), speed (one blip per step, 1× = 1 … 3× = 3), build / tower ring opened (soft wooden tick).
+  blip), speed (one blip per step, 1× = 1 … 3× = 3), build / tower ring opened or the hero selected (soft wooden tick).
   Pause and speed change from HUD buttons, keys, the pad cursor and menus, so the *state* is
   watched once per frame instead of hooking every source — one tick per frame at most, none on a
   run's first frame, none while the end board shows or the tab is hidden. Tests
@@ -306,3 +310,5 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
   clean streak; commit after `2f7548dc`, ~09:00 UTC): tsc ok · lint ok · vitest 210 files / 2531
   passed | 2 expected fail · build ok. Render / audio / UI-only; no `scripts/sim*` imports any
   touched file, so the round-6 sim results stand.
+- Round 8 close (after `cb515989`: end-board bells, tier-IV gong, hero-select tick): tsc ok · lint
+  ok · vitest 211 files / 2536 passed | 2 expected fail · build ok.

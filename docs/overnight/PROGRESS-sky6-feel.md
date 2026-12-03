@@ -71,6 +71,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 8: end-board star bells + level-up fanfare (b1fb1732, fx/endChimes.ts). Fast gate (tsc,
   lint, vitest 210/2531, build) green at 2f7548dc; .tune/gate_fast.py = that gate in one job.
 - round 8: tier-IV gong + ward tunk 250 ms (9ac4ed08).
+- round 8: hero-select tick (cb515989). Round 8 closed GREEN: tsc, lint, vitest 211 files / 2536
+  passed, build (sims unaffected: no scripts/sim* import of touched files).
 - round 8 open idea NOT done: world-map / menu click sounds — the mixer lives in the lazy battle
   chunk and bundleSplit forbids the entry reaching it; would need a tiny entry-side synth (perf area).
 
