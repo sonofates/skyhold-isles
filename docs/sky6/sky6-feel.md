@@ -283,6 +283,40 @@ Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branc
   7 files / 95 tests pass; feel+foes and feel+tower: feelPure + feelCues (21 tests) and
   `tests/i18n` + `tests/audio` (6 files / 51 tests) pass each.
 
+### Five-way trial merge with the current heads (round 9, ~09:30 UTC)
+The round-6 check above used my round-1 head; sky6-foes' own five-way merge used `026dd323` too.
+Re-done with everything this branch has now: base `7154008b` + feel `e8ce0dff` + tower `bd1381cf`
++ perf `e9414a8c` + foes `044b9317` + simperf `b98a8ba5`, merged file by file (`git merge-file`
+on blobs into `/tmp`, no refs touched; 258 files). Known resolutions applied: my
+`damageNumbers2d.feel+perf.ts.txt` (still current — perf last touched that file at 03:39, the
+resolution is from 07:48) and sky6-foes' `simperf-resolved-{enemySystem,entities}.ts.txt`, with
+tower's `entities.ts` lines merged on top. **No other conflict.** On the merged tree:
+`tsc --noEmit` ok · `npm run lint` ok · `vitest run --maxWorkers=2` **220 files, 2650 passed |
+2 expected fail** · `vite build` ok.
+
+Read against the merged code (no change needed):
+- simperf's `applyDamageFast`/`applyDamageCore` still emit `enemyHit` / `enemyKilled` with fresh
+  payloads whenever a listener exists, so the clink, grey numbers, hit squash and kill budget keep
+  working.
+- Sun Lens beam pulses (2.55/s, armour pierce 4–6) only clink / show grey numbers while the beam is
+  cool on heavy armour and stop as the ramp builds, so the player can hear the beam heating up. The
+  clink stays capped at 6/s (high tier).
+- Mirage doubles leave the pool through `mirageFade`, not `enemyKilled`: no coin / "+0" pop.
+  Wyrm coils are `partOf` but not `isBoss`: no arrival ring per coil, not in the boss bar.
+
+**Chapter-six boss with the feel layer, live** (`qa/feelwyrm.mjs`, Vite dev server of the merged
+tree on :4631, i45 at 1280×720, one Dune Wyrm spawned on the road through `replay.probe`):
+arrival ring + rumble **once** (+1 `bossArrivals`, not per coil), boss bar shows "Dune Wyrm" and
+tracks **1** uid with 3 coils out, the bar follows the head's own health (largest gap 0.0004),
+the boss-down beat plays when the head falls, the bar fades out after. No page errors.
+
+![wyrm arrives](shots/sky6-feel/ch6-wyrm-arrive.jpg)
+![wyrm bar](shots/sky6-feel/ch6-wyrm-bar.jpg)
+
+(The second still also shows the white "last ones" ring under the head — sized by the sim radius,
+1.0, like the Eclipse Sovereign's 0.95; it looks wide only because the wyrm art is still the
+tinted placeholder.)
+
 Settings QA (`qa/feelsettings.mjs`, EN/TR desktop 1280×720 + TR phone 915×412): both rows present,
 fit their row, Gentle default, Strong + moments-off persist, Reduced motion dims both — all ok, no
 page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `settings-tr-915x412.jpg`.

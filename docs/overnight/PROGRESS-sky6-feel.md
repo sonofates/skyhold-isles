@@ -76,12 +76,22 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 8 open idea NOT done: world-map / menu click sounds — the mixer lives in the lazy battle
   chunk and bundleSplit forbids the entry reaching it; would need a tiny entry-side synth (perf area).
 
+- round 9: five-way trial merge with current heads (feel e8ce0dff, tower bd1381cf, perf e9414a8c,
+  foes 044b9317, simperf b98a8ba5): no new conflict; merged tree tsc/lint/vitest 220/2650/build green.
+  Drivers: /tmp/sky6feel_m5.py (build tree), /tmp/sky6feel_m5gate.py, /tmp/sky6feel_m5dev.py
+  (dev :4631 on the merged tree; copies to .tune/m5*.py). qa/feelwyrm.mjs = ch6 Dune Wyrm vs boss
+  bar / arrival / beat — all ok, shots ch6-wyrm-*.jpg. Report "Five-way trial merge" section.
+
 ## Next (optional; core deliverable complete)
 - (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
 - remaining ideas are marginal (boss bar shield overlay, damage-type colours need a sim event field
   = out of scope); next round: if nothing clearly valuable, write BACKLOG BİTTİ.
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.
+- Round 9 verdict: BACKLOG DONE. Every eventBus event has a render/audio answer (the 5 without one
+  are 3D-only or non-visual); Sun Lens sounds are sky6-tower's (done there); fly-to-counter gold,
+  damage-type colours and menu clicks stay open on purpose (reasons in the report). Later rounds:
+  only re-run `.tune/m5.py` + `.tune/m5gate.py` if a sibling head moves, else end the round.
 
 ## Decisions
 - New code under `src/render2d/fx/`; hooks in game2d.ts (the run scene; battle2d.ts is the lazy loader).
