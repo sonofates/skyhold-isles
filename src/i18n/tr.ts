@@ -464,6 +464,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'stat.heat': 'Isı',
   'spec.stat.beamRampMax': 'En yüksek ısı',
   'spec.stat.beamTargets': 'Işın',
+  'spec.stat.beamRampRate': 'Saniyede kazanılan ısı',
   'spec.stat.flareDamage': 'Patlama hasarı',
   'spec.stat.flareRadius': 'Patlama yarıçapı',
   'spec.stat.flareCooldown': 'Patlama bekleme süresi',

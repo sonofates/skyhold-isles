@@ -458,6 +458,7 @@ export const EN = {
   'stat.heat': 'Heat',
   'spec.stat.beamRampMax': 'Top heat',
   'spec.stat.beamTargets': 'Beams',
+  'spec.stat.beamRampRate': 'Heat gained per second',
   'spec.stat.flareDamage': 'Flare damage',
   'spec.stat.flareRadius': 'Flare radius',
   'spec.stat.flareCooldown': 'Flare cooldown',

@@ -121,10 +121,10 @@ describe('sun lens data', () => {
   it('ramps linearly to its cap and reports the time to full heat', () => {
     const t1 = TOWER_DEFS.sunlens.tiers[0];
     expect(sunBeamRamp(t1, 0)).toBe(0);
-    expect(sunBeamRamp(t1, 1)).toBeCloseTo(0.5, 9);
-    expect(sunBeamRamp(t1, 4)).toBe(2);
+    expect(sunBeamRamp(t1, 1)).toBeCloseTo(0.8, 9);
+    expect(sunBeamRamp(t1, 2.5)).toBe(2);
     expect(sunBeamRamp(t1, 60)).toBe(2);
-    expect(sunBeamFullHeatSec(t1)).toBe(4);
+    expect(sunBeamFullHeatSec(t1)).toBe(2.5);
     expect(sunBeamRamp(TOWER_DEFS.ballista.tiers[0], 10)).toBe(0);
     expect(sunBeamFullHeatSec(TOWER_DEFS.ballista.tiers[0])).toBe(Infinity);
   });
@@ -187,8 +187,8 @@ describe('sun lens beam', () => {
     tick(world, 4);
     const before = t.totalDamageDealt;
     tick(world, 2.4);
-    // Full heat: 13 × 3 = 39 per pulse, 6 pulses in 144 ticks (2.5 a second; grunt armor 0).
-    expect(t.totalDamageDealt - before).toBe(234);
+    // Full heat: 14 × 3 = 42 per pulse, 6 pulses in 144 ticks (2.5 a second; grunt armor 0).
+    expect(t.totalDamageDealt - before).toBe(252);
     expect(t.beam!.uids[0]).toBe(foe.uid);
     expect(t.beam!.times[0]).toBeGreaterThan(5);
     world.dispose();
@@ -224,13 +224,13 @@ describe('sun lens beam', () => {
     const { world, log } = setup();
     const t = lens(world);
     t.targetingMode = 'closest';
-    const far = parkAt(world, 'grunt', 3.5, 90);
+    const far = parkAt(world, 'grunt', 3.5, 160);
     tick(world, 1);
     expect(t.beam!.uids[0]).toBe(far.uid);
     const near = parkAt(world, 'grunt', 0);
     tick(world, 0.5);
     expect(t.beam!.uids[0]).toBe(far.uid);
-    // The far grunt (90 HP) dies; the beam moves to the near one and starts cold.
+    // The far grunt (160 HP) dies; the beam moves to the near one and starts cold.
     let n = 0;
     while (far.active && far.hp > 0 && n++ < 600) world.fixedTick(DT);
     expect(far.active && far.hp > 0).toBe(false);
@@ -343,10 +343,10 @@ describe('sun lens tier IV', () => {
     const held = new Set(t.beam!.uids);
     expect(held).toEqual(new Set([a.uid, b.uid, c.uid]));
     tick(world, 5);
-    // Each beam caps at ×2.2: 15 × 2.2 = 33 per pulse, three beams, 6 pulses.
+    // Each beam caps at ×2.6: 22 × 2.6 = 57.2 → 57 per pulse, three beams, 6 pulses.
     const before = t.totalDamageDealt;
     tick(world, 2.4);
-    expect(t.totalDamageDealt - before).toBe(594);
+    expect(t.totalDamageDealt - before).toBe(1026);
     world.dispose();
   });
 
@@ -356,12 +356,12 @@ describe('sun lens tier IV', () => {
     const side = parkAt(world, 'grunt', 1, 5000);
     parkAt(world, 'grunt', 3.9, 5000);
     t.targetingMode = 'strongest';
-    tick(world, 3);
+    tick(world, 2.5);
     expect(log.sunFlare ?? []).toHaveLength(0);
-    tick(world, 7);
+    tick(world, 7.5);
     const flares = log.sunFlare ?? [];
-    // Full heat after 3.2 / 0.7 ≈ 4.6 s, then one flare every 2 s.
-    expect(flares.length).toBeGreaterThanOrEqual(2);
+    // Full heat after 3.6 / 1.2 = 3 s, then one flare every 2 s.
+    expect(flares.length).toBeGreaterThanOrEqual(3);
     expect(flares.length).toBeLessThanOrEqual(4);
     expect(flares[0].hits).toBe(1);
     expect(side.hp).toBeLessThan(5000);

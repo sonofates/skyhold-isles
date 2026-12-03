@@ -50,6 +50,7 @@ const SHOWN: readonly (readonly [keyof TowerTierStats, Fmt])[] = [
   ['soldierCleave', 'pct'],
   ['beamTargets', 'int'],
   ['beamRampMax', 'heat'],
+  ['beamRampRate', 'pct'],
   ['flareDamage', 'num'],
   ['flareRadius', 'num'],
   ['flareCooldown', 'sec'],

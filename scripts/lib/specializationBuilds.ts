@@ -1,5 +1,6 @@
 import type { LevelDef, ScriptedBuildAction } from '../../src/data/levels/types.ts';
-import type { TowerAbilityId, TowerSpecializationId } from '../../src/data/towers.ts';
+import { getTowerTierStats, type TowerAbilityId, type TowerSpecializationId } from '../../src/data/towers.ts';
+import { towerUnlockedOn } from '../../src/data/towerUnlock.ts';
 
 export type BalanceBuildAction = ScriptedBuildAction
   | { readonly action: 'specialize'; readonly col: number; readonly row: number; readonly id: TowerSpecializationId }
@@ -39,6 +40,59 @@ const plans: Readonly<Partial<Record<string, readonly BranchPlan[]>>> = {
 
 /** The two campaign simulators play the same purchases. Other clients still use the base build script. */
 export function balanceBuildOrder(level: LevelDef, kind: 'greedy' | 'weak'): readonly BalanceBuildAction[] {
+  return withSunLens(level, specializedOrder(level, kind));
+}
+
+/** Shortest distance (world units) from a point to any ground road of a plot map. */
+function roadDistance(level: LevelDef, x: number, z: number): number {
+  let best = Infinity;
+  for (const path of level.layout2d?.paths ?? []) {
+    for (let i = 0; i + 1 < path.length; i++) {
+      const a = path[i];
+      const b = path[i + 1];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const len2 = dx * dx + dz * dz;
+      const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len2)) : 0;
+      best = Math.min(best, Math.hypot(a.x + dx * t - x, a.z + dz * t - z));
+    }
+  }
+  return best;
+}
+
+/**
+ * [sky6-tower] The campaign kit plays the Sun Lens from the island that introduces it (i46) on, never
+ * before (towerUnlock.ts), so chapter one to five sims stay identical. When the island's own script
+ * builds no Sun Lens, its first Skypiercer Ballista on a plot with road well inside a tier-I lens's
+ * reach becomes a Sun Lens holding the strongest foe; once that lens reaches tier III it takes Solar
+ * Flare and Corona (the boss branch), like the scripted tier-IV plans above.
+ */
+export function withSunLens(level: LevelDef, order: readonly BalanceBuildAction[]): readonly BalanceBuildAction[] {
+  if (!/^i\d+$/.test(level.id) || !towerUnlockedOn('sunlens', level.id) || !level.layout2d) return order;
+  if (order.some((a) => a.action === 'build' && a.towerType === 'sunlens')) return order;
+  const reach = getTowerTierStats('sunlens', 1).range * 0.8;
+  const plots = level.layout2d.plots;
+  const at = order.findIndex((a) => a.action === 'build' && a.towerType === 'ballista' && !!plots[a.col] && roadDistance(level, plots[a.col].x, plots[a.col].z) <= reach);
+  if (at < 0) return order;
+  const swap = order[at] as ScriptedBuildAction;
+  const out: BalanceBuildAction[] = [...order];
+  out[at] = { ...swap, towerType: 'sunlens', targetingMode: 'strongest' };
+  let ups = 0;
+  for (let i = at + 1; i < out.length; i++) {
+    const a = out[i];
+    if (a.action === 'build' && a.col === swap.col) break;
+    if (a.action !== 'upgrade' || a.col !== swap.col) continue;
+    if (++ups === 2) {
+      out.splice(i + 1, 0,
+        { action: 'specialize', col: swap.col, row: 0, id: 'flare' },
+        { action: 'buyAbility', col: swap.col, row: 0, id: 'corona' });
+      break;
+    }
+  }
+  return out;
+}
+
+function specializedOrder(level: LevelDef, kind: 'greedy' | 'weak'): readonly BalanceBuildAction[] {
   if (kind === 'weak') return level.weakBuildOrder ?? [];
   const base = level.scriptedBuildOrder ?? [];
   const branches = plans[level.id];
