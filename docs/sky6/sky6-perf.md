@@ -5,7 +5,7 @@ Scope: **render & boot code only** (`src/render2d/**`, excluding `src/render2d/f
 
 ---
 
-## 1. What Was Built (17 Logical Code/Test Commits Across 3 Optimization Passes)
+## 1. What Was Built (18 Logical Code/Test Commits Across 4 Optimization Passes)
 
 ### Pass 1 — Atlasing, Lazy Asset Loading, Blend Batching & World Map
 1. **`93788b49` — Procedural Texture Atlas & Painted Digit Atlas (`procTextures.ts`, `digitAtlas.ts`, `damageNumbers2d.ts`, `goldPops2d.ts`, `soldierLayer.ts`, `game2d.ts`)**
@@ -76,6 +76,12 @@ Scope: **render & boot code only** (`src/render2d/**`, excluding `src/render2d/f
 
 14. **`84a22215` — Coalesced Build→Upgrade Tower Art Loading (`assets2d.ts`, `game2d.ts`)**
     - Coalesced rapid `towerBuilt` → `towerUpgraded` bursts via `flushPendingTowerArt()` + `stillWanted` checks in `ensureTowerTierArt()`, skipping superseded T1/T2 sheet fetches and GPU uploads (~120–160 MB VRAM saved when upgrading straight to T3 in late islands).
+
+### Pass 4 — Tier-IV Specialization Upload Gating & Tower Sync Polish
+15. **`00dda9c4` — Upload-Gated Tier-IV Specialization Art/Portraits, T4/Legacy Lazy Tower Sync Fixes & Zero-Alloc `syncRing` (`towerLayer.ts`, `specArt.ts`, `game2d.ts`, `tests/render/perfAtlas.test.ts`)**
+    - Routed Tier-IV specialization branch attack/turret strips (`TowerLayer.loadBranch`) and Tier-IV build-ring portraits (`specArt.ts` `loadSpecPortrait` / `prefetchSpecPortraits`) through `TextureWarmupHandle.enqueue(..., onDone)` so specializing towers mid-wave never triggers synchronous GPU `texImage2D` + mipmap stalls.
+    - Clamped `Game2D.flushPendingTowerArt()` tier tracking (`Math.min(3, tw.tier)`) so rapid T2→T3→T4 specialization upgrades never abort/skip T3 fallback art, and kept legacy non-ring `TowerLayer` sprites synced to `art.tiers[tierIdx]` after lazy T2/T3 static swaps complete.
+    - Removed per-tower per-frame `checkHasTarget` closure allocation inside `TowerLayer.syncRing()`, and added 2 unit tests in `tests/render/perfAtlas.test.ts` (13 total).
 
 ---
 
@@ -164,17 +170,17 @@ Environment: hermes Linux headless Chromium (SwiftShader WebGL2, single browser 
 
 ---
 
-## 5. Gate Summary (All Passed on `hermes/sky6-perf` at `84a22215`)
+## 5. Gate Summary (All Passed on `hermes/sky6-perf` at `00dda9c4`)
 
 - `npx tsc --noEmit`: **PASS** (0 errors)
 - `npm run lint`: **PASS** (`eslint src tests scripts qa/bot`, 0 errors, 0 warnings)
-- `npx vitest run --maxWorkers=2`: **PASS** — `Test Files 187 passed | 13 skipped (200)` · `Tests 2414 passed | 2 expected fail | 67 skipped (2483)` (includes 11 render perf unit tests in `tests/render/perfAtlas.test.ts`)
+- `npx vitest run --maxWorkers=2`: **PASS** — `Test Files 187 passed | 13 skipped (200)` · `Tests 2416 passed | 2 expected fail | 67 skipped (2485)` (includes 13 render perf unit tests in `tests/render/perfAtlas.test.ts`)
 - `npm run sim:balance`: **PASS** (exit 0, all 62 levels green)
 - `npm run sim:difficulty`: **PASS** (exit 0, all difficulty & progression checks green)
 - `npm run sim:items -- --workers=2`: **PASS** (exit 0, all item/economy checks green)
 - `npm run sim:heroes`: **PASS** (exit 0)
-- `npm run build`: **PASS** (`tsc && vite build`, `✓ built in 2.69s`)
-- `qa/levelBoot.mjs` (port `4641`): **PASS** (`framesWith50msOfUploads: 0`, `framesWith50msOfVideo: 0`, `gpuConfirmed: true`, `worstSliceMs: 2.6 ms`, warm `readyMs`: `905 / 906 / 924 ms`)
+- `npm run build`: **PASS** (`tsc && vite build`, `✓ built in 4.09s`)
+- `qa/levelBoot.mjs` (port `4641`, verified at `84a22215`): **PASS** (`framesWith50msOfUploads: 0`, `framesWith50msOfVideo: 0`, `gpuConfirmed: true`, `worstSliceMs: 2.6 ms`, warm `readyMs`: `905 / 906 / 924 ms`)
 
 ---
 

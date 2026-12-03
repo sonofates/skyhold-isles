@@ -1,7 +1,7 @@
 # Overnight Progress — `sky6-perf`
 
 Branch: `hermes/sky6-perf` (base `7154008b` on `art-2d`)  
-Status: **COMPLETE (Rounds 1 + 2 + 3) — All render & boot optimizations implemented, profiled & verified before/after, full gate green, report & screenshots updated.**
+Status: **COMPLETE (Rounds 1–5) — All render & boot optimizations + Tier-IV upload gating implemented, profiled & verified before/after, full gate green, report & screenshots updated.**
 
 ## Completed
 
@@ -36,7 +36,11 @@ Status: **COMPLETE (Rounds 1 + 2 + 3) — All render & boot optimizations implem
   - `endless_w32` (110 foes + 10 T3 towers): draw calls `64/106/125 → 14/14/14 (-78% / -87% / -89%)`, alloc `29.4 → 0.36 KB/f (-98.8%)`.
   - `world_map`: `52.7 fps`, frame p99 `233.3 → 50.0 ms`, script `0.56 → 0.18 ms/f (-67.9%)`.
   - 10 restarts on `i44`: `23.1 → 51.4 MB` (`25 → 34 tex`), 0 DOM node/listener leaks, 0 console/page errors.
-  - Full gate green: `tsc`, `lint`, `vitest` (`187 passed | 13 skipped (200)`, `2414 passed`), `sim:balance`, `sim:difficulty`, `sim:items --workers=2`, `sim:heroes`, `build` (`2.69s`).
+  - Full gate green at `84a22215` and re-verified at `00dda9c4`: `tsc`, `lint`, `vitest` (`187 passed | 13 skipped (200)`, `2416 passed`), `sim:balance`, `sim:difficulty`, `sim:items --workers=2`, `sim:heroes`, `build` (`4.09s`).
+
+### Round 5 (`00dda9c4`)
+- **Audit of lazy asset loading & Tier-IV specialization paths** caught mid-wave synchronous GPU uploads for Tier-IV branch strips/portraits, a Tier-IV coalescing edge case in `Game2D.flushPendingTowerArt()`, a legacy non-ring tower static-swap edge case, and a per-tower per-frame `checkHasTarget` closure in `TowerLayer.syncRing()`.
+- **`00dda9c4`:** Routed Tier-IV specialization branch strips (`TowerLayer.loadBranch`) and portraits (`specArt.ts` `loadSpecPortrait`/`prefetchSpecPortraits`) through `enqueueForWarmup` (`onDone`-gated); clamped `flushPendingTowerArt()` to `Math.min(3, tw.tier)` so rapid T2→T3→T4 upgrades never abort T3 fallback art; kept legacy non-ring `TowerLayer` sprites synced after lazy T2/T3 swaps; inlined `checkHasTarget` in `syncRing()`; added 2 unit tests in `tests/render/perfAtlas.test.ts` (13 total); full gate re-verified green.
 
 ## Decisions & Assumptions
 - Kept all `src/render2d/fx/` untouched (`sky6-feel` ownership), `src/sim/**` untouched (`sky6-simperf`/`codex/waves`), `src/data/**` untouched (`codex/ch6-isles`/`sky6-foes`/`sky6-tower`).
