@@ -18,7 +18,10 @@ const out = 'docs/sky6/shots/codex-ch6-isles';
 mkdirSync(out, { recursive: true });
 let pw;
 try { pw = await import('playwright'); }
-catch { pw = await import('/tmp/anim-i02-pw/node_modules/playwright/index.mjs'); }
+catch {
+  try { pw = await import('../.tune/browser-tools/node_modules/playwright/index.mjs'); }
+  catch { pw = await import('/tmp/anim-i02-pw/node_modules/playwright/index.mjs'); }
+}
 // Hermes provides a browser cache. Reuse its Chromium binary without installing
 // another browser or writing anywhere outside this checkout.
 const cache = process.env.PLAYWRIGHT_BROWSERS_PATH;

@@ -197,7 +197,19 @@
   "map-i48-layered@1.5x": "map-i48-layered@1.5x.webp",
   "map-i46-layered@3x": "map-i46-layered@3x.webp",
   "map-i47-layered@3x": "map-i47-layered@3x.webp",
-  "map-i48-layered@3x": "map-i48-layered@3x.webp"
+  "map-i48-layered@3x": "map-i48-layered@3x.webp",
+  "map-i49-layered": "map-i49-layered.webp",
+  "map-i49-layered@1x": "map-i49-layered@1x.webp",
+  "map-i49-layered@1.5x": "map-i49-layered@1.5x.webp",
+  "map-i50-layered": "map-i50-layered.webp",
+  "map-i50-layered@1x": "map-i50-layered@1x.webp",
+  "map-i50-layered@1.5x": "map-i50-layered@1.5x.webp",
+  "map-i51-layered": "map-i51-layered.webp",
+  "map-i51-layered@1x": "map-i51-layered@1x.webp",
+  "map-i51-layered@1.5x": "map-i51-layered@1.5x.webp",
+  "map-i49-layered@3x": "map-i49-layered@3x.webp",
+  "map-i50-layered@3x": "map-i50-layered@3x.webp",
+  "map-i51-layered@3x": "map-i51-layered@3x.webp"
  },
  "overlays": {
   "map-L1c-layered-gate-A": "map-L1c-layered-gate-A.webp",
@@ -467,7 +479,21 @@
   "map-i48-layered-gate-A@3x": "map-i48-layered-gate-A@3x.webp",
   "map-i48-layered-gate-B@3x": "map-i48-layered-gate-B@3x.webp",
   "map-i48-layered-gate-C@3x": "map-i48-layered-gate-C@3x.webp",
-  "map-i48-layered-gate-goal@3x": "map-i48-layered-gate-goal@3x.webp"
+  "map-i48-layered-gate-goal@3x": "map-i48-layered-gate-goal@3x.webp",
+  "map-i49-layered-gate-A": "map-i49-layered-gate-A.webp",
+  "map-i49-layered-gate-goal": "map-i49-layered-gate-goal.webp",
+  "map-i50-layered-gate-A": "map-i50-layered-gate-A.webp",
+  "map-i50-layered-gate-B": "map-i50-layered-gate-B.webp",
+  "map-i50-layered-gate-goal": "map-i50-layered-gate-goal.webp",
+  "map-i51-layered-gate-A": "map-i51-layered-gate-A.webp",
+  "map-i51-layered-gate-goal": "map-i51-layered-gate-goal.webp",
+  "map-i49-layered-gate-A@3x": "map-i49-layered-gate-A@3x.webp",
+  "map-i49-layered-gate-goal@3x": "map-i49-layered-gate-goal@3x.webp",
+  "map-i50-layered-gate-A@3x": "map-i50-layered-gate-A@3x.webp",
+  "map-i50-layered-gate-B@3x": "map-i50-layered-gate-B@3x.webp",
+  "map-i50-layered-gate-goal@3x": "map-i50-layered-gate-goal@3x.webp",
+  "map-i51-layered-gate-A@3x": "map-i51-layered-gate-A@3x.webp",
+  "map-i51-layered-gate-goal@3x": "map-i51-layered-gate-goal@3x.webp"
  },
  "ui": {
   "plaque": "ui-plaque.webp",

@@ -61,7 +61,7 @@ def prepare():
         land = Image.new('L', (1846, 852))
         # New southern roads leave room for the full phone item belt. i47/i48
         # use their already-authored translated plot positions.
-        top = 170 if lid in ('i47', 'i48') else 210
+        top = 170 if lid in ('i47', 'i48') else 190 if lid == 'i50' else 210
         bottom = 720 if lid in ('i46', 'i47', 'i48') else 665
         ImageDraw.Draw(land).rectangle((300, top, 1525, bottom), fill=255)
         land.save(KIT / f'land-{lid}.webp', lossless=True)

@@ -32,6 +32,9 @@ Ch6 uses 18–22 temporary waves of existing foes; Sun Lens mechanics and final 
 | i46 Sailwake Landing | Wind-sail ship; long returning S | 1 | 18 | 5.3 |
 | i47 Windscar Steps | Wind-eroded chime arch; two stairs into a westbound tail | 2 | 18 | 3.0 |
 | i48 Three Wells Oasis | Aqueduct, water wheels; three caravan approaches | 3 | 19 | 3.9 |
+| i49 Mirror Crossing | Giant brass mirror; figure-eight road crossing | 1 | 19 | 5.6 |
+| i50 Caravan Crown | Wind-sail land wagon and market arcades; asymmetrical loop and branch | 2 | 20 | 3.3 |
+| i51 The Hanging Cistern | Suspended turquoise cistern; inward spiral court | 1 | 20 | 3.7 |
 
 All first-batch islands have17 plots, starting gold425 and wave HP growth0.05. Loss windows are i46[9,14], i47[10,16], i48[9,15]. Temporary formations alternate scouts, armour, swarms, air, paired pulses and support escorts; delayed pulses start11–17 seconds after the opening group. The provisional finale uses existing elite golems. These are new numbers, not changes to ch1–ch5.
 
@@ -63,6 +66,7 @@ No ch1–ch5 balance numbers changed. No tower stats, product identity, store sc
 - Tower packing: passed; all five ring checks and image decoding passed; contact sheet inspected.
 - Batch1: TypeScript/build passed;10/10 data/phone tests; six rendered captures with zero covered plots or browser errors; low/reduced-motion check passed. Desktop/phone images directly inspected.
 - Batch1 `sim:balance -- --levels=i46,i47,i48`: passed, including robustness. Greedy loses9/12/9 lives; all weak plans lose.
+- Batch2:19/19 data/phone tests, filtered balance and build passed. Greedy loses9/10/13 lives; every robustness variant wins, all weak plans lose. Six captures inspected at both sizes; i50 plot15 was moved off a decorative jar and re-baked/re-tested/re-captured. No HUD plot overlaps or browser errors; low/reduced motion passes.
 - Full TypeScript/lint/tests/sims/build and rendered island QA: pending island integration.
 
 ## Open
