@@ -91,6 +91,7 @@ import type { HornPlacement } from './hornSpot.ts';
 import { GoldPops2D } from './ui/goldPops2d.ts';
 import { FeelFx } from './fx/feelFx.ts';
 import { HERO_SELECT_KEY, UiTickWatch } from './fx/uiTicks.ts';
+import { CountdownTicks } from './fx/countdownTicks.ts';
 import { uiCues } from './fx/uiCue.ts';
 import { EndChimes, END_LEVEL_UP } from './fx/endChimes.ts';
 import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
@@ -207,6 +208,8 @@ export class Game2D {
   private readonly feelScreen = new Container();
   /** [sky6-feel] Pause / speed / ring-open UI ticks (fx/uiTicks.ts). */
   readonly uiTicks = new UiTickWatch();
+  /** [sky6-feel] "3, 2, 1" ticks at the end of the between-waves countdown (fx/countdownTicks.ts). */
+  readonly countTicks = new CountdownTicks();
   /** [sky6-feel] End-board star / level-up bells. */
   readonly endChimes = new EndChimes();
   readonly soldiers: SoldierLayer;
@@ -676,6 +679,7 @@ export class Game2D {
     this.goldPops.clear();
     this.feel.reset();
     this.uiTicks.reset();
+    this.countTicks.reset();
     resetShakeState2D(this.shake);
     this.map.root.position.set(0, 0);
     this.simClockSec = 0;
@@ -1411,6 +1415,11 @@ export class Game2D {
       this.countdownMax = 0;
       s.countdown = 0;
       s.countdownFrac = 0;
+    }
+    const count = this.countTicks.observe(s.countdown, this.countdownMax, !this.stepper.paused && !this.hooks.endless && !document.hidden);
+    if (count && audio) {
+      audio.sound.setScreenPan(0);
+      audio.sound.playCountdownTick(count);
     }
     this.placeHorn(false);
     this.hud.update(s as HudState, dtSec);
@@ -2433,6 +2442,8 @@ export class Game2D {
       shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
       feel: this.feel.debug(),
       uiTicks: this.uiTicks.count,
+      countTicks: this.countTicks.fired,
+      countdown: Math.round(this.hudState.countdown * 100) / 100,
       endChimes: this.endChimes.count,
       damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned },
     };

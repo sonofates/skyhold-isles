@@ -35,6 +35,8 @@ describe('sky6-feel audio cues', () => {
       sm.playCoinLand(99);
       sm.playGateAlarm();
       sm.playBossStep();
+      sm.playCountdownTick(3);
+      sm.playCountdownTick(1);
     }).not.toThrow();
   });
 });

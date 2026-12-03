@@ -605,6 +605,14 @@ export class SoundManager {
     this.tone('sawtooth', 147, 104, 0.6, 0.07, 0.12);
   }
 
+  /** The last three seconds before a wave (fx/countdownTicks.ts): a soft wooden tick, the 1 higher. */
+  playCountdownTick(n: number): void {
+    if (!this.canPlay('count_tick', 250)) return;
+    const f = n <= 1 ? 1046 : 784;
+    this.tone('triangle', f, f * 0.97, 0.06, 0.06);
+    this.tone('sine', f * 2, f * 2, 0.035, 0.018, 0.004);
+  }
+
   /** A boss's heavy footfall (fx/bossSteps.ts, every second step): a soft, low thud. */
   playBossStep(): void {
     if (!this.canPlay('boss_step', 380)) return;
