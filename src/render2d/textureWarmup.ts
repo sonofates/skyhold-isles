@@ -111,6 +111,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
   let gpuConfirmed = false;
   let fence: WebGLSync | null = null;
   let tickerActive = true;
+  let slowSkip = 0;
 
   const tick = (): void => {
     if (document.hidden || input?.isInputPending() || gl?.isContextLost()) return;
@@ -121,6 +122,16 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       fence = null;
       gpuConfirmed = status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED;
     }
+    const postBoot = allResidentAt !== null;
+    // After initial boot, prefetched wave-ahead & upgrade sheets must never starve active combat:
+    // upload at most one 64K-pixel strip per tick, and only every 4th tick while frames are slow.
+    if (postBoot && ticker.deltaMS > 24) {
+      slowSkip = (slowSkip + 1) & 3;
+      if (slowSkip !== 0) return;
+    } else {
+      slowSkip = 0;
+    }
+    const maxPixels = postBoot ? STRIP_PIXELS : SLICE_PIXELS;
     const start = performance.now();
     let pixels = 0;
     while (cursor < queue.length) {
@@ -129,9 +140,9 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         const size = src.pixelWidth * src.pixelHeight;
         if (webgl2 && size > STRIP_PIXELS && canUploadInStrips(src)) {
           sheet ??= new SheetUpload(src);
-          pixels += sheet.advance(webgl2, src, Math.min(STRIP_PIXELS, SLICE_PIXELS - pixels));
+          pixels += sheet.advance(webgl2, src, Math.min(STRIP_PIXELS, maxPixels - pixels));
         } else {
-          if (pixels && pixels + size > SLICE_PIXELS) break;
+          if (pixels && pixels + size > maxPixels) break;
           renderer.texture.initSource(src);
           pixels += size;
         }
@@ -143,7 +154,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         sheet = null;
         cursor++;
       }
-      if (performance.now() - start >= SLICE_MS || pixels >= SLICE_PIXELS || input?.isInputPending()) break;
+      if (performance.now() - start >= SLICE_MS || pixels >= maxPixels || input?.isInputPending()) break;
     }
     worstSliceMs = Math.max(worstSliceMs, performance.now() - start);
     if (cursor < queue.length) return;
