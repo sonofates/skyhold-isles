@@ -2,7 +2,7 @@ import type { HeroId, ProgressData } from '../../src/core/types.ts';
 import { challengesForLevel } from '../../src/data/challenges.ts';
 import { difficultyWinsOf } from '../../src/data/difficulty.ts';
 import { defaultSkillsForLevel, HERO_IDS, HERO_LEVEL_XP, heroLevelFromXp, heroSkillPointsForLevel } from '../../src/data/heroes.ts';
-import { LEGACY_2D_ORDER } from '../../src/data/chapters.ts';
+import { LEGACY_2D_ORDER, PLAYABLE_ISLAND_IDS } from '../../src/data/chapters.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { buyRank, WORKSHOP_UPGRADES, workshopStarsSpent } from '../../src/data/workshop.ts';
 import { starWallet } from '../../src/game/progression.ts';
@@ -441,8 +441,12 @@ export async function runMidProgressSaveSweep(): Promise<readonly InvariantViola
   }
   assertProgressInvariants(full2d, 'full-2d-completion', violations);
   const earnedAll2d = earnedSteamAchievementIds(full2d, LEVELS_2D);
-  if (earnedAll2d.length !== STEAM_ACHIEVEMENTS.length) {
-    const missing = STEAM_ACHIEVEMENTS.map((a) => a.id).filter((id) => !earnedAll2d.includes(id));
+  // While published slots wait for their islands (Chapter 6 from codex/ch6-isles; docs/sky6/sky6-foes.md),
+  // the "every published island" achievement waits with them.
+  const pendingSlots = PLAYABLE_ISLAND_IDS.some((id) => !LEVELS_2D.some((l) => l.id === id));
+  const waiting = pendingSlots ? ['STARS_ALL_ISLANDS'] : [];
+  const missing = STEAM_ACHIEVEMENTS.map((a) => a.id).filter((id) => !earnedAll2d.includes(id) && !waiting.includes(id));
+  if (missing.length > 0) {
     violations.push({
       kind: 'save_roundtrip',
       tick: 0,

@@ -181,7 +181,7 @@ export class SunspireFoes {
     }
     if (e.type === 'wyrm_coil' && e.linkLimit === LINK_GONE && e.hp > 0) {
       this.host.events.emit('wyrmCoilCrumble', { enemyId: e.uid, x: e.x, y: e.y + e.height * 0.5, z: e.z });
-      this.host.pool.releaseAtActivePos(pos);
+      this.release(e, pos);
       return true;
     }
     return false;
@@ -207,6 +207,17 @@ export class SunspireFoes {
 
   private fade(e: EnemyEntity, pos: number, reason: 'struck' | 'faded' | 'dancer'): void {
     this.host.events.emit('mirageFade', { enemyId: e.uid, x: e.x, y: e.y + e.height * 0.5, z: e.z, reason });
+    this.release(e, pos);
+  }
+
+  /** Leaves the pool without a kill or a leak: soldiers / the hero holding it let go (like a leak). */
+  private release(e: EnemyEntity, pos: number): void {
+    if (e.blockers > 0 || e.heroBlockers > 0) {
+      e.blockers = 0;
+      e.heroBlockers = 0;
+      e.heroDamageReduction = 0;
+      this.host.events.emit('enemyUnblocked', { enemyId: e.uid, enemyType: e.type, x: e.x, y: e.y, z: e.z });
+    }
     this.host.pool.releaseAtActivePos(pos);
   }
 

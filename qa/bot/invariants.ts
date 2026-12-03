@@ -14,6 +14,9 @@ const VEIL_SEC = VEIL?.kind === 'veil' ? VEIL.veilSec : 0;
 const PACK = ENEMY_DEFS.duskhound.ability;
 /** Dusk Hound enrage cap. */
 const PACK_MAX_STACKS = PACK?.kind === 'pack' ? PACK.maxStacks : 0;
+const MIRAGE = ENEMY_DEFS.mirage.ability;
+/** Longest a Mirage lives (chapter six). */
+const MIRAGE_SEC = MIRAGE?.kind === 'mirage' ? MIRAGE.doubleSec : 0;
 
 export type InvariantKind =
   | 'nan_or_infinity'
@@ -719,6 +722,13 @@ export class InvariantMonitor {
       if (e.enrageStacks < 0 || e.enrageStacks > PACK_MAX_STACKS || (e.enrageStacks > 0) !== (e.enrageTimer > 0)) {
         this.record('nan_or_infinity', tick, `enemy ${e.uid} enrageStacks=${e.enrageStacks} enrageTimer=${e.enrageTimer}`);
       }
+      // Chapter six: Mirages and Wyrm Coils always belong to a dancer / wyrm; a Mirage never outlives its clock.
+      if ((e.type === 'mirage_double' || e.type === 'wyrm_coil') && e.linkUid <= 0) {
+        this.record('entity_leak', tick, `enemy ${e.uid} (${e.type}) has no owner link`);
+      }
+      if (e.type === 'mirage_double' && (e.abilityTimer < 0 || e.abilityTimer > MIRAGE_SEC + 1e-9)) {
+        this.record('nan_or_infinity', tick, `mirage ${e.uid} clock=${e.abilityTimer} outside [0, ${MIRAGE_SEC}]`);
+      }
 
       if (this.trackUid[idx] !== e.uid) {
         this.trackUid[idx] = e.uid;
@@ -769,7 +779,9 @@ export class InvariantMonitor {
       }
 
       const totalBlockers = e.blockers + e.heroBlockers;
-      const isBlocked = melee.block === 'block' && !tramples && totalBlockers >= melee.holdCost;
+      // A Wyrm Coil waiting behind its leader (held head / coil in front) is held too.
+      const coilWaiting = e.type === 'wyrm_coil' && e.linkUid > 0 && e.dist >= e.linkLimit - 1e-6;
+      const isBlocked = (melee.block === 'block' && !tramples && totalBlockers >= melee.holdCost) || coilWaiting;
       if (isBlocked) {
         this.trackLastDist[idx] = e.dist;
         this.trackStuckSec[idx] = 0;

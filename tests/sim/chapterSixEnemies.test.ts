@@ -37,6 +37,7 @@ import { allEnemyEntries, ENEMY_LORE } from '../../src/ui/content/codexData.ts';
 import { SightingQueue } from '../../src/ui/content/firstSighting.ts';
 import { waveHint } from '../../src/ui/content/waveHints.ts';
 import { ENEMY_BADGE_META, ENEMY_ICON_SVGS } from '../../src/ui/icons.ts';
+import { InvariantMonitor } from '../../qa/bot/invariants.ts';
 
 const DT = BALANCE.fixedDt;
 const MIRAGE = CHAPTER6_ENEMY_DEFS.mirage.ability;
@@ -607,6 +608,31 @@ describe('chapter six test-only level (full SimWorld run)', () => {
     // Chapter-five islands are unchanged.
     const ch5: LevelDef = { ...I16, waves: [{ groups: [{ enemyType: 'duskhound', count: 3, spawnInterval: 1, startDelay: 0 }], clearBonus: 10 }] };
     expect(buildEndlessWaveDef(ch5.waves.length + 9, ch5).groups.map((grp) => grp.enemyType)).toContain('eclipse_sovereign');
+  });
+
+  it('the QA bot invariants hold through the run, with soldiers holding the wyrm (coils wait, never "stuck")', () => {
+    const level = chapterSixTestLevel();
+    const events = new EventBus();
+    const world = new SimWorld(level, events);
+    world.gold = 6000;
+    const plots = level.layout2d!.plots.length;
+    const types: TowerType[] = ['barracks', 'archer', 'tesla', 'mortar'];
+    for (let p = 0; p < plots; p++) world.placeTowerOnPlot(p, types[p % types.length]);
+    const monitor = new InvariantMonitor(world, events);
+    let held = 0;
+    world.setAutoWave(true);
+    world.startNextWave();
+    let tick = 0;
+    for (; tick < Math.round(900 / DT) && world.outcome === 'ongoing'; tick++) {
+      monitor.beginTick(tick);
+      world.fixedTick(DT);
+      monitor.endTick(tick, DT);
+      if (active(world, 'dune_wyrm').some((h) => h.blockers > 0)) held++;
+    }
+    monitor.checkRunEnd(tick, true);
+    expect(world.outcome).not.toBe('ongoing');
+    expect(monitor.violations).toEqual([]);
+    expect(held).toBeGreaterThan(0);
   });
 
   it('an endless wave with the wyrm fits the enemy pool', () => {

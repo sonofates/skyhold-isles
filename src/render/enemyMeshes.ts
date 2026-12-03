@@ -48,6 +48,7 @@ const HP_BAR_WIDTH: Partial<Record<EnemyType, number>> = {
   tempest: 1.9,
   eclipse_sovereign: 1.9,
   eclipse_shade: 1.6,
+  dune_wyrm: 1.9,
   brute: 1.2,
   golem: 1.3,
   carrier: 1.1,
@@ -191,7 +192,7 @@ export class EnemyRenderer {
 
       const mesh = new THREE.InstancedMesh(geo, materials.enemyInstancedMaterial, cap);
       mesh.count = 0;
-      mesh.castShadow = type === 'brute' || type === 'boss' || type === 'tempest' || type === 'glacier_warden' || type === 'eclipse_sovereign' || type === 'eclipse_shade' || type === 'golem';
+      mesh.castShadow = type === 'brute' || type === 'boss' || type === 'tempest' || type === 'glacier_warden' || type === 'eclipse_sovereign' || type === 'eclipse_shade' || type === 'dune_wyrm' || type === 'wyrm_coil' || type === 'golem';
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
 
@@ -1031,6 +1032,69 @@ export class EnemyRenderer {
           { geometry: cone, colorHex: 0xffcf4d, position: [-0.14, 1.72, 0.04], rotation: [0, 0, 0.3], scale: [0.1, 0.36, 0.1] },
         ];
         addEyes(parts, ico, 1.44, 0.22, 0.09, 0.04, 0xb894ff);
+        break;
+      }
+
+      case 'mirage':
+      case 'mirage_double': {
+        // Chapter six (2D-first; 3D debug stand-in). Sand-robed dancer with flying scarves; the
+        // Mirage is the same figure in pale shimmer colours.
+        const pale = type === 'mirage_double';
+        parts = [
+          { geometry: cone, colorHex: pale ? 0xf3d79a : 0xc98a2e, position: [0, 0.45, 0], scale: [0.42, 0.9, 0.42] },
+          { geometry: chamfer, colorHex: pale ? 0xfff2c8 : 0xe8c17a, position: [0, 0.86, 0], scale: [0.3, 0.26, 0.26] },
+          { geometry: chamfer, colorHex: pale ? 0xfff2c8 : skinWarm, position: [0, 1.08, 0], scale: [0.2, 0.2, 0.2] },
+          { geometry: cone, colorHex: pale ? 0xfff8e0 : 0xf3d79a, position: [0, 1.24, 0], scale: [0.14, 0.2, 0.14] },
+          { geometry: box, colorHex: pale ? 0xfff2c8 : 0xffd27a, position: [-0.3, 0.9, 0], rotation: [0, 0, 0.6], scale: [0.42, 0.04, 0.08] },
+          { geometry: box, colorHex: pale ? 0xfff2c8 : 0xffd27a, position: [0.3, 0.9, 0], rotation: [0, 0, -0.6], scale: [0.42, 0.04, 0.08] },
+        ];
+        addEyes(parts, ico, 1.1, 0.12, 0.05, 0.022, pale ? PALETTE_HEX.cream : eyeGlowGold);
+        break;
+      }
+
+      case 'glasswing': {
+        // Glass-winged sky kite: teal frame, pale glass wings, a gold tail streamer below
+        parts = [
+          { geometry: icoSmooth, colorHex: 0x3f8f8a, position: [0, 0.5, 0], scale: [0.16, 0.16, 0.5] },
+          { geometry: chamfer, colorHex: 0x9fd6d2, position: [-0.3, 0.62, 0], rotation: [0, 0, 0.55], scale: [0.5, 0.04, 0.38] },
+          { geometry: chamfer, colorHex: 0x9fd6d2, position: [0.3, 0.62, 0], rotation: [0, 0, -0.55], scale: [0.5, 0.04, 0.38] },
+          { geometry: box, colorHex: 0xe8fffb, position: [-0.3, 0.65, 0.05], rotation: [0, 0, 0.55], scale: [0.4, 0.02, 0.04] },
+          { geometry: box, colorHex: 0xe8fffb, position: [0.3, 0.65, 0.05], rotation: [0, 0, -0.55], scale: [0.4, 0.02, 0.04] },
+          { geometry: cone, colorHex: 0xe8fffb, position: [0, 0.8, 0.1], scale: [0.06, 0.2, 0.06] },
+          { geometry: cone, colorHex: 0xd9a441, position: [0, 0.22, -0.2], rotation: [Math.PI, 0, 0], scale: [0.05, 0.4, 0.05] },
+        ];
+        addEyes(parts, ico, 0.54, 0.24, 0.05, 0.025, eyeDark);
+        break;
+      }
+
+      case 'dune_wyrm': {
+        // Chapter-six final boss: a sand wyrm rearing out of the dune, gold horns and a sun gem
+        parts = [
+          { geometry: icoSmooth, colorHex: 0x8a5a22, position: [0, 0.4, -0.1], scale: [0.9, 0.7, 1.0] },
+          { geometry: chamfer, colorHex: 0xb9853f, position: [0, 0.9, 0.2], scale: [0.6, 0.7, 0.5] },
+          { geometry: chamfer, colorHex: 0xe8c17a, position: [0, 0.66, 0.46], scale: [0.44, 0.4, 0.12] },
+          { geometry: chamfer, colorHex: 0xb9853f, position: [0, 1.3, 0.42], scale: [0.66, 0.42, 0.7] },
+          { geometry: chamfer, colorHex: 0x5c3c18, position: [0, 1.1, 0.56], scale: [0.5, 0.16, 0.5] },
+          { geometry: cone, colorHex: 0xffcf4d, position: [-0.22, 1.6, 0.3], rotation: [-0.5, 0, 0.3], scale: [0.08, 0.36, 0.08] },
+          { geometry: cone, colorHex: 0xffcf4d, position: [0.22, 1.6, 0.3], rotation: [-0.5, 0, -0.3], scale: [0.08, 0.36, 0.08] },
+          { geometry: cone, colorHex: 0xe8c17a, position: [-0.4, 1.2, 0.2], rotation: [0, 0, 0.9], scale: [0.08, 0.3, 0.08] },
+          { geometry: cone, colorHex: 0xe8c17a, position: [0.4, 1.2, 0.2], rotation: [0, 0, -0.9], scale: [0.08, 0.3, 0.08] },
+          { geometry: ico, colorHex: 0xffcf4d, position: [0, 1.42, 0.78], scale: [0.12, 0.12, 0.06] },
+        ];
+        addEyes(parts, ico, 1.36, 0.74, 0.12, 0.05, eyeGlowGold);
+        break;
+      }
+
+      case 'wyrm_coil': {
+        // One armoured coil of the wyrm: a ridged sand segment with gold-tipped spines
+        parts = [
+          { geometry: chamfer, colorHex: 0xd9b070, position: [0, 0.18, 0], scale: [0.7, 0.12, 0.6] },
+          { geometry: icoSmooth, colorHex: 0x7a5226, position: [0, 0.42, 0], scale: [1.0, 0.62, 0.9] },
+          { geometry: chamfer, colorHex: 0xb9853f, position: [0, 0.72, 0], scale: [0.56, 0.14, 0.5] },
+          { geometry: cone, colorHex: 0xe8c17a, position: [-0.18, 0.92, 0], scale: [0.08, 0.26, 0.08] },
+          { geometry: cone, colorHex: 0xe8c17a, position: [0.18, 0.92, 0], scale: [0.08, 0.26, 0.08] },
+          { geometry: cone, colorHex: 0xffcf4d, position: [0, 0.94, 0.12], scale: [0.08, 0.26, 0.08] },
+        ];
         break;
       }
 

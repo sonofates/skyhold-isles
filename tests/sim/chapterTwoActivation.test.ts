@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyWin } from '../../src/game/progression.ts';
 import { CAMPAIGN_ORDER, PLAYABLE_ISLAND_IDS } from '../../src/data/chapters.ts';
-import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER_ENEMY_DEFS, CHAPTER_ENEMY_MELEE, CHAPTER_ENEMY_TYPES, ENEMY_DEFS, ENEMY_TYPES } from '../../src/data/enemies.ts';
+import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER6_ENEMY_TYPES, CHAPTER_ENEMY_DEFS, CHAPTER_ENEMY_MELEE, CHAPTER_ENEMY_TYPES, ENEMY_DEFS, ENEMY_TYPES } from '../../src/data/enemies.ts';
 import { getLevelById, LEVELS_2D, registeredChapterIslands } from '../../src/data/levels2d/index.ts';
 import { ENEMY_MELEE } from '../../src/data/soldiers.ts';
 import { DATA_TR } from '../../src/i18n/dataTr.ts';
@@ -103,6 +103,7 @@ describe('the four chapter enemies are fully registered', () => {
     // The 15 chapter-1/2 foes have Omni death clips too (tests/render/omniDeaths.test.ts).
     const chapterOneTwo = ['raider', 'runner', 'brute', 'kite', 'healer', 'splitter', 'warden', 'burrower', 'carrier',
       'blinker', 'golem', 'mite', 'hexer', 'tempest', 'boss'];
-    expect(withDeath).toEqual([...CHAPTER_ENEMY_TYPES, ...CHAPTER4_ENEMY_TYPES, ...CHAPTER5_ENEMY_TYPES, ...chapterOneTwo].sort());
+    // Chapter six likewise (docs/sky6/foe-art-needs.md).
+    expect(withDeath).toEqual([...CHAPTER_ENEMY_TYPES, ...CHAPTER4_ENEMY_TYPES, ...CHAPTER5_ENEMY_TYPES, ...CHAPTER6_ENEMY_TYPES, ...chapterOneTwo].sort());
   });
 });

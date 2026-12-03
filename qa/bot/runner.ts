@@ -1,6 +1,6 @@
 import { EventBus } from '../../src/core/eventBus.ts';
 import { BALANCE } from '../../src/data/balance.ts';
-import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER_ENEMY_TYPES } from '../../src/data/enemies.ts';
+import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER6_ENEMY_TYPES, CHAPTER_ENEMY_TYPES } from '../../src/data/enemies.ts';
 import type { LevelDef } from '../../src/data/levels/types.ts';
 import {
   ReplayCursor,
@@ -9,6 +9,7 @@ import {
   type RecordedCommand,
   type RunReplay,
 } from '../../src/render2d/ui/replay2d.ts';
+import { hasChapterSixEnemies } from '../../src/sim/sunspireFoes.ts';
 import { hasChapterFiveEnemies, hasChapterFourEnemies, hasChapterTwoEnemies } from '../../src/sim/waveSystem.ts';
 import {
   parseSimReplay,
@@ -50,10 +51,11 @@ export interface ScenarioResult {
 const CHAPTER_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER_ENEMY_TYPES);
 const CHAPTER4_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER4_ENEMY_TYPES);
 const CHAPTER5_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER5_ENEMY_TYPES);
+const CHAPTER6_FOE_SET: ReadonlySet<string> = new Set<string>(CHAPTER6_ENEMY_TYPES);
 
 /** Later spotlight rotations take precedence even when the story also includes Chapter 2 foes. */
 export function expectsChapterTwoEndless(level: LevelDef): boolean {
-  return hasChapterTwoEnemies(level) && !hasChapterFourEnemies(level) && !hasChapterFiveEnemies(level);
+  return hasChapterTwoEnemies(level) && !hasChapterFourEnemies(level) && !hasChapterFiveEnemies(level) && !hasChapterSixEnemies(level);
 }
 
 function verifyUiReplayCursor(
@@ -182,12 +184,14 @@ function executeOnce(
   let endlessChapterFoesSpawned = 0;
   let endlessChapter4FoesSpawned = 0;
   let endlessChapter5FoesSpawned = 0;
+  let endlessChapter6FoesSpawned = 0;
 
   events.on('enemySpawned', (ev) => {
     if (world.waveSystem.isEndless && world.waveSystem.currentWaveIndex >= scenario.level.waves.length) {
       if (CHAPTER_FOE_SET.has(ev.enemyType)) endlessChapterFoesSpawned++;
       if (CHAPTER4_FOE_SET.has(ev.enemyType)) endlessChapter4FoesSpawned++;
       if (CHAPTER5_FOE_SET.has(ev.enemyType)) endlessChapter5FoesSpawned++;
+      if (CHAPTER6_FOE_SET.has(ev.enemyType)) endlessChapter6FoesSpawned++;
     }
   });
 
@@ -362,6 +366,7 @@ function executeOnce(
     scenario.endlessWaves > 0 &&
     hasChapterFourEnemies(scenario.level) &&
     !hasChapterFiveEnemies(scenario.level) &&
+    !hasChapterSixEnemies(scenario.level) &&
     world.waveSystem.currentWaveOneBased >= scenario.level.waves.length + 2 &&
     endlessChapter4FoesSpawned === 0
   ) {
@@ -374,6 +379,7 @@ function executeOnce(
   if (
     scenario.endlessWaves > 0 &&
     hasChapterFiveEnemies(scenario.level) &&
+    !hasChapterSixEnemies(scenario.level) &&
     world.waveSystem.currentWaveOneBased >= scenario.level.waves.length + 2 &&
     endlessChapter5FoesSpawned === 0
   ) {
@@ -381,6 +387,18 @@ function executeOnce(
       kind: 'wave_never_ends',
       tick,
       message: `Chapter 5 endless waves on ${scenario.level.id} spawned 0 chapter-five enemies across endless waves`,
+    });
+  }
+  if (
+    scenario.endlessWaves > 0 &&
+    hasChapterSixEnemies(scenario.level) &&
+    world.waveSystem.currentWaveOneBased >= scenario.level.waves.length + 2 &&
+    endlessChapter6FoesSpawned === 0
+  ) {
+    monitor.violations.push({
+      kind: 'wave_never_ends',
+      tick,
+      message: `Chapter 6 endless waves on ${scenario.level.id} spawned 0 chapter-six enemies across endless waves`,
     });
   }
   const stateHash = hashWorldState(world);
