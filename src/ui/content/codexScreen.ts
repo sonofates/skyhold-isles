@@ -35,6 +35,7 @@ const TOWER_TILE_LABELS: Record<TowerType, string> = {
   ballista: 'Ballista',
   beacon: 'Beacon',
   barracks: 'Barracks',
+  sunlens: 'Sun Lens',
 };
 
 /** Painted 2D art when the page registered a resolver (2d.html), else the built-in SVG icon. */

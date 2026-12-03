@@ -52,6 +52,12 @@ export const TOWER_PICK_BOUNDS: Record<TowerType, readonly [TowerPickBounds, Tow
     { halfWidth: DEFAULT_HALF_WIDTH, height: 1.9 },
     { halfWidth: DEFAULT_HALF_WIDTH, height: 2.2 },
   ],
+  // 2D-only tower (never built in the 3D game); bounds kept for type completeness.
+  sunlens: [
+    { halfWidth: DEFAULT_HALF_WIDTH, height: 1.9 },
+    { halfWidth: DEFAULT_HALF_WIDTH, height: 2.4 },
+    { halfWidth: DEFAULT_HALF_WIDTH, height: 2.9 },
+  ],
 };
 
 export function getTowerPickBounds(type: TowerType, tier: 1 | 2 | 3): TowerPickBounds {

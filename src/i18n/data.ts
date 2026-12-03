@@ -69,6 +69,8 @@ const SHORT_EN: Readonly<Record<string, string>> = {
   ballista: 'Ballista',
   beacon: 'Beacon',
   barracks: 'Barracks',
+  // [sky6-tower]
+  sunlens: 'Sun Lens',
 };
 
 /** One-line role under a tower's name in the build-ring tooltip. */
@@ -81,6 +83,8 @@ const ROLE_EN: Readonly<Record<string, string>> = {
   ballista: 'Armor-piercing bolts · ground & air',
   beacon: 'Support · speeds up nearby towers',
   barracks: 'Soldiers block the road',
+  // [sky6-tower]
+  sunlens: 'Heating beam · bosses & armor',
 };
 
 const towerTr = (id: string) => (tr() ? DATA_TR.towers[id] : undefined);
@@ -138,6 +142,9 @@ const SPEC_ROLE_EN: Readonly<Record<string, string>> = {
   horizon: 'Support · longer range',
   gateward: 'Armored guards · quick return',
   briar: 'Heavy blows · sweeps two foes',
+  // [sky6-tower]
+  prism: 'Three beams · tough groups',
+  flare: 'Hottest beam · bursts at full heat',
 };
 
 type SpecDef = ReturnType<typeof specializationsFor>[number];

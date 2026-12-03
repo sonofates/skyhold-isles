@@ -27,6 +27,8 @@ export interface GameEventMap {
     duration: number;
   };
   beaconPulse: { towerId: number; tier: number; x: number; z: number; radius: number };
+  /** Sun Lens Solar Flare: a burst around the beam's target (`x`, `z`) at full heat. */
+  sunFlare: { towerId: number; x: number; z: number; radius: number; hits: number };
   projectileImpact: {
     towerType: TowerType;
     x: number;

@@ -636,6 +636,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'chapter.ch4.blurb': 'Limanın çözülen buzlarından yüksek kaleye yelken aç. Buz kapısında Buzul Muhafızı seni bekliyor.',
   'chapter.ch5.name': 'Tutulma Gökleri',
   'chapter.ch5.blurb': 'Kırık adaların üstünde kararmış gökler; Skyhold’un başladığı yer.',
+  'chapter.ch6.name': 'Güneş Kumulları',
+  'chapter.ch6.blurb': 'Tutulmanın ötesinde, güneş kuleleri ve yelkenli kervanlarla dolu bir kum denizi Skyhold’u güneye çağırıyor.',
   'chapter.label': '{n}. Bölüm',
   'chapter.count': '{n}. Bölüm · {done}/{total}',
   'chapter.tabs': 'Bölümler',

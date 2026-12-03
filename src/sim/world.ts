@@ -12,11 +12,13 @@ import { NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../da
 import { starsAwarded } from '../data/difficulty.ts';
 import { computeStarsForLivesLost, type Difficulty } from '../data/stars.ts';
 import { getTowerTierStats, specializationsFor, towerStats, TOWER_DEFS, type PurchasedSpecialization } from '../data/towers.ts';
+import { towerUnlockedOn } from '../data/towerUnlock.ts';
 import { AbilitySystem } from './abilitySystem.ts';
 import { CombatSystem } from './combatSystem.ts';
 import {
   createEnemyEntity,
   createProjectileEntity,
+  releaseSunBeams,
   type EnemyEntity,
   type ProjectileEntity,
   type TowerEntity,
@@ -731,6 +733,11 @@ export class SimWorld {
     return this.mods.bannedTowers.includes(type);
   }
 
+  /** True when `type` joins the roster on a later island than this one (towerUnlock.ts). */
+  isTowerLocked(type: TowerType): boolean {
+    return isValidTowerType(type) && !towerUnlockedOn(type, this.level.id);
+  }
+
   /**
    * True when `type` can be built and afforded at `(col, row)` right now
    * (checks run outcome, challenge bans, tile/plot occupancy, gold cost, and barracks road reach).
@@ -739,6 +746,7 @@ export class SimWorld {
     if (this.outcome !== 'ongoing') return false;
     if (!isValidTowerType(type)) return false;
     if (this.isTowerBanned(type)) return false;
+    if (this.isTowerLocked(type)) return false;
     if (!this.grid.canPlaceTower(col, row)) return false;
     const stats = getTowerTierStats(type, 1);
     if (this.gold < stats.upgradeCost) return false;
@@ -971,6 +979,7 @@ export class SimWorld {
     if (!tower) return false;
     if (tower.targetingMode !== mode) {
       tower.targetingMode = mode;
+      if (tower.beam) releaseSunBeams(tower.beam);
       this.recordCommand({ kind: 'setTargeting', towerId, mode });
     }
     return true;

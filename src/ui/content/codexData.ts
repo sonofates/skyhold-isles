@@ -208,6 +208,11 @@ export const TOWER_LORE: Record<TowerType, TowerLore> = {
     weak: 'Flyers pass over, burrowers dig under, blinkers jump past; swarms and bosses overwhelm a squad.',
     tags: ['Ground only', 'Blocking'],
   },
+  sunlens: {
+    strong: 'A beam that stays on one foe heats up and hits harder: it melts bosses, Golems and armored foes.',
+    weak: 'The heat resets whenever the beam changes target, so fast swarms and crowds waste it.',
+    tags: ['Air + Ground', 'Heating beam'],
+  },
 };
 
 export type SpeedClass = 'slow' | 'steady' | 'quick' | 'swift';

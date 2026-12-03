@@ -43,6 +43,12 @@ export const TOWER_ICON_SVGS: Record<TowerType, string> = {
     <path d="M7 26L13 18M25 26L19 18" stroke="${PALETTE.gold}" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M16 7V3L21 4.5L16 6" fill="${PALETTE.coral}" stroke="${PALETTE.indigo}" stroke-width="1.4" stroke-linejoin="round"/>
   </svg>`,
+  sunlens: `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path d="M12 27L14 16H18L20 27Z" fill="${PALETTE.stone}" stroke="${PALETTE.indigo}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="16" cy="10" r="5.5" fill="${PALETTE.gold}" stroke="${PALETTE.indigo}" stroke-width="2"/>
+    <circle cx="16" cy="10" r="2.2" fill="${PALETTE.cream}"/>
+    <path d="M21 10L28 7M21 11.5L28 14" stroke="${PALETTE.coral}" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
 };
 
 export const UI_ICON_SVGS = {

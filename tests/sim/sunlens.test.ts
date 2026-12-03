@@ -1,0 +1,361 @@
+import { describe, expect, it } from 'vitest';
+import { EventBus, type GameEventMap } from '../../src/core/eventBus.ts';
+import type { EnemyType } from '../../src/core/types.ts';
+import { BALANCE } from '../../src/data/balance.ts';
+import { CAMPAIGN_ORDER } from '../../src/data/chapters.ts';
+import type { LevelDef } from '../../src/data/levels/types.ts';
+import { LEVEL_L1C } from '../../src/data/levels2d/index.ts';
+import { parseLevel2D, type Level2DJson } from '../../src/data/levels2d/loader.ts';
+import {
+  specializationsFor,
+  sunBeamFullHeatSec,
+  sunBeamRamp,
+  TOWER_DEFS,
+  TOWER_TYPES,
+  towerStats,
+} from '../../src/data/towers.ts';
+import { TOWER_UNLOCK_ISLAND, towerIntroducedOn, towerUnlockedOn } from '../../src/data/towerUnlock.ts';
+import type { EnemyEntity, TowerEntity } from '../../src/sim/entities.ts';
+import { computeSimStateHash, parseSimReplay, serializeSimReplay, SimReplayPlayer, SimWorld } from '../../src/sim/world.ts';
+
+const DT = BALANCE.fixedDt;
+
+/** One straight road (world x -8 → 8 at z 0); plot 0 sits 1.6 below the road at x = 0. */
+const ROAD_JSON: Level2DJson = {
+  id: 'lensroad',
+  image: 'lensroad',
+  imageSize: [1000, 500],
+  safeArea: [0, 0, 1000, 500],
+  entrances: [{ id: 'A', x: 100, y: 250 }],
+  goal: [900, 250],
+  paths: [
+    [
+      [100, 250],
+      [900, 250],
+    ],
+  ],
+  plots: [
+    [500, 330],
+    [500, 40],
+    [700, 330],
+  ],
+  flightPath: [
+    [100, 250],
+    [900, 250],
+  ],
+};
+
+function roadLevel(id = 'lensroad'): LevelDef {
+  return {
+    ...LEVEL_L1C,
+    id,
+    startingGold: 5000,
+    layout2d: parseLevel2D(ROAD_JSON),
+    waves: [{ clearBonus: 0, groups: [{ enemyType: 'grunt', count: 1, spawnInterval: 1, startDelay: 0 }] }],
+  };
+}
+
+type Log = { [K in keyof GameEventMap]?: GameEventMap[K][] };
+
+function setup(record = false): { world: SimWorld; log: Log; level: LevelDef } {
+  const events = new EventBus();
+  const log: Log = {};
+  for (const k of ['sunFlare', 'towerFired'] as const) {
+    events.on(k, (p) => {
+      (log[k] ??= [] as never).push(p as never);
+    });
+  }
+  const level = roadLevel();
+  const world = new SimWorld(level, events, { recordCommands: record });
+  return { world, log, level };
+}
+
+/** A foe parked at world x (speed 0), padded so it survives the test unless `hp` is given. */
+function parkAt(world: SimWorld, type: EnemyType, x: number, hp = 1e6): EnemyEntity {
+  const e = world.enemySystem.spawnEnemy(type, 1, false, 0)!;
+  e.hp = hp;
+  e.maxHp = Math.max(e.maxHp, hp);
+  e.speed = 0;
+  const v = { x: 0, y: 0, z: 0 };
+  const dist = x + 8;
+  world.enemySystem.getPath(e.flying, 0).sample(dist, v);
+  e.dist = dist;
+  e.x = e.prevX = v.x;
+  e.y = e.prevY = v.y;
+  e.z = e.prevZ = v.z;
+  return e;
+}
+
+function lens(world: SimWorld, tier: 1 | 2 | 3 = 1, plot = 0): TowerEntity {
+  const t = world.placeTowerOnPlot(plot, 'sunlens');
+  if (!t) throw new Error('sun lens not built');
+  for (let k = 1; k < tier; k++) expect(world.upgradeTower(t.id)).toBe(true);
+  return t;
+}
+
+function tick(world: SimWorld, seconds: number): void {
+  const n = Math.round(seconds / DT);
+  for (let i = 0; i < n; i++) world.fixedTick(DT);
+}
+
+describe('sun lens data', () => {
+  it('is a 2D-only attack tower that hits flyers, with rising ramps per tier', () => {
+    const def = TOWER_DEFS.sunlens;
+    expect(def.role).toBe('attack');
+    expect(def.hitsFlyers).toBe(true);
+    expect(def.only2d).toBe(true);
+    expect(TOWER_TYPES).not.toContain('sunlens');
+    const [t1, t2, t3] = def.tiers;
+    for (const [a, b] of [
+      [t1, t2],
+      [t2, t3],
+    ] as const) {
+      expect(b.damage).toBeGreaterThan(a.damage);
+      expect(b.range).toBeGreaterThan(a.range);
+      expect(b.beamRampMax!).toBeGreaterThan(a.beamRampMax!);
+    }
+    expect(t3.beamSearing).toBe(true);
+  });
+
+  it('ramps linearly to its cap and reports the time to full heat', () => {
+    const t1 = TOWER_DEFS.sunlens.tiers[0];
+    expect(sunBeamRamp(t1, 0)).toBe(0);
+    expect(sunBeamRamp(t1, 1)).toBeCloseTo(0.5, 9);
+    expect(sunBeamRamp(t1, 4)).toBe(2);
+    expect(sunBeamRamp(t1, 60)).toBe(2);
+    expect(sunBeamFullHeatSec(t1)).toBe(4);
+    expect(sunBeamRamp(TOWER_DEFS.ballista.tiers[0], 10)).toBe(0);
+    expect(sunBeamFullHeatSec(TOWER_DEFS.ballista.tiers[0])).toBe(Infinity);
+  });
+
+  it('has the Prism Split and Solar Flare branches', () => {
+    const [prism, flare] = specializationsFor('sunlens');
+    expect(prism.id).toBe('prism');
+    expect(prism.changes.beamTargets).toBe(3);
+    expect(prism.changes.beamRampMax).toBeLessThan(TOWER_DEFS.sunlens.tiers[2].beamRampMax!);
+    expect(flare.id).toBe('flare');
+    expect(flare.changes.flareDamage).toBeGreaterThan(0);
+  });
+});
+
+describe('sun lens unlock', () => {
+  it('opens on i46 and every island after it, never before', () => {
+    expect(TOWER_UNLOCK_ISLAND.sunlens).toBe('i46');
+    const at = CAMPAIGN_ORDER.indexOf('i46');
+    expect(at).toBeGreaterThan(0);
+    CAMPAIGN_ORDER.forEach((id, i) => expect(towerUnlockedOn('sunlens', id), id).toBe(i >= at));
+    expect(towerUnlockedOn('sunlens', 'i54')).toBe(true);
+    expect(towerUnlockedOn('archer', 'l1c')).toBe(true);
+    // Debug and test levels outside the campaign allow every tower.
+    expect(towerUnlockedOn('sunlens', 'lensroad')).toBe(true);
+    expect(towerIntroducedOn('sunlens', 'i46')).toBe(true);
+    expect(towerIntroducedOn('sunlens', 'i47')).toBe(false);
+  });
+
+  it('the world refuses a Sun Lens on an earlier island', () => {
+    const world = new SimWorld(roadLevel('i45'), new EventBus());
+    world.gold = 5000;
+    expect(world.isTowerLocked('sunlens')).toBe(true);
+    expect(world.placeTowerOnPlot(0, 'sunlens')).toBeNull();
+    expect(world.placeTowerOnPlot(0, 'archer')).not.toBeNull();
+    world.dispose();
+    const later = new SimWorld(roadLevel('i46'), new EventBus());
+    later.gold = 5000;
+    expect(later.isTowerLocked('sunlens')).toBe(false);
+    expect(later.placeTowerOnPlot(0, 'sunlens')).not.toBeNull();
+    later.dispose();
+  });
+});
+
+describe('sun lens beam', () => {
+  it('heats up while it holds one foe: later pulses deal more than early ones', () => {
+    const { world } = setup();
+    const t = lens(world);
+    const foe = parkAt(world, 'grunt', 0);
+    tick(world, 0.5);
+    const early = t.totalDamageDealt;
+    expect(early).toBeGreaterThan(0);
+    tick(world, 4);
+    const before = t.totalDamageDealt;
+    tick(world, 11 / 6);
+    // Full heat: 6 × 3 = 18 per pulse, 10 pulses in 110 ticks (5.45 a second; grunt armor 0).
+    expect(t.totalDamageDealt - before).toBe(180);
+    expect(t.beam!.uids[0]).toBe(foe.uid);
+    expect(t.beam!.times[0]).toBeGreaterThan(5);
+    world.dispose();
+  });
+
+  it('keeps its foe even when a closer one comes in, and resets the heat when the foe is lost', () => {
+    const { world, log } = setup();
+    const t = lens(world);
+    t.targetingMode = 'closest';
+    const far = parkAt(world, 'grunt', 3.5, 90);
+    tick(world, 1);
+    expect(t.beam!.uids[0]).toBe(far.uid);
+    const near = parkAt(world, 'grunt', 0);
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(far.uid);
+    // The far grunt (90 HP) dies; the beam moves to the near one and starts cold.
+    tick(world, 2.5);
+    expect(far.active && far.hp > 0).toBe(false);
+    expect(t.beam!.uids[0]).toBe(near.uid);
+    expect(t.beam!.times[0]).toBeLessThan(2);
+    expect((log.towerFired ?? []).filter((e) => e.towerId === t.id).length).toBe(2);
+    world.dispose();
+  });
+
+  it('a new targeting order or a stun drops the beam', () => {
+    const { world } = setup();
+    const t = lens(world);
+    parkAt(world, 'grunt', 0);
+    tick(world, 2);
+    expect(t.beam!.times[0]).toBeGreaterThan(1.5);
+    expect(world.setTowerTargeting(t.id, 'strongest')).toBe(true);
+    expect(t.beam!.times[0]).toBe(0);
+    tick(world, 2);
+    t.stunTimer = 1;
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(0);
+    expect(t.beam!.times[0]).toBe(0);
+    tick(world, 1);
+    expect(t.beam!.uids[0]).not.toBe(0);
+    expect(t.beam!.times[0]).toBeLessThan(1);
+    world.dispose();
+  });
+
+  it('hits flyers, skips burrowed foes and loses a foe that leaves its (veiled) reach', () => {
+    const { world } = setup();
+    const t = lens(world);
+    const kite = parkAt(world, 'flyer', 0);
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(kite.uid);
+    kite.active = false;
+    const mole = parkAt(world, 'burrower', 1);
+    mole.burrowed = true;
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(0);
+    mole.burrowed = false;
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(mole.uid);
+    // A range cut that leaves the foe outside reach breaks the beam.
+    mole.active = false;
+    const edge = parkAt(world, 'grunt', 4.4);
+    tick(world, 0.5);
+    expect(t.beam!.uids[0]).toBe(edge.uid);
+    t.veilTimer = 5;
+    tick(world, 0.2);
+    expect(t.beam!.uids[0]).toBe(0);
+    world.dispose();
+  });
+
+  it('chips armor with its pierce, and the T3 beam ignores all armor at full heat', () => {
+    const { world } = setup();
+    const t = lens(world, 3);
+    const golem = parkAt(world, 'golem', 0);
+    const armor = golem.armor;
+    expect(armor).toBeGreaterThan(8);
+    tick(world, 0.25);
+    const cold = t.totalDamageDealt;
+    // A cold pulse: 10 + pierce 8 against the armor.
+    expect(cold).toBeGreaterThanOrEqual(1);
+    tick(world, 5);
+    const before = t.totalDamageDealt;
+    tick(world, 11 / 6);
+    // Full heat 10 × 3.8 = 38 per pulse, armor ignored: 10 pulses = 380.
+    expect(t.totalDamageDealt - before).toBe(380);
+    world.dispose();
+  });
+
+  it('beats a ballista on a parked boss-sized foe and loses to a tesla on a swarm', () => {
+    const dmg = (type: 'sunlens' | 'ballista' | 'tesla', swarm: boolean): number => {
+      const { world } = setup();
+      const t = world.placeTowerOnPlot(0, type)!;
+      world.upgradeTower(t.id);
+      world.upgradeTower(t.id);
+      if (swarm) {
+        for (let i = 0; i < 12; i++) parkAt(world, 'grunt', -3 + i * 0.5, 150);
+      } else {
+        parkAt(world, 'golem', 0);
+      }
+      tick(world, swarm ? 5 : 12);
+      const out = t.totalDamageDealt;
+      world.dispose();
+      return out;
+    };
+    expect(dmg('sunlens', false)).toBeGreaterThan(dmg('ballista', false) * 1.2);
+    expect(dmg('sunlens', true)).toBeLessThan(dmg('tesla', true));
+  });
+});
+
+describe('sun lens tier IV', () => {
+  function specialized(id: 'prism' | 'flare') {
+    const s = setup(true);
+    const t = lens(s.world, 3);
+    expect(s.world.specializeTower(t.id, id)).toBe(true);
+    return { ...s, t };
+  }
+
+  it('Prism Split holds three foes, nearest to the first', () => {
+    const { world, t } = specialized('prism');
+    const a = parkAt(world, 'grunt', 0);
+    const b = parkAt(world, 'grunt', 1);
+    const c = parkAt(world, 'grunt', -1);
+    parkAt(world, 'grunt', 4);
+    t.targetingMode = 'closest';
+    tick(world, 1);
+    const held = new Set(t.beam!.uids);
+    expect(held).toEqual(new Set([a.uid, b.uid, c.uid]));
+    tick(world, 5);
+    // Each beam caps at ×2.2: 7 × 2.2 = 15.4 → 15 per pulse, three beams, 10 pulses.
+    const before = t.totalDamageDealt;
+    tick(world, 11 / 6);
+    expect(t.totalDamageDealt - before).toBe(450);
+    world.dispose();
+  });
+
+  it('Solar Flare bursts around its target at full heat, on a cooldown', () => {
+    const { world, log, t } = specialized('flare');
+    parkAt(world, 'golem', 0);
+    const side = parkAt(world, 'grunt', 1, 5000);
+    parkAt(world, 'grunt', 3.9, 5000);
+    t.targetingMode = 'strongest';
+    tick(world, 3);
+    expect(log.sunFlare ?? []).toHaveLength(0);
+    tick(world, 7);
+    const flares = log.sunFlare ?? [];
+    // Full heat after 3.2 / 0.7 ≈ 4.6 s, then one flare every 2 s.
+    expect(flares.length).toBeGreaterThanOrEqual(2);
+    expect(flares.length).toBeLessThanOrEqual(4);
+    expect(flares[0].hits).toBe(1);
+    expect(side.hp).toBeLessThan(5000);
+    world.dispose();
+  });
+
+  it('replays to the same hash with beams, prisms and flares', () => {
+    for (const id of ['prism', 'flare'] as const) {
+      const { world, level, t } = specialized(id);
+      for (const a of specializationsFor('sunlens').find((b) => b.id === id)!.abilities) {
+        expect(world.buyTowerAbility(t.id, a.id)).toBe(true);
+      }
+      expect(towerStats(t).tier).toBe(4);
+      world.startNextWave();
+      tick(world, 20);
+      const log = parseSimReplay(serializeSimReplay(world.exportReplay()))!;
+      const player = new SimReplayPlayer(level, log);
+      expect(player.runToEnd()).toMatchObject({ matchesHash: true, matchesOutcome: true });
+      expect(player.world.getTowerById(t.id)?.beam).toBeDefined();
+      player.dispose();
+      world.dispose();
+    }
+  });
+
+  it('a world without a Sun Lens never grows beam state (older hashes unchanged)', () => {
+    const { world } = setup();
+    const t = world.placeTowerOnPlot(0, 'ballista')!;
+    parkAt(world, 'grunt', 0);
+    tick(world, 2);
+    expect(t.beam).toBeUndefined();
+    expect(typeof computeSimStateHash(world)).toBe('string');
+    world.dispose();
+  });
+});

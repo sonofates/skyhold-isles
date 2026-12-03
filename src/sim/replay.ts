@@ -232,6 +232,15 @@ export function computeSimStateHash(world: SimWorld): string {
     // Chapter-five state, likewise only while present.
     if ((t.veilTimer ?? 0) > 0) h.f64(t.veilTimer ?? 0);
     if ((t.rangeCut ?? 0) > 0) h.f64(t.rangeCut ?? 0);
+    // Sun Lens beams (chapter six): only Sun Lens towers carry this, so older hashes are unchanged.
+    if (t.beam) {
+      h.u32(t.beam.uids.length);
+      for (let b = 0; b < t.beam.uids.length; b++) {
+        h.u32(t.beam.uids[b]);
+        h.f64(t.beam.times[b]);
+      }
+      h.f64(t.beam.flareTimer);
+    }
   }
   if (world.enemySystem.eclipseTimer > 0) {
     h.f64(world.enemySystem.eclipseTimer);

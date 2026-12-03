@@ -333,6 +333,17 @@ export const DATA_TR: DataTr = {
       strong: 'Askerler yolu tutar: durdurulan düşmanlar kulelerinin ateşi altında çakılı kalır.',
       weak: 'Uçanlar üstten, kazıcılar alttan geçer, sıçrayıcılar atlar; sürüler ve elebaşılar bir mangayı ezer.',
     },
+    // [sky6-tower]
+    sunlens: {
+      name: 'Güneş Merceği',
+      short: 'Mercek',
+      desc: 'Tek bir düşmana güneş ışını tutar; ışın aynı hedefte kaldıkça daha çok yakar. Karaya ve uçanlara vurur.',
+      role: 'Isınan ışın · elebaşı ve zırh',
+      sigName: 'Kavurucu Odak',
+      sigDesc: 'Tam ısıdaki ışın bütün zırhı yok sayar.',
+      strong: 'Aynı hedefte kalan ışın ısındıkça sertleşir: elebaşıları, Golemleri ve zırhlı düşmanları eritir.',
+      weak: 'Hedef değişince ısı sıfırlanır; hızlı sürülere ve kalabalıklara karşı zayıf.',
+    },
   },
   enemies: {
     grunt: {
@@ -567,6 +578,13 @@ export const DATA_TR: DataTr = {
       desc: 'Kalkanlı muhafızların 9 zırhı var. Bu geliştirmeden sonra düşen muhafızların temel dönüş süresi 5 saniye.',
     },
     briar: { name: 'Diken Ocağı', role: 'Ağır vuruş · iki düşmana savurur', desc: 'Kancalı baltacılar 35 hasar verir. Savuruşları ikinci düşmana bunun %70’ini verir.' },
+    // [sky6-tower]
+    prism: { name: 'Prizma Bölünmesi', role: 'Üç ışın · dayanıklı gruplar', desc: 'Işın bölünür ve aynı anda üç düşmanı tutar. Her ışın temel hasarının en fazla 2,2 katına kadar ısınır.' },
+    flare: {
+      name: 'Güneş Patlaması',
+      role: 'En sıcak ışın · tam ısıda patlar',
+      desc: 'Işın temel hasarının 4,2 katına kadar ısınır. Tam ısıda her 2 saniyede hedefin çevresine 90 hasarlık bir patlama yayar.',
+    },
   },
   abilities: {
     throughshot: { name: 'Delip Geçen Ok', desc: 'Ok hedefi delip arkasındaki bir düşmana %75 hasar verir.' },
@@ -585,5 +603,8 @@ export const DATA_TR: DataTr = {
     clearlens: { name: 'Berrak Mercek', desc: 'Fener, kulelerin menzilini %30 artırır.' },
     ironmantle: { name: 'Demir Pelerin', desc: 'Muhafızların zırhını 9’dan 14’e çıkarır. Her yakın dövüş vuruşu yine de en az 1 hasar verir.' },
     widesweep: { name: 'Geniş Savuruş', desc: 'Savuruş ikinci düşmana da tam hasar verir.' },
+    // [sky6-tower]
+    facets: { name: 'Kesme Yüzeyler', desc: 'Her ışın temel hasarının 2,8 katına kadar ısınır.' },
+    corona: { name: 'Taç Işığı', desc: 'Patlamalar daha geniş bir çemberde 150 hasar verir.' },
   },
 };

@@ -65,6 +65,21 @@ export interface TowerTierStats {
   readonly soldierRespawnSec?: number;
   /** Barracks T3 Cleave: each swing also hits one other enemy within reach for this fraction. */
   readonly soldierCleave?: number;
+  /**
+   * Sun Lens beam (role 'attack', `beamRampRate > 0`): the tower holds a beam on its target and
+   * pulses `damage` x (1 + ramp) `fireRate` times a second. The ramp grows by `beamRampRate` per
+   * second the beam stays on the same foe, up to `beamRampMax`, and resets when the beam moves.
+   */
+  readonly beamRampRate?: number;
+  readonly beamRampMax?: number;
+  /** Beams held at once (Prism Split: 3); each extra beam picks the foe nearest the first. Default 1. */
+  readonly beamTargets?: number;
+  /** Sun Lens T3 Searing Focus: at full ramp the beam ignores all armor. */
+  readonly beamSearing?: boolean;
+  /** Solar Flare: at full ramp, every `flareCooldown` s a burst deals `flareDamage` to foes within `flareRadius` of the target. */
+  readonly flareDamage?: number;
+  readonly flareRadius?: number;
+  readonly flareCooldown?: number;
 }
 
 export interface TowerDef {
@@ -99,6 +114,7 @@ export const ALL_TOWER_TYPES: readonly TowerType[] = [
   'ballista',
   'beacon',
   'barracks',
+  'sunlens',
 ];
 
 export const TOWER_DEFS: Record<TowerType, TowerDef> = {
@@ -655,6 +671,80 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
       },
     ],
   },
+  sunlens: {
+    type: 'sunlens',
+    name: 'Sun Lens',
+    hotkey: 9,
+    shortDesc: 'Holds a sun beam on one foe; it burns hotter the longer it stays. Hits ground & flyers.',
+    hitsFlyers: true,
+    turretHeight: 1.6,
+    role: 'attack',
+    only2d: true,
+    signature: { name: 'Searing Focus', desc: 'At full heat the beam ignores all armor.' },
+    tiers: [
+      {
+        tier: 1,
+        upgradeCost: 115,
+        damage: 6,
+        fireRate: 5.5,
+        range: 5.0,
+        minRange: 0,
+        projectileSpeed: 0,
+        splashRadius: 0,
+        splashFalloffMin: 1,
+        parabolicArcHeight: 0,
+        slowRatio: 0,
+        slowDuration: 0,
+        chainCount: 0,
+        chainRange: 0,
+        chainFalloff: 1,
+        armorPierce: 4,
+        beamRampRate: 0.5,
+        beamRampMax: 2,
+      },
+      {
+        tier: 2,
+        upgradeCost: 110,
+        damage: 8,
+        fireRate: 5.5,
+        range: 5.4,
+        minRange: 0,
+        projectileSpeed: 0,
+        splashRadius: 0,
+        splashFalloffMin: 1,
+        parabolicArcHeight: 0,
+        slowRatio: 0,
+        slowDuration: 0,
+        chainCount: 0,
+        chainRange: 0,
+        chainFalloff: 1,
+        armorPierce: 6,
+        beamRampRate: 0.6,
+        beamRampMax: 2.4,
+      },
+      {
+        tier: 3,
+        upgradeCost: 175,
+        damage: 10,
+        fireRate: 5.5,
+        range: 5.8,
+        minRange: 0,
+        projectileSpeed: 0,
+        splashRadius: 0,
+        splashFalloffMin: 1,
+        parabolicArcHeight: 0,
+        slowRatio: 0,
+        slowDuration: 0,
+        chainCount: 0,
+        chainRange: 0,
+        chainFalloff: 1,
+        armorPierce: 8,
+        beamRampRate: 0.7,
+        beamRampMax: 2.8,
+        beamSearing: true,
+      },
+    ],
+  },
 };
 
 /**
@@ -717,7 +807,24 @@ export function effectiveRateGainRange(speedMul: number, types?: readonly TowerT
   return Number.isFinite(lo) ? [lo, hi] : [speedMul - 1, speedMul - 1];
 }
 
-type StatChanges = Partial<Omit<TowerTierStats, 'tier' | 'upgradeCost'>>;
+/**
+ * Sun Lens heat: the extra damage share (0 → `beamRampMax`) after a beam has stayed `seconds` on
+ * one foe. A pulse deals `damage × (1 + sunBeamRamp(...))`. 0 for every other tower.
+ */
+export function sunBeamRamp(stats: Pick<TowerTierStats, 'beamRampRate' | 'beamRampMax'>, seconds: number): number {
+  const rate = stats.beamRampRate ?? 0;
+  const max = stats.beamRampMax ?? 0;
+  if (!(rate > 0) || !(max > 0) || !(seconds > 0)) return 0;
+  return Math.min(max, rate * seconds);
+}
+
+/** Seconds a Sun Lens beam needs on one foe to reach full heat (Infinity when it has no ramp). */
+export function sunBeamFullHeatSec(stats: Pick<TowerTierStats, 'beamRampRate' | 'beamRampMax'>): number {
+  const rate = stats.beamRampRate ?? 0;
+  return rate > 0 ? (stats.beamRampMax ?? 0) / rate : Infinity;
+}
+
+type StatChanges =Partial<Omit<TowerTierStats, 'tier' | 'upgradeCost'>>;
 
 interface TowerPurchase {
   readonly id: string;
@@ -893,6 +1000,26 @@ const SPECIALIZATIONS = {
       abilities: [{
         id: 'widesweep', name: 'Wide Sweep', cost: 90,
         description: 'The second foe takes full damage from the sweep.', changes: { soldierCleave: 1 },
+      }],
+    },
+  ],
+  sunlens: [
+    {
+      id: 'prism', name: 'Prism Split', cost: 210,
+      description: 'The beam splits to hold three foes at once. Each beam heats up to 2.2 times its base damage.',
+      changes: { damage: 7, beamTargets: 3, beamRampMax: 1.2 },
+      abilities: [{
+        id: 'facets', name: 'Cut Facets', cost: 100,
+        description: 'Each beam heats up to 2.8 times its base damage.', changes: { beamRampMax: 1.8 },
+      }],
+    },
+    {
+      id: 'flare', name: 'Solar Flare', cost: 220,
+      description: 'The beam heats up to 4.2 times its base damage. At full heat it flares every 2 seconds for 90 damage around the target.',
+      changes: { damage: 12, beamRampMax: 3.2, flareDamage: 90, flareRadius: 2, flareCooldown: 2 },
+      abilities: [{
+        id: 'corona', name: 'Corona', cost: 110,
+        description: 'Flares deal 150 damage in a wider circle.', changes: { flareDamage: 150, flareRadius: 2.6 },
       }],
     },
   ],

@@ -15,7 +15,9 @@ export type TowerType =
   | 'ballista'
   | 'beacon'
   /** Soldier tower (2D plot maps only; hidden from the 3D build bar via TowerDef.only2d). */
-  | 'barracks';
+  | 'barracks'
+  /** Sun Lens beam tower (chapter six on, 2D only; see towerUnlock.ts). */
+  | 'sunlens';
 
 export type EnemyType =
   | 'grunt'

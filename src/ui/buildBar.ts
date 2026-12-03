@@ -45,6 +45,7 @@ export class BuildBar {
         ballista: 'Ballista',
         beacon: 'Beacon',
         barracks: 'Barracks',
+        sunlens: 'Sun Lens',
       };
       const nameEl = document.createElement('div');
       nameEl.className = 'build-name';
