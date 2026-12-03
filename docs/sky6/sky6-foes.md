@@ -237,8 +237,16 @@ the hero can be fooled by it at once); before that fix the Mirage rows read 16�
    is too tanky: `coilGuard` 0.25 → 0.2, or coil HP 420 → 340, before touching head HP.
 2. Mirage numbers: with maxed towers a dancer often dies before its first cast (2.5 s); fine for intro
    islands, later islands can use elites or `hpScale`.
-3. The Sun Lens (sky6-tower) and mirages: a mirage steals the beam target on "first", resetting the
-   ramp — intended ("weak vs swarms"), check once both land.
+3. The Sun Lens (sky6-tower, `src/sim/sunBeams.ts`), read against the trial merge (clean; full vitest
+   204 files / 2556 passed on the merged tree):
+   - Mirages: a beam never leaves a foe it holds, so a Mirage only takes the beam when the lens picks a
+     new foe (then it is "first" and wins; when it fades the ramp resets). The beam checks uid + hp,
+     so a struck / faded Mirage drops it cleanly.
+   - Glasswings: the 10 % cap eats most of the heat — T3 at full ramp pulses 22 × 3.8 ≈ 84, Solar Flare
+     40 × 4.6 ≈ 184, while a ch6-scaled Glasswing (~300–400 HP) takes 30–40 per hit. Cool pulses are
+     untouched. Fits "glass scatters the sun"; the lens is not the Glasswing answer (archers / tesla are).
+   - Dune Wyrm: the beam goes through `applyDamage`, so the coil guard applies; with coils alive the
+     lens heats on a 75 %-guarded head. Break coils first (splash / chains), then the lens shines.
 4. Steam achievements for ch6 are a proposal only (owner-gated IDs).
 5. Story paintings for i46–i54 and real foe art are not made (see foe-art-needs.md).
 6. Tests that compare published vs registered islands are tolerant until codex/ch6-isles merges.
