@@ -17,6 +17,15 @@ export interface PathPoseOut {
   yaw: number;
 }
 
+export interface NearestPointOut {
+  x: number;
+  z: number;
+  dist: number;
+  distSq: number;
+  projX: number;
+  projZ: number;
+}
+
 const NEAREST_CHUNK_SIZE = 8;
 
 export class CompiledPath {
@@ -198,6 +207,46 @@ export class CompiledPath {
     const chunkMinZ = this.chunkMinZ;
     const chunkMaxZ = this.chunkMaxZ;
 
+    // Pass 1: find the closest chunk AABB and compute a tight upper bound from its segments.
+    let bestC = 0;
+    let minChunkSq = Infinity;
+    for (let c = 0; c < chunkCount; c++) {
+      const cMinX = chunkMinX[c];
+      const cMaxX = chunkMaxX[c];
+      const cMinZ = chunkMinZ[c];
+      const cMaxZ = chunkMaxZ[c];
+      const cdx = x < cMinX ? cMinX - x : x > cMaxX ? x - cMaxX : 0;
+      const cdz = z < cMinZ ? cMinZ - z : z > cMaxZ ? z - cMaxZ : 0;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq < minChunkSq) {
+        minChunkSq = cSq;
+        bestC = c;
+        if (cSq === 0) break;
+      }
+    }
+
+    let ubSq = Infinity;
+    {
+      const start = bestC * NEAREST_CHUNK_SIZE;
+      const end = start + NEAREST_CHUNK_SIZE < segCount ? start + NEAREST_CHUNK_SIZE : segCount;
+      for (let i = start; i < end; i++) {
+        const ax = xs[i];
+        const az = zs[i];
+        const abx = segAbx[i];
+        const abz = segAbz[i];
+        const lenSq = segLenSq[i];
+        let t = lenSq > 1e-9 ? ((x - ax) * abx + (z - az) * abz) / lenSq : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = x - (ax + abx * t);
+        const dz = z - (az + abz * t);
+        const dSq = dx * dx + dz * dz;
+        if (dSq < ubSq) ubSq = dSq;
+      }
+    }
+
+    // Pass 2: exact ascending chunk scan pruned by the tight upper bound.
+    // Preserves exact earliest-segment 1e-9 tie-breaking.
+    const pruneLimit = ubSq + 1e-5;
     let bestDistSq = Infinity;
     let bestCum = 0;
 
@@ -208,7 +257,8 @@ export class CompiledPath {
       const cMaxZ = chunkMaxZ[c];
       const cdx = x < cMinX ? cMinX - x : x > cMaxX ? x - cMaxX : 0;
       const cdz = z < cMinZ ? cMinZ - z : z > cMaxZ ? z - cMaxZ : 0;
-      if (cdx * cdx + cdz * cdz >= bestDistSq) continue;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq > pruneLimit || cSq >= bestDistSq) continue;
 
       const start = c * NEAREST_CHUNK_SIZE;
       const end = start + NEAREST_CHUNK_SIZE < segCount ? start + NEAREST_CHUNK_SIZE : segCount;
@@ -234,6 +284,146 @@ export class CompiledPath {
     return bestCum;
   }
 
+  /**
+   * Zero-alloc, zero-float-boxing nearest point query reading `(out.x, out.z)` and writing
+   * `out.dist`, `out.projX`, `out.projZ`, and `out.distSq` (exact IEEE-754 parity with
+   * `nearestDist` + `sample`).
+   */
+  nearestPointInto(out: NearestPointOut): void {
+    const x = out.x;
+    const z = out.z;
+    const n = this.xs.length;
+    const segCount = this.segCount;
+    if (n === 0) {
+      out.dist = 0;
+      out.projX = 0;
+      out.projZ = 0;
+      out.distSq = x * x + z * z;
+      return;
+    }
+    if (segCount === 0 || !Number.isFinite(x) || !Number.isFinite(z)) {
+      out.dist = 0;
+      out.projX = this.xs[0];
+      out.projZ = this.zs[0];
+      const dx = x - out.projX;
+      const dz = z - out.projZ;
+      out.distSq = dx * dx + dz * dz;
+      return;
+    }
+
+    const xs = this.xs;
+    const zs = this.zs;
+    const cumDists = this.cumDists;
+    const segAbx = this.segAbx;
+    const segAbz = this.segAbz;
+    const segLenSq = this.segLenSq;
+    const chunkCount = this.chunkCount;
+    const chunkMinX = this.chunkMinX;
+    const chunkMaxX = this.chunkMaxX;
+    const chunkMinZ = this.chunkMinZ;
+    const chunkMaxZ = this.chunkMaxZ;
+
+    let bestC = 0;
+    let minChunkSq = Infinity;
+    for (let c = 0; c < chunkCount; c++) {
+      const cMinX = chunkMinX[c];
+      const cMaxX = chunkMaxX[c];
+      const cMinZ = chunkMinZ[c];
+      const cMaxZ = chunkMaxZ[c];
+      const cdx = x < cMinX ? cMinX - x : x > cMaxX ? x - cMaxX : 0;
+      const cdz = z < cMinZ ? cMinZ - z : z > cMaxZ ? z - cMaxZ : 0;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq < minChunkSq) {
+        minChunkSq = cSq;
+        bestC = c;
+        if (cSq === 0) break;
+      }
+    }
+
+    let ubSq = Infinity;
+    {
+      const start = bestC * NEAREST_CHUNK_SIZE;
+      const end = start + NEAREST_CHUNK_SIZE < segCount ? start + NEAREST_CHUNK_SIZE : segCount;
+      for (let i = start; i < end; i++) {
+        const ax = xs[i];
+        const az = zs[i];
+        const abx = segAbx[i];
+        const abz = segAbz[i];
+        const lenSq = segLenSq[i];
+        let t = lenSq > 1e-9 ? ((x - ax) * abx + (z - az) * abz) / lenSq : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = x - (ax + abx * t);
+        const dz = z - (az + abz * t);
+        const dSq = dx * dx + dz * dz;
+        if (dSq < ubSq) ubSq = dSq;
+      }
+    }
+
+    const pruneLimit = ubSq + 1e-5;
+    let bestDistSq = Infinity;
+    let bestCum = 0;
+    let bestSeg = 0;
+
+    for (let c = 0; c < chunkCount; c++) {
+      const cMinX = chunkMinX[c];
+      const cMaxX = chunkMaxX[c];
+      const cMinZ = chunkMinZ[c];
+      const cMaxZ = chunkMaxZ[c];
+      const cdx = x < cMinX ? cMinX - x : x > cMaxX ? x - cMaxX : 0;
+      const cdz = z < cMinZ ? cMinZ - z : z > cMaxZ ? z - cMaxZ : 0;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq > pruneLimit || cSq >= bestDistSq) continue;
+
+      const start = c * NEAREST_CHUNK_SIZE;
+      const end = start + NEAREST_CHUNK_SIZE < segCount ? start + NEAREST_CHUNK_SIZE : segCount;
+      for (let i = start; i < end; i++) {
+        const ax = xs[i];
+        const az = zs[i];
+        const abx = segAbx[i];
+        const abz = segAbz[i];
+        const lenSq = segLenSq[i];
+        let t = lenSq > 1e-9 ? ((x - ax) * abx + (z - az) * abz) / lenSq : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const px = ax + abx * t;
+        const pz = az + abz * t;
+        const dx = x - px;
+        const dz = z - pz;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < bestDistSq - 1e-9) {
+          bestDistSq = dSq;
+          bestCum = cumDists[i] + (cumDists[i + 1] - cumDists[i]) * t;
+          bestSeg = i;
+        }
+      }
+    }
+
+    out.dist = bestCum;
+    let projX: number;
+    let projZ: number;
+    if (n === 1 || !(bestCum > 0)) {
+      projX = xs[0];
+      projZ = zs[0];
+    } else if (bestCum >= this.totalLength) {
+      projX = xs[n - 1];
+      projZ = zs[n - 1];
+    } else {
+      let segIdx = bestSeg;
+      if (cumDists[segIdx + 1] < bestCum || (segIdx > 0 && cumDists[segIdx] >= bestCum)) {
+        segIdx = this.findSegment(bestCum);
+      }
+      const st = (bestCum - cumDists[segIdx]) / this.segLens[segIdx];
+      const ax = xs[segIdx];
+      const az = zs[segIdx];
+      projX = ax + (xs[segIdx + 1] - ax) * st;
+      projZ = az + (zs[segIdx + 1] - az) * st;
+    }
+    out.projX = projX;
+    out.projZ = projZ;
+    const rx = x - projX;
+    const rz = z - projZ;
+    out.distSq = rx * rx + rz * rz;
+  }
+
   private findSegment(distance: number): number {
     const cumDists = this.cumDists;
     let lo = 0;
@@ -247,6 +437,72 @@ export class CompiledPath {
       }
     }
     return lo;
+  }
+
+  /**
+   * Zero-alloc, zero-float-boxing pose sample reading `(entity.dist, entity.pathSeg)`,
+   * updating `entity.pathSeg`, and writing `(x, y, z, yaw)` to `out`.
+   */
+  sampleEntityPose(entity: { readonly dist: number; pathSeg: number }, out: PathPoseOut): void {
+    const distance = entity.dist;
+    const n = this.xs.length;
+    if (n === 0) {
+      out.x = 0;
+      out.y = 0;
+      out.z = 0;
+      out.yaw = 0;
+      entity.pathSeg = 0;
+      return;
+    }
+    if (n === 1 || !(distance > 0)) {
+      out.x = this.xs[0];
+      out.y = this.ys[0];
+      out.z = this.zs[0];
+      out.yaw = this.segCount > 0 ? this.segYaws[0] : 0;
+      entity.pathSeg = 0;
+      return;
+    }
+    const segCount = this.segCount;
+    if (distance >= this.totalLength) {
+      const last = n - 1;
+      out.x = this.xs[last];
+      out.y = this.ys[last];
+      out.z = this.zs[last];
+      out.yaw = this.segYaws[segCount - 1];
+      entity.pathSeg = segCount - 1;
+      return;
+    }
+
+    const cumDists = this.cumDists;
+    const hintSeg = entity.pathSeg;
+    let segIdx: number;
+    if (
+      hintSeg >= 0 &&
+      hintSeg < segCount &&
+      cumDists[hintSeg + 1] >= distance &&
+      (hintSeg === 0 || cumDists[hintSeg] < distance)
+    ) {
+      segIdx = hintSeg;
+    } else if (
+      hintSeg >= 0 &&
+      hintSeg + 1 < segCount &&
+      cumDists[hintSeg + 1] < distance &&
+      cumDists[hintSeg + 2] >= distance
+    ) {
+      segIdx = hintSeg + 1;
+    } else {
+      segIdx = this.findSegment(distance);
+    }
+
+    const t = (distance - cumDists[segIdx]) / this.segLens[segIdx];
+    const ax = this.xs[segIdx];
+    const ay = this.ys[segIdx];
+    const az = this.zs[segIdx];
+    out.x = ax + (this.xs[segIdx + 1] - ax) * t;
+    out.y = ay + (this.ys[segIdx + 1] - ay) * t;
+    out.z = az + (this.zs[segIdx + 1] - az) * t;
+    out.yaw = this.segYaws[segIdx];
+    entity.pathSeg = segIdx;
   }
 
   /**
