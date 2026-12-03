@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { GATE_QUIET_SEC, GateRing, GateWatch, threatTarget } from '../../src/render2d/fx/gateThreat.ts';
+import { GATE_QUIET_SEC, gateMouth, GateRing, GateWatch, threatTarget } from '../../src/render2d/fx/gateThreat.ts';
 
 const DT = 1 / 60;
 
@@ -69,6 +69,15 @@ describe('gate under threat', () => {
     run(w, 0.3, 1, true, true);
     expect(w.look(true).alpha).toBeCloseTo(alpha);
     expect(w.phase).toBe(0);
+  });
+
+  it('the ring sits on the road outside the arch (along the gate facing)', () => {
+    expect(gateMouth(100, 100, 'W', 30).x).toBeLessThan(100);
+    expect(gateMouth(100, 100, 'E', 30).x).toBeGreaterThan(100);
+    expect(gateMouth(100, 100, 'S', 30).y).toBeGreaterThan(100);
+    expect(gateMouth(100, 100, 'N', 30).y).toBeLessThan(100);
+    const c = gateMouth(100, 100, null, 30);
+    expect([c.x, c.y]).toEqual([100, 100]);
   });
 
   it('the ring hides at ~0 alpha and is one pooled Graphics', () => {

@@ -9,6 +9,7 @@
  * counts the foes near the gate during a pool scan; nothing is allocated per frame.
  */
 import { Container, Graphics } from 'pixi.js';
+import type { Facing } from '../../data/levels2d/gates.ts';
 
 /** World units of road left under which a foe counts as at the gate (~2 s at a common pace). */
 export const GATE_NEAR = 4;
@@ -23,6 +24,21 @@ const RED = 0xff5a46;
 export function threatTarget(near: number): number {
   if (!(near > 0)) return 0;
   return Math.min(1, 0.7 + 0.1 * (near - 1));
+}
+
+/** Shared result of `gateMouth` (no allocation): read before the next call. */
+const MOUTH = { x: 0, y: 0 };
+
+/**
+ * Where the ring sits: on the road just outside the arch (the goal point is inside it), pushed out
+ * along the gate's facing by most of the ring's radius (less vertically: the ground is foreshortened).
+ */
+export function gateMouth(goalX: number, goalY: number, facing: Facing | null, r: number): { readonly x: number; readonly y: number } {
+  const dx = facing === 'E' ? 1 : facing === 'W' ? -1 : 0;
+  const dy = facing === 'S' ? 1 : facing === 'N' ? -1 : 0;
+  MOUTH.x = goalX + dx * r * 0.8;
+  MOUTH.y = goalY + dy * r * 0.45;
+  return MOUTH;
 }
 
 export class GateWatch {

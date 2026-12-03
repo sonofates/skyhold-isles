@@ -44,6 +44,7 @@ import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
 import type { EnemyType } from '../../core/types.ts';
 import { BALANCE } from '../../data/balance.ts';
 import type { Level2DGate } from '../../data/levels2d/gates.ts';
+import type { Level2DLayout } from '../../data/levels/types.ts';
 import { ENEMY_DEFS } from '../../data/enemies.ts';
 import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
@@ -70,7 +71,7 @@ import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
 import { BurnFlames, flameStrength } from './burnFlames.ts';
 import { CastleSmoke, castleVents, smokeStage, type Vent } from './castleSmoke.ts';
 import { SmokePlume } from './smokePlume.ts';
-import { GATE_NEAR, GateRing, GateWatch } from './gateThreat.ts';
+import { GATE_NEAR, gateMouth, GateRing, GateWatch } from './gateThreat.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -176,6 +177,8 @@ export class FeelFx {
   private readonly plume: SmokePlume;
   private smokeVents: [Vent, Vent] | null = null;
   private smokeVentsFor: unknown = null;
+  private readonly ringAt = { x: 0, y: 0, r: 26 };
+  private readonly spots: { vents: [Vent, Vent]; ring: { x: number; y: number; r: number } } = { vents: [NO_VENTS[0], NO_VENTS[1]], ring: this.ringAt };
   private readonly gateWatch = new GateWatch();
   private readonly gateRing: GateRing;
   private gateNear = 0;
@@ -451,14 +454,28 @@ export class FeelFx {
     }
     const lay = w.level.layout2d;
     if (!lay) return;
+    const vents = this.castleSpots(lay).vents;
+    this.castleSmoke.update(dt, stage, vents, this.deps.reducedMotion(), this.smokeRand, this.emitSmoke);
+  }
+
+  /** The keep's smoke vents and gate-ring spot (map px), worked out once per level. */
+  private castleSpots(lay: Level2DLayout): { vents: [Vent, Vent]; ring: { x: number; y: number; r: number } } {
     if (!this.smokeVents || this.smokeVentsFor !== lay) {
       const m = this.deps.map;
       let gate: Level2DGate | null = null;
       for (const g of lay.gates ?? []) if (g.role === 'goal') gate = g;
-      this.smokeVents = castleVents(m.pxX(lay.goal.x), m.pxY(lay.goal.z), gate?.front?.rect ?? null, gate?.facing ?? null);
+      const gx = m.pxX(lay.goal.x);
+      const gy = m.pxY(lay.goal.z);
+      this.smokeVents = castleVents(gx, gy, gate?.front?.rect ?? null, gate?.facing ?? null);
+      const r = Math.max(26, m.layout.pxPerUnit * 1.1);
+      const mouth = gateMouth(gx, gy, gate?.facing ?? null, r);
+      this.ringAt.x = mouth.x;
+      this.ringAt.y = mouth.y;
+      this.ringAt.r = r;
       this.smokeVentsFor = lay;
     }
-    this.castleSmoke.update(dt, stage, this.smokeVents, this.deps.reducedMotion(), this.smokeRand, this.emitSmoke);
+    this.spots.vents = this.smokeVents;
+    return this.spots;
   }
 
   /** Foes within GATE_NEAR of the keep (one numeric check per foe) → the gate ring and its bell. */
@@ -480,9 +497,13 @@ export class FeelFx {
     const calm = this.deps.reducedMotion();
     if (this.gateWatch.observe(simDt, near, active, calm) && lay) this.cue(lay.goal.x, (s) => s.playGateAlarm());
     if (!lay) return;
-    const m = this.deps.map;
     const look = this.gateWatch.look(calm);
-    this.gateRing.set(m.pxX(lay.goal.x), m.pxY(lay.goal.z), Math.max(26, m.layout.pxPerUnit * 1.1), look.scale, look.alpha);
+    if (look.alpha <= 0.01) {
+      this.gateRing.set(0, 0, 1, 1, 0);
+      return;
+    }
+    const at = this.castleSpots(lay).ring;
+    this.gateRing.set(at.x, at.y, at.r, look.scale, look.alpha);
   }
 
   private artHeightOf(type: EnemyType, flying: boolean): number {
