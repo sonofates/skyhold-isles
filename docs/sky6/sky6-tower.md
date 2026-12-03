@@ -200,8 +200,11 @@ Tests adjusted: `numbersUi`, `towerSpecializations` (off-campaign level id so th
 - `npm run build` — exit 0
 - After the later commits (sim split into `sunBeams.ts`, Strongest default, ch6-foes test, merge-safe
   hook 2ab4a149): `tsc` 0, `npm run lint` 0, `npx vitest run --maxWorkers=2` 203 files + 1 skipped,
-  2499 passed, 2 expected fail. Sims not re-run: those commits change no ch1–ch5 behaviour (the lens
-  can't be built there and the kit only adds it from i46).
+  2499 passed, 2 expected fail.
+- Sims + build re-run on the final code head (23b0b29b, round 9), after the `CombatSystem` hook moves:
+  `sim:balance` PASSED across 62 levels, `sim:difficulty` every check
+  PASS (Easy 46/46, Normal 46/46 with 24 two-star / 9 three-star, Hard 10/19 ch1), `sim:items --workers=2`
+  every check PASS, `sim:heroes` exit 0, `npm run build` exit 0.
 - Independent read-only review of the sim / unlock / kit code: no defects found. Design notes kept as
   they are: a flare still fires when the pulse that reached full heat kills the target (centred on the
   fallen foe), and the flare cooldown pauses while the tower is stunned.

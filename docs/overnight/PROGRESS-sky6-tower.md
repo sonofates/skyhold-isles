@@ -32,6 +32,9 @@ Branch `hermes/sky6-tower` (base `7154008b` art-2d). Deadline 16:00 TR. Final re
 - Considered, not changed: Strongest ties go to the foe nearest the goal (shortest dwell for a beam);
   rare after first damage, shared targeting code, ch1–ch5 untouched → left as is.
 
+- [x] round 9: sims + build re-run on 23b0b29b (after the CombatSystem hook moves) — all green, report updated.
+      sky6-foes did a five-way trial merge incl. this head (044b9317 report); feel 1d65753b only adds fx files.
+
 ## Remaining / for the merge
 - All deliverables done; report `docs/sky6/sky6-tower.md` is final (numbers, decisions, gate, art names, shots).
 - Not done on purpose: ch6 chapter entry (chapter-flow branch), painted art (codex/ch6-isles), ch6 wave tuning.
