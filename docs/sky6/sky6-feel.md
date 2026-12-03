@@ -252,7 +252,13 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   `qa/feelstreak.mjs` (i01 autoplay, frame-stepped): line shows at streak 3, never missing at
   ≥ 3 — EN 1280×720 and TR 915×412 ok; stills `after-i01-cleanstreak-en.jpg`, `-tr.jpg`.
   Tests `tests/render/cleanStreak.test.ts` (2).
-- Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`,
+- **End-board bells** (`fx/endChimes.ts`, 2 counters in `endPanel.ts`, 7 lines in `game2d.ts`):
+  the 2D victory board's stars stamped in silently (the old 3D board had `playStarChime`). Each
+  star now rings the existing rising star bell as it lands (one per frame; stars that land in the
+  same frame are spread over the next frames), and the hero's XP bar bursting into a new level
+  plays a short bright run (`playHeroLevelUp`). Tests `tests/render/endChimes.test.ts` (4). QA
+  `qa/feeluiticks.mjs`: forced win → 3 stars, 3 bells, no UI ticks under the board.
+- Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`, `endPanel.ts`,
   `itemBelt2d.ts`: 16 file × branch merges, 0 conflicts.
 
 ## Merge notes (checked against the sibling branches, round 6)
