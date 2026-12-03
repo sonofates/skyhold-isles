@@ -161,6 +161,9 @@ export class SoldierSystem {
   private readonly wantOffX: Float64Array;
   private readonly wantOffZ: Float64Array;
   private readonly isBlockedSlot: Uint8Array;
+  private readonly activeSpreadSlots: Int32Array;
+  private readonly inActiveSpread: Uint8Array;
+  private activeSpreadCount = 0;
   private readonly blockedList: Int32Array;
   private blockedListLen = 0;
   private readonly prevBlocked: Int32Array;
@@ -195,6 +198,8 @@ export class SoldierSystem {
     this.wantOffX = new Float64Array(n);
     this.wantOffZ = new Float64Array(n);
     this.isBlockedSlot = new Uint8Array(n);
+    this.activeSpreadSlots = new Int32Array(Math.max(64, n));
+    this.inActiveSpread = new Uint8Array(n);
     const cap = Math.max(64, n);
     this.blockedList = new Int32Array(cap);
     this.prevBlocked = new Int32Array(cap);
@@ -493,6 +498,8 @@ export class SoldierSystem {
     this.wantOffX.fill(0);
     this.wantOffZ.fill(0);
     this.isBlockedSlot.fill(0);
+    this.inActiveSpread.fill(0);
+    this.activeSpreadCount = 0;
     this.blockedListLen = 0;
     this.prevBlockedLen = 0;
     this.blockedCount = 0;
@@ -1283,16 +1290,33 @@ export class SoldierSystem {
       this.wantOffX[idx] = wantX - _spreadPose.x;
       this.wantOffZ[idx] = wantZ - _spreadPose.z;
       this.isBlockedSlot[idx] = 1;
+      if (this.inActiveSpread[idx] === 0) {
+        this.inActiveSpread[idx] = 1;
+        this.activeSpreadSlots[this.activeSpreadCount++] = idx;
+      }
     }
+
+    if (this.activeSpreadCount === 0) return false;
 
     const ease = dt > 0 ? 1 - Math.exp(-dt * BLOCK_EASE_RATE) : 1;
     let anyOffset = false;
     let cellChanged = false;
     const spatialHash = this.spatialHash;
-    const activeCount = pool.getActiveCount();
-    for (let i = 0; i < activeCount; i++) {
-      const idx = pool.getActiveIndex(i);
+    const activeSpreadSlots = this.activeSpreadSlots;
+    const inActiveSpread = this.inActiveSpread;
+    let s = 0;
+    while (s < this.activeSpreadCount) {
+      const idx = activeSpreadSlots[s];
       const e = items[idx];
+      if (!e.active) {
+        this.spreadUid[idx] = 0;
+        this.spreadOffX[idx] = 0;
+        this.spreadOffZ[idx] = 0;
+        this.isBlockedSlot[idx] = 0;
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+        continue;
+      }
       if (this.spreadUid[idx] !== e.uid) {
         this.spreadUid[idx] = e.uid;
         this.spreadOffX[idx] = 0;
@@ -1302,6 +1326,8 @@ export class SoldierSystem {
         this.spreadOffX[idx] = 0;
         this.spreadOffZ[idx] = 0;
         this.isBlockedSlot[idx] = 0;
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
         continue;
       }
       const blocked = this.isBlockedSlot[idx] === 1;
@@ -1311,7 +1337,11 @@ export class SoldierSystem {
 
       let cx = this.spreadOffX[idx];
       let cz = this.spreadOffZ[idx];
-      if (cx === 0 && cz === 0 && tx === 0 && tz === 0) continue;
+      if (cx === 0 && cz === 0 && tx === 0 && tz === 0) {
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+        continue;
+      }
 
       cx += (tx - cx) * ease;
       cz += (tz - cz) * ease;
@@ -1327,7 +1357,6 @@ export class SoldierSystem {
       path.sampleEntityPose(e, _spreadPose);
       e.x = _spreadPose.x + cx;
       e.z = _spreadPose.z + cz;
-      if (cx !== 0 || cz !== 0) anyOffset = true;
       if (!cellChanged) {
         if (spatialHash.cellIndexOf(e) !== oldCell) {
           cellChanged = true;
@@ -1335,14 +1364,22 @@ export class SoldierSystem {
           spatialHash.updatePose(idx, e);
         }
       }
+      if (cx !== 0 || cz !== 0) {
+        anyOffset = true;
+        s++;
+      } else {
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+      }
     }
 
     if (cellChanged) {
+      const activeCount = pool.getActiveCount();
       spatialHash.clear();
       for (let i = 0; i < activeCount; i++) {
         const idx = pool.getActiveIndex(i);
         const e = items[idx];
-        if (!e.burrowed) spatialHash.insertPose(idx, e);
+        if (!e.burrowed) spatialHash.insertEnemy(e);
       }
     }
     return anyOffset;

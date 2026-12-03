@@ -40,6 +40,7 @@ export class CompiledPath {
   private readonly segLens: Float64Array;
   private readonly segYaws: Float64Array;
   private readonly segAbx: Float64Array;
+  private readonly segAby: Float64Array;
   private readonly segAbz: Float64Array;
   private readonly segLenSq: Float64Array;
   private readonly chunkCount: number;
@@ -146,13 +147,16 @@ export class CompiledPath {
     this.segLens = new Float64Array(segCount);
     this.segYaws = new Float64Array(segCount);
     this.segAbx = new Float64Array(segCount);
+    this.segAby = new Float64Array(segCount);
     this.segAbz = new Float64Array(segCount);
     this.segLenSq = new Float64Array(segCount);
 
     for (let i = 0; i < segCount; i++) {
       const abx = this.xs[i + 1] - this.xs[i];
+      const aby = this.ys[i + 1] - this.ys[i];
       const abz = this.zs[i + 1] - this.zs[i];
       this.segAbx[i] = abx;
+      this.segAby[i] = aby;
       this.segAbz[i] = abz;
       this.segLenSq[i] = abx * abx + abz * abz;
       this.segLens[i] = Math.max(0.0001, this.cumDists[i + 1] - this.cumDists[i]);
@@ -495,12 +499,9 @@ export class CompiledPath {
     }
 
     const t = (distance - cumDists[segIdx]) / this.segLens[segIdx];
-    const ax = this.xs[segIdx];
-    const ay = this.ys[segIdx];
-    const az = this.zs[segIdx];
-    out.x = ax + (this.xs[segIdx + 1] - ax) * t;
-    out.y = ay + (this.ys[segIdx + 1] - ay) * t;
-    out.z = az + (this.zs[segIdx + 1] - az) * t;
+    out.x = this.xs[segIdx] + this.segAbx[segIdx] * t;
+    out.y = this.ys[segIdx] + this.segAby[segIdx] * t;
+    out.z = this.zs[segIdx] + this.segAbz[segIdx] * t;
     out.yaw = this.segYaws[segIdx];
     entity.pathSeg = segIdx;
   }
@@ -556,12 +557,9 @@ export class CompiledPath {
     }
 
     const t = (distance - cumDists[segIdx]) / this.segLens[segIdx];
-    const ax = this.xs[segIdx];
-    const ay = this.ys[segIdx];
-    const az = this.zs[segIdx];
-    out.x = ax + (this.xs[segIdx + 1] - ax) * t;
-    out.y = ay + (this.ys[segIdx + 1] - ay) * t;
-    out.z = az + (this.zs[segIdx + 1] - az) * t;
+    out.x = this.xs[segIdx] + this.segAbx[segIdx] * t;
+    out.y = this.ys[segIdx] + this.segAby[segIdx] * t;
+    out.z = this.zs[segIdx] + this.segAbz[segIdx] * t;
     out.yaw = this.segYaws[segIdx];
     return segIdx;
   }

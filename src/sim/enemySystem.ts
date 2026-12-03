@@ -39,6 +39,7 @@ const DROP_GOAL_MARGIN = 3.0;
 const BURROW_GOAL_MARGIN = 3.0;
 /** First burrow dive happens this long after spawning (so it's seen surfaced at the spawn). */
 const BURROW_FIRST_SURFACE_SEC = 1.6;
+const BURROW_SPEED_MUL = ENEMY_DEFS.burrower.burrowSpeedMul ?? 1.6;
 const BOSS_PULSE_RADIUS = 7.6;
 const BOSS_PULSE_INTERVAL = 7.0;
 const BOSS_PULSE_RETRY_INTERVAL = 0.75;
@@ -304,7 +305,7 @@ export class EnemySystem {
         entity.baseArmor = entity.armor;
       }
       if (insertIntoHash && !entity.burrowed) {
-        this.spatialHash.insert(entity.poolIndex, entity.x, entity.z);
+        this.spatialHash.insertEnemy(entity);
       }
       if (entity.pass2Kind !== PASS2_NONE && this.pass2Count < this.pass2Actors.length) {
         this.pass2Actors[this.pass2Count++] = entity.poolIndex;
@@ -1015,7 +1016,7 @@ export class EnemySystem {
         this.updateBurrow(e, dt);
       }
 
-      const burrowMul = e.burrowed ? (ENEMY_DEFS.burrower.burrowSpeedMul ?? 1.6) : 1;
+      const burrowMul = e.burrowed ? BURROW_SPEED_MUL : 1;
       let channelMul = 1;
       if (e.channelTimer > 0) {
         const nc = e.channelTimer - dt;
@@ -1046,15 +1047,11 @@ export class EnemySystem {
       }
 
       const path = e.flying ? flightPath : (groundPaths[e.lane] ?? groundPath);
-      path.sampleEntityPose(e, _samplePose);
-      e.yaw = _samplePose.yaw;
-      e.x = _samplePose.x;
-      e.y = _samplePose.y;
-      e.z = _samplePose.z;
+      path.sampleEntityPose(e, e);
 
       if (!e.burrowed) {
         // Burrowed enemies stay out of the hash: no targeting, splash, chains, meteors or heals.
-        spatialHash.insertPose(e.poolIndex, _samplePose);
+        spatialHash.insertEnemy(e);
       }
       if (e.pass2Kind !== PASS2_NONE) {
         pass2Actors[pass2Count++] = e.poolIndex;
@@ -1249,7 +1246,7 @@ export class EnemySystem {
           false,
         );
         if (mite) {
-          this.spatialHash.insert(mite.poolIndex, mite.x, mite.z);
+          this.spatialHash.insertEnemy(mite);
           spawned++;
         } else {
           this.enqueueDeferredSpawn(
@@ -1394,7 +1391,7 @@ export class EnemySystem {
         false,
       );
       if (child) {
-        this.spatialHash.insert(child.poolIndex, child.x, child.z);
+        this.spatialHash.insertEnemy(child);
         spawned++;
       } else {
         this.enqueueDeferredSpawn(
@@ -1931,7 +1928,7 @@ export class EnemySystem {
           false,
         );
         if (escort) {
-          this.spatialHash.insert(escort.poolIndex, escort.x, escort.z);
+          this.spatialHash.insertEnemy(escort);
           spawnedCount++;
         } else {
           this.enqueueDeferredSpawn(

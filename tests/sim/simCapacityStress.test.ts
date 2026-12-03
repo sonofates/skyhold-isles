@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
-import type { EnemyType, TowerType } from '../../src/core/types.ts';
+import type { EnemyType, TargetingMode, TowerType } from '../../src/core/types.ts';
 import { BALANCE } from '../../src/data/balance.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { defaultLevel20Skills } from '../../src/data/heroes.ts';
 import { getLevelById, LEVEL_L1C } from '../../src/data/levels2d/index.ts';
+import { getTowerTierStats } from '../../src/data/towers.ts';
 import { maxedWorkshopRanks, workshopModifiers } from '../../src/data/workshop.ts';
 import type { WaveDef } from '../../src/data/levels/index.ts';
+import { createEnemyEntity, type TowerEntity } from '../../src/sim/entities.ts';
 import { GroundGraph } from '../../src/sim/groundGraph.ts';
+import { SpatialHashGrid } from '../../src/sim/spatialHash.ts';
 import { computeSimStateHash, SimWorld } from '../../src/sim/world.ts';
 
 const DT = BALANCE.fixedDt;
@@ -450,5 +453,100 @@ describe('sim pool capacity & dense overlapping wave stress', () => {
       expect(second).toBe(first);
     }
     world.dispose();
+  });
+
+  it('keeps SpatialHashGrid.pickTarget 2-pass cell-pruning bit-identical across ties, flyers, minRange, borders, and grid sizes', () => {
+    const modes: readonly TargetingMode[] = ['first', 'last', 'strongest', 'closest'];
+    // Test both useRowMask=true (compact 40x40 grid) and useRowMask=false (wide 160x40 grid).
+    for (const [worldW, worldD] of [
+      [40, 40],
+      [160, 40],
+    ] as const) {
+      const fastHash = new SpatialHashGrid(worldW, worldD, 256);
+      const legacyHash = new SpatialHashGrid(worldW, worldD, 256);
+      const enemies = Array.from({ length: 140 }, (_, i) => {
+        const e = createEnemyEntity(i);
+        e.active = true;
+        e.uid = i + 1;
+        // Include interior points, exact progress ties across cells, same-cell ties, flyers, dead/burrowed, and out-of-bounds clamped points.
+        if (i < 12) {
+          // Exact progress tie cluster spread across multiple cells and rows
+          e.x = -12 + (i % 4) * 5.2;
+          e.z = -10 + Math.floor(i / 4) * 5.2;
+          e.dist = 42;
+          e.totalDist = 100;
+          e.hp = 120;
+        } else if (i < 20) {
+          // Out-of-bounds clamped border enemies
+          e.x = i % 2 === 0 ? -worldW : worldW;
+          e.z = i % 4 < 2 ? -worldD : worldD;
+          e.dist = 95;
+          e.totalDist = 100;
+          e.hp = 200;
+        } else {
+          e.x = ((i * 73) % 41) - 20 + ((i % 7) - 3) * 0.13;
+          e.z = ((i * 41) % 41) - 20 + ((i % 5) - 2) * 0.17;
+          e.dist = (i * 19) % 100;
+          e.totalDist = 100;
+          e.laneProgressOffset = (i % 3) * 7.5;
+          e.hp = 30 + ((i * 37) % 150);
+        }
+        e.flying = i % 5 === 0;
+        // Make some high-progress enemies dead or burrowed to test topBucket fallback
+        if (i === 2 || i === 13 || i === 29 || i === 61) e.hp = 0;
+        if (i === 5 || i === 31) e.burrowed = true;
+        fastHash.insertEnemy(e);
+        legacyHash.insert(e.poolIndex, e.x, e.z);
+        return e;
+      });
+
+      const statsList = [
+        getTowerTierStats('archer', 3),
+        getTowerTierStats('mortar', 3), // minRange > 0
+        getTowerTierStats('cannon', 2),
+      ];
+      const towerPositions = [
+        [0, 0],
+        [-10, -8],
+        [9.5, 7.5],
+        [-worldW * 0.45, -worldD * 0.45],
+        [worldW * 0.45, worldD * 0.45],
+      ] as const;
+
+      for (const [tx, tz] of towerPositions) {
+        for (const stats of statsList) {
+          for (const hitsFlyers of [true, false]) {
+            for (const mode of modes) {
+              const tower: TowerEntity = {
+                id: 1,
+                col: 0,
+                row: 0,
+                x: tx,
+                z: tz,
+                type: 'archer',
+                tier: 3,
+                totalInvested: 100,
+                targetingMode: mode,
+                cooldownTimer: 0,
+                stunTimer: 0,
+                yaw: 0,
+                prevYaw: 0,
+                targetYaw: 0,
+                recoil: 0,
+                popAnimTimer: 0,
+                totalDamageDealt: 0,
+                kills: 0,
+                auraRate: 0,
+                auraRange: 0,
+                shotCount: 0,
+              };
+              const got = fastHash.pickTarget(tower, stats, enemies, hitsFlyers);
+              const want = legacyHash.pickTarget(tower, stats, enemies, hitsFlyers);
+              expect(got).toBe(want);
+            }
+          }
+        }
+      }
+    }
   });
 });
