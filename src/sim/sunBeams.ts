@@ -1,6 +1,6 @@
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
-import { sunBeamRamp, TOWER_DEFS, type TowerTierStats } from '../data/towers.ts';
+import { sunBeamRamp, TOWER_DEFS, towerStats, type TowerTierStats } from '../data/towers.ts';
 import { createSunBeamState, type EnemyEntity, type SunBeamState, type TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
@@ -19,7 +19,7 @@ function shortestAngleDiff(from: number, to: number): number {
 
 /**
  * The Sun Lens beam (kept out of `CombatSystem` so the tower code stays small). `CombatSystem.update`
- * ticks stun / reload first and hands every tower with `beamRampRate` here instead of firing shots.
+ * ticks stun / reload first and hands every Sun Lens here instead of firing shots.
  * `generation()` is the combat system's reset counter: when it changes mid-call (a kill ended the
  * run), the beam stops at once, like every other tower loop.
  */
@@ -66,7 +66,8 @@ export class SunBeamSystem {
    * targeting order only picks a new foe once the old one is lost), heats it by `dt`, and pulses
    * every slot on the reload clock. Losing or changing a foe resets that beam's heat.
    */
-  update(tower: TowerEntity, stats: TowerTierStats, dt: number, turnSpeed: number, gen: number): void {
+  update(tower: TowerEntity, dt: number, turnSpeed: number, gen: number): void {
+    const stats = towerStats(tower);
     const beam = tower.beam ?? (tower.beam = createSunBeamState());
     const hitsFlyers = TOWER_DEFS[tower.type].hitsFlyers;
     const reach = attackReach(tower, stats.range);

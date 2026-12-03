@@ -243,9 +243,10 @@ export class CombatSystem {
         );
       }
       // Sun Lens: a held, heating beam instead of shots (src/sim/sunBeams.ts).
-      if ((stats.beamRampRate ?? 0) > 0) {
+      // Self-contained on purpose (no locals from this loop) so it survives sim-perf rewrites of it.
+      if (tower.type === 'sunlens') {
         this.sunBeams ??= new SunBeamSystem(this.enemyPool, this.spatialHash, this.enemySystem, this.events, () => this.resetGen);
-        this.sunBeams.update(tower, stats, dt, turnSpeed, gen);
+        this.sunBeams.update(tower, dt, turnSpeed, gen);
         if (this.resetGen !== gen) return;
         continue;
       }
