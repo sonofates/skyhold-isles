@@ -218,7 +218,7 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   re-armed only once the hero was above 60 % before a blow (regen emits no event, so the pre-hit
   health `hp + damage` is used) or respawns. Tests `tests/render/heroCue.test.ts` (5).
 - **Soldier falls** (dropping grunt + soft thud, 220 ms), **ward / shield soaked a blow** (dull
-  glassy "tunk", quieter than the armour clink, 160 ms), **move orders**: the hero's move
+  glassy "tunk", quieter than the armour clink, 250 ms so shielded waves do not drone), **move orders**: the hero's move
   (`heroMoved` is only emitted by the player's command) and the rally flag (only when the `rally`
   command succeeds; `rallyMoved` also fires on build, so it is not used) get a two-note
   acknowledgement.
@@ -258,6 +258,9 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   same frame are spread over the next frames), and the hero's XP bar bursting into a new level
   plays a short bright run (`playHeroLevelUp`). Tests `tests/render/endChimes.test.ts` (4). QA
   `qa/feeluiticks.mjs`: forced win → 3 stars, 3 bells, no UI ticks under the board.
+- **Tier-IV branch gong**: buying a branch played the same chime as tier III; the existing
+  `specFlourish` (only the branch itself, not a later ability buy) now also plays a low gong swell
+  with a late shimmer (`playSpecUnlock`, 800 ms throttle) — the "tier-IV unlock moment".
 - Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`, `endPanel.ts`,
   `itemBelt2d.ts`: 16 file × branch merges, 0 conflicts.
 
