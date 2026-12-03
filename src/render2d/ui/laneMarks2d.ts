@@ -275,6 +275,7 @@ export function mountLaneMarks(): LaneMarks2D {
   };
   return {
     update(marks) {
+      if ((!marks || marks.length === 0) && shownMarks.length === 0) return;
       const list = marks ?? [];
       const k = list.map((m) => `${m.flying ? 'a' : 'g'}${m.lane}:${m.count}@${Math.round(m.x)},${Math.round(m.y)},${Math.round(((m.angle ?? 0) * 180) / Math.PI)}`).join(';');
       if (k === key) return;

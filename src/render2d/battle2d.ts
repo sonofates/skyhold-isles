@@ -965,38 +965,54 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     waveTypesOf = (i) => nf.waveTypes(game.world.level, i);
     // In the dock's info slot (top-left, hudDock.ts), like the foe card.
     waveCard = hud.mountWaveCard((type) => codexEnemyUrl(art, type), (type) => !seenRef.has(type));
+    const waveTextRect = () => game.hud.rects().waveText;
+    const waveCardScratch = {
+      visible: false,
+      preview: null as ReturnType<typeof game.world.waveSystem.getNextWavePreview>,
+      title: undefined as string | undefined,
+      countdown: 0,
+      earlyBonus: 0,
+      first: false,
+      slot: game.dock.info,
+      maxW: 0,
+    };
+    const laneGateScratch = {
+      waveState: '',
+      canStartNextWave: false,
+      ongoing: false,
+      overlayOpen: false,
+    };
     syncHudDom = (): void => {
       const overlay = storyOpen || anySheetOpen() || game.end.visible;
-      diffBadge?.update(game.dock.banner, !overlay, () => game.hud.rects().waveText);
+      diffBadge?.update(game.dock.banner, !overlay, waveTextRect);
       if (!waveCard) return;
       const w = game.world;
       const ws = w.waveSystem;
       const calm = ws.state === 'preFirstWave' || ws.state === 'betweenWaves' || game.stepper.paused;
       const hudState = game.debugHud();
-      const visible = calm && !overlay && !game.ringOpen && w.outcome === 'ongoing' && ws.canStartNextWave() && !foeCard?.debug().shown && !newFoeToast?.debug().visible;
+      const canNext = ws.canStartNextWave();
+      const visible = calm && !overlay && !game.ringOpen && w.outcome === 'ongoing' && canNext && !foeCard?.isShown && !newFoeToast?.isVisible;
       const pv = visible ? ws.getNextWavePreview() : null;
       // Update the wave card first so lane marks always avoid its current-frame box (including on resize).
-      waveCard.update({
-        visible,
-        preview: pv,
-        title: pv ? islandWaveTitle(w.level, pv.waveOneBased - 1) : undefined,
-        countdown: hudState.countdown,
-        earlyBonus: hudState.earlyBonus,
-        first: ws.state === 'preFirstWave',
-        slot: game.dock.info,
-        maxW: uiUnit(app.screen.width, app.screen.height) * 30,
-      });
+      waveCardScratch.visible = visible;
+      waveCardScratch.preview = pv;
+      waveCardScratch.title = pv ? islandWaveTitle(w.level, pv.waveOneBased - 1) : undefined;
+      waveCardScratch.countdown = hudState.countdown;
+      waveCardScratch.earlyBonus = hudState.earlyBonus;
+      waveCardScratch.first = ws.state === 'preFirstWave';
+      waveCardScratch.slot = game.dock.info;
+      waveCardScratch.maxW = uiUnit(app.screen.width, app.screen.height) * 30;
+      waveCard.update(waveCardScratch);
       // Cave / flyer entrance markers: show before every wave while callable (independent of the
       // top-left info slot, so new-foe toasts, foe inspection and tower building never hide them).
       const lay = w.level.layout2d;
       if (laneMarks && laneMod) {
         let marks: import('./ui/laneMarks2d.ts').LaneMark[] | null = null;
-        const showMarks = laneMod.shouldShowEntranceMarks({
-          waveState: ws.state,
-          canStartNextWave: ws.canStartNextWave(),
-          ongoing: w.outcome === 'ongoing',
-          overlayOpen: overlay,
-        });
+        laneGateScratch.waveState = ws.state;
+        laneGateScratch.canStartNextWave = canNext;
+        laneGateScratch.ongoing = w.outcome === 'ongoing';
+        laneGateScratch.overlayOpen = overlay;
+        const showMarks = laneMod.shouldShowEntranceMarks(laneGateScratch);
         const nextPv = showMarks ? ws.getNextWavePreview() : null;
         if (nextPv && lay && (lay.paths.length > 0 || lay.flightPath.length > 0)) {
           const idx = nextPv.waveOneBased - 1;
@@ -1138,7 +1154,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // Docked in the info slot (it takes it over from the next-wave card while it is open).
       const dk = game.dock;
       foeCard.update(showFoe ? foe : null, showFoe, dk.info, dk.info.w, false);
-      if (game.inspecting && !foe && !foeCard.debug().shown) game.clearInspect();
+      if (game.inspecting && !foe && !foeCard.isShown) game.clearInspect();
     }
     if (coach && coach.step !== 'done') {
       const w = game.world;
@@ -1223,7 +1239,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // In the dock's info slot: a tapped foe's card has it first, the next-wave card waits for it.
       const dk = game.dock;
       const unit = uiUnit(app.screen.width, app.screen.height);
-      newFoeToast.update(t.deltaMS / 1000, game.end.visible || anySheetOpen() || storyOpen || !!foeCard?.debug().shown, dk.info, Math.min(dk.info.w, unit * 30));
+      newFoeToast.update(t.deltaMS / 1000, game.end.visible || anySheetOpen() || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();

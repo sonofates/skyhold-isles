@@ -26,9 +26,12 @@ export class MapView {
   private readonly mapBase = new Container();
   private readonly mapSprite: Sprite;
   private readonly backdrop: Sprite;
-  private readonly backdropTex: Texture | null;
+  private backdropTex: Texture | null = null;
+  private backdropBuilt = false;
   private readonly vignette: Sprite;
-  private readonly shadowTex: { edge: Texture; corner: Texture } | null;
+  private vignetteBuilt = false;
+  private shadowTex: { edge: Texture; corner: Texture } | null = null;
+  private shadowBuilt = false;
   private readonly shadowSprites: Sprite[] = [];
   private readonly border = new Graphics();
   /**
@@ -40,8 +43,9 @@ export class MapView {
   /** Desktop allows mirrored edge fill for plot-clear reach; phones strictly clamp inside the painting. */
   allowMirroredEdges = true;
   private tier: QualityTier = 'high';
-  /** QA: how long building the backdrop took (ms, once per map). */
-  private readonly backdropMs: number;
+  /** QA: how long building the backdrop took (ms, once per map, lazily on first open band). */
+  private backdropMs = 0;
+  private bandsOpen = false;
   private screenW = 1;
   private screenH = 1;
   private readonly visBounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
@@ -63,24 +67,24 @@ export class MapView {
     }
     this.mapBase.addChild(this.mapSprite);
     this.world.addChild(this.mapBase);
-    // Built once per map (the island's first bake; a later sharper bake of the same painting
-    // would blur to the same thing).
-    const t0 = performance.now();
-    this.backdropTex = buildBackdropTexture(texture);
-    this.backdropMs = performance.now() - t0;
-    this.backdrop = new Sprite(this.backdropTex ?? Texture.WHITE);
-    if (!this.backdropTex) this.backdrop.tint = FLAT_BAND;
-    this.vignette = new Sprite(buildVignetteTexture() ?? Texture.EMPTY);
-    this.shadowTex = buildShadowTextures();
+    // Frame textures (blurred backdrop, vignette, soft shadows) are built lazily on the first
+    // layout where letterbox bands actually open, avoiding ~30-60 ms of CPU blur & 4 GPU textures
+    // during boot on standard 16:9 / 16:10 / phone screens.
+    this.backdrop = new Sprite(Texture.WHITE);
+    this.backdrop.tint = FLAT_BAND;
+    this.backdrop.visible = false;
+    this.vignette = new Sprite(Texture.EMPTY);
+    this.vignette.visible = false;
     this.bands.addChild(this.backdrop, this.vignette);
     for (let i = 0; i < 8; i++) {
       // Left, right, top, bottom edges, then the four corners.
-      const s = new Sprite(this.shadowTex ? (i < 4 ? this.shadowTex.edge : this.shadowTex.corner) : Texture.EMPTY);
+      const s = new Sprite(Texture.EMPTY);
       s.alpha = 0.55;
       s.visible = false;
       this.shadowSprites.push(s);
       this.bands.addChild(s);
     }
+    this.border.visible = false;
     this.bands.addChild(this.border);
     this.root.addChild(this.bands, this.world);
     this.fit = computeMapFit(1, 1, layout.imageSize[0], layout.imageSize[1], layout.safeArea);
@@ -207,7 +211,32 @@ export class MapView {
     this.layoutEdges(reach);
     const bandOpen = [f.bandLeft > 0.5 && !reach[0], f.bandRight > 0.5 && !reach[1], f.bandTop > 0.5 && !reach[2], f.bandBottom > 0.5 && !reach[3]];
     const open = bandOpen.some(Boolean);
+    if (!open && !this.bandsOpen) return;
+    this.bandsOpen = open;
     const rich = open && this.tier !== 'low';
+
+    if (open && !this.backdropBuilt) {
+      this.backdropBuilt = true;
+      const t0 = performance.now();
+      this.backdropTex = buildBackdropTexture(this.texture);
+      this.backdropMs = performance.now() - t0;
+      if (this.backdropTex) {
+        this.backdrop.texture = this.backdropTex;
+        this.backdrop.tint = 0xffffff;
+      }
+    }
+    if (rich && !this.vignetteBuilt) {
+      this.vignetteBuilt = true;
+      const vt = buildVignetteTexture();
+      if (vt) this.vignette.texture = vt;
+    }
+    if (rich && !this.shadowBuilt) {
+      this.shadowBuilt = true;
+      this.shadowTex = buildShadowTextures();
+      if (this.shadowTex) {
+        for (let i = 0; i < 8; i++) this.shadowSprites[i].texture = i < 4 ? this.shadowTex.edge : this.shadowTex.corner;
+      }
+    }
 
     // Backdrop: the blurred map around the map's centre, covering the screen (+ shake overscan).
     // Hidden when the map covers the screen (it would only be overdraw).

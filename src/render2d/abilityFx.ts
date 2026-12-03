@@ -189,7 +189,10 @@ export class AbilityFx {
   private readonly falls: Fall[] = [];
   private readonly scorches: Scorch[] = [];
   private readonly auras = new Map<number, Aura>();
-  private rockTex: Texture;
+  private rockTex: Texture | null = null;
+  private procRockTex: Texture | null = null;
+  private procAimTex: Texture | null = null;
+  private aimTexSet = false;
   private craterTex: Texture;
   private auraTex: Texture;
   private time = 0;
@@ -199,10 +202,9 @@ export class AbilityFx {
 
   constructor(deps: AbilityFxDeps) {
     this.deps = deps;
-    this.rockTex = proceduralRock();
     this.craterTex = deps.tex.crater;
     this.auraTex = deps.tex.wring;
-    this.aim = new Sprite(proceduralTargetRing());
+    this.aim = new Sprite(Texture.EMPTY);
     this.aim.anchor.set(0.5);
     this.aim.visible = false;
     this.aimCore = new Sprite(deps.tex.orb);
@@ -215,11 +217,31 @@ export class AbilityFx {
     deps.layers.fx.addChild(this.top);
   }
 
+  private getRockTexture(): Texture {
+    if (!this.rockTex) {
+      this.procRockTex = proceduralRock();
+      this.rockTex = this.procRockTex;
+    }
+    return this.rockTex;
+  }
+
+  private ensureAimTexture(): void {
+    if (!this.aimTexSet) {
+      this.procAimTex = proceduralTargetRing();
+      this.aim.texture = this.procAimTex;
+      this.aimTexSet = true;
+    }
+  }
+
   /** Painted pieces (manifest `abilities.*`) replace the procedural stand-ins as they arrive. */
   setArt(art: AbilityArt): void {
     if (art.meteorRock) {
       this.rockTex = art.meteorRock;
       for (const f of this.falls) f.rock.texture = art.meteorRock;
+      if (this.procRockTex) {
+        this.procRockTex.destroy(true);
+        this.procRockTex = null;
+      }
     }
     if (art.meteorCrater) this.craterTex = art.meteorCrater;
     if (art.overchargeAura) {
@@ -230,7 +252,14 @@ export class AbilityFx {
         a.ring.tint = 0xffffff;
       }
     }
-    if (art.targetRing) this.aim.texture = art.targetRing;
+    if (art.targetRing) {
+      this.aim.texture = art.targetRing;
+      this.aimTexSet = true;
+      if (this.procAimTex) {
+        this.procAimTex.destroy(true);
+        this.procAimTex = null;
+      }
+    }
   }
 
   private get ppu(): number {
@@ -241,6 +270,7 @@ export class AbilityFx {
 
   /** Meteor aim circle at a ground point (world units); `valid` = inside the island. */
   showMeteorAim(x: number, z: number, radius: number, valid: boolean): void {
+    this.ensureAimTexture();
     const m = this.deps.map;
     this.aimRadius = radius * this.ppu;
     this.aim.position.set(m.pxX(x), m.pxY(z));
@@ -292,9 +322,10 @@ export class AbilityFx {
   /** `abilityTargeted` (meteor): warning ring + the meteor coming in over `delay` sim seconds. */
   meteorCast(x: number, z: number, radius: number, delay: number): void {
     const m = this.deps.map;
+    const rockTex = this.getRockTexture();
     let f = this.falls.find((q) => !q.active);
     if (!f) {
-      const rock = new Sprite(this.rockTex);
+      const rock = new Sprite(rockTex);
       rock.anchor.set(0.3, 0.7);
       const warn = new Sprite(this.deps.tex.wring);
       warn.anchor.set(0.5);
@@ -319,9 +350,9 @@ export class AbilityFx {
     f.active = true;
     f.rock.visible = true;
     f.warn.visible = true;
-    f.rock.texture = this.rockTex;
+    f.rock.texture = rockTex;
     const size = Math.max(130, f.r * 1.6);
-    f.rock.scale.set(size / Math.max(1, this.rockTex.width));
+    f.rock.scale.set(size / Math.max(1, rockTex.width));
     this.counts.meteors++;
     this.placeFall(f);
   }

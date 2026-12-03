@@ -57,6 +57,7 @@ export interface EnemyCard2D {
    */
   update(e: EnemyEntity | null, inspecting: boolean, slot: Rect, maxW: number, wide: boolean): void;
   readonly el: HTMLElement;
+  readonly isShown: boolean;
   debug(): { shown: boolean; type: string | null; hpFrac: number; fell: boolean; scale: number; rect: Rect | null };
 }
 
@@ -121,6 +122,9 @@ export function mountEnemyCard(portrait: (type: string) => string | null): Enemy
 
   return {
     el: card,
+    get isShown() {
+      return shown;
+    },
     update(e, inspecting, slot, maxW, wide) {
       if (!inspecting) {
         uid = -1;

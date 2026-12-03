@@ -318,4 +318,42 @@ describe('procedural texture atlas & painted digit atlas', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('lazily defers MapView frame canvases until letterbox bands actually open', () => {
+    let canvasesCreated = 0;
+    const baseDoc = fakeCanvas2D();
+    vi.stubGlobal('document', {
+      createElement: () => {
+        canvasesCreated++;
+        return baseDoc.createElement();
+      },
+    });
+    try {
+      const layout: Level2DLayout = {
+        image: 'test',
+        imageSize: [1920, 1080],
+        pxPerUnit: 32,
+        origin: [960, 540],
+        safeArea: [0, 0, 1920, 1080],
+      };
+      const map = new MapView(Texture.WHITE, layout);
+      // Constructor builds zero frame canvases.
+      expect(canvasesCreated).toBe(0);
+      // Matching 16:9 viewport opens no letterbox bands -> still zero frame canvases.
+      map.resize(1280, 720);
+      expect(canvasesCreated).toBe(0);
+      expect(map.frameInfo().backdrop).toBe('none');
+      // Extreme aspect ratio (32:9) with mirrored edges disabled opens bands -> lazily builds frame textures.
+      map.allowMirroredEdges = false;
+      map.resize(2560, 720);
+      expect(canvasesCreated).toBeGreaterThan(0);
+      expect(map.frameInfo().backdrop).not.toBe('none');
+      const afterFirstOpen = canvasesCreated;
+      // Subsequent resizes reuse the built textures (no rebuild).
+      map.resize(2500, 720);
+      expect(canvasesCreated).toBe(afterFirstOpen);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -66,7 +66,11 @@ interface Slot {
   readonly sweep: HTMLSpanElement;
   readonly surge: HTMLSpanElement;
   readonly secs: HTMLSpanElement;
-  key: string;
+  lastState: string;
+  lastSecs: number;
+  lastCdQ: number;
+  lastActQ: number;
+  lastPaused: boolean;
   view: AbilitySlotView | null;
 }
 
@@ -157,7 +161,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
       keyBadges.push([id, badge]);
       btn.append(badge);
     }
-    return { id, btn, frame, icon, sweep, surge, secs, key: '', view: null };
+    return { id, btn, frame, icon, sweep, surge, secs, lastState: '', lastSecs: -1, lastCdQ: -1, lastActQ: -1, lastPaused: false, view: null };
   });
   // Settings → Controls may rebind Q / W mid-run: the badges follow.
   window.addEventListener(KEY_BINDINGS_EVENT, () => {
@@ -205,14 +209,31 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
    * The tray's slot in the HUD dock (hudDock.ts): one row at the bottom centre on every screen,
    * slid along the bottom on an island where the centre would cover a plot / road / castle.
    */
-  let placedFor = '';
-  const dockKey = (): string => {
+  let placedTx = NaN;
+  let placedTy = NaN;
+  let placedTw = -1;
+  let placedD = -1;
+  let placedItemsN = -1;
+  let placedItemsMode = '';
+  const dockChanged = (): boolean => {
     const k = game.dock;
-    return `${k.tray.x}|${k.tray.y}|${k.tray.w}|${k.d}|${k.items.n}|${k.items.mode}`;
+    return (
+      k.tray.x !== placedTx ||
+      k.tray.y !== placedTy ||
+      k.tray.w !== placedTw ||
+      k.d !== placedD ||
+      k.items.n !== placedItemsN ||
+      k.items.mode !== placedItemsMode
+    );
   };
   const place = (): void => {
     const k = game.dock;
-    placedFor = dockKey();
+    placedTx = k.tray.x;
+    placedTy = k.tray.y;
+    placedTw = k.tray.w;
+    placedD = k.d;
+    placedItemsN = k.items.n;
+    placedItemsMode = k.items.mode;
     d = k.d;
     const gap = k.gap;
     spot = { x: k.tray.x, y: k.tray.y, layout: k.trayLayout, form: k.form };
@@ -524,10 +545,15 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
   // --- per-frame state -----------------------------------------------------------------------
   const sync = (s: Slot, v: AbilitySlotView, paused: boolean): void => {
     const secs = v.state === 'cooldown' ? Math.ceil(v.cooldown) : 0;
-    const key = `${v.state}|${secs}|${Math.round(v.cooldownFrac * 200)}|${Math.round(v.activeFrac * 200)}|${paused ? 1 : 0}`;
-    if (key === s.key) return;
+    const cdQ = Math.round(v.cooldownFrac * 200);
+    const actQ = Math.round(v.activeFrac * 200);
+    if (v.state === s.lastState && secs === s.lastSecs && cdQ === s.lastCdQ && actQ === s.lastActQ && paused === s.lastPaused) return;
     const was = s.view?.state;
-    s.key = key;
+    s.lastState = v.state;
+    s.lastSecs = secs;
+    s.lastCdQ = cdQ;
+    s.lastActQ = actQ;
+    s.lastPaused = paused;
     s.view = v;
     s.btn.dataset.state = v.state;
     s.btn.classList.toggle('paused', paused);
@@ -552,7 +578,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
     frame(dt: number): void {
       if (game.events !== bound) bind();
       // The dock changed outside a renderer resize (the item belt's slot count): lay out again.
-      if (dockKey() !== placedFor) place();
+      if (dockChanged()) place();
       const paused = game.stepper.paused;
       const simDt = paused ? 0 : dt * game.stepper.speed;
       lastDt = dt;
