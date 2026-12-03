@@ -1,9 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Container, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { Level2DLayout } from '../../src/data/levels/types.ts';
+import { getLevelById } from '../../src/data/levels2d/index.ts';
+import { codexEnemyUrl } from '../../src/render2d/codex2d.ts';
 import { getDigitAtlas, PooledNumberLabel } from '../../src/render2d/digitAtlas.ts';
+import { flyingOnlyEnemyArtKeys, runEnemyTypes, waveWindowEnemyTypes } from '../../src/render2d/enemyArtSet.ts';
 import { FxLayer } from '../../src/render2d/fxLayer.ts';
 import { WorldLayers } from '../../src/render2d/layers.ts';
+import { parseManifest } from '../../src/render2d/manifest.ts';
 import { MapView } from '../../src/render2d/mapView.ts';
 import { createProcTextures } from '../../src/render2d/procTextures.ts';
 import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
@@ -159,5 +165,45 @@ describe('procedural texture atlas & painted digit atlas', () => {
     // Reuses the same scratch bounds object across calls.
     const b2 = map.visibleMapBounds(100);
     expect(b2).toBe(b1);
+  });
+
+  it('scopes boot & endless enemy art to a sliding wave window and classifies flying-only keys', () => {
+    const manifest = parseManifest(
+      JSON.parse(readFileSync(join(__dirname, '../../public/art2d/manifest.json'), 'utf8')),
+    );
+    const i44 = getLevelById('i44');
+    const full = runEnemyTypes(i44);
+    const bootWin = waveWindowEnemyTypes(i44, 0, 3, false);
+    expect(bootWin.size).toBeGreaterThan(0);
+    expect(bootWin.size).toBeLessThan(full.size);
+
+    const i42 = getLevelById('i42');
+    const endlessWin = waveWindowEnemyTypes(i42, 31, 4, true);
+    expect(endlessWin.size).toBeGreaterThan(0);
+    expect(endlessWin.size).toBeLessThan(Object.keys(manifest.enemies).length);
+
+    const flyOnly = flyingOnlyEnemyArtKeys(manifest);
+    expect(flyOnly.has('draftwing')).toBe(true);
+    expect(flyOnly.has('kite')).toBe(true);
+    expect(flyOnly.has('carrier')).toBe(true);
+    expect(flyOnly.has('raider')).toBe(false);
+    expect(flyOnly.has('tempest')).toBe(false);
+    expect(flyOnly.has('soldier')).toBe(false);
+    expect(flyOnly.has('reedpiper')).toBe(false);
+
+    // Codex still resolves an enemy's front portrait URL when sheet enemies skip front texture upload.
+    const fakeArt = {
+      manifest,
+      baseUrl: '/art2d/',
+      present: new Set<string>(['anim/raider-walk-down.json', 'anim/raider-walk-up.json']),
+      enemies: {
+        raider: {
+          mode: 'sheet',
+          sheet: { seqs: [[], []], fps: 10, anchor: null },
+          frontFile: manifest.enemies.raider.file,
+        },
+      },
+    } as never;
+    expect(codexEnemyUrl(fakeArt, 'grunt')).toBe('/art2d/' + manifest.enemies.raider.file);
   });
 });

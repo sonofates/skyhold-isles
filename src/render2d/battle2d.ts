@@ -18,7 +18,7 @@ import { AimOverlay, aimHooks, meleeHooks, towersHooks, zooHooks, ZooLabels, typ
 import { ENEMY_DEFS, ENEMY_TYPES } from '../data/enemies.ts';
 import { getTowerTierStats } from '../data/towers.ts';
 import type { EnemyType } from '../core/types.ts';
-import { enemyArtKeys, runEnemyTypes } from './enemyArtSet.ts';
+import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
 import { FrameStats } from './frameStats.ts';
 import { gpuTextureStats } from './gpuStats.ts';
 import { releaseOnPageCache } from './pageCache.ts';
@@ -318,9 +318,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const maxScale = maxMapScale(isDesktopClient(q), textureLimit, layout2d.imageSize);
   const fronts = ab ? [] : layout2d.gates?.flatMap((gate) => gate.front ? [gate.front.art] : []) ?? [];
   const mapMips = q.get('mapmips') === '1';
-  // A story run loads only the foes its waves can put on the map (enemyArtSet.ts); Endless and
-  // the showcase / QA scenes that walk any foe keep every enemy sheet.
-  const allEnemyArt = run.runConfig.endless || ab || bench > 0 || q.get('zoo') === '1' || q.get('melee') === '1' || q.has('towers') || q.get('artcheck') === '1';
+  // Plain story & endless runs boot with the opening wave window (waves 0..2) and prefetch ahead
+  // as waves march; tower T2/T3 sheets and ground melee attack sheets load on demand. Showcase /
+  // QA scenes that walk arbitrary foes or inspect every sprite keep loading everything eagerly.
+  const eagerAllArt = ab || bench > 0 || q.get('zoo') === '1' || q.get('melee') === '1' || q.has('towers') || q.get('artcheck') === '1';
+  const bootEnemyTypes = eagerAllArt ? null : waveWindowEnemyTypes(level, 0, 3, run.runConfig.endless);
+  const wave0EnemyTypes = eagerAllArt ? null : waveWindowEnemyTypes(level, 0, 1, run.runConfig.endless);
   const [art, hud] = await Promise.all([
     loadArt(
       '/art2d/manifest.json',
@@ -335,7 +338,20 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       heroSelection?.heroId ?? null,
       manifest => setBootArtwork(islandMapUrl(manifest, level)),
       fraction => setBootProgress(0.1 + 0.7 * fraction),
-      allEnemyArt ? null : (manifest) => enemyArtKeys(manifest, runEnemyTypes(level)),
+      bootEnemyTypes ? (manifest) => enemyArtKeys(manifest, bootEnemyTypes) : null,
+      eagerAllArt
+        ? {}
+        : {
+            skipUnusedEnemyFronts: true,
+            lazyTowerUpgrades: true,
+            flyingOnlyEnemyKeys: flyingOnlyEnemyArtKeys,
+            eagerEnemyAttackKeys: (manifest) => {
+              const keys = enemyArtKeys(manifest, wave0EnemyTypes ?? []);
+              keys.add('soldier');
+              keys.add('reedpiper');
+              return keys;
+            },
+          },
     ),
     !ab && bench === 0 ? import('./ui/battleHud.ts') : null,
     fontsReady,
@@ -1229,7 +1245,10 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     state: () => game.debugState(),
     plotScreen: (i) => game.plotScreen(i),
     forceEnd: (o) => game.forceEnd(o),
-    skipToWave: (n) => game.world.debugSkipToWave(n),
+    skipToWave: (n) => {
+      game.prefetchForWave(n);
+      return game.world.debugSkipToWave(n);
+    },
     hudWave: () => game.hud.waveLabel,
     gpu: (topN) => gpuTextureStats(app, topN),
     menu: () => hooks.onMenu?.(),
@@ -1391,10 +1410,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   // Leaving through the game's own navigation may park this page in the back/forward cache:
   // let go of the GPU context and decoded sheets then (pageCache.ts).
   releaseOnPageCache(app, () => game.textureSources());
-  window.__p0.textureWarmup = warmTextureSources(app, game.textureSources(), () => {
+  const warmup = warmTextureSources(app, game.textureSources(), () => {
     bootPhase('all-textures-resident');
     reportBoot();
     game.setQualityWarmupPending(false);
   });
-  if (window.__p0.textureWarmup().pending > 0) game.setQualityWarmupPending(true);
+  window.__p0.textureWarmup = warmup;
+  game.setTextureEnqueuer((sources) => warmup.enqueue(sources));
+  if (warmup().pending > 0) game.setQualityWarmupPending(true);
 }

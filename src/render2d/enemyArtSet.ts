@@ -1,6 +1,7 @@
 import type { EnemyType } from '../core/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
-import type { LevelDef } from '../data/levels/types.ts';
+import type { LevelDef, WaveDef } from '../data/levels/types.ts';
+import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
 import { enemyArtFor, type ArtManifest } from './manifest.ts';
 
 /**
@@ -30,16 +31,65 @@ export const ENEMY_SPAWNS: Readonly<Partial<Record<EnemyType, readonly EnemyType
   eclipse_sovereign: ['eclipse_shade', 'duskhound'],
 };
 
-/** Every foe type a story run of `level` can put on the map: its waves, closed over `ENEMY_SPAWNS`. */
-export function runEnemyTypes(level: Pick<LevelDef, 'waves'>): Set<EnemyType> {
+/** Closes an initial list of foe types transitively over `ENEMY_SPAWNS`. */
+function closeOverSpawns(initial: EnemyType[]): Set<EnemyType> {
   const out = new Set<EnemyType>();
-  const stack: EnemyType[] = [];
-  for (const wave of level.waves) for (const g of wave.groups) stack.push(g.enemyType);
+  const stack = [...initial];
   while (stack.length > 0) {
     const t = stack.pop()!;
     if (out.has(t)) continue;
     out.add(t);
     for (const child of ENEMY_SPAWNS[t] ?? []) stack.push(child);
+  }
+  return out;
+}
+
+/** Every foe type a story run of `level` can put on the map: its waves, closed over `ENEMY_SPAWNS`. */
+export function runEnemyTypes(level: Pick<LevelDef, 'waves'>): Set<EnemyType> {
+  const initial: EnemyType[] = [];
+  for (const wave of level.waves) for (const g of wave.groups) initial.push(g.enemyType);
+  return closeOverSpawns(initial);
+}
+
+/**
+ * Foe types appearing in waves `[fromWave .. fromWave + count - 1]` (story or endless),
+ * closed transitively over `ENEMY_SPAWNS`. Used to boot with early waves and prefetch ahead
+ * as waves progress so neither late story islands nor endless runs upload the entire roster upfront.
+ */
+export function waveWindowEnemyTypes(
+  level: LevelDef,
+  fromWave: number,
+  count: number,
+  endless: boolean,
+): Set<EnemyType> {
+  const initial: EnemyType[] = [];
+  const start = Math.max(0, Math.floor(fromWave));
+  const end = start + Math.max(0, Math.floor(count));
+  for (let i = start; i < end; i++) {
+    let wave: WaveDef | undefined;
+    if (i < level.waves.length) wave = level.waves[i];
+    else if (endless) wave = buildEndlessWaveDef(i, level);
+    if (!wave) break;
+    for (const g of wave.groups) initial.push(g.enemyType);
+  }
+  return closeOverSpawns(initial);
+}
+
+/**
+ * Manifest enemy keys that are exclusively used by flying foes (never engage barracks soldiers
+ * in melee, so their `attack` sheets are never drawn).
+ */
+export function flyingOnlyEnemyArtKeys(manifest: ArtManifest): Set<string> {
+  const flying = new Set<string>();
+  const ground = new Set<string>();
+  for (const [type, def] of Object.entries(ENEMY_DEFS)) {
+    const key = enemyArtFor(manifest, type as EnemyType, def.flying).art;
+    if (def.flying) flying.add(key);
+    else ground.add(key);
+  }
+  const out = new Set<string>();
+  for (const k of flying) {
+    if (!ground.has(k) && k !== 'soldier' && k !== 'reedpiper') out.add(k);
   }
   return out;
 }

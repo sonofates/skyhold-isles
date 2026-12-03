@@ -22,7 +22,14 @@ import { enemyArtFor } from './manifest.ts';
 import type { HeroInitConfig, HeroRuntimeState } from '../sim/heroSystem.ts';
 import { attackReach } from '../sim/targeting.ts';
 import { computeSellRefund, SimWorld, type AbilityRuntimeState } from '../sim/world.ts';
-import { collectArtTextureSources, type LoadedArt } from './assets2d.ts';
+import {
+  collectArtTextureSources,
+  ensureEnemyAttackArt,
+  ensureTowerTierArt,
+  prefetchEnemyArt,
+  type LoadedArt,
+} from './assets2d.ts';
+import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
 import { Audio2D, bindAudio2D, bindBackgroundLifecycle2D, screenPan, type BackgroundLifecycleHandle2D } from './audio2d.ts';
 import {
   AdaptiveQuality,
@@ -276,6 +283,9 @@ export class Game2D {
   private readonly quality: AdaptiveQuality;
   private readonly dprOverride: number | undefined;
   private readonly benchWave: number;
+  private readonly flyingOnlyEnemyKeys: ReadonlySet<string>;
+  private enqueueTextures: ((sources: TextureSource[]) => void) | null = null;
+  private barracksBuilt = false;
   private unbindHaptics: (() => void) | null = null;
   private lifecycle: BackgroundLifecycleHandle2D | null = null;
   private hudGoldTimer = 0;
@@ -356,6 +366,7 @@ export class Game2D {
     this.dprOverride = Number(query.get('dpr')) || undefined;
     this.benchWave = hooks.endless && Number(query.get('bench')) > 0 ? Number(query.get('wave')) : 0;
     this.art = art;
+    this.flyingOnlyEnemyKeys = flyingOnlyEnemyArtKeys(art.manifest);
     this.level = level;
     this.hooks = hooks;
     this.tex = createProcTextures();
@@ -652,8 +663,30 @@ export class Game2D {
         id => this.world.soldierSystem.soldiers.find(s => s.id === id)?.x);
     }
     this.wireEvents();
-    if (Number.isSafeInteger(this.benchWave) && this.benchWave > 0) this.world.debugSkipToWave(this.benchWave);
+    if (Number.isSafeInteger(this.benchWave) && this.benchWave > 0) {
+      this.prefetchForWave(this.benchWave);
+      this.world.debugSkipToWave(this.benchWave);
+    }
     if (wasReplay !== !!replay) this.hooks.onReplay?.(!!replay);
+  }
+
+  /** Connects the strip-upload texture warmer so lazily loaded tower/enemy sheets upload without hitches. */
+  setTextureEnqueuer(fn: ((sources: TextureSource[]) => void) | null): void {
+    this.enqueueTextures = fn;
+  }
+
+  /** Prefetches enemy art for `waveIdx` and the next 3 waves (story or endless). */
+  prefetchForWave(waveIdx: number): void {
+    const endless = this.world?.waveSystem.isEndless || Boolean(this.hooks.startEndless);
+    const types = waveWindowEnemyTypes(this.level, Math.max(0, waveIdx), 4, endless);
+    if (types.size === 0) return;
+    const keys = enemyArtKeys(this.art.manifest, types);
+    void prefetchEnemyArt(
+      this.art,
+      keys,
+      { skipUnusedFronts: true, loadAttack: this.barracksBuilt, flyingOnlyKeys: this.flyingOnlyEnemyKeys },
+      (srcs) => this.enqueueTextures?.(srcs),
+    );
   }
 
   private wireEvents(): void {
@@ -744,6 +777,11 @@ export class Game2D {
     ev.on('sovereignSplit', (e) => this.enemies.playDeath(e.parentUid));
     ev.on('towerBuilt', (e) => {
       this.hudGoldDirty = true;
+      if (e.tier >= 2) void ensureTowerTierArt(this.art, e.type, e.tier, (srcs) => this.enqueueTextures?.(srcs));
+      if (e.type === 'barracks' && !this.barracksBuilt) {
+        this.barracksBuilt = true;
+        void ensureEnemyAttackArt(this.art, undefined, (srcs) => this.enqueueTextures?.(srcs), this.flyingOnlyEnemyKeys);
+      }
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       this.fx.puffs(px, py, 10, 30, 0xe9d8b4);
@@ -752,6 +790,9 @@ export class Game2D {
     });
     ev.on('towerUpgraded', (e) => {
       this.hudGoldDirty = true;
+      if (e.tier === 2 || e.tier === 3) {
+        void ensureTowerTierArt(this.art, e.type, e.tier, (srcs) => this.enqueueTextures?.(srcs));
+      }
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       if (e.tier === 3) prefetchSpecPortraits(this.art, e.type);
@@ -773,8 +814,9 @@ export class Game2D {
       // The refund rises as a gold "+N", like a kill's bounty.
       if (e.refund > 0) this.goldPops.spawn(e.refund, m.pxX(e.x) + 12, m.pxY(e.z) - 70);
     });
-    ev.on('waveStarted', () => {
+    ev.on('waveStarted', (e) => {
       this.hudGoldDirty = true;
+      this.prefetchForWave(e.waveIndex + 1);
       // A soft camera breath as the wave marches out (off with shake off or Reduced motion).
       const reduce = typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
       if (!this.replayCursor && shouldShake2D(this.currentSettings()) && !reduce) this.waveEaseT = 0;
@@ -1386,7 +1428,7 @@ export class Game2D {
   /** World height (units) of a foe's figure (from its art), for hit tests and anchoring. */
   private enemyFigureHeight(e: EnemyEntity): number {
     const entry = enemyArtFor(this.art.manifest, e.type, e.flying);
-    const h = this.art.enemies[entry.art]?.spec.height ?? 1.3;
+    const h = this.art.enemies[entry.art]?.spec.height ?? this.art.manifest.enemies[entry.art]?.height ?? 1.3;
     return h * (entry.scale ?? 1);
   }
 

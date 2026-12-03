@@ -75,17 +75,33 @@ class SheetUpload {
   }
 }
 
+export interface TextureWarmupStats {
+  readonly total: number;
+  readonly pending: number;
+  readonly uploaded: number;
+  readonly allResidentAt: number | null;
+  readonly gpuConfirmed: boolean;
+  readonly worstSliceMs: number;
+}
+
+export type TextureWarmupHandle = (() => TextureWarmupStats) & {
+  /** Adds textures loaded after boot to the strip-upload queue without blocking a frame. */
+  enqueue(extra: Iterable<TextureSource>): void;
+};
+
 /** Warm the ordered boot catalog after input is enabled, and confirm completion without a GPU wait. */
-export function warmTextureSources(app: Application, sources: TextureSource[], onResident: () => void) {
+export function warmTextureSources(app: Application, sources: TextureSource[], onResident: () => void): TextureWarmupHandle {
   const { renderer, ticker } = app;
   const webgl2 = 'gl' in renderer && 'fenceSync' in renderer.gl ? renderer : null;
   const gl = webgl2?.gl;
   const input = (navigator as Navigator & { scheduling?: { isInputPending(): boolean } }).scheduling;
   const missing = (src: TextureSource): boolean =>
     renderer.type !== RendererType.CANVAS && !src.destroyed && !src._gpuData[renderer.uid];
-  let queue = sources.filter(missing);
+  const allSources = [...sources];
+  const sourceSet = new Set<TextureSource>(allSources);
+  let queue = allSources.filter(missing);
   // A slow or backgrounded pass can outlast Pixi's idle GC interval. Explicit unloads still work.
-  const evictable = sources.filter(src => src.autoGarbageCollect);
+  const evictable = allSources.filter(src => src.autoGarbageCollect);
   for (const src of evictable) src.autoGarbageCollect = false;
   let cursor = 0;
   let sheet: SheetUpload | null = null;
@@ -94,6 +110,7 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
   let allResidentAt: number | null = null;
   let gpuConfirmed = false;
   let fence: WebGLSync | null = null;
+  let tickerActive = true;
 
   const tick = (): void => {
     if (document.hidden || input?.isInputPending() || gl?.isContextLost()) return;
@@ -130,13 +147,13 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
     }
     worstSliceMs = Math.max(worstSliceMs, performance.now() - start);
     if (cursor < queue.length) return;
-    queue = sources.filter(missing);
+    queue = allSources.filter(missing);
     cursor = 0;
     if (queue.length) {
       gpuConfirmed = false;
       return;
     }
-    if (gl && !gpuConfirmed) {
+    if (allResidentAt === null && gl && !gpuConfirmed) {
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (fence) {
         gl.flush();
@@ -144,15 +161,44 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       }
     }
     ticker.remove(tick);
+    tickerActive = false;
     for (const src of evictable) src.autoGarbageCollect = true;
-    allResidentAt = performance.now();
-    onResident();
+    evictable.length = 0;
+    if (allResidentAt === null) {
+      allResidentAt = performance.now();
+      onResident();
+    }
+  };
+
+  const enqueue = (extra: Iterable<TextureSource>): void => {
+    let added = false;
+    for (const src of extra) {
+      if (!src || src.destroyed) continue;
+      if (!sourceSet.has(src)) {
+        sourceSet.add(src);
+        allSources.push(src);
+      }
+      if (missing(src)) {
+        queue.push(src);
+        if (src.autoGarbageCollect) {
+          src.autoGarbageCollect = false;
+          evictable.push(src);
+        }
+        added = true;
+      }
+    }
+    if (added && !tickerActive) {
+      tickerActive = true;
+      ticker.add(tick, null, UPDATE_PRIORITY.HIGH);
+    }
   };
 
   ticker.add(tick, null, UPDATE_PRIORITY.HIGH);
-  return () => ({
-    total: sources.filter(src => !src.destroyed).length,
-    pending: sources.filter(missing).length,
+  const handle = (() => ({
+    total: allSources.filter(src => !src.destroyed).length,
+    pending: allSources.filter(missing).length,
     uploaded, allResidentAt, gpuConfirmed, worstSliceMs,
-  });
+  })) as TextureWarmupHandle;
+  handle.enqueue = enqueue;
+  return handle;
 }
