@@ -724,6 +724,23 @@ export class SoundManager {
     this.tone('triangle', 880, 880, 0.07, 0.07, 0.045);
   }
 
+  /**
+   * Battle UI ticks (render2d/fx/uiTicks.ts decides when): pause = a falling blip, resume = rising,
+   * speed = one blip per step (1×–4×, higher each step), ring open = a soft wooden tick.
+   */
+  playUiTick(kind: 'pause' | 'resume' | 'speed' | 'open', speed = 1): void {
+    if (!this.canPlay(`ui_${kind}`, 60)) return;
+    if (kind === 'pause') this.tone('triangle', 660, 440, 0.08, 0.07);
+    else if (kind === 'resume') this.tone('triangle', 440, 660, 0.08, 0.07);
+    else if (kind === 'speed') {
+      const steps = Math.max(1, Math.min(4, Math.round(speed)));
+      for (let i = 0; i < steps; i++) this.tone('triangle', 520 + 110 * i, 520 + 110 * i, 0.04, 0.06, i * 0.05);
+    } else {
+      this.tone('sine', 1250, 900, 0.035, 0.05);
+      this.noiseBurst(3200, 0.02, 0.025);
+    }
+  }
+
   bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),

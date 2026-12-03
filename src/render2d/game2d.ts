@@ -90,6 +90,7 @@ import {
 import type { HornPlacement } from './hornSpot.ts';
 import { GoldPops2D } from './ui/goldPops2d.ts';
 import { FeelFx } from './fx/feelFx.ts';
+import { UiTickWatch } from './fx/uiTicks.ts';
 import { feelPrefsNow, shakeMultiplier } from './fx/feelPrefs.ts';
 import { applyRunCommand, ReplayCursor, RunRecorder, runFingerprint, sameFingerprint, type RunCommand, type RunReplay } from './ui/replay2d.ts';
 
@@ -202,6 +203,8 @@ export class Game2D {
   readonly feel: FeelFx;
   /** Screen-space layer under the HUD for the feel lettering. */
   private readonly feelScreen = new Container();
+  /** [sky6-feel] Pause / speed / ring-open UI ticks (fx/uiTicks.ts). */
+  readonly uiTicks = new UiTickWatch();
   readonly soldiers: SoldierLayer;
   /** Melee fight state shared by the enemy and soldier layers (swings, facing, spacing, flash). */
   readonly melee: MeleeDirector;
@@ -653,6 +656,7 @@ export class Game2D {
     this.damageNumbers.clear();
     this.goldPops.clear();
     this.feel.reset();
+    this.uiTicks.reset();
     resetShakeState2D(this.shake);
     this.map.root.position.set(0, 0);
     this.simClockSec = 0;
@@ -1207,6 +1211,12 @@ export class Game2D {
     }
     audio?.sound.setMusicDucked(this.stepper.paused);
     const world = this.world;
+    const uiTick = this.uiTicks.observe(this.stepper.paused, this.stepper.speed, this.ring.isOpen ? this.ring.plot : -1,
+      !this.end.visible && (world.outcome === 'ongoing' || !!this.hooks.endless) && !document.hidden);
+    if (uiTick && audio) {
+      audio.sound.setScreenPan(0);
+      audio.sound.playUiTick(uiTick, this.stepper.speed);
+    }
     // A slow-motion beat (final blow, boss down) feeds the fixed-step stepper fewer real seconds:
     // the same ticks run, only later (replays and hashes never see it).
     const timeScale = this.stepper.paused ? 1 : this.feel.frameScale(dtSec);
@@ -1878,7 +1888,8 @@ export class Game2D {
     const wx = this.map.worldXFromScreen(x);
     const wz = this.map.worldZFromScreen(y);
     if (this.rallyTower !== -1) {
-      this.command({ k: 'rally', id: this.rallyTower, x: wx, z: wz });
+      // [sky6-feel] The rally flag is a player order like the hero's move: acknowledge it.
+      if (this.command({ k: 'rally', id: this.rallyTower, x: wx, z: wz })) audio?.sound.playOrder();
       this.closeRing();
       return;
     }
@@ -2389,6 +2400,7 @@ export class Game2D {
       },
       shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
       feel: this.feel.debug(),
+      uiTicks: this.uiTicks.count,
       damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned },
     };
   }

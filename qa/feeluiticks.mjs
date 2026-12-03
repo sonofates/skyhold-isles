@@ -1,0 +1,82 @@
+// Battle UI ticks check (sky6-feel, fx/uiTicks.ts): taps the real HUD pause / speed buttons and a
+// build plot through `__p0.hero.tap`, and asserts one tick per change (`state().uiTicks`), none on the
+// first frames, and no page errors. The ticks are sound only, so there is no still.
+//
+// Run against the dev server or a preview:  node qa/feeluiticks.mjs --base=http://127.0.0.1:4631 [--island=i01]
+import { existsSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { chromium } from 'playwright';
+
+function findCachedShell() {
+  const base = `${homedir()}/.cache/ms-playwright`;
+  const dirs = existsSync(base) ? readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse() : [];
+  for (const d of dirs) {
+    const p = `${base}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`;
+    if (existsSync(p)) return p;
+  }
+  return undefined;
+}
+
+const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
+const BASE = arg('base', 'http://127.0.0.1:4631');
+const ISLAND = arg('island', 'i01');
+
+const exe = existsSync(chromium.executablePath()) ? undefined : findCachedShell();
+const browser = await chromium.launch({
+  ...(exe ? { executablePath: exe } : {}),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const problems = [];
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem('skyhold2d_coach_v1', 'done');
+      localStorage.setItem('skyhold2d_spechint_v1', 'done');
+    } catch {
+      // ignore
+    }
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => problems.push(`pageerror ${e.message}`));
+  await page.goto(`${BASE}/2d.html?level=${ISLAND}&hero=none&lang=en&quality=high&desktop=1`);
+  await page.waitForFunction(() => !!window.__p0?.state && !document.getElementById('boot'), null, { timeout: 240_000 });
+  await page.waitForTimeout(800);
+  const ticks = () => page.evaluate(() => window.__p0.state().uiTicks);
+  const tapPiece = (name) =>
+    page.evaluate((n) => {
+      const r = window.__p0.hudCheck().pieces[n];
+      window.__p0.hero.tap(r.x + r.w / 2, r.y + r.h / 2);
+    }, name);
+  const step = async (label, fn, want) => {
+    const before = await ticks();
+    await fn();
+    await page.waitForTimeout(250);
+    const after = await ticks();
+    const got = after - before;
+    console.log(`${label}: +${got} tick(s)`);
+    if (got !== want) problems.push(`${label}: want +${want}, got +${got}`);
+  };
+  const start = await ticks();
+  console.log(`first frames: ${start} tick(s)`);
+  if (start !== 0) problems.push(`ticks before any input: ${start}`);
+  await step('speed button', () => tapPiece('speed'), 1);
+  await step('speed button again', () => tapPiece('speed'), 1);
+  await step('pause button', () => tapPiece('pause'), 1);
+  await step('resume button', () => tapPiece('pause'), 1);
+  await step('open build ring on plot 0', () => page.evaluate(() => {
+    const c = window.__p0.plotScreen(0);
+    window.__p0.hero.tap(c.x, c.y);
+  }), 1);
+  const ring = await page.evaluate(() => window.__p0.state().ring?.open);
+  if (!ring) problems.push('ring did not open on plot 0');
+  await step('idle frames', () => page.waitForTimeout(400), 0);
+} finally {
+  await browser.close();
+}
+if (problems.length) {
+  console.log('PROBLEMS\n' + problems.join('\n'));
+  process.exit(1);
+}
+console.log('ui ticks ok');
