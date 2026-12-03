@@ -33,6 +33,11 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 
 - grey "armour held" damage numbers (322241fe) + final-wave war horn (d93e1854); tsc/lint/vitest/build re-run green
 
+- round 6: busy-battle cost measured (qa/perfBattle.mjs on vite dev :4631 via /tmp/sky6feel_perf.py;
+  feel code 0.0 % CPU self, 0.06 KB/frame alloc) + merge check vs sibling branches: only
+  damageNumbers2d.ts conflicts with sky6-perf → resolved copy docs/sky6/merge/damageNumbers2d.feel+perf.ts.txt
+  (tsc + tests pass on simulated merged trees). Report sections "Cost in a busy late battle" + "Merge notes".
+
 ## Next (optional; core deliverable complete)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.

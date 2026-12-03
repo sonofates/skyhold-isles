@@ -8,7 +8,8 @@
 //   --textures=N --shot=path.png --label=text --path=/2d.html
 // Prints one JSON line: fps, frame ms p50/p95/p99/max, draw calls, JS heap, GPU textures, enemies.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname } from 'node:path';
 
 const arg = (k, d) => {
@@ -30,7 +31,17 @@ const profileTop = Number(arg('profile', 0));
 const shot = arg('shot', '');
 const path = arg('path', '/2d.html');
 
+// The shared Playwright cache may hold another build of the headless shell than this package wants.
+const cachedShell = () => {
+  const root = `${homedir()}/.cache/ms-playwright`;
+  const dirs = existsSync(root) ? readdirSync(root).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse() : [];
+  return dirs.map((d) => `${root}/${d}/chrome-headless-shell-linux64/chrome-headless-shell`).find((p) => existsSync(p));
+};
+const exe = existsSync(chromium.executablePath()) ? undefined : cachedShell();
+// --graphics='{"moments":false}' seeds Settings → Graphics fields before load (A/B probes).
+const graphics = arg('graphics', '');
 const browser = await chromium.launch({
+  ...(exe ? { executablePath: exe } : {}),
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'],
 });
 try {
@@ -44,6 +55,13 @@ try {
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+  if (graphics) {
+    await page.addInitScript((g) => {
+      const key = 'skyhold_isles_graphics_v1';
+      const cur = JSON.parse(localStorage.getItem(key) ?? '{}');
+      localStorage.setItem(key, JSON.stringify({ ...cur, ...JSON.parse(g) }));
+    }, graphics);
+  }
   await page.addInitScript(() => {
     let draws = 0;
     for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {

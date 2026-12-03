@@ -96,6 +96,39 @@ dropped 0 during the 30 s busy-wave pressure window on all three islands.
 - Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
   motion in exactly the busy case the budget is trying to calm.
 
+## Cost in a busy late battle (round 6, measured)
+`qa/perfBattle.mjs` against the Vite dev server (so the CPU profile keeps file names), i42 from
+wave 5 at 3×, every plot built, next waves called early, `--quality=high`, 1280×800, 20 s sample,
+CPU profile + allocation sampling (driver: dev server on port 4631, then perfBattle `--profile=400
+--alloc=400`). Feel code = `src/render2d/fx/*`, `goldPops2d`, feel cues in `soundManager`.
+- CPU self time: every feel function rounds to **0.0 %** of the sampled window (11 functions seen:
+  `onKill`, `onHit`, `noteKill`, `resistedHit`, `textPops.update`, `goldPops.update`, …). The page
+  is GPU-bound in SwiftShader (main thread ~80 % idle, 12.6 fps); script ≈ 11.7 ms/frame overall.
+- Allocation: **0.06 KB/frame** for all feel code out of 7.9 KB/frame for the page (< 1 %); the
+  biggest are a closure per (throttled) sound cue and the gold pop's `+N` string.
+- A first run from wave 8 on the auto tier (SwiftShader → low): also 0.0 % CPU, 0.06 KB/frame.
+- Canvas text: the remaining re-rasterising in battle is the damage numbers (~2.3 strings/frame, a
+  new string per new value). sky6-perf already moved them to a painted digit atlas
+  (`93788b49` on `hermes/sky6-perf`), so no second fix here.
+`qa/perfBattle.mjs` got two small QA-only options for this: a fallback to any cached
+`chromium_headless_shell-*` (the shared Playwright cache had lost the pinned build) and
+`--graphics='{"moments":false}'` to seed Settings → Graphics fields for A/B runs.
+
+## Merge notes (checked against the sibling branches, round 6)
+Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
+`hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:
+- **One conflict:** `src/render2d/damageNumbers2d.ts` with sky6-perf (they replaced `Text` with the
+  digit atlas; I added the grey "armour held" tint). The resolved file is
+  `docs/sky6/merge/damageNumbers2d.feel+perf.ts.txt` — perf's atlas version plus my
+  `resisted`/`resistedSeq` bookkeeping, `spawn(..., armor)` and a `RESISTED_TINT 0xa3b6ca` /
+  size 16 branch in `update`. Copy it over the conflicted file.
+- Everything else merges clean: `battle2d.ts`, `game2d.ts` (perf, tower, foes), `soundManager.ts`,
+  `en.ts`, `tr.ts` (foes, tower). simperf shares no files.
+- Simulated merged trees (my side + theirs + the resolution above): `tsc --noEmit` exit 0 for all
+  three; feel+perf: feelPure, feelCues, perfAtlas, ui6, settingsMigration, pcControls, n2Ui —
+  7 files / 95 tests pass; feel+foes and feel+tower: feelPure + feelCues (21 tests) and
+  `tests/i18n` + `tests/audio` (6 files / 51 tests) pass each.
+
 Settings QA (`qa/feelsettings.mjs`, EN/TR desktop 1280×720 + TR phone 915×412): both rows present,
 fit their row, Gentle default, Strong + moments-off persist, Reduced motion dims both — all ok, no
 page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `settings-tr-915x412.jpg`.
