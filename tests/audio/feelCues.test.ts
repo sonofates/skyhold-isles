@@ -31,6 +31,8 @@ describe('sky6-feel audio cues', () => {
       sm.playMultiKill();
       sm.playFinalBlow();
       sm.playFinalWaveHorn();
+      sm.playCoinLand(0);
+      sm.playCoinLand(99);
     }).not.toThrow();
   });
 });

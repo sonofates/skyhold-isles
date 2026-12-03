@@ -44,6 +44,9 @@ export function fillNoiseChannel(dst: Float32Array): void {
   }
 }
 
+/** [sky6-feel] Bonus coin landing ticks: C6 major scale upward (playCoinLand). */
+const COIN_LAND_HZ = [1046, 1175, 1318, 1397, 1568, 1760, 1976] as const;
+
 export class SoundManager {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -636,6 +639,17 @@ export class SoundManager {
       this.tone('sine', 62, 44, 0.16, 0.34, at);
       this.tone('sine', 54, 40, 0.18, 0.24, at + 0.17);
     }
+  }
+
+  /**
+   * A bonus coin dropped into the gold counter (fx/coinFlight.ts): a bright tick that climbs a
+   * major scale with the coin's place in the flight (`step` 0 = first), so a payout "counts up".
+   */
+  playCoinLand(step = 0): void {
+    if (!this.canPlay('coin_land', 35)) return;
+    const f = COIN_LAND_HZ[Math.max(0, Math.min(COIN_LAND_HZ.length - 1, step))];
+    this.tone('sine', f, f * 1.04, 0.07, 0.07);
+    this.tone('triangle', f * 2, f * 2, 0.04, 0.025, 0.01);
   }
 
   /** The island's final blow: a low swell under the victory fanfare. */

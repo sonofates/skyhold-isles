@@ -441,9 +441,18 @@ export class Game2D {
         const hp = this.hud.hornPosition;
         return { x: (hp.x - f.offsetX) / f.scale, y: (hp.y - this.hud.hornRadius - f.offsetY) / f.scale };
       },
+      hornScreen: () => {
+        const hp = this.hud.hornPosition;
+        return { x: hp.x, y: hp.y - this.hud.hornRadius * 0.6 };
+      },
+      goldScreen: (out) => this.hud.goldScreenInto(out),
+      coinTexture: art.ui.gold,
+      coinLanded: () => this.hud.tapGold(),
       reducedMotion: () => this.reducedMotion,
       bench: !!hooks.endless,
     });
+    // Bonus coins fly above the HUD plaque (they drop into the gold counter), under the ring and end board.
+    this.screen.addChildAt(this.feel.coinLayer, this.screen.getChildIndex(this.hud.root) + 1);
     this.feel.setTier(this.quality.tier);
     const banned = hooks.modifiers?.bannedTowers ?? [];
     let minAllowed = Infinity;
@@ -752,9 +761,11 @@ export class Game2D {
       const hp = this.hud.hornPosition;
       const px = (hp.x - f.offsetX) / f.scale;
       const py = (hp.y - this.hud.hornRadius - f.offsetY) / f.scale;
-      this.fx.spawn('coin', px, py, 30, 0, -80, 0.9);
+      const bonus = this.world.scaleWaveBonus(e.earlyBonus);
+      // [sky6-feel] Coins fly from the horn to the gold counter (fx/coinFlight.ts); else the old coin.
+      if (!this.feel.payFromHorn(bonus)) this.fx.spawn('coin', px, py, 30, 0, -80, 0.9);
       // The pop shows what the purse got (the sim scales the bonus by the run's waveBonusMul).
-      this.goldPops.spawn(this.world.scaleWaveBonus(e.earlyBonus), px + 10, py - 20);
+      this.goldPops.spawn(bonus, px + 10, py - 20);
     });
     ev.on('enemyKilled', (e) => {
       // Painted death clip (enemies whose manifest lists one); snapshots the pose before the pool reuses the slot.

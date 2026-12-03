@@ -22,6 +22,8 @@
  *    (bossBar.ts), with a pale trail for the last chunk of damage.
  *  - Low lives: two slow heartbeats the moment lives drop into the low band (lowLivesCue.ts),
  *    under the red edge pulse the HUD already shows.
+ *  - Bonus coins: a wave bonus or early-call bonus sends 3–7 coins from the horn into the gold
+ *    counter on the HUD (coinFlight.ts); each landing bumps the counter and ticks a rising note.
  *  - Last ones: once a wave has marched out and only one or two foes remain, a white ring with a
  *    slow ping marks the ground under each (stragglers.ts) so the player can find them.
  *
@@ -29,7 +31,7 @@
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
  * Pixi object is created per event or per frame.
  */
-import type { Container, Text } from 'pixi.js';
+import type { Container, Text, Texture } from 'pixi.js';
 import type { SoundManager } from '../../audio/soundManager.ts';
 import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
 import { BALANCE } from '../../data/balance.ts';
@@ -47,6 +49,7 @@ import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
 import { BossBar, BossTrack } from './bossBar.ts';
 import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
+import { CoinFlight } from './coinFlight.ts';
 import { FeelBudget, KILL_PUFFS, resistedHit } from './feelBudget.ts';
 import { feelPrefsNow, momentsEnabled } from './feelPrefs.ts';
 import { LowLivesCue } from './lowLivesCue.ts';
@@ -85,6 +88,14 @@ export interface FeelDeps {
   readonly shake: (amountUnits: number) => void;
   /** Map px just above the horn (the wave bonus rises from there), or null. */
   readonly hornPx: () => { x: number; y: number } | null;
+  /** Screen px of the horn's top (the bonus coins leave from there). */
+  readonly hornScreen: () => { x: number; y: number };
+  /** Writes the gold counter's centre (screen px) and its number size into `out` (where bonus coins land). */
+  readonly goldScreen: (out: { x: number; y: number; size: number }) => void;
+  /** The HUD gold icon (the flying coins wear it). */
+  readonly coinTexture: Texture;
+  /** A bonus coin landed: the counter bumps. */
+  readonly coinLanded: () => void;
   /** Reduced motion as the page shows it right now. */
   readonly reducedMotion: () => boolean;
   /** Bench / endless debug scenes: no pops, no moments. */
@@ -104,6 +115,7 @@ export interface FeelDebug {
   readonly stragglers: { shown: number; peak: number };
   readonly bossBar: { shown: boolean; frac: number; tracked: number };
   readonly lowLivesCues: number;
+  readonly coins: { active: number; landed: number; flights: number };
 }
 
 export interface FeelCounts {
@@ -135,6 +147,10 @@ export class FeelFx {
   /** Second, smaller line under the stinger: the leak-free streak. */
   private readonly streakLine: Text;
   private readonly clean = new CleanStreak();
+  /** Bonus coins to the gold counter; its root goes above the HUD (game2d adds `coinLayer`). */
+  private readonly coinFlight: CoinFlight;
+  private readonly goldAt = { x: 0, y: 0, size: 24 };
+  private coinFlights = 0;
   private stingerT = -1;
   private stingerCalm = false;
   private screenW = 1;
@@ -161,10 +177,22 @@ export class FeelFx {
     this.streakLine.anchor.set(0.5, 0);
     this.streakLine.visible = false;
     deps.screenParent.addChild(this.stinger, this.streakLine);
+    this.coinFlight = new CoinFlight(deps.coinTexture);
+    this.coinFlight.onLand = (i) => {
+      deps.coinLanded();
+      deps.sound()?.setScreenPan(0);
+      deps.sound()?.playCoinLand(i);
+    };
+  }
+
+  /** Screen-space layer of the flying bonus coins (above the HUD plaque, so they drop into it). */
+  get coinLayer(): Container {
+    return this.coinFlight.root;
   }
 
   setTier(tier: QualityTier): void {
     this.budget.setTier(tier);
+    this.coinFlight.setTier(tier);
   }
 
   /** New run: drop everything in flight. */
@@ -182,6 +210,8 @@ export class FeelFx {
     this.stinger.visible = false;
     this.streakLine.visible = false;
     this.clean.reset();
+    this.coinFlight.clear();
+    this.coinFlights = 0;
     this.lastKillAt = -Infinity;
     this.simClock = 0;
     this.endHold = 0;
@@ -242,6 +272,12 @@ export class FeelFx {
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
     this.updateBossBar(realDt);
+    if (this.coinFlight.active > 0) {
+      // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
+      this.deps.goldScreen(this.goldAt);
+      this.coinFlight.setTarget(this.goldAt.x, this.goldAt.y);
+      this.coinFlight.update(simDt > 0 ? realDt : 0);
+    }
     if (this.lowLives.observe(w.lives, w.startingLives, !this.deps.bench && w.outcome === 'ongoing')) {
       this.deps.sound()?.setScreenPan(0);
       this.deps.sound()?.playLowLives();
@@ -461,9 +497,24 @@ export class FeelFx {
     const bonus = e.bonus > 0 ? w.scaleWaveBonus(e.bonus) : 0;
     const at = bonus > 0 ? this.deps.hornPx() : null;
     if (at) {
-      this.deps.fx.spawn('coin', at.x, at.y, 30, 0, -80, 0.9);
+      if (!this.payFromHorn(bonus)) this.deps.fx.spawn('coin', at.x, at.y, 30, 0, -80, 0.9);
       this.deps.goldPops.spawn(bonus, at.x + 10, at.y - 20);
     }
+  }
+
+  /**
+   * A purse-sized payout (wave bonus, early call): coins fly from the horn into the gold counter.
+   * False when nothing flies (bench, reduced motion, nothing paid): the caller keeps the old coin.
+   */
+  payFromHorn(amount: number): boolean {
+    if (this.deps.bench || this.deps.reducedMotion() || !(amount > 0)) return false;
+    const h = this.deps.hornScreen();
+    this.deps.goldScreen(this.goldAt);
+    this.coinFlight.setSize(this.goldAt.size);
+    this.coinFlight.setTarget(this.goldAt.x, this.goldAt.y);
+    const sent = this.coinFlight.launch(amount, h.x, h.y);
+    if (sent > 0) this.coinFlights++;
+    return sent > 0;
   }
 
   private onWin(): void {
@@ -502,6 +553,7 @@ export class FeelFx {
       goldMerge: { emitted: this.popMerge.stats.emitted, merged: this.popMerge.stats.merged, open: this.popMerge.open },
       stragglers: { shown: this.stragglers.shown, peak: this.stragglerWatch.peak },
       lowLivesCues: this.lowLives.fired,
+      coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }
