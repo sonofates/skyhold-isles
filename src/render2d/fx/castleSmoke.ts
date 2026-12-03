@@ -5,7 +5,7 @@
  * state before — only the HUD number and the screen edge did.
  *
  * Pure: stage rule, vent spots and an emission clock that calls `emit` (FeelFx hands it the pooled
- * FxLayer puffs / sparks, so nothing is allocated here). Rates scale down per tier; the low tier
+ * puffs of smokePlume.ts, so nothing is allocated here). Rates scale down per tier; the low tier
  * keeps the plume (it is information) but drops the embers. Reduced motion: slower rise, no embers.
  */
 import type { Facing } from '../../data/levels2d/gates.ts';
@@ -84,8 +84,8 @@ export const SMOKE_RATES: Readonly<Record<QualityTier, readonly [readonly [numbe
 
 export type SmokeEmit = (ember: boolean, x: number, y: number, size: number, vx: number, vy: number, life: number, tint: number) => void;
 
-const GREY = 0xa79f97;
-const DARK = 0x4f4844;
+const GREY = 0x6c6560;
+const DARK = 0x57504b;
 const EMBER = 0xffa04a;
 
 /** Emission clock for the castle smoke (stateful, pure; the caller owns the particles). */
@@ -108,7 +108,8 @@ export class CastleSmoke {
   }
 
   /**
-   * Advance `dt` (sim-running real seconds; 0 while paused) and emit due puffs at the vents.
+   * Advance `dt` (sim seconds, 0 while paused: the plume ages its puffs on sim time as well, so it
+   * holds the same body at any game speed) and emit due puffs at the vents.
    * `rand` is a render-only [0,1) source (FxLayer.random).
    */
   update(dt: number, stage: SmokeStage, vents: readonly [Vent, Vent], calm: boolean, rand: () => number, emit: SmokeEmit): void {
@@ -141,9 +142,10 @@ export class CastleSmoke {
           emit(true, v.x + jx, v.y - 4, 3 + rand() * 2, (rand() - 0.3) * 14, -(34 + rand() * 20) * rise, 0.9 + rand() * 0.5, EMBER);
         } else {
           this.emitted++;
-          const size = (k === 0 ? 9 : 7) + rand() * 4 + (stage === 2 ? 2 : 0);
+          // Big enough to read at phone zoom (the map is drawn at ~0.5-0.7x); the side plume smaller.
+          const size = ((stage === 2 ? 13 : 11) + rand() * 4) * (k === 0 ? 1 : 0.75);
           // A light breeze leans every plume the same way.
-          emit(false, v.x + jx, v.y, size, 6 + rand() * 6, -(16 + rand() * 8) * rise, 1.7 + rand() * 0.6, tint);
+          emit(false, v.x + jx * 0.6, v.y, size, 8 + rand() * 6, -(34 + rand() * 12) * rise, 2.4 + rand() * 0.8, tint);
         }
       }
       if (this.acc[k] > 1) this.acc[k] = 1;

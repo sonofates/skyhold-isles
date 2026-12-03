@@ -67,6 +67,7 @@ import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from 
 import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
 import { BurnFlames, flameStrength } from './burnFlames.ts';
 import { CastleSmoke, castleVents, smokeStage, type Vent } from './castleSmoke.ts';
+import { SmokePlume } from './smokePlume.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -137,7 +138,7 @@ export interface FeelDebug {
   readonly coins: { active: number; landed: number; flights: number };
   readonly stunStars: number;
   readonly burnFlames: number;
-  readonly castleSmoke: { stage: number; puffs: number; embers: number };
+  readonly castleSmoke: { stage: number; puffs: number; embers: number; alive: number };
 }
 
 export interface FeelCounts {
@@ -167,10 +168,12 @@ export class FeelFx {
   private readonly artHeights = new Map<EnemyType, number>();
   /** The keep smoulders as lives fall (castleSmoke.ts); vents cached per level. */
   private readonly castleSmoke = new CastleSmoke();
+  /** Its own small puff pool (a full FX pool in a busy battle never drops the plume). */
+  private readonly plume: SmokePlume;
   private smokeVents: [Vent, Vent] | null = null;
   private smokeVentsFor: unknown = null;
   private readonly emitSmoke = (ember: boolean, x: number, y: number, size: number, vx: number, vy: number, life: number, tint: number): void => {
-    this.deps.fx.spawn(ember ? 'spark' : 'puff', x, y, size, vx, vy, life, tint);
+    this.plume.spawn(ember, x, y, size, vx, vy, life, tint);
   };
   private readonly smokeRand = (): number => this.deps.fx.random();
   private readonly bosses = new BossTrack();
@@ -207,6 +210,7 @@ export class FeelFx {
     this.stragglers = new StragglerMarks(deps.fxParent);
     this.stunStars = new StunStars(deps.fxParent);
     this.burnFlames = new BurnFlames(deps.fxParent);
+    this.plume = new SmokePlume(deps.fxParent);
     this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -234,6 +238,7 @@ export class FeelFx {
     this.stunStars.setTier(tier);
     this.burnFlames.setTier(tier);
     this.castleSmoke.setTier(tier);
+    this.plume.setTier(tier);
   }
 
   /** New run: drop everything in flight. */
@@ -247,6 +252,7 @@ export class FeelFx {
     this.stunStars.clear();
     this.burnFlames.clear();
     this.castleSmoke.reset();
+    this.plume.clear();
     this.smokeVents = null;
     this.smokeVentsFor = null;
     this.bosses.reset();
@@ -318,7 +324,9 @@ export class FeelFx {
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
     this.updateStatusMarks(simDt > 0 ? realDt : 0, alpha);
-    this.updateCastleSmoke(simDt > 0 ? realDt : 0);
+    // Sim time: the puffs age on sim time too (FxLayer), so the plume keeps its body at 2x/3x.
+    this.updateCastleSmoke(simDt);
+    this.plume.update(simDt);
     this.updateBossBar(realDt);
     if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
@@ -675,7 +683,7 @@ export class FeelFx {
       coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
       stunStars: this.stunStars.shown,
       burnFlames: this.burnFlames.shown,
-      castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers },
+      castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers, alive: this.plume.alive },
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }
