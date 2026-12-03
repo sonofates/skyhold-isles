@@ -373,6 +373,37 @@ said "a foe is about to get in" while there was still a beat to send the hero or
   reduced motion), i33 on a 915×412 phone at the Low tier. Stills `after-gate-i01.jpg`,
   `after-gate-i45-calm.jpg`, `after-gate-i33-low.jpg` (phone).
 
+## Round 15 addition — wave-rhythm call-outs
+Owner goal 4 says every wave feels the same. The data side is `codex/waves`; the feel side was that
+only boss and final waves got a centre call-out, so the waves between had no beats at all.
+- **Rule** (`fx/waveRhythm.ts`, pure; plan computed once per island's wave list):
+  - `air` — flyers ≥ half of the wave (and ≥ 6), after two waves that were not: "Flyers overhead! /
+    Turn your towers to the sky" (blue glow). The one actionable beat.
+  - `horde` — the biggest wave yet by 1.5× (≥ 24 foes, from wave 4): "A horde approaches! / The
+    biggest wave yet" (orange glow).
+  - `half` — the halfway wave of a 12+ wave island: "Halfway there! / N waves left to hold"
+    (N counts the wave that is starting).
+  - One per wave (air > horde > half). Never on wave 1, the final wave, boss waves (those keep their
+    own call-outs), Endless waves or the wave right after a boss wave, and rhythm beats are at least
+    `RHYTHM_GAP` = 3 waves apart. That spacing holds on any wave data, so the longer ch6 / retuned
+    waves cannot turn it into spam.
+- On today's campaign: 49 beats on 46 islands (8 air, 15 horde, 26 halfway); e.g. i01 → wave 7 sky
+  wave, i25 → wave 7 halfway. ch1–ch3 mostly get horde/air beats, ch4–ch5 (12–16 waves) halfway.
+- **Look:** the existing call-out lettering (`waveBanner2d.ts`, same 2.6 s animation and the calm
+  fade with reduced motion), head ~25 % smaller than boss / final. No sound of its own: the wave
+  start triad already plays.
+- **Overlap fix (helps boss / final too):** when the next wave is called early, the "Wave N
+  cleared" stinger (and streak line) was still up under the call-out. Any call-out now calls
+  `FeelFx.yieldStinger()`, which jumps the stinger into its fade (~0.35 s left).
+- Not gated by Settings → Battle moments: like the boss / final call-outs it is information, not
+  motion.
+- Tests `tests/render/waveRhythm.test.ts` (8: counts, air / horde / half rules, never first / final
+  / boss, quiet after a boss, spacing on a 22-wave all-sky island, the shipped campaign, banner
+  priority + EN / TR lines). QA `qa/feelrhythm.mjs --island=… --expect=wave:word,…` (frame-stepped
+  autoplay, one live frame per chunk so the HUD watcher runs; also asserts the stinger is gone
+  450 ms after the call-out): i01 EN → `7:Flyers, 10:Final`, i25 TR → `7:yarısı, 12:Son`, both ok.
+  Stills `after-i01-rhythm-air-en.jpg`, `after-i25-rhythm-half-tr.jpg`.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:

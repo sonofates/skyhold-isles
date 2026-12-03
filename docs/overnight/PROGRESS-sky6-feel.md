@@ -105,6 +105,12 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   Full gate driver `.tune/gate_full.py` (tsc, lint, vitest, 4 sims, build; run under one sky-heavy).
 - round 14 FULL gate GREEN after 0bc4775e (vitest 217/2567, all 4 sims PASS, build) ~10:30 UTC.
   Next round: only clearly valuable feel items; else BACKLOG BİTTİ.
+- round 15: wave-rhythm call-outs (fx/waveRhythm.ts, f64962ac + spacing 06ad33bb): sky wave /
+  horde / halfway beats on the existing centre call-out, RHYTHM_GAP 3, stinger yields under any
+  call-out (FeelFx.yieldStinger). QA `sky-heavy timeout 1500 python3 .tune/dev.py qa/feelrhythm.mjs
+  --island=i01 --expect=7:Flyers,10:Final` (+ i25 TR 7:yarısı,12:Son) ok. Fast gate green at
+  f64962ac (218/2574, build); merge check = only known damageNumbers2d x perf. Calibration script
+  `.tune/rhythm.ts` (python3 .tune/run.py npx tsx .tune/rhythm.ts). Report "Round 15 addition".
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 
