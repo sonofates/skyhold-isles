@@ -547,6 +547,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
   };
 
   let lastDt = 0;
+  const emptyTowers: ReturnType<typeof towersFx> = [];
   return {
     frame(dt: number): void {
       if (game.events !== bound) bind();
@@ -557,8 +558,11 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
       lastDt = dt;
       for (const s of slots) sync(s, abilitySlotView(game.world, s.id), paused);
       if (aiming && (!canAimStill(aiming) || paused)) setAim(null);
-      if (aiming === 'overcharge') fx.showTowerHighlights(towersFx(), hoverTower);
-      fx.update(dt, simDt, game.world.abilitySystem.getOverchargeRemaining(), towersFx());
+      const overchargeRem = game.world.abilitySystem.getOverchargeRemaining();
+      const needTowers = aiming === 'overcharge' || overchargeRem > 0;
+      const tfx = needTowers ? towersFx() : emptyTowers;
+      if (aiming === 'overcharge') fx.showTowerHighlights(tfx, hoverTower);
+      fx.update(dt, simDt, overchargeRem, tfx);
     },
     setVisible(v: boolean): void {
       if (v === visible) return;

@@ -11,6 +11,8 @@ export class WorldLayers {
   readonly shadows = new Container();
   readonly actors = new Container();
   readonly air = new Container();
+  /** Additive overlays above air (enemy glows), kept separate from `air` so blend-mode switches don't break batches. */
+  readonly airAdd = new Container();
   readonly projectiles = new Container();
   readonly fx = new Container();
   readonly bars = new Container();
@@ -18,7 +20,15 @@ export class WorldLayers {
   constructor(parent: Container) {
     this.actors.sortableChildren = true;
     this.air.sortableChildren = true;
-    parent.addChild(this.groundFx, this.plots, this.shadows, this.actors, this.air, this.projectiles, this.fx, this.bars);
+    const all = [
+      this.groundFx, this.plots, this.shadows, this.actors,
+      this.air, this.airAdd, this.projectiles, this.fx, this.bars,
+    ];
+    for (const c of all) {
+      c.eventMode = 'none';
+      c.interactiveChildren = false;
+    }
+    parent.addChild(...all);
   }
 }
 

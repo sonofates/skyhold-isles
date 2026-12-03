@@ -193,6 +193,7 @@ export function createSpecialAnim(): SpecialAnim {
  */
 export class EnemySpecials {
   private readonly overlays: Container;
+  private readonly addOverlays: Container;
   private readonly ground: Container;
   private readonly actors: Container;
   private readonly bars: Container;
@@ -203,8 +204,13 @@ export class EnemySpecials {
   /** Lifetime counters (QA): extra overlay sprites created. */
   extrasCreated = 0;
 
-  constructor(parents: { overlays: Container; ground: Container; actors: Container; bars: Container }, tex: ProcTextures, fx: FxLayer | null) {
+  constructor(
+    parents: { overlays: Container; addOverlays?: Container; ground: Container; actors: Container; bars: Container },
+    tex: ProcTextures,
+    fx: FxLayer | null,
+  ) {
     this.overlays = parents.overlays;
+    this.addOverlays = parents.addOverlays ?? parents.overlays;
     this.ground = parents.ground;
     this.actors = parents.actors;
     this.bars = parents.bars;
@@ -220,7 +226,7 @@ export class EnemySpecials {
       case 'glow':
         s = new Sprite(t.orb);
         s.blendMode = 'add';
-        this.overlays.addChild(s);
+        this.addOverlays.addChild(s);
         break;
       case 'bubble':
         s = new Sprite(t.bubble);
@@ -290,10 +296,17 @@ export class EnemySpecials {
   }
 
   hideAll(ex: EnemyExtras): void {
-    for (const k of Object.keys(ex) as (keyof EnemyExtras)[]) {
-      const s = ex[k];
-      if (s) s.visible = false;
-    }
+    if (ex.glow) ex.glow.visible = false;
+    if (ex.bubble) ex.bubble.visible = false;
+    if (ex.crack) ex.crack.visible = false;
+    if (ex.ring) ex.ring.visible = false;
+    if (ex.crown) ex.crown.visible = false;
+    if (ex.shieldBg) ex.shieldBg.visible = false;
+    if (ex.shieldFill) ex.shieldFill.visible = false;
+    if (ex.mound) ex.mound.visible = false;
+    if (ex.refrain) ex.refrain.visible = false;
+    if (ex.note) ex.note.visible = false;
+    if (ex.wake) ex.wake.visible = false;
   }
 
   /** Called once per enemy per frame after the body pose is known. `out.tint` holds the base tint. */

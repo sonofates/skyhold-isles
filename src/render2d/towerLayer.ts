@@ -182,6 +182,7 @@ interface TowerView {
   readonly ringScratch: { cx: number; bottom: number; width: number };
   readonly fitStatic: { scale: number; anchorX: number; anchorY: number; x: number; y: number };
   readonly fitFrame: { scale: number; anchorX: number; anchorY: number; x: number; y: number };
+  readonly muzzleScratch: { x: number; y: number };
   cachedSheetPlan: AttackPlan | null;
   cachedPlanSheet: TowerSheetRuntime | null;
 }
@@ -199,6 +200,9 @@ export class TowerLayer {
   private readonly views = new Map<number, TowerView>();
   private readonly spawningBarracks = new Set<number>();
   private readonly branches = new Map<string, BranchLoad>();
+  private readonly prerollScratch = { hasTarget: false, eta: 0, releaseDelay: 0, armed: false };
+  private readonly sheetTimingScratch = { count: 0, fps: 12, release: null as number | null };
+  private readonly recoilScratch = { x: 0, y: 0 };
   private frameNo = 0;
   private time = 0;
   private readonly art: LoadedArt;
@@ -238,6 +242,23 @@ export class TowerLayer {
     this.fx = fx;
     this.plots = plots;
     this.hasTarget = hasTarget;
+  }
+
+  /** New run: destroy and drop all tower views so recycled sim tower IDs never inherit stale state. */
+  reset(): void {
+    for (const v of this.views.values()) {
+      v.sprite.destroy();
+      v.turret?.destroy();
+      v.shadow.destroy();
+      v.jam?.destroy();
+      v.aura?.destroy();
+      v.star?.destroy();
+      v.ice?.destroy();
+      v.veil?.destroy();
+    }
+    this.views.clear();
+    this.spawningBarracks.clear();
+    this.time = 0;
   }
 
   /** Wires the tower events this layer animates. */
@@ -519,6 +540,7 @@ export class TowerLayer {
       ringScratch: { cx: 0, bottom: 0, width: 0 },
       fitStatic: { scale: 1, anchorX: 0.5, anchorY: 1, x: 0, y: 0 },
       fitFrame: { scale: 1, anchorX: 0.5, anchorY: 1, x: 0, y: 0 },
+      muzzleScratch: { x: 0, y: 0 },
       cachedSheetPlan: null,
       cachedPlanSheet: null,
     };
@@ -652,19 +674,19 @@ export class TowerLayer {
       const plan = v.cachedSheetPlan;
       if (v.armed && v.attackT > plan.releaseDelay + PREROLL_GRACE) v.armed = false;
       const busy = v.attackT >= 0 && v.attackPlan !== null && v.attackT < v.attackPlan.releaseDelay;
-      if (
-        !busy &&
-        shouldPreroll({
-          hasTarget: t.stunTimer <= 0 && this.hasTarget(t),
-          eta: shotEta(t.cooldownTimer, v.drain),
-          releaseDelay: plan.releaseDelay,
-          armed: v.armed,
-        })
-      ) {
-        v.attackSheet = sheetNow;
-        v.attackPlan = plan;
-        v.attackT = prerollStart(plan.releaseDelay, shotEta(t.cooldownTimer, v.drain), simDt);
-        v.armed = true;
+      if (!busy) {
+        const pr = this.prerollScratch;
+        const eta = shotEta(t.cooldownTimer, v.drain);
+        pr.hasTarget = t.stunTimer <= 0 && this.hasTarget(t);
+        pr.eta = eta;
+        pr.releaseDelay = plan.releaseDelay;
+        pr.armed = v.armed;
+        if (shouldPreroll(pr)) {
+          v.attackSheet = sheetNow;
+          v.attackPlan = plan;
+          v.attackT = prerollStart(plan.releaseDelay, eta, simDt);
+          v.armed = true;
+        }
       }
     }
     const stat = turret?.body ?? v.branch?.sheet?.frames[0] ?? art.tiers[tierIdx];
@@ -688,8 +710,8 @@ export class TowerLayer {
     const tip = v.branch?.sheet ? v.branch.muzzle : art.spec.muzzlePx[tierIdx];
     v.muzzlePt = !turret && tip
       ? bodyAim && v.aimed
-        ? aimedSpriteMuzzle(fit, ring, tip, v.bodyMirror, v.bodyRot)
-        : spriteMuzzle(fit, ring, tip)
+        ? aimedSpriteMuzzle(fit, ring, tip, v.bodyMirror, v.bodyRot, v.muzzleScratch)
+        : spriteMuzzle(fit, ring, tip, v.muzzleScratch)
       : null;
     let tex: Texture = stat;
     let texRing = ring;
@@ -703,7 +725,11 @@ export class TowerLayer {
         this.muzzleFx(v, v.pending);
         v.pending = null;
       }
-      const f = attackFrame(v.attackPlan, { count: sheet.frames.length, fps: sheet.fps, release: sheet.release }, v.attackT);
+      const st = this.sheetTimingScratch;
+      st.count = sheet.frames.length;
+      st.fps = sheet.fps;
+      st.release = sheet.release;
+      const f = attackFrame(v.attackPlan, st, v.attackT);
       if (f === null) {
         v.attackT = -1;
       } else {
@@ -774,11 +800,10 @@ export class TowerLayer {
       v.aimed = true;
     }
     const spec = tur.spec;
-    const mount = mountPoint(fit, ring, spec.bodyMount, fit.scale * popX, fit.scale * popY);
+    const mount = mountPoint(fit, ring, spec.bodyMount, fit.scale * popX, fit.scale * popY, v.mount);
     const ts = turretScale(fit.scale, spec);
-    v.mount = mount;
     v.turretScale = ts;
-    v.muzzlePt = turretMuzzle(spec, v.sector, mount, ts);
+    v.muzzlePt = turretMuzzle(spec, v.sector, mount, ts, undefined, v.muzzleScratch);
     let s = v.turret;
     if (!s) {
       s = new Sprite(tur.frames[0]);
@@ -795,7 +820,7 @@ export class TowerLayer {
       if (v.recoilT >= rc.dur) v.recoilT = -1;
     }
     const kick = v.recoilT >= 0 ? recoilCurve(v.recoilT, rc.dur) : 0;
-    const off = recoilOffset(v.sector, kick * rc.frac * spec.frameH * ts);
+    const off = recoilOffset(v.sector, kick * rc.frac * spec.frameH * ts, this.recoilScratch);
     s.visible = true;
     s.position.set(mount.x + off.x, mount.y + off.y);
     s.scale.set(ts * popX * (mirror ? -1 : 1), ts * popY);
@@ -974,7 +999,8 @@ export class TowerLayer {
 
   /** Where a specific tower's shots leave as drawn now (map px), or null (height-only muzzle). */
   muzzlePointOf(towerId: number): { x: number; y: number } | null {
-    return this.views.get(towerId)?.muzzlePt ?? null;
+    const pt = this.views.get(towerId)?.muzzlePt;
+    return pt ? { x: pt.x, y: pt.y } : null;
   }
 
   /** QA: aimable turrets as drawn (sector = index into turret.ts SECTORS, the sim's targetYaw, muzzle). */
@@ -985,7 +1011,21 @@ export class TowerLayer {
       if (turretVisible || BODY_AIM_TOWERS.has(v.entity.type)) {
         const f = frameFor(v.sector);
         const specialization = v.branch?.id ?? null;
-        out.push({ id, type: v.entity.type, tier: specialization ? 4 : v.entity.tier, specialization, sector: v.sector, aimed: v.aimed, targetYaw: v.entity.targetYaw, mirror: turretVisible ? f.mirror : v.bodyMirror, frame: f.frame, muzzle: v.muzzlePt, mount: v.mount, px: v.px, py: v.py });
+        out.push({
+          id,
+          type: v.entity.type,
+          tier: specialization ? 4 : v.entity.tier,
+          specialization,
+          sector: v.sector,
+          aimed: v.aimed,
+          targetYaw: v.entity.targetYaw,
+          mirror: turretVisible ? f.mirror : v.bodyMirror,
+          frame: f.frame,
+          muzzle: v.muzzlePt ? { x: v.muzzlePt.x, y: v.muzzlePt.y } : null,
+          mount: { x: v.mount.x, y: v.mount.y },
+          px: v.px,
+          py: v.py,
+        });
       }
     }
     return out;

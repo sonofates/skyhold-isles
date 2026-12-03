@@ -117,17 +117,23 @@ export class ProjectileLayer {
    * bolt / arrow tip it faces with; others: the measured crystal tip / barrel mouth) minus the sim's
    * start point, or, without a point, the muzzle height above the sim start. Render-only.
    */
-  private launchOffset(p: ProjectileEntity): { x: number; y: number } {
+  private setLaunchOffset(p: ProjectileEntity, v: ProjView): void {
     const k = HEIGHT_TO_SCREEN * this.map.layout.pxPerUnit;
     const sx = this.map.pxX(p.startX);
     const sy = this.map.pxY(p.startZ) - p.startY * k;
     const pt = this.launch(p);
-    if (pt) return { x: pt.x - sx, y: pt.y - sy };
-    return { x: 0, y: -(this.muzzle(p) - p.startY) * k };
+    if (pt) {
+      v.offX = pt.x - sx;
+      v.offY = pt.y - sy;
+    } else {
+      v.offX = 0;
+      v.offY = -(this.muzzle(p) - p.startY) * k;
+    }
   }
 
   sync(pool: ObjectPool<ProjectileEntity>, alpha: number): void {
     this.frameNo++;
+    const bounds = this.map.visibleMapBounds(120);
     const n = pool.getActiveCount();
     for (let i = 0; i < n; i++) {
       const idx = pool.getActiveIndex(i);
@@ -138,9 +144,7 @@ export class ProjectileLayer {
       v.seen = this.frameNo;
       v.lastProgress = p.progress;
       if (fresh) {
-        const o = this.launchOffset(p);
-        v.offX = o.x;
-        v.offY = o.y;
+        this.setLaunchOffset(p, v);
         v.startX = p.startX;
         v.startZ = p.startZ;
       }
@@ -172,6 +176,13 @@ export class ProjectileLayer {
         const my = ly;
         sx = mx + (sx - mx) * reveal;
         sy = my + (sy - my) * reveal;
+      }
+      if (bounds && (sx < bounds.minX || sx > bounds.maxX || sy < bounds.minY || sy > bounds.maxY)) {
+        s.visible = false;
+        if (v.shadow) v.shadow.visible = false;
+        v.lastX = sx;
+        v.lastY = sy;
+        continue;
       }
       s.visible = true;
       s.position.set(sx, sy);

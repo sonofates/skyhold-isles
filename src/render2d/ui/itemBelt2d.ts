@@ -494,6 +494,8 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
   };
 
   let lastDt = 0;
+  const pouchCountEl = pouch.querySelector('.pu-items-pouchn')!;
+  let lastPouchKey = '';
   bind();
   layout();
   return {
@@ -504,11 +506,25 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
       if (dockKey() !== placedFor) layout();
       need = game.world.itemSystem.livesUntilNextUse(game.world);
       const views = currentView();
-      views.forEach((v, i) => sync(slots[i], v));
-      pouch.querySelector('.pu-items-pouchn')!.textContent = String(views.reduce((n, v) => n + v.uses, 0));
-      const locked = views.some((v) => v.state === 'reserve');
-      pouch.dataset.state = views.some((v) => v.state === 'ready') ? 'ready' : locked ? 'reserve' : 'waiting';
-      setLock(pouchLock, locked ? need : 0);
+      let totalUses = 0;
+      let anyReady = false;
+      let anyReserve = false;
+      for (let i = 0; i < views.length; i++) {
+        const v = views[i];
+        sync(slots[i], v);
+        totalUses += v.uses;
+        if (v.state === 'ready') anyReady = true;
+        else if (v.state === 'reserve') anyReserve = true;
+      }
+      const pouchState = anyReady ? 'ready' : anyReserve ? 'reserve' : 'waiting';
+      const pouchNeed = anyReserve ? need : 0;
+      const pouchKey = `${totalUses}|${pouchState}|${pouchNeed}`;
+      if (pouchKey !== lastPouchKey) {
+        lastPouchKey = pouchKey;
+        pouchCountEl.textContent = String(totalUses);
+        pouch.dataset.state = pouchState;
+        setLock(pouchLock, pouchNeed);
+      }
       if (aiming) {
         const v = views.find((q) => q.id === aiming);
         if (!v || v.state !== 'ready' || !visible) setAim(null);

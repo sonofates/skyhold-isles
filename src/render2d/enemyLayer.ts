@@ -131,6 +131,7 @@ export class EnemyView {
  */
 export class EnemyLayer {
   private readonly views: (EnemyView | undefined)[] = [];
+  private readonly viewsByUid = new Map<number, EnemyView>();
   private frameNo = 0;
   private readonly deaths: DeathView[] = [];
   /** QA counters: painted death clips started, death-clip FX bursts fired, crossfades started, and frames drawn from the side walk sequence. */
@@ -138,6 +139,8 @@ export class EnemyLayer {
   deathFxBursts = 0;
   deathBlends = 0;
   sideFrames = 0;
+  /** QA counter: off-screen enemies culled in the last `syncPool` pass. */
+  culledCount = 0;
   private readonly layoutScratch = { px: 0, py: 0, cy: 0, heightPx: 0, shadowR: 0, uiScale: 1, pxPerUnit: 1, facing: 1 };
   private readonly art: LoadedArt;
   private readonly map: MapView;
@@ -157,7 +160,7 @@ export class EnemyLayer {
     this.tex = tex;
     this.fx = fx;
     this.specials = new EnemySpecials(
-      { overlays: layers.air, ground: layers.shadows, actors: layers.actors, bars: layers.bars },
+      { overlays: layers.air, addOverlays: layers.airAdd, ground: layers.shadows, actors: layers.actors, bars: layers.bars },
       tex,
       fx,
     );
@@ -199,10 +202,12 @@ export class EnemyLayer {
   }
 
   private bind(v: EnemyView, w: Walker, artOverride: string | null): void {
+    if (v.uid >= 0 && this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
     const entry = artOverride ? { art: artOverride } : enemyArtFor(this.art.manifest, w.type, w.flying);
     if (!this.art.enemies[entry.art]) loadEnemyArtLate(this.art, entry.art);
     const art = this.art.enemies[entry.art] ?? this.art.enemies[this.art.manifest.enemyMap['*'].art];
     v.uid = w.uid;
+    this.viewsByUid.set(w.uid, v);
     v.art = art;
     v.tint = mulTint((entry as { tint?: number }).tint ?? 0xffffff, art.tintMul);
     v.scale = ((entry as { scale?: number }).scale ?? 1) * art.scaleMul;
@@ -237,7 +242,7 @@ export class EnemyLayer {
 
   /** Snapshot the last painted pose before the sim recycles the enemy's pool slot. */
   playDeath(uid: number): void {
-    const v = this.views.find(view => view?.uid === uid);
+    const v = this.viewsByUid.get(uid);
     const art = v?.art ?? null;
     const clip = art?.death;
     if (!v?.body.visible || !art || !clip?.frames.length || !v.body.parent) return;
@@ -388,6 +393,7 @@ export class EnemyLayer {
 
   /** Forget all bindings (new run: sim uids start over). */
   reset(): void {
+    this.viewsByUid.clear();
     for (const d of this.deaths) {
       d.body.visible = false;
       d.ghost.visible = false;
@@ -406,8 +412,10 @@ export class EnemyLayer {
   /** Draws every active enemy of a sim pool. `dt` is sim time (0 while paused). */
   syncPool(pool: ObjectPool<EnemyEntity>, alpha: number, dt: number): void {
     this.frameNo++;
+    this.culledCount = 0;
     this.specials.time += dt;
     this.advanceDeaths(dt);
+    const bounds = this.map.visibleMapBounds(180);
     const n = pool.getActiveCount();
     for (let i = 0; i < n; i++) {
       const idx = pool.getActiveIndex(i);
@@ -416,7 +424,7 @@ export class EnemyLayer {
       // tunnel shadow with the feet, using remaining route distance even on crossing lanes.
       const remainingPx = (enemy.totalDist - enemy.dist) * this.map.layout.pxPerUnit;
       const passage = this.hasGoalFront && !enemy.flying ? Math.max(0, Math.min(1, (remainingPx - 3) / 21)) : 1;
-      this.drawWalker(idx, enemy, alpha, dt, null, passage * passage);
+      this.drawWalker(idx, enemy, alpha, dt, null, passage * passage, bounds);
     }
     this.hideStale();
   }
@@ -434,7 +442,8 @@ export class EnemyLayer {
   private hideStale(): void {
     for (let i = 0; i < this.views.length; i++) {
       const v = this.views[i];
-      if (v && v.seen !== this.frameNo && v.shadow.visible) {
+      if (v && v.seen !== this.frameNo && v.uid !== -1) {
+        if (this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
         this.setVisible(v, false);
         v.uid = -1;
       }
@@ -446,7 +455,15 @@ export class EnemyLayer {
     return this.views.length;
   }
 
-  drawWalker(index: number, w: Walker, alpha: number, dt: number, artOverride: string | null, passageAlpha = 1): void {
+  drawWalker(
+    index: number,
+    w: Walker,
+    alpha: number,
+    dt: number,
+    artOverride: string | null,
+    passageAlpha = 1,
+    bounds: { readonly minX: number; readonly minY: number; readonly maxX: number; readonly maxY: number } | null = null,
+  ): void {
     const v = this.viewFor(index);
     if (v.uid !== w.uid || v.art === null) this.bind(v, w, artOverride);
     else if (v.touchdownLeft > 0) v.touchdownLeft = Math.max(0, v.touchdownLeft - dt);
@@ -466,6 +483,17 @@ export class EnemyLayer {
       v.lastPx = px;
       v.lastPy = py;
       v.fresh = false;
+    }
+    // Off-screen culling (zoomed / panned phone views): hide sprites outside the viewport margin
+    // while keeping motion tracking up to date so re-entry has zero jump.
+    if (bounds && (px < bounds.minX || px > bounds.maxX || py < bounds.minY || py > bounds.maxY)) {
+      v.lastX = ix;
+      v.lastZ = iz;
+      v.lastPx = px;
+      v.lastPy = py;
+      this.setVisible(v, false);
+      this.culledCount++;
+      return;
     }
     let moved = Math.hypot(ix - v.lastX, iz - v.lastZ);
     let dxImg = px - v.lastPx;

@@ -110,6 +110,26 @@ export class HeroLayer {
   // --- animation state ---
   private readonly anim = createHeroAnimState();
   private readonly poseOut = createHeroPoseOut();
+  private readonly animIn = {
+    heroState: 'idle' as HeroEntity['state'],
+    x: 0,
+    z: 0,
+    prevX: 0,
+    prevZ: 0,
+    yaw: 0,
+    moveSpeed: 0,
+    attackTimer: 0,
+    expectsAttack: false,
+    targetX: null as number | null,
+    nextWaypointX: null as number | null,
+    nextWaypointZ: null as number | null,
+    simDt: 0,
+    dt: 0,
+  };
+  private lastPoseKind = '';
+  private lastPoseFrame = -1;
+  private groundHasContent = false;
+  private topHasContent = false;
   private deathX = 0;
   private deathZ = 0;
   private respawnT = 99;
@@ -157,8 +177,16 @@ export class HeroLayer {
   private hideAll(): void {
     for (const d of [this.body, this.shadow, this.baseRing, this.selRing, this.wisp, this.iconPop, this.respawnText]) d.visible = false;
     this.road.clear();
-    this.ground.clear();
-    this.top.clear();
+    if (this.groundHasContent) {
+      this.ground.clear();
+      this.groundHasContent = false;
+    }
+    this.ground.visible = false;
+    if (this.topHasContent) {
+      this.top.clear();
+      this.topHasContent = false;
+    }
+    this.top.visible = false;
     this.bars.clear();
   }
 
@@ -427,27 +455,22 @@ export class HeroLayer {
 
       const wp = h.waypoints.length > 0 ? h.waypoints[0] : null;
       const pose = this.poseOut;
-      stepHeroAnim(
-        this.anim,
-        art,
-        {
-          heroState: h.state,
-          x: h.x,
-          z: h.z,
-          prevX: h.prevX,
-          prevZ: h.prevZ,
-          yaw: h.yaw,
-          moveSpeed: h.stats.moveSpeed,
-          attackTimer: h.attackTimer,
-          expectsAttack,
-          targetX,
-          nextWaypointX: wp ? wp.x : null,
-          nextWaypointZ: wp ? wp.z : null,
-          simDt,
-          dt,
-        },
-        pose,
-      );
+      const inp = this.animIn;
+      inp.heroState = h.state;
+      inp.x = h.x;
+      inp.z = h.z;
+      inp.prevX = h.prevX;
+      inp.prevZ = h.prevZ;
+      inp.yaw = h.yaw;
+      inp.moveSpeed = h.stats.moveSpeed;
+      inp.attackTimer = h.attackTimer;
+      inp.expectsAttack = expectsAttack;
+      inp.targetX = targetX;
+      inp.nextWaypointX = wp ? wp.x : null;
+      inp.nextWaypointZ = wp ? wp.z : null;
+      inp.simDt = simDt;
+      inp.dt = dt;
+      stepHeroAnim(this.anim, art, inp, pose);
       if (pose.prerolled) this.stats.prerolled++;
       alphaBody = pose.alphaBody;
       const seq: HeroSeqRuntime =
@@ -471,7 +494,11 @@ export class HeroLayer {
       }
       const pop = this.respawnT < RESPAWN_FADE ? 0.85 + 0.15 * (this.respawnT / RESPAWN_FADE) : 1;
       this.body.scale.set(sc * (flip ? -1 : 1) * pop, sc * pop);
-      this.stats.frame = `${pose.kind}:${frame}`;
+      if (pose.kind !== this.lastPoseKind || frame !== this.lastPoseFrame) {
+        this.lastPoseKind = pose.kind;
+        this.lastPoseFrame = frame;
+        this.stats.frame = `${pose.kind}:${frame}`;
+      }
     } else {
       this.body.texture = this.tex.ball;
       this.body.width = this.body.height = 0.6 * ppu;
@@ -665,17 +692,45 @@ export class HeroLayer {
   /** Ground-level shapes: aim previews, move marker, path, skill rings, passive auras. */
   private drawGround(world: SimWorld, h: HeroEntity, ix: number, iz: number, simDt: number, dt: number): void {
     const g = this.ground;
+    const dead = h.state === 'dead';
+    const pas = h.stats.passive;
+    let hasOverhaul = false;
+    const towers = world.towers as readonly TowerEntity[];
+    for (let i = 0; i < towers.length; i++) {
+      if ((towers[i].overhaulTimer ?? 0) > 0) {
+        hasOverhaul = true;
+        break;
+      }
+    }
+    const needDraw =
+      (this.selected && !dead && pas.radius > 0) ||
+      (this.moveMarker !== null && !dead) ||
+      (this.hover !== null && this.selected && !dead && !this.aim) ||
+      this.invalid !== null ||
+      (this.aim !== null && !dead) ||
+      (h.rallyBannerTimer > 0 && !dead) ||
+      hasOverhaul ||
+      world.heroSystem.fireRings.length > 0 ||
+      this.effects.length > 0;
+    if (!needDraw) {
+      if (this.groundHasContent) {
+        g.clear();
+        this.groundHasContent = false;
+      }
+      g.visible = false;
+      return;
+    }
     g.clear();
+    g.visible = true;
+    this.groundHasContent = true;
     const m = this.map;
     const ppu = this.ppu;
     const c = this.colors();
     const hx = m.pxX(ix);
     const hy = m.pxY(iz);
     const step = simDt > 0 ? simDt : dt * 0.25;
-    const dead = h.state === 'dead';
 
     // Passive aura reach while selected (Tinker / Calm Waters).
-    const pas = h.stats.passive;
     if (this.selected && !dead && pas.radius > 0) {
       g.circle(hx, hy, pas.radius * ppu).fill({ color: c.main, alpha: 0.07 }).stroke({ width: 2, color: c.main, alpha: 0.45 });
     }
@@ -874,11 +929,20 @@ export class HeroLayer {
   /** Above the actors: rally banner, lightning crown for Thunder Call. */
   private drawTop(world: SimWorld, h: HeroEntity, simDt: number, dt: number): void {
     const g = this.top;
-    g.clear();
     void world;
     void simDt;
     void dt;
-    if (h.state === 'dead' || !this.body.visible) return;
+    if (h.state === 'dead' || !this.body.visible || h.rallyBannerTimer <= 0) {
+      if (this.topHasContent) {
+        g.clear();
+        this.topHasContent = false;
+      }
+      g.visible = false;
+      return;
+    }
+    g.clear();
+    g.visible = true;
+    this.topHasContent = true;
     const m = this.map;
     const ppu = this.ppu;
     if (h.rallyBannerTimer > 0) {

@@ -1,6 +1,10 @@
 import { Container, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
+import type { Level2DLayout } from '../../src/data/levels/types.ts';
 import { getDigitAtlas, PooledNumberLabel } from '../../src/render2d/digitAtlas.ts';
+import { FxLayer } from '../../src/render2d/fxLayer.ts';
+import { WorldLayers } from '../../src/render2d/layers.ts';
+import { MapView } from '../../src/render2d/mapView.ts';
 import { createProcTextures } from '../../src/render2d/procTextures.ts';
 import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
 
@@ -111,5 +115,49 @@ describe('procedural texture atlas & painted digit atlas', () => {
     expect(pops.active).toBe(1);
     pops.update(1.0);
     expect(pops.active).toBe(0);
+  });
+
+  it('disables pointer hit-testing on WorldLayers and keeps additive FX separated on high tier', () => {
+    vi.stubGlobal('document', fakeCanvas2D());
+    try {
+      const root = new Container();
+      const layers = new WorldLayers(root);
+      for (const c of [layers.groundFx, layers.plots, layers.shadows, layers.actors, layers.air, layers.airAdd, layers.projectiles, layers.fx, layers.bars]) {
+        expect(c.eventMode).toBe('none');
+        expect(c.interactiveChildren).toBe(false);
+      }
+
+      const layout: Level2DLayout = { image: 'test', imageSize: [1024, 1024], pxPerUnit: 32, origin: [512, 512], safeArea: [0, 0, 1024, 1024] };
+      const map = new MapView(Texture.WHITE, layout);
+      const tex = createProcTextures();
+      const fx = new FxLayer(map, layers.groundFx, layers.fx, tex);
+      fx.setQuality('high');
+      fx.spawn('puff', 100, 100, 20, 0, 0, 0.5, 0xffffff);
+      fx.spawn('spark', 120, 100, 20, 0, 0, 0.5, 0xffffff);
+      // Normal and additive containers are separate children of layers.fx.
+      expect(layers.fx.children.length).toBeGreaterThanOrEqual(2);
+      const normalBox = layers.fx.children[0] as Container;
+      const addBox = layers.fx.children[1] as Container;
+      expect(normalBox.children.some((c) => c.visible && c.blendMode === 'normal')).toBe(true);
+      expect(addBox.children.some((c) => c.visible && c.blendMode === 'add')).toBe(true);
+      expect(normalBox.children.every((c) => !c.visible || c.blendMode === 'normal')).toBe(true);
+      expect(addBox.children.every((c) => !c.visible || c.blendMode === 'add')).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('computes visible map bounds without allocations and returns null before layout', () => {
+    const layout: Level2DLayout = { image: 'test', imageSize: [2048, 1536], pxPerUnit: 32, origin: [1024, 768], safeArea: [0, 0, 2048, 1536] };
+    const map = new MapView(Texture.WHITE, layout);
+    expect(map.visibleMapBounds(100)).toBeNull();
+    map.resize(1280, 720);
+    const b1 = map.visibleMapBounds(100);
+    expect(b1).not.toBeNull();
+    expect(b1!.minX).toBeLessThan(b1!.maxX);
+    expect(b1!.minY).toBeLessThan(b1!.maxY);
+    // Reuses the same scratch bounds object across calls.
+    const b2 = map.visibleMapBounds(100);
+    expect(b2).toBe(b1);
   });
 });

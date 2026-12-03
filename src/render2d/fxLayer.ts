@@ -85,10 +85,10 @@ export class FxLayer {
   private readonly zonePool = new SlotPool(MAX_ZONES);
   private readonly textures: Record<FxKind, Texture>;
   private readonly ground: Container;
-  private readonly top: Container;
   private readonly map: MapView;
   private seed = 1;
-  private additive: Container | null = null;
+  private readonly normal = new Container();
+  private readonly additive = new Container();
   private particleLimit = MAX_PARTICLES;
   density = 1;
   /** Quality tier last set (callers that add optional FX, e.g. death-clip FX, skip them on low). */
@@ -99,11 +99,6 @@ export class FxLayer {
     const mul = fxPrefs.density;
     this.particleLimit = Math.min(MAX_PARTICLES, Math.round((tier === 'high' ? MAX_PARTICLES : tier === 'med' ? 144 : 64) * mul));
     this.density = (tier === 'high' ? 1 : tier === 'med' ? 0.55 : 0.25) * mul;
-    // Decorative light sprites can share one additive batch on reduced tiers.
-    if (tier !== 'high' && !this.additive) {
-      this.additive = new Container();
-      this.top.addChild(this.additive);
-    }
   }
 
   /** Pre-allocates pooled particle sprites during load so wave combat allocates none. */
@@ -113,7 +108,7 @@ export class FxLayer {
       const sprite = new Sprite(Texture.EMPTY);
       sprite.anchor.set(0.5);
       sprite.visible = false;
-      this.top.addChild(sprite);
+      this.normal.addChild(sprite);
       this.particles[i] = {
         sprite,
         kind: 'puff',
@@ -147,20 +142,24 @@ export class FxLayer {
   constructor(map: MapView, ground: Container, top: Container, textures: Record<FxKind, Texture>) {
     this.map = map;
     this.ground = ground;
-    this.top = top;
     this.textures = textures;
+    this.normal.eventMode = 'none';
+    this.normal.interactiveChildren = false;
+    this.additive.eventMode = 'none';
+    this.additive.interactiveChildren = false;
+    top.addChild(this.normal, this.additive);
     for (let i = 0; i < MAX_BOLTS; i++) {
       const g = new Graphics();
       g.visible = false;
       g.blendMode = 'add';
-      top.addChild(g);
+      this.additive.addChild(g);
       this.bolts.push({ g, t: 0, life: 0.18, active: false });
     }
     for (let i = 0; i < MAX_BEAMS; i++) {
       const g = new Graphics();
       g.visible = false;
       g.blendMode = 'add';
-      top.addChild(g);
+      this.additive.addChild(g);
       this.beams.push({ g, t: 0, life: 0.3, active: false });
     }
     for (let i = 0; i < MAX_ZONES; i++) {
@@ -223,10 +222,9 @@ export class FxLayer {
     s.alpha = 1;
     s.rotation = 0;
     s.tint = tint;
-    s.blendMode = ADDITIVE_KINDS.has(kind) ? 'add' : 'normal';
-    let parent = this.top;
-    if (GROUND_KINDS.has(kind)) parent = this.ground;
-    else if (this.additive && ADDITIVE_KINDS.has(kind)) parent = this.additive;
+    const isAdd = ADDITIVE_KINDS.has(kind);
+    s.blendMode = isAdd ? 'add' : 'normal';
+    const parent = GROUND_KINDS.has(kind) ? this.ground : isAdd ? this.additive : this.normal;
     if (s.parent !== parent) parent.addChild(s);
     this.place(p);
     return p;

@@ -341,6 +341,10 @@ export class Game2D {
     if (!level.layout2d) throw new Error(`${level.id} has no 2D layout`);
     art = withBarracksArt(art);
     this.app = app;
+    // All 2D canvas pointer input is routed through Game2D DOM listeners (attachInput), so skip
+    // Pixi's per-pointermove recursive hit-test traversal across hundreds of world sprites.
+    app.stage.eventMode = 'none';
+    app.stage.interactiveChildren = false;
     const query = new URLSearchParams(location.search);
     const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
     this.quality = new AdaptiveQuality(
@@ -624,6 +628,7 @@ export class Game2D {
     this.inspected = null;
     this.inspectRing.visible = false;
     this.enemies.reset();
+    this.towers.reset();
     this.fx.clear();
     this.damageNumbers.clear();
     this.goldPops.clear();

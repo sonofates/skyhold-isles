@@ -868,13 +868,17 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       app.canvas.addEventListener('pointerleave', () => {
         over = null;
       });
+      let tipWasShown = false;
       hudTipsFrame = () => {
         const show = over && !game.end.visible && !anySheetOpen() && !storyOpen ? over : null;
-        const s = game.debugHud();
         if (!show) {
-          tips.update(null, { paused: s.paused, speed: s.speed, canCall: s.canCall, earlyBonus: s.earlyBonus, first: false }, null);
+          if (!tipWasShown) return;
+          tipWasShown = false;
+          tips.update(null, { paused: false, speed: 1, canCall: false, earlyBonus: 0, first: false }, null);
           return;
         }
+        tipWasShown = true;
+        const s = game.debugHud();
         const b = game.hud.buttonPositions;
         const hr = game.hud.rects();
         const pl = hr.plaque;
@@ -1099,7 +1103,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     if (life) {
       if (!lifeOn) {
         lifeSwayReady = false;
-      } else if (!lifeSwayReady && life.debug().swayReady) {
+      } else if (!lifeSwayReady && life.isSwayReady) {
         lifeSwayReady = true;
         onUploadGrace();
       }

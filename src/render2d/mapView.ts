@@ -44,6 +44,7 @@ export class MapView {
   private readonly backdropMs: number;
   private screenW = 1;
   private screenH = 1;
+  private readonly visBounds = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   fit: MapFit;
   private texture: Texture;
   readonly layout: Level2DLayout;
@@ -345,5 +346,22 @@ export class MapView {
 
   worldZFromScreen(sy: number): number {
     return ((sy - this.fit.offsetY) / this.fit.scale - this.layout.imageSize[1] / 2) / this.layout.pxPerUnit;
+  }
+
+  /**
+   * Visible map-px rectangle (with `marginPx` padding on each side) for off-screen sprite culling.
+   * Returns null before `resize()` has established a real viewport (e.g. headless unit tests).
+   * Reuses a scratch object so callers allocate nothing per frame.
+   */
+  visibleMapBounds(marginPx = 180): { readonly minX: number; readonly minY: number; readonly maxX: number; readonly maxY: number } | null {
+    if (this.screenW <= 1 || this.screenH <= 1) return null;
+    const f = this.fit;
+    const inv = 1 / Math.max(1e-6, f.scale);
+    const b = this.visBounds;
+    b.minX = -f.offsetX * inv - marginPx;
+    b.minY = -f.offsetY * inv - marginPx;
+    b.maxX = (this.screenW - f.offsetX) * inv + marginPx;
+    b.maxY = (this.screenH - f.offsetY) * inv + marginPx;
+    return b;
   }
 }
