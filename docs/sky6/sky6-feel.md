@@ -243,6 +243,15 @@ volume / mute / background suspend, and panned at the event like the other 2D cu
   refusals with the ring's (→ the same buzz) and plays a soft high bell (400 ms throttle) when an
   ability / skill comes off cooldown — in a busy wave you now hear the Meteor is back. QA
   `qa/feeluiticks.mjs`: pause (+1), ability pressed while paused (+1, refused) — ok.
+- **Leak-free streak** (`fx/cleanStreak.ts`, hook in `feelFx.ts`): with 18–22-wave islands the
+  "Wave N cleared!" lettering repeats a lot; from the 3rd wave in a row with no foe reaching the
+  keep, a smaller green second line counts it ("3 waves in a row without a leak" / "Üst üste 3
+  dalga, hiç kaçak yok") and the clear bells get a third, higher note. Any leak since the last
+  clear breaks it at the next clear (early-called waves overlap, so a leak is not pinned to one
+  wave). One extra pooled `Text`, rides the stinger's fade; font ≥ 15 px on phones. QA
+  `qa/feelstreak.mjs` (i01 autoplay, frame-stepped): line shows at streak 3, never missing at
+  ≥ 3 — EN 1280×720 and TR 915×412 ok; stills `after-i01-cleanstreak-en.jpg`, `-tr.jpg`.
+  Tests `tests/render/cleanStreak.test.ts` (2).
 - Merge re-check incl. `audio2d.ts`, `buildRing.ts`, `heroHud2d.ts`, `abilityBar2d.ts`,
   `itemBelt2d.ts`: 16 file × branch merges, 0 conflicts.
 

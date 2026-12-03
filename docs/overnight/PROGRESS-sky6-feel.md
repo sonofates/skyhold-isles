@@ -66,6 +66,8 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 8: refused ring tap = token wiggle + buzz, preview tick (5e126bb1). Shots dir 6.2 MB of 8.
 - round 8: DOM nope buzz + cooldown-ready bell (5de69ffc, fx/uiCue.ts); tests/render+ui+i18n+audio
   104 files / 1292 passed.
+- round 8: leak-free streak line + third bell (2f7548dc, fx/cleanStreak.ts, QA qa/feelstreak.mjs
+  EN desktop + TR phone). Shots 6.3 MB.
 - round 8 open idea NOT done: world-map / menu click sounds — the mixer lives in the lazy battle
   chunk and bundleSplit forbids the entry reaching it; would need a tiny entry-side synth (perf area).
 
