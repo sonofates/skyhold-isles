@@ -34,12 +34,18 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
 - 8d3e2db4 3D figurines, QA-bot invariants + ch6 endless check, saveSweep pending-slot tolerance,
   enemyUnblocked on silent release. Full vitest was green after this (2529 tests) except fixed items.
 
+- 2D visuals (specialFx bursts + enemySpecials looks), zoo specials (wyrm at 36/42 s), qa/ch6zoo.mjs
+  (uses cached chromium_headless_shell; `npm install --no-save playwright happy-dom` needed after npm ci),
+  shots docs/sky6/shots/sky6-foes/zoo-{coils,molt}-1280x800.jpg.
+- 5f48d980 docs/sky6/sky6-foes.md (section 7 has placeholder GATE_RESULTS to fill) + foe-art-needs.md.
+- Gate part 1 (round 1, 04:10 UTC): tsc ✔, lint ✔, vitest 2528 passed / 2 expected fail ✔.
+
 ## Next (ordered)
-4. 2D visuals (enemySpecials/specialFx): mirage shimmer/alpha, cast trail, fade puff; glass glance
-   spark; wyrm coil guard glint + molt burst + crumble dust; debugScenes zoo specials; debugState fx.
-5. docs/sky6/sky6-foes.md + docs/sky6/foe-art-needs.md; zoo shot (qa/ch6zoo.mjs, port 4611).
-6. Full gate (tsc, lint, vitest, sim:balance, sim:difficulty, sim:items --workers=2, sim:heroes, build).
-7. Extra value: wave-intro docs for i47/i50/i54, sim:balance ch6 metrics line (informational).
+6. Gate part 2: /tmp/sky6foes_gate.py balance difficulty items heroes build (logs /tmp/sky6foes_gate_*.log);
+   base compare: python3 /tmp/sky6foes_base.py --run (base tree in /tmp/sky6foes_base) → IDENTICAL expected.
+   Fill GATE_RESULTS in docs/sky6/sky6-foes.md. (If /tmp scripts are gone: recreate from this file.)
+7. Extra value ideas: sim:balance ch6 metrics line (informational, prints only for ch6 islands);
+   double-check world map with an empty ch6 page (browser) — tab shows fogged/0 islands?
 
 ## Known issues / blockers
 - none yet

@@ -38,6 +38,8 @@ import { SightingQueue } from '../../src/ui/content/firstSighting.ts';
 import { waveHint } from '../../src/ui/content/waveHints.ts';
 import { ENEMY_BADGE_META, ENEMY_ICON_SVGS } from '../../src/ui/icons.ts';
 import { InvariantMonitor } from '../../qa/bot/invariants.ts';
+import { runLevelBalanceSim } from '../../scripts/balanceSim.ts';
+import { balanceBuildOrder } from '../../scripts/lib/specializationBuilds.ts';
 
 const DT = BALANCE.fixedDt;
 const MIRAGE = CHAPTER6_ENEMY_DEFS.mirage.ability;
@@ -633,6 +635,15 @@ describe('chapter six test-only level (full SimWorld run)', () => {
     expect(world.outcome).not.toBe('ongoing');
     expect(monitor.violations).toEqual([]);
     expect(held).toBeGreaterThan(0);
+  });
+
+  it('sim:balance tallies the chapter-six foes (informational) only on chapter-six islands', () => {
+    const level = chapterSixTestLevel();
+    const res = runLevelBalanceSim(level, 'greedy', balanceBuildOrder(level, 'greedy'));
+    expect(res.dunes).toBeDefined();
+    expect(res.dunes!.casts + res.dunes!.glances + res.dunes!.molts).toBeGreaterThan(0);
+    const plain = runLevelBalanceSim(I16, 'greedy', balanceBuildOrder(I16, 'greedy'));
+    expect(plain.dunes).toBeUndefined();
   });
 
   it('an endless wave with the wyrm fits the enemy pool', () => {
