@@ -37,15 +37,22 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
 - 2D visuals (specialFx bursts + enemySpecials looks), zoo specials (wyrm at 36/42 s), qa/ch6zoo.mjs
   (uses cached chromium_headless_shell; `npm install --no-save playwright happy-dom` needed after npm ci),
   shots docs/sky6/shots/sky6-foes/zoo-{coils,molt}-1280x800.jpg.
-- 5f48d980 docs/sky6/sky6-foes.md (section 7 has placeholder GATE_RESULTS to fill) + foe-art-needs.md.
-- Gate part 1 (round 1, 04:10 UTC): tsc ✔, lint ✔, vitest 2528 passed / 2 expected fail ✔.
+- 5f48d980 docs/sky6/sky6-foes.md + foe-art-needs.md; 907fec5d gate results filled.
+- FULL GATE GREEN (round 1, ~04:45 UTC): tsc, lint, vitest 201 files / 2528 passed, sim:balance PASSED
+  (62 levels, byte-identical to base 7154008b apart from the sky-heavy wait line), sim:difficulty 13/0,
+  sim:items 7/0, sim:heroes exit 0, build ok.
+- 8e1e40d7 sim:balance informational "dunes" line (only ch6 islands) + test.
+- cca2f49c story intros trimmed to ≤150 chars (existing panel budget).
+- 5b4002c9 qa/ch6cards.mjs: horizon + campaign cards EN/TR desktop/phone → 0 audit problems; shots.
+- 5cd93252 balance probe (.tune/ch6probe.ts, gitignored) numbers in the doc (section 7b).
 
-## Next (ordered)
-6. Gate part 2: /tmp/sky6foes_gate.py balance difficulty items heroes build (logs /tmp/sky6foes_gate_*.log);
-   base compare: python3 /tmp/sky6foes_base.py --run (base tree in /tmp/sky6foes_base) → IDENTICAL expected.
-   Fill GATE_RESULTS in docs/sky6/sky6-foes.md. (If /tmp scripts are gone: recreate from this file.)
-7. Extra value ideas: sim:balance ch6 metrics line (informational, prints only for ch6 islands);
-   double-check world map with an empty ch6 page (browser) — tab shows fogged/0 islands?
+## Next (ideas, in value order)
+1. If anything in src changes again: re-run the gate (`python3 /tmp/sky6foes_gate.py` = all steps) and
+   update section 7 of docs/sky6/sky6-foes.md. /tmp scripts may vanish: recreate (simple subprocess loop
+   over sky-heavy commands).
+2. Optional polish: chapter-card art fallback when a chapter has no islands (branch-only cosmetic, low).
+3. Otherwise: BACKLOG BİTTİ for this agent (everything in the brief is delivered; final ch6 waves come
+   after the merge with codex/ch6-isles + codex/waves).
 
 ## Known issues / blockers
-- none yet
+- Tests comparing published vs registered islands are tolerant until codex/ch6-isles merges (documented).
