@@ -1006,16 +1006,16 @@ const SPECIALIZATIONS = {
   sunlens: [
     {
       id: 'prism', name: 'Prism Split', cost: 210,
-      description: 'The beam splits to hold three foes at once. Each beam heats up to 2.6 times its base damage.',
+      description: 'The beam splits to hold three foes at once. Each beam heats up to +160% damage.',
       changes: { damage: 22, beamTargets: 3, beamRampMax: 1.6 },
       abilities: [{
         id: 'facets', name: 'Cut Facets', cost: 100,
-        description: 'Each beam heats up to 3.2 times its base damage.', changes: { beamRampMax: 2.2 },
+        description: 'Each beam heats up to +220% damage.', changes: { beamRampMax: 2.2 },
       }],
     },
     {
       id: 'flare', name: 'Solar Flare', cost: 220,
-      description: 'The beam heats faster, up to 4.6 times its base damage. At full heat it flares every 2 seconds for 90 damage around the target.',
+      description: 'The beam heats faster, up to +360% damage. At full heat it flares every 2 seconds for 90 damage around the target.',
       changes: { damage: 40, beamRampMax: 3.6, beamRampRate: 1.2, flareDamage: 90, flareRadius: 2, flareCooldown: 2 },
       abilities: [{
         id: 'corona', name: 'Corona', cost: 110,

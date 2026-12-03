@@ -462,7 +462,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'spec.stat.soldierCleave': 'Savuruş hasarı',
   // [sky6-tower] Güneş Merceği (towers.ts `sunlens`): değerler, halka satırı, yeni kule ipucu
   'stat.heat': 'Isı',
-  'spec.stat.beamRampMax': 'En yüksek ısı',
+  'spec.stat.beamRampMax': 'En yüksek ısı bonusu',
   'spec.stat.beamTargets': 'Işın',
   'spec.stat.beamRampRate': 'Saniyede kazanılan ısı',
   'spec.stat.flareDamage': 'Patlama hasarı',
@@ -473,7 +473,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'lenshint.text': 'Kurmak için boş bir arsaya dokun. Işını aynı düşmanda kaldıkça daha çok yakar: elebaşıları ve zırhı eritir, sürülere karşı zayıftır.',
   'lenshint.textMouse': 'Kurmak için boş bir arsaya tıkla. Işını aynı düşmanda kaldıkça daha çok yakar: elebaşıları ve zırhı eritir, sürülere karşı zayıftır.',
   'lenshint.ok': 'Anladım',
-  'codex.tier.heat': '{s} sn’de ×{n} ısıya çıkar',
+  'codex.tier.heat': '{s} sn’de +{n} ısınır',
   'codex.towerNewIn': '{n}. Bölüm’de yeni',
   'codex.towerJoins': '{n}. Bölüm’ün ilk adasında kulelerine katılır ve her modda sonraki bütün adalarda kalır.',
   'spechint.title': 'Uzmanlık seç',

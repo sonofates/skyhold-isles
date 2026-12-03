@@ -92,8 +92,8 @@ function fmt(v: number | undefined, f: Fmt): string {
       // The sim hits for × (1 + brittle × the foe's slow), so the most it adds is at the slow cap.
       return t('spec.times', { n: num(Math.round((1 + v * BALANCE.maxSlowRatio) * 100) / 100) });
     case 'heat':
-      // Sun Lens top heat: a full-heat pulse deals × (1 + beamRampMax) of the beam's damage.
-      return t('spec.times', { n: num(Math.round((1 + v) * 100) / 100) });
+      // Sun Lens top heat: a full-heat pulse deals beamRampMax more than a cold one ("+200%").
+      return `+${pct(v)}`;
     case 'every':
       return t('spec.every', { n: v });
     case 'int':

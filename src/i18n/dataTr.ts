@@ -581,11 +581,11 @@ export const DATA_TR: DataTr = {
     },
     briar: { name: 'Diken Ocağı', role: 'Ağır vuruş · iki düşmana savurur', desc: 'Kancalı baltacılar 35 hasar verir. Savuruşları ikinci düşmana bunun %70’ini verir.' },
     // [sky6-tower]
-    prism: { name: 'Prizma Bölünmesi', role: 'Üç ışın · dayanıklı gruplar', desc: 'Işın bölünür ve aynı anda üç düşmanı tutar. Her ışın temel hasarının en fazla 2,6 katına kadar ısınır.' },
+    prism: { name: 'Prizma Bölünmesi', role: 'Üç ışın · dayanıklı gruplar', desc: 'Işın bölünür ve aynı anda üç düşmanı tutar. Her ışın en fazla +%160 hasara kadar ısınır.' },
     flare: {
       name: 'Güneş Patlaması',
       role: 'En sıcak ışın · tam ısıda patlar',
-      desc: 'Işın daha hızlı ısınır, temel hasarının 4,6 katına kadar. Tam ısıda her 2 saniyede hedefin çevresine 90 hasarlık bir patlama yayar.',
+      desc: 'Işın daha hızlı ısınır, en fazla +%360 hasara kadar. Tam ısıda her 2 saniyede hedefin çevresine 90 hasarlık bir patlama yayar.',
     },
   },
   abilities: {
@@ -606,7 +606,7 @@ export const DATA_TR: DataTr = {
     ironmantle: { name: 'Demir Pelerin', desc: 'Muhafızların zırhını 9’dan 14’e çıkarır. Her yakın dövüş vuruşu yine de en az 1 hasar verir.' },
     widesweep: { name: 'Geniş Savuruş', desc: 'Savuruş ikinci düşmana da tam hasar verir.' },
     // [sky6-tower]
-    facets: { name: 'Kesme Yüzeyler', desc: 'Her ışın temel hasarının 3,2 katına kadar ısınır.' },
+    facets: { name: 'Kesme Yüzeyler', desc: 'Her ışın en fazla +%220 hasara kadar ısınır.' },
     corona: { name: 'Taç Işığı', desc: 'Patlamalar daha geniş bir çemberde 150 hasar verir.' },
   },
 };

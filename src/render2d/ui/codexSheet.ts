@@ -90,7 +90,7 @@ export function tierLine(type: TowerType, tier: 1 | 2 | 3, workshopMul = 1): str
   if (s.chainCount > 1) parts.push(t('codex.tier.jumps', { n: s.chainCount - 1 }));
   if (s.armorPierce) parts.push(t('codex.tier.pierce', { n: s.armorPierce }));
   // Sun Lens: how hot the beam gets and how long it takes on one foe.
-  if (s.beamRampMax) parts.push(t('codex.tier.heat', { n: num(Math.round((1 + s.beamRampMax) * 100) / 100), s: num(Math.round(sunBeamFullHeatSec(s) * 10) / 10) }));
+  if (s.beamRampMax) parts.push(t('codex.tier.heat', { n: pct(s.beamRampMax), s: num(Math.round(sunBeamFullHeatSec(s) * 10) / 10) }));
   return parts.join(t('common.sep'));
 }
 

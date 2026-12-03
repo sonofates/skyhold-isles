@@ -24,14 +24,14 @@ describe('Sun Lens UI', () => {
     expect(p).toEqual(expect.arrayContaining(['beamTargets', 'beamRampMax']));
     const f = branchChanges('sunlens', flare);
     expect(f.map((c) => c.key)).toEqual(expect.arrayContaining(['flareDamage', 'flareRadius', 'flareCooldown', 'beamRampRate']));
-    expect(f.find((c) => c.key === 'beamRampMax')?.to).toBe('×4.6');
+    expect(f.find((c) => c.key === 'beamRampMax')?.to).toBe('+360%');
   });
 
   it('codex tier line says how hot and how fast, in both languages', () => {
     setLocale('en');
-    expect(tierLine('sunlens', 1)).toContain('heats to ×3 in 2.5 s');
+    expect(tierLine('sunlens', 1)).toContain('heats up to +200% in 2.5 s');
     setLocale('tr');
-    expect(tierLine('sunlens', 1)).toContain('2,5 sn’de ×3 ısıya çıkar');
+    expect(tierLine('sunlens', 1)).toContain('2,5 sn’de +%200 ısınır');
     setLocale('en');
   });
 
