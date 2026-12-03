@@ -85,7 +85,11 @@ Preview port 4611. Node 22 already on PATH. Bash restrictions: see memory hermes
   build ok → doc §7 updated.
 - Merge check on simperf b98a8ba5 ALL GREEN: tsc, lint, vitest 202/2539, tick hashes + probe identical.
   docs/sky6/merge/ refreshed (resolved files, patch checked with `git apply --check`, README table).
-- Next: nothing required. If siblings move again, re-run /tmp/sky6foes_mt5.py (merge-tree all four).
+- Five-way trial merge (foes+tower+perf+feel+simperf via merge-tree/commit-tree, /tmp/sky6foes_all5*.py,
+  /tmp/sky6foes_allcheck5.py): tsc, lint ✔, vitest 209/2600 (0 skipped → tower's sunlensCh6Foes test
+  ran and passed), probe identical. Written into docs/sky6/merge/README.md.
+- Next: nothing required. If siblings move again, re-run /tmp/sky6foes_mt5.py (merge-tree all four)
+  and the merge checks. Otherwise BACKLOG BİTTİ.
 
 ## Known issues / blockers
 - Tests comparing published vs registered islands are tolerant until codex/ch6-isles merges (documented).

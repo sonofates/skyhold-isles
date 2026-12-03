@@ -64,6 +64,25 @@ restored; round 5):
   pooled-entity shape stays one hidden class; `linkLimit` starts as `Infinity` (already a double),
   the other three are small ints, so simperf's warm-up block needs no chapter-six lines.
 
+## All five hermes branches together (round 5)
+
+Chain merged without touching any ref (`git merge-tree` + `git commit-tree`): sky6-foes 915a875a +
+tower 80c1b01c + perf 84a22215 + feel 026dd323 (all clean) + simperf b98a8ba5 (the same two files
+conflict). sky6-tower adds 28 lines to `entities.ts` (Sun Lens beam fields on towers), so for the
+five-way tree `entities.ts` = `simperf-resolved-entities.ts.txt` **plus tower's lines** (they merge
+without conflict: `git merge-file` of the resolved file with sky6-foes' and the four-way tree's
+`entities.ts` gives 0 conflicts); `enemySystem.ts` = `simperf-resolved-enemySystem.ts.txt` as is (no
+other branch touches it). Overlaid in the sky6-foes worktree, then restored:
+- `npx tsc --noEmit` ✔ · `npm run lint` ✔
+- full `npx vitest run --maxWorkers=2`: **209 files, 2600 passed, 2 expected fail, 0 skipped** — so
+  sky6-tower's `tests/sim/sunlensCh6Foes.test.ts` (which skips itself until the chapter-six foes exist)
+  ran for real and passed;
+- `.tune/ch6probe.ts` output byte-identical to sky6-foes alone.
+
+Suggested merge order for the integrator: tower, perf, feel (clean, any order), then simperf with the
+two resolved files above (adding tower's `entities.ts` lines if tower went in first — `git` keeps them
+in the non-conflicting part of the file; only check the two conflict regions).
+
 ## Found on the way (fixed on sky6-foes, 4b62cdae)
 
 The first merged probe diverged from sky6-foes alone at tick 2 577 of that run: the hero grabbed the
