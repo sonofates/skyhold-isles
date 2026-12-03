@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Container, Texture } from 'pixi.js';
+import { Container, Texture, type Application, type TextureSource } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
+import { EventBus } from '../../src/core/eventBus.ts';
 import { ObjectPool } from '../../src/core/pool.ts';
 import type { Level2DLayout } from '../../src/data/levels/types.ts';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
@@ -16,8 +17,11 @@ import { MapView } from '../../src/render2d/mapView.ts';
 import { MeleeDirector } from '../../src/render2d/meleeDirector.ts';
 import { PlotLayer } from '../../src/render2d/plotLayer.ts';
 import { createProcTextures } from '../../src/render2d/procTextures.ts';
+import { ProjectileLayer } from '../../src/render2d/projectileLayer.ts';
+import { SoldierLayer } from '../../src/render2d/soldierLayer.ts';
+import { warmTextureSources } from '../../src/render2d/textureWarmup.ts';
 import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
-import type { EnemyEntity } from '../../src/sim/entities.ts';
+import type { EnemyEntity, ProjectileEntity } from '../../src/sim/entities.ts';
 import type { SoldierEntity, SoldierSystem } from '../../src/sim/soldierSystem.ts';
 
 function fakeCanvas2D() {
@@ -352,6 +356,147 @@ describe('procedural texture atlas & painted digit atlas', () => {
       // Subsequent resizes reuse the built textures (no rebuild).
       map.resize(2500, 720);
       expect(canvasesCreated).toBe(afterFirstOpen);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('defers warmTextureSources enqueue onDone callback until queued sources upload', () => {
+    vi.stubGlobal('document', { hidden: false });
+    vi.stubGlobal('navigator', {});
+    try {
+      let ms = 0;
+      const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => ms);
+      const makeSrc = (resident = false) => ({
+        pixelWidth: 32,
+        pixelHeight: 32,
+        autoGarbageCollect: true,
+        _gpuData: (resident ? { 1: {} } : {}) as Record<number, object>,
+      });
+      const initSource = vi.fn((src: ReturnType<typeof makeSrc>) => {
+        ms += 4;
+        src._gpuData[1] = {};
+      });
+      let tick!: () => void;
+      const ticker = { add: (fn: () => void) => { tick = fn; }, remove: vi.fn(), deltaMS: 16 };
+      const app = { renderer: { uid: 1, texture: { initSource } }, ticker };
+      const warmup = warmTextureSources(app as unknown as Application, [], () => undefined);
+      tick();
+
+      // Already-resident source fires onDone immediately.
+      const instant = vi.fn();
+      warmup.enqueue([makeSrc(true) as unknown as TextureSource], instant);
+      expect(instant).toHaveBeenCalledOnce();
+
+      // Pending sources defer onDone until every source in the batch uploads.
+      const s1 = makeSrc(false);
+      const s2 = makeSrc(false);
+      const onDone = vi.fn();
+      warmup.enqueue([s1, s2] as unknown as TextureSource[], onDone);
+      expect(onDone).not.toHaveBeenCalled();
+      tick(); // uploads s1, yields at 4ms >= SLICE_MS
+      expect(onDone).not.toHaveBeenCalled();
+      tick(); // uploads s2 -> batch complete
+      expect(onDone).toHaveBeenCalledOnce();
+      nowSpy.mockRestore();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('defers SoldierLayer flag/slash canvases at boot and mounts slashes in FxLayer.additiveLayer', () => {
+    const baseDoc = fakeCanvas2D();
+    let canvasesCreated = 0;
+    vi.stubGlobal('document', {
+      createElement: () => {
+        canvasesCreated++;
+        return baseDoc.createElement();
+      },
+    });
+    try {
+      const root = new Container();
+      const layers = new WorldLayers(root);
+      const layout: Level2DLayout = { image: 'test', imageSize: [1024, 1024], pxPerUnit: 32, origin: [512, 512], safeArea: [0, 0, 1024, 1024] };
+      const map = new MapView(Texture.WHITE, layout);
+      const tex = createProcTextures();
+      const fx = new FxLayer(map, layers.groundFx, layers.fx, tex);
+      const fakeArt = {
+        enemies: {
+          soldier: {
+            mode: 'sheet',
+            base: Texture.EMPTY,
+            frames: [Texture.EMPTY],
+            frameAnchors: [[0.5, 0.9]],
+            sheet: null,
+            spec: { cheap: { bob: 0, squash: 0, lean: 0, stride: 1, rock: 0 }, facing: 'right', height: 1.3, shadow: 0.4 },
+            attack: null,
+          },
+        },
+        manifest: { enemyMap: { '*': { art: 'soldier' } } },
+      } as never;
+      const before = canvasesCreated;
+      const soldiers = new SoldierLayer(fakeArt, map, layers, tex, fx);
+      // Zero procedural canvases created at construction when manifest soldier exists.
+      expect(canvasesCreated).toBe(before);
+      expect(soldiers.hasFlagTexture).toBe(false);
+      expect(fx.additiveLayer.children.length).toBe(0);
+
+      // Firing a meleeHit lazily creates the slash sprite inside fx.additiveLayer (not at the end of layers.fx).
+      const fromSpy = vi.spyOn(Texture, 'from').mockReturnValue(Texture.WHITE);
+      try {
+        const ev = new EventBus();
+        soldiers.wire(ev);
+        ev.emit('meleeHit', { attacker: 'soldier', attackerId: 1, targetId: 2, x: 0, z: 0, targetX: 1, targetZ: 0, damage: 10, killed: false, cleave: false, sweep: false, struck: 1 });
+        expect(fromSpy).toHaveBeenCalledOnce();
+        expect(canvasesCreated).toBe(before + 1);
+        expect(fx.additiveLayer.children.some((c) => c.visible && c.blendMode === 'add')).toBe(true);
+      } finally {
+        fromSpy.mockRestore();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('tracks active ProjectileLayer views compactly and hides them cleanly once released', () => {
+    vi.stubGlobal('document', fakeCanvas2D());
+    try {
+      const root = new Container();
+      const layers = new WorldLayers(root);
+      const layout: Level2DLayout = { image: 'test', imageSize: [1024, 1024], pxPerUnit: 32, origin: [512, 512], safeArea: [0, 0, 1024, 1024] };
+      const map = new MapView(Texture.WHITE, layout);
+      map.resize(1280, 720);
+      const tex = createProcTextures();
+      const projLayer = new ProjectileLayer(map, layers.projectiles, layers.shadows, tex, () => 1);
+      projLayer.prewarm(32);
+
+      const pool = new ObjectPool<ProjectileEntity>(32, (id) => ({
+        id,
+        active: false,
+        towerId: 1,
+        towerType: 'cannon',
+        x: 0,
+        y: 1,
+        z: 0,
+        prevX: 0,
+        prevY: 1,
+        prevZ: 0,
+        startX: 0,
+        startY: 1,
+        startZ: 0,
+        progress: 0.2,
+        duration: 0.5,
+        parabolic: false,
+      }) as ProjectileEntity);
+      pool.acquire();
+      projLayer.sync(pool, 1);
+      expect(layers.projectiles.children.filter((c) => c.visible).length).toBe(1);
+      expect(layers.shadows.children.filter((c) => c.visible).length).toBe(1);
+
+      pool.releaseAtActivePos(0);
+      projLayer.sync(pool, 1);
+      expect(layers.projectiles.children.filter((c) => c.visible).length).toBe(0);
+      expect(layers.shadows.children.filter((c) => c.visible).length).toBe(0);
     } finally {
       vi.unstubAllGlobals();
     }
