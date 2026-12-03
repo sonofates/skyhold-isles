@@ -29,6 +29,8 @@
  *  - Stunned: three small gold stars circle the head of a stunned (not frozen) foe while the stun
  *    lasts (stunStars.ts; capped per tier, still with Reduced motion).
  *  - Burning: two flame tongues lick up a foe Mira set alight while the burn lasts (burnFlames.ts).
+ *  - Castle smoke: at half lives a grey wisp rises from the keep's roof; in the low band the smoke
+ *    turns dark, a second plume joins and embers float up (castleSmoke.ts).
  *
  * Settings: shake strength / Moments (Settings → Graphics, feelPrefs.ts); Reduced motion turns
  * moments, nudges and the lettering's pop off. Everything is pooled and allocated up front: no
@@ -39,6 +41,7 @@ import type { SoundManager } from '../../audio/soundManager.ts';
 import type { EventBus, GameEventMap } from '../../core/eventBus.ts';
 import type { EnemyType } from '../../core/types.ts';
 import { BALANCE } from '../../data/balance.ts';
+import type { Level2DGate } from '../../data/levels2d/gates.ts';
 import { ENEMY_DEFS } from '../../data/enemies.ts';
 import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
@@ -63,6 +66,7 @@ import { SlowMo } from './slowMo.ts';
 import { STRAGGLER_MAX, StragglerMarks, StragglerWatch, waveDoneSpawning } from './stragglers.ts';
 import { StunStars, starAlpha, wantsStars } from './stunStars.ts';
 import { BurnFlames, flameStrength } from './burnFlames.ts';
+import { CastleSmoke, castleVents, smokeStage, type Vent } from './castleSmoke.ts';
 import { minScreenScale, TextPops } from './textPops.ts';
 
 /** Final-blow beat: real seconds and time scale. */
@@ -78,6 +82,12 @@ const HEART_FONT_PX = 22;
 export const HEART_MIN_SCREEN_PX = 18;
 /** "Wave N cleared!" lettering length (real s). */
 export const STINGER_SEC = 1.7;
+
+/** Placeholder vents while the castle is whole (nothing is emitted). */
+const NO_VENTS: readonly [Vent, Vent] = [
+  { x: 0, y: 0 },
+  { x: 0, y: 0 },
+];
 
 export interface FeelDeps {
   readonly fx: FxLayer;
@@ -127,6 +137,7 @@ export interface FeelDebug {
   readonly coins: { active: number; landed: number; flights: number };
   readonly stunStars: number;
   readonly burnFlames: number;
+  readonly castleSmoke: { stage: number; puffs: number; embers: number };
 }
 
 export interface FeelCounts {
@@ -154,6 +165,14 @@ export class FeelFx {
   private readonly burnFlames: BurnFlames;
   /** Painted height per foe type (world units), read once per type. */
   private readonly artHeights = new Map<EnemyType, number>();
+  /** The keep smoulders as lives fall (castleSmoke.ts); vents cached per level. */
+  private readonly castleSmoke = new CastleSmoke();
+  private smokeVents: [Vent, Vent] | null = null;
+  private smokeVentsFor: unknown = null;
+  private readonly emitSmoke = (ember: boolean, x: number, y: number, size: number, vx: number, vy: number, life: number, tint: number): void => {
+    this.deps.fx.spawn(ember ? 'spark' : 'puff', x, y, size, vx, vy, life, tint);
+  };
+  private readonly smokeRand = (): number => this.deps.fx.random();
   private readonly bosses = new BossTrack();
   private readonly lowLives = new LowLivesCue();
   private readonly bossBar: BossBar;
@@ -214,6 +233,7 @@ export class FeelFx {
     this.coinFlight.setTier(tier);
     this.stunStars.setTier(tier);
     this.burnFlames.setTier(tier);
+    this.castleSmoke.setTier(tier);
   }
 
   /** New run: drop everything in flight. */
@@ -226,6 +246,9 @@ export class FeelFx {
     this.stragglers.clear();
     this.stunStars.clear();
     this.burnFlames.clear();
+    this.castleSmoke.reset();
+    this.smokeVents = null;
+    this.smokeVentsFor = null;
     this.bosses.reset();
     this.lowLives.reset();
     this.bossBar.clear();
@@ -295,6 +318,7 @@ export class FeelFx {
     this.hearts.update(simDt > 0 ? realDt : 0);
     this.updateStragglers(realDt, simDt, alpha);
     this.updateStatusMarks(simDt > 0 ? realDt : 0, alpha);
+    this.updateCastleSmoke(simDt > 0 ? realDt : 0);
     this.updateBossBar(realDt);
     if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
@@ -395,6 +419,26 @@ export class FeelFx {
     }
     stars.end();
     flames.end();
+  }
+
+  /** Smoke from the keep while lives are down (see castleSmoke.ts); nothing on the bench. */
+  private updateCastleSmoke(dt: number): void {
+    const w = this.deps.world();
+    const stage = this.deps.bench || w.outcome !== 'ongoing' ? 0 : smokeStage(w.lives, w.startingLives);
+    if (stage === 0) {
+      this.castleSmoke.update(0, 0, NO_VENTS, false, this.smokeRand, this.emitSmoke);
+      return;
+    }
+    const lay = w.level.layout2d;
+    if (!lay) return;
+    if (!this.smokeVents || this.smokeVentsFor !== lay) {
+      const m = this.deps.map;
+      let gate: Level2DGate | null = null;
+      for (const g of lay.gates ?? []) if (g.role === 'goal') gate = g;
+      this.smokeVents = castleVents(m.pxX(lay.goal.x), m.pxY(lay.goal.z), gate?.front?.rect ?? null, gate?.facing ?? null);
+      this.smokeVentsFor = lay;
+    }
+    this.castleSmoke.update(dt, stage, this.smokeVents, this.deps.reducedMotion(), this.smokeRand, this.emitSmoke);
   }
 
   private artHeightOf(type: EnemyType, flying: boolean): number {
@@ -631,6 +675,7 @@ export class FeelFx {
       coins: { active: this.coinFlight.active, landed: this.coinFlight.landed, flights: this.coinFlights },
       stunStars: this.stunStars.shown,
       burnFlames: this.burnFlames.shown,
+      castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers },
       bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
     };
   }
