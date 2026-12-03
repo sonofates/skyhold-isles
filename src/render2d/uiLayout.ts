@@ -172,6 +172,42 @@ export function layoutRadial(
     const p = dodgeRects(x, y, { x: minX, y: minY, w: maxX - minX, h: maxY - minY }, [loX, hiX, loY, hiY], avoid, margin);
     x = p.x;
     y = p.y;
+    // [sky6-tower] A ring too big to clear every HUD rect (nine build tokens on a short phone screen):
+    // slide it inside the safe bounds to the spot where the fewest medallions sit under the HUD.
+    const covered = (px: number, py: number): number => {
+      let n = 0;
+      for (let i = 0; i < angles.length; i++) {
+        const tx = px + Math.cos(angles[i]) * radius;
+        const ty = py + Math.sin(angles[i]) * radius;
+        const tok = { x: tx - tokenR, y: ty - tokenR, w: tokenR * 2, h: tokenR * 2 + tagH * 0.75 };
+        if (avoid.some((a) => rectsHit(tok, a))) n++;
+      }
+      return n;
+    };
+    const now = covered(x, y);
+    if (now > 0 && loX <= hiX && loY <= hiY) {
+      let bestC = now;
+      let bestD = Infinity;
+      let bx = x;
+      let by = y;
+      const sx = Math.max(4, (hiX - loX) / 24);
+      const sy = Math.max(4, (hiY - loY) / 24);
+      for (let py = loY; py <= hiY + 0.01; py += sy) {
+        for (let px = loX; px <= hiX + 0.01; px += sx) {
+          const c = covered(px, py);
+          if (c >= now) continue;
+          const d = Math.hypot(px - cx, py - cy);
+          if (c < bestC || (c === bestC && d < bestD)) {
+            bestC = c;
+            bestD = d;
+            bx = px;
+            by = py;
+          }
+        }
+      }
+      x = bx;
+      y = by;
+    }
   }
   for (let i = 0; i < angles.length; i++) {
     const p = out[i] ?? (out[i] = { x: 0, y: 0 });

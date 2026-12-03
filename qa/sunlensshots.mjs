@@ -11,6 +11,10 @@ const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.le
 const BASE = arg('base') ?? 'http://127.0.0.1:4621';
 const OUT = arg('out') ?? '/tmp/sunlens-shots';
 const LANG = arg('lang') ?? 'en';
+const ONLY_FLARE = false;
+/** --locked=1: keep the shipping unlock (no Sun Lens on l1c): the phone ring then has the old eight tokens. */
+const LOCKED = arg('locked') === '1';
+const PHONE_ONLY = arg('phone') === '1';
 const W = 1600;
 const H = 900;
 mkdirSync(OUT, { recursive: true });
@@ -40,8 +44,9 @@ try {
   browser = await chromium.launch({ args: ARGS, executablePath: cachedShell() });
 }
 
-async function openRun(quality) {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: LANG === 'tr' ? 'tr-TR' : 'en-US' });
+async function openRun(quality, phone = false) {
+  const view = phone ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: W, height: H }, deviceScaleFactor: 1 };
+  const ctx = await browser.newContext({ ...view, locale: LANG === 'tr' ? 'tr-TR' : 'en-US' });
   await ctx.addInitScript((l) => {
     try {
       Object.defineProperty(navigator, 'webdriver', { get: () => false });
@@ -57,7 +62,7 @@ async function openRun(quality) {
     }
   }, LANG);
   const page = await ctx.newPage();
-  await page.route(/\/src\/data\/towerUnlock\.ts/, async (route) => {
+  if (!LOCKED) await page.route(/\/src\/data\/towerUnlock\.ts/, async (route) => {
     const res = await route.fetch();
     const body = (await res.text()).replace(/sunlens:\s*(["'])i46\1/, 'sunlens: "l1c"');
     if (!body.includes('sunlens: "l1c"')) problems.push('towerUnlock rewrite did not apply');
@@ -67,7 +72,7 @@ async function openRun(quality) {
   page.on('console', (m) => {
     if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) problems.push(`console: ${m.text().slice(0, 200)}`);
   });
-  await page.goto(`${BASE}/2d.html?level=l1c&lang=${LANG}&desktop=1&quality=${quality}`);
+  await page.goto(`${BASE}/2d.html?level=l1c&lang=${LANG}&desktop=${phone ? 0 : 1}&quality=${quality}`);
   await page.waitForFunction(() => window.__p0?.state && !document.getElementById('boot'), null, { timeout: 90000 });
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.__p0.setGold?.(99999));
@@ -108,7 +113,7 @@ async function pickPlot(page) {
 }
 
 // --- 1. new-tower tip + ring + build by real clicks -------------------------------------------
-{
+if (!PHONE_ONLY) {
   const { ctx, page } = await openRun('high');
   const hint = await page.evaluate(() => window.__p0.spec().towerHint);
   note({ step: 'hint', hint });
@@ -197,8 +202,33 @@ async function pickPlot(page) {
   await ctx.close();
 }
 
+// --- 1b. phone: the nine-token ring fits (chapter six) ------------------------------------------
+if (!ONLY_FLARE) {
+  const { ctx, page } = await openRun('high', true);
+  const plots = await pickPlot(page);
+  let fit = null;
+  for (const plot of plots.slice(0, 8)) {
+    const p = await page.evaluate((i) => window.__p0.plotScreen(i), plot);
+    if (p.x < 60 || p.x > 784 || p.y < 60 || p.y > 330) continue;
+    await page.touchscreen.tap(p.x, p.y);
+    await page.waitForTimeout(500);
+    const r = (await state(page)).ring;
+    if (!r?.open || r.mode !== 'build') continue;
+    const out = r.tokens.filter((t) => t.x < 0 || t.y < 0 || t.x > 844 || t.y > 390).length;
+    // Tokens whose centre is covered by a DOM HUD piece (a tap there would press the HUD instead).
+    const under = await page.evaluate((ts) => ts.filter((t) => document.elementFromPoint(t.x, t.y)?.tagName !== 'CANVAS').length, r.tokens);
+    fit = { plot, tokens: r.tokens.length, outside: out, underBelt: under };
+    await shot(page, LOCKED ? '09b-phone-ring-8' : '09-phone-ring');
+    break;
+  }
+  note({ step: 'phone-ring', fit });
+  if (!fit) problems.push('phone: build ring never opened');
+  else if (fit.tokens !== (LOCKED ? 8 : 9) || fit.outside > 0) problems.push(`phone ring: ${JSON.stringify(fit)}`);
+  await ctx.close();
+}
+
 // --- 2. Solar Flare + low tier ------------------------------------------------------------------
-for (const quality of ['high', 'low']) {
+for (const quality of PHONE_ONLY ? [] : ['high', 'low']) {
   const { ctx, page } = await openRun(quality);
   const plots = await pickPlot(page);
   let id = -1;
