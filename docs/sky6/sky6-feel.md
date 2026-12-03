@@ -28,6 +28,9 @@ New modules in `src/render2d/fx/`:
 | `slowMo.ts` | render-side time dilation: eases to a floor, holds, smoothsteps back; re-triggers only extend (cap 1.6 s, floor ≥ 0.2). Applied to the real dt fed to the fixed-step stepper, so the same ticks run in the same order. | yes |
 | `textPops.ts` | pooled rising painted text (6 slots, round-robin, re-rasterises only when the string changes) — the red "−N" over the keep. | via QA |
 | `feelFx.ts` | the moments, wired to the run's EventBus by `game2d.ts`. | via QA |
+| `popMerge.ts` | sums a volley's kill bounties into one "+N" under load (round 6). | yes |
+| `stragglers.ts` | "last ones" ground ring + ping under a wave's last 1–2 foes (round 7). | yes + QA |
+| `hitPulse.ts` | the brief hit squash curve `enemyLayer` applies (round 7). | yes |
 
 The moments (`feelFx.ts`):
 - **Kills** go through the budget (above). Volleys get one gold ring + glow + rising arpeggio.
@@ -68,6 +71,7 @@ Hooks in shared files (small, local):
   stepper dt, the end board waits on `feel.holdingEnd`, the kill handler's fixed burst moved into the
   budget, `feel` in the QA state.
 - `battle2d.ts`: `setFeelPrefs(engine.feel)` next to `setFxPrefs`.
+- `enemyLayer.ts` (round 7): one import + the hit squash factor on the body scale (3 lines).
 - i18n `en.ts` / `tr.ts`: one `// [sky6-feel]` block after the shake keys (7 keys).
 
 ## Numbers changed (old → new)
@@ -95,6 +99,9 @@ dropped 0 during the 30 s busy-wave pressure window on all three islands.
   still worth doing after the merge.
 - Gold "+N" still rises in place (no fly-to-counter): a flying coin per kill would add per-kill
   motion in exactly the busy case the budget is trying to calm.
+- Damage-type colours on the numbers: the sim's `enemyHit` event carries no damage type (fire /
+  frost / arcane / physical), and adding one is a sim event change outside this area. The numbers
+  only tell "armour held" (grey) and "heavy" (gold) apart.
 
 ## Cost in a busy late battle (round 6, measured)
 `qa/perfBattle.mjs` against the Vite dev server (so the CPU profile keeps file names), i42 from
@@ -157,6 +164,27 @@ pops now keep at least 18 css px on screen (`minScreenScale` in `fx/textPops.ts`
 parent's world scale each frame; 1 on desktop, ~1.8 on this phone) — `phone-after-i33-leak.jpg`.
 Test `tests/render/textPopsScale.test.ts`. The gold "+N" and damage numbers have the same
 map-px sizing; they are left to their owner (sky6-perf rewrote both onto the digit atlas).
+
+## Round 7 additions
+- **"Last ones" marks** (`fx/stragglers.ts`, hook in `feelFx.ts`): once a wave has nothing left
+  to send (`WaveSystem.state` `clearing` / `allSpawned`, read only) and at most 2 of its foes are
+  still on the road for 1.4 sim s (the wave must have had ≥ 6 alive at once), a gold ring sits on
+  the ground under each, with a slow ping (one every 1.3 s, grows to 2.3×, fades). It follows the
+  interpolated position `enemyLayer` draws (`feel.update(..., alpha)`), fades in/out in 0.25 s and
+  goes the moment the road is empty. On the ground, not over the head: a first try with a chevron
+  over the health bar collided with the damage numbers. Steady ring, no ping, with Reduced
+  motion; works on every tier (4 pooled `Graphics`, drawn once, no allocation). Long 18–22-wave
+  islands often end a wave on one slow tank or a lone flyer far down a lane — this finds it.
+  QA `qa/feelstragglers.mjs` (i33, i45): marks show only with ≤ 2 foes after the wave marched out
+  (0 frames early), and 0 once the road is empty; no page errors. Shots
+  `after-i33-lastones.jpg`, `after-i45-lastones.jpg`. Tests `tests/render/stragglers.test.ts` (6).
+- **Hit squash** (`fx/hitPulse.ts`, 3-line hook in `enemyLayer.ts`): a foe that takes a hit goes
+  +7 % wide / −6 % tall and eases back over the sim's 0.12 s hit-flash window (k², 1/60 s ticks so
+  it is smooth), on top of the existing warm tint. Bosses at half strength so a big figure under
+  constant fire does not wobble; none with Reduced motion. Zero cost beyond two multiplies per foe.
+  Tests `tests/render/hitPulse.test.ts` (4, incl. a check that the sim still sets 0.12).
+- Merge re-check (round 7, `.tune/mergecheck.py` = `git merge-file` on blobs): `enemyLayer.ts`,
+  `game2d.ts`, `battle2d.ts`, `en.ts`, `tr.ts` × perf / simperf / foes / tower → 0 conflicts.
 
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with

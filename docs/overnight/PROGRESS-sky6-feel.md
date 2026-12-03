@@ -47,7 +47,13 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
 - round 6 full gate GREEN after db47d4f9 (vitest 203 files / 2499 passed, all sims PASS, build ok)
   — /tmp/sky6feel_gate.py (sets node22 PATH itself)
 
+- round 7: "last ones" ground ring + ping (fx/stragglers.ts, d673c641; QA qa/feelstragglers.mjs via
+  /tmp/sky6feel_dev.py) + hit squash (fx/hitPulse.ts + 3 lines in enemyLayer.ts, 83a0487c);
+  merge re-check .tune/mergecheck.py → 0 conflicts. Report section "Round 7 additions".
+  Checks without bash env vars: `python3 .tune/run.py npx tsc --noEmit` (sets node22 PATH).
+
 ## Next (optional; core deliverable complete)
+- full gate re-run after round 7 (vitest/build; sims don't import render code)
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.
 
