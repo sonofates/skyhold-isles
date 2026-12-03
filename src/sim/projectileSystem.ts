@@ -199,7 +199,7 @@ export class ProjectileSystem {
         const dz = e.z - z.z;
         if (dx * dx + dz * dz > rSq) continue;
         _burnStamp[idx] = bStamp;
-        const res = this.enemySystem.applyDamage(e, z.damage, true);
+        const res = this.enemySystem.applyDamageFast(e, z.damage, true);
         if (res.actualDamage > 0) {
           const src = this.findTowerById(towers, z.towerId);
           if (src) {
@@ -492,13 +492,15 @@ export class ProjectileSystem {
     } else if (p.targetPoolIndex >= 0) {
       const target = this.enemyPool.items[p.targetPoolIndex];
       if (target.active && target.uid === p.targetUid && target.hp > 0 && !target.burrowed) {
-        const res = this.enemySystem.applyDamage(target, p.damage + Math.min(target.armor, p.armorPierce));
-        if (ENEMY_DEFS[target.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+        const res = this.enemySystem.applyDamageFast(target, p.damage + Math.min(target.armor, p.armorPierce));
+        const actualDamage = res.actualDamage;
+        const killed = res.killed;
+        if (ENEMY_DEFS[target.type].isBoss === true && actualDamage > 0) hitBoss = true;
         if (sourceTower) {
-          sourceTower.totalDamageDealt += res.actualDamage;
-          if (res.killed) sourceTower.kills++;
-        } else if (p.fromHero && res.actualDamage > 0) {
-          this.onHeroHit?.(target, res.actualDamage, res.killed);
+          sourceTower.totalDamageDealt += actualDamage;
+          if (killed) sourceTower.kills++;
+        } else if (p.fromHero && actualDamage > 0) {
+          this.onHeroHit?.(target, actualDamage, killed);
         }
         if (this.resetGen !== gen) return;
         if (p.slowRatio > 0 && target.hp > 0) {
@@ -512,23 +514,25 @@ export class ProjectileSystem {
       }
     }
 
-    const pierceLen = p.pierceCount > 0 ? p.pierceLength : 0;
-    let pierce: { dx: number; dz: number; length: number } | undefined;
-    if (pierceLen > 0) {
-      const dx = p.endX - p.startX;
-      const dz = p.endZ - p.startZ;
-      const l = Math.hypot(dx, dz);
-      if (l > 0.0001) pierce = { dx: dx / l, dz: dz / l, length: pierceLen };
+    if (this.events.hasListeners('projectileImpact')) {
+      const pierceLen = p.pierceCount > 0 ? p.pierceLength : 0;
+      let pierce: { dx: number; dz: number; length: number } | undefined;
+      if (pierceLen > 0) {
+        const dx = p.endX - p.startX;
+        const dz = p.endZ - p.startZ;
+        const l = Math.hypot(dx, dz);
+        if (l > 0.0001) pierce = { dx: dx / l, dz: dz / l, length: pierceLen };
+      }
+      this.events.emit('projectileImpact', {
+        towerType: p.towerType as TowerType,
+        x: p.endX,
+        y: p.endY,
+        z: p.endZ,
+        radius: p.splashRadius,
+        isBossHit: hitBoss,
+        pierce,
+      });
     }
-    this.events.emit('projectileImpact', {
-      towerType: p.towerType as TowerType,
-      x: p.endX,
-      y: p.endY,
-      z: p.endZ,
-      radius: p.splashRadius,
-      isBossHit: hitBoss,
-      pierce,
-    });
   }
 
   /** Radial splash damage around (cx, cz); returns whether a boss took damage. */
@@ -566,16 +570,18 @@ export class ProjectileSystem {
       const dmg = Math.round(p.damage * damageScale * falloff * chill);
       const pierce = p.armorPierce > 0 ? Math.min(e.armor, p.armorPierce) : 0;
       // Mortar blasts are shield breakers (Sledge Warden shields take 2x).
-      const res = this.enemySystem.applyDamage(e, dmg + pierce, false, p.towerType === 'mortar' && !p.fromHero);
-      if (ENEMY_DEFS[e.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+      const res = this.enemySystem.applyDamageFast(e, dmg + pierce, false, p.towerType === 'mortar' && !p.fromHero);
+      const actualDamage = res.actualDamage;
+      const killed = res.killed;
+      if (ENEMY_DEFS[e.type].isBoss === true && actualDamage > 0) hitBoss = true;
       if (sourceTower) {
-        sourceTower.totalDamageDealt += res.actualDamage;
-        if (res.killed) sourceTower.kills++;
-      } else if (p.fromHero && res.actualDamage > 0) {
-        this.onHeroHit?.(e, res.actualDamage, res.killed);
+        sourceTower.totalDamageDealt += actualDamage;
+        if (killed) sourceTower.kills++;
+      } else if (p.fromHero && actualDamage > 0) {
+        this.onHeroHit?.(e, actualDamage, killed);
       }
       if (this.resetGen !== gen) return hitBoss;
-      if (chill > 1.05 && res.actualDamage > 0) {
+      if (chill > 1.05 && actualDamage > 0 && this.events.hasListeners('brittleCrack')) {
         this.events.emit('brittleCrack', { x: e.x, y: e.flying ? e.y : 0.5, z: e.z, bonus: chill - 1 });
         if (this.resetGen !== gen) return hitBoss;
       }
@@ -602,14 +608,16 @@ export class ProjectileSystem {
       const bz = p.endZ + Math.sin(a) * p.clusterOffset;
       const boss = this.applySplash(p, sourceTower, hitsFlyers, bx, bz, p.clusterRadius, p.clusterDamage, 0, gen);
       if (this.resetGen !== gen) return;
-      this.events.emit('projectileImpact', {
-        towerType: p.towerType as TowerType,
-        x: bx,
-        y: 0.15,
-        z: bz,
-        radius: p.clusterRadius,
-        isBossHit: boss,
-      });
+      if (this.events.hasListeners('projectileImpact')) {
+        this.events.emit('projectileImpact', {
+          towerType: p.towerType as TowerType,
+          x: bx,
+          y: 0.15,
+          z: bz,
+          radius: p.clusterRadius,
+          isBossHit: boss,
+        });
+      }
     }
   }
 
@@ -669,13 +677,15 @@ export class ProjectileSystem {
       }
       if (!best) break;
       _pierceStamp[best.poolIndex] = pStamp;
-      const res = this.enemySystem.applyDamage(best, dmg + Math.min(best.armor, p.armorPierce));
-      if (ENEMY_DEFS[best.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+      const res = this.enemySystem.applyDamageFast(best, dmg + Math.min(best.armor, p.armorPierce));
+      const actualDamage = res.actualDamage;
+      const killed = res.killed;
+      if (ENEMY_DEFS[best.type].isBoss === true && actualDamage > 0) hitBoss = true;
       if (sourceTower) {
-        sourceTower.totalDamageDealt += res.actualDamage;
-        if (res.killed) sourceTower.kills++;
-      } else if (p.fromHero && res.actualDamage > 0) {
-        this.onHeroHit?.(best, res.actualDamage, res.killed);
+        sourceTower.totalDamageDealt += actualDamage;
+        if (killed) sourceTower.kills++;
+      } else if (p.fromHero && actualDamage > 0) {
+        this.onHeroHit?.(best, actualDamage, killed);
       }
       if (this.resetGen !== gen) return hitBoss;
     }

@@ -1484,10 +1484,12 @@ export class SoldierSystem {
   }
 
   private strike(tower: TowerEntity | null, s: SoldierEntity, e: EnemyEntity, damage: number, cleave: boolean): void {
-    const res = this.enemySystem.applyDamage(e, damage);
+    const res = this.enemySystem.applyDamageFast(e, damage);
+    const actualDamage = res.actualDamage;
+    const killed = res.killed;
     if (tower) {
-      tower.totalDamageDealt += res.actualDamage;
-      if (res.killed) tower.kills++;
+      tower.totalDamageDealt += actualDamage;
+      if (killed) tower.kills++;
     }
     if (this.events.hasListeners('soldierAttack')) {
       this.events.emit('soldierAttack', {
@@ -1498,7 +1500,7 @@ export class SoldierSystem {
         z: s.z,
         targetX: e.x,
         targetZ: e.z,
-        damage: res.actualDamage,
+        damage: actualDamage,
         cleave,
       });
     }
@@ -1507,7 +1509,7 @@ export class SoldierSystem {
         attacker: 'soldier',
         attackerId: s.id,
         targetId: e.uid,
-        damage: res.actualDamage,
+        damage: actualDamage,
         x: s.x,
         z: s.z,
         targetX: e.x,
@@ -1515,7 +1517,7 @@ export class SoldierSystem {
         struck: 1,
         cleave,
         sweep: false,
-        killed: res.killed,
+        killed,
       });
     }
   }

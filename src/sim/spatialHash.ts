@@ -149,6 +149,115 @@ export class SpatialHashGrid {
     }
   }
 
+  /** Fast internal insert reading `(x, z)` from a pose object (avoids float64 argument boxing). */
+  insertPose(entityIdx: number, pose: { readonly x: number; readonly z: number }): void {
+    const x = pose.x;
+    const z = pose.z;
+    if (
+      entityIdx < 0 ||
+      entityIdx >= this.next.length ||
+      this.next[entityIdx] !== UNLINKED ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(z)
+    ) {
+      return;
+    }
+    const cx = this.cellCoordX(x);
+    const cz = this.cellCoordZ(z);
+    const bucket = cz * this.gridCols + cx;
+    this.next[entityIdx] = this.head[bucket];
+    this.head[bucket] = entityIdx;
+    this.posX[entityIdx] = x;
+    this.posZ[entityIdx] = z;
+    this.insertedIndices[this.insertedCount++] = entityIdx;
+    if (cx < this.activeMinCx) this.activeMinCx = cx;
+    if (cx > this.activeMaxCx) this.activeMaxCx = cx;
+    if (cz < this.activeMinCz) this.activeMinCz = cz;
+    if (cz > this.activeMaxCz) this.activeMaxCz = cz;
+    if (this.useRowMask) {
+      this.rowMask[cz] = (this.rowMask[cz] | (1 << cx)) >>> 0;
+    }
+  }
+
+  /**
+   * Like `queryInto`, but filters by exact squared Euclidean distance `[minRSq, maxRSq]` against
+   * the cached contiguous `posX`/`posZ` arrays during the cell walk. Preserves exact traversal order.
+   */
+  queryInRangeSq(
+    x: number,
+    z: number,
+    radius: number,
+    minRSq: number,
+    maxRSq: number,
+    out: Int32Array,
+  ): number {
+    if (this.insertedCount === 0 || !Number.isFinite(x) || !Number.isFinite(z) || !(radius >= 0)) {
+      return 0;
+    }
+    let minCx = this.cellCoordX(x - radius);
+    let maxCx = this.cellCoordX(x + radius);
+    let minCz = this.cellCoordZ(z - radius);
+    let maxCz = this.cellCoordZ(z + radius);
+
+    if (minCx < this.activeMinCx) minCx = this.activeMinCx;
+    if (maxCx > this.activeMaxCx) maxCx = this.activeMaxCx;
+    if (minCz < this.activeMinCz) minCz = this.activeMinCz;
+    if (maxCz > this.activeMaxCz) maxCz = this.activeMaxCz;
+    if (minCx > maxCx || minCz > maxCz) return 0;
+
+    const head = this.head;
+    const next = this.next;
+    const posX = this.posX;
+    const posZ = this.posZ;
+    const cols = this.gridCols;
+    let count = 0;
+
+    if (this.useRowMask) {
+      const loMask = minCx === 0 ? 0xffffffff : (~((1 << minCx) - 1)) >>> 0;
+      const hiMask = maxCx === 31 ? 0xffffffff : ((1 << (maxCx + 1)) - 1) >>> 0;
+      const colMask = (loMask & hiMask) >>> 0;
+      const rowMask = this.rowMask;
+      for (let cz = minCz; cz <= maxCz; cz++) {
+        let mask = (rowMask[cz] & colMask) >>> 0;
+        if (mask === 0) continue;
+        const rowBase = cz * cols;
+        while (mask !== 0) {
+          const lowBit = mask & -mask;
+          const cx = 31 - Math.clz32(lowBit);
+          let idx = head[rowBase + cx];
+          while (idx !== -1) {
+            const dx = posX[idx] - x;
+            const dz = posZ[idx] - z;
+            const dSq = dx * dx + dz * dz;
+            if (dSq <= maxRSq && dSq >= minRSq) {
+              out[count++] = idx;
+            }
+            idx = next[idx];
+          }
+          mask &= mask - 1;
+        }
+      }
+      return count;
+    }
+
+    for (let cz = minCz; cz <= maxCz; cz++) {
+      const rowBase = cz * cols;
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        let idx = head[rowBase + cx];
+        while (idx !== -1) {
+          const dx = posX[idx] - x;
+          const dz = posZ[idx] - z;
+          const dSq = dx * dx + dz * dz;
+          if (dSq <= maxRSq && dSq >= minRSq) {
+            out[count++] = idx;
+          }
+          idx = next[idx];
+        }
+      }
+    }
+    return count;
+  }
+
   /**
    * Writes candidate entity indices inside the bounding cells of (x, z, radius) into a
    * pre-allocated `Int32Array` and returns the count. True zero-allocation hot query

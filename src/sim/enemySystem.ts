@@ -11,6 +11,7 @@ import type { SpatialHashGrid } from './spatialHash.ts';
 
 const _sampleVec = { x: 0, y: 0, z: 0 };
 const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
+const _dmgOut = { actualDamage: 0, killed: false };
 let _healCandidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
 
 function ensureHealCandidates(cap: number): Int32Array {
@@ -650,18 +651,19 @@ export class EnemySystem {
   }
 
   /**
-   * `breaker`: the hit is a tesla chain or mortar splash — it deals the Sledge Warden's
-   * `breakerMul` (2×) to that foe's shield. Any other shield (wards, Stormwall) takes it at 1×.
+   * Zero-allocation variant of `applyDamage` for internal sim hot loops that consume
+   * `actualDamage` / `killed` immediately before the next damage call.
    */
-  applyDamage(
+  applyDamageFast(
     entity: EnemyEntity,
     rawDamage: number,
     ignoreArmor = false,
     breaker = false,
-  ): { actualDamage: number; killed: boolean } {
+  ): { readonly actualDamage: number; readonly killed: boolean } {
     if (!entity.active || entity.hp <= 0 || entity.burrowed) {
-      // Burrowed enemies are immune: shots already in flight thud into the dirt.
-      return { actualDamage: 0, killed: false };
+      _dmgOut.actualDamage = 0;
+      _dmgOut.killed = false;
+      return _dmgOut;
     }
     let reduced = Math.round(
       ignoreArmor ? rawDamage : Math.max(BALANCE.minArmorDamage, rawDamage - entity.armor),
@@ -670,10 +672,11 @@ export class EnemySystem {
       reduced = Math.max(1, Math.round(reduced * (1 + entity.markVuln)));
     }
     entity.hitFlashTimer = 0.12;
-    const guard = ENEMY_DEFS[entity.type].ability;
-    if (guard?.kind === 'guard') entity.abilityTimer = 0;
+    const def = ENEMY_DEFS[entity.type];
+    const ability = def.ability;
+    if (ability?.kind === 'guard') entity.abilityTimer = 0;
     if (entity.shield > 0) {
-      const shieldMul = breaker && guard?.kind === 'guard' ? guard.breakerMul : 1;
+      const shieldMul = breaker && ability?.kind === 'guard' ? ability.breakerMul : 1;
       const absorbed = Math.min(entity.shield, reduced * shieldMul);
       entity.shield -= absorbed;
       reduced = Math.max(0, reduced - Math.ceil(absorbed / shieldMul));
@@ -684,7 +687,7 @@ export class EnemySystem {
           x: entity.x,
           y: entity.y + entity.height * 0.6,
           z: entity.z,
-          guard: guard?.kind === 'guard',
+          guard: ability?.kind === 'guard',
           breaker: shieldMul > 1,
         });
       }
@@ -700,18 +703,17 @@ export class EnemySystem {
         }
       }
       if (reduced <= 0) {
-        return { actualDamage: 0, killed: false };
+        _dmgOut.actualDamage = 0;
+        _dmgOut.killed = false;
+        return _dmgOut;
       }
     }
     const actualDamage = Math.min(entity.hp, reduced);
     entity.hp -= actualDamage;
-    const ability = ENEMY_DEFS[entity.type].ability;
     if (ability?.kind === 'ceramic' && actualDamage > 0) {
-      // This hit meets the armor it struck. The next hit benefits from the loose plate.
       entity.armor = Math.max(0, entity.armor - ability.chip);
       entity.armorBreakTimer = ability.resetSec;
     }
-
     if (this.events.hasListeners('enemyHit')) {
       this.events.emit('enemyHit', {
         enemyId: entity.uid,
@@ -720,15 +722,32 @@ export class EnemySystem {
         x: entity.x,
         y: entity.y + entity.height * 0.9,
         z: entity.z,
-        isBoss: ENEMY_DEFS[entity.type].isBoss === true,
+        isBoss: def.isBoss === true,
       });
     }
-
     if (entity.hp <= 0) {
       entity.hp = 0;
-      return { actualDamage, killed: true };
+      _dmgOut.actualDamage = actualDamage;
+      _dmgOut.killed = true;
+      return _dmgOut;
     }
-    return { actualDamage, killed: false };
+    _dmgOut.actualDamage = actualDamage;
+    _dmgOut.killed = false;
+    return _dmgOut;
+  }
+
+  /**
+   * `breaker`: the hit is a tesla chain or mortar splash — it deals the Sledge Warden's
+   * `breakerMul` (2×) to that foe's shield. Any other shield (wards, Stormwall) takes it at 1×.
+   */
+  applyDamage(
+    entity: EnemyEntity,
+    rawDamage: number,
+    ignoreArmor = false,
+    breaker = false,
+  ): { actualDamage: number; killed: boolean } {
+    const res = this.applyDamageFast(entity, rawDamage, ignoreArmor, breaker);
+    return { actualDamage: res.actualDamage, killed: res.killed };
   }
 
   applySlow(entity: EnemyEntity, slowRatio: number, duration: number): void {
@@ -1020,7 +1039,7 @@ export class EnemySystem {
 
       if (!e.burrowed) {
         // Burrowed enemies stay out of the hash: no targeting, splash, chains, meteors or heals.
-        spatialHash.insert(e.poolIndex, e.x, e.z);
+        spatialHash.insertPose(e.poolIndex, _samplePose);
       }
       if (e.pass2Kind !== PASS2_NONE) {
         pass2Actors[pass2Count++] = e.poolIndex;

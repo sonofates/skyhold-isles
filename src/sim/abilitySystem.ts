@@ -187,7 +187,7 @@ export class AbilitySystem {
         const dz = enemy.z - meteor.z;
         if (dx * dx + dz * dz > rSq) continue;
 
-        enemySystem.applyDamage(enemy, meteor.damage, true);
+        enemySystem.applyDamageFast(enemy, meteor.damage, true);
         if (this.resetGen !== gen) return;
         if (enemy.hp > 0 && meteor.slowRatio > 0) {
           enemySystem.applySlow(enemy, meteor.slowRatio, meteor.slowDuration);

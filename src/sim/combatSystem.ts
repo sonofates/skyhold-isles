@@ -412,7 +412,7 @@ export class CombatSystem {
       }
 
       // Tesla chains are shield breakers (Sledge Warden shields take 2x).
-      const res = this.enemySystem.applyDamage(current, Math.round(currentDamage), false, true);
+      const res = this.enemySystem.applyDamageFast(current, Math.round(currentDamage), false, true);
       tower.totalDamageDealt += res.actualDamage;
       if (res.killed) tower.kills++;
       if (this.resetGen !== gen) return;

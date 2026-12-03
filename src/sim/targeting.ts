@@ -36,12 +36,10 @@ export function acquireTarget(
   const tz = tower.z;
 
   const candidates = ensureCandidates(spatialHash.capacity);
-  const count = spatialHash.queryInto(tx, tz, maxR, candidates);
+  const count = spatialHash.queryInRangeSq(tx, tz, maxR, minRSq, maxRSq, candidates);
   if (count === 0) return null;
 
   const items = enemyPool.items;
-  const posX = spatialHash.posX;
-  const posZ = spatialHash.posZ;
   const mode: TargetingMode = tower.targetingMode;
 
   let best: EnemyEntity | null = null;
@@ -49,12 +47,7 @@ export function acquireTarget(
   if (mode === 'first') {
     let bestScore = -Infinity;
     for (let i = 0; i < count; i++) {
-      const idx = candidates[i];
-      const dx = posX[idx] - tx;
-      const dz = posZ[idx] - tz;
-      const distSq = dx * dx + dz * dz;
-      if (distSq > maxRSq || distSq < minRSq) continue;
-      const e = items[idx];
+      const e = items[candidates[i]];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !hitsFlyers) continue;
       const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
@@ -70,12 +63,7 @@ export function acquireTarget(
     let bestScore = -Infinity;
     let bestProgDist = -Infinity;
     for (let i = 0; i < count; i++) {
-      const idx = candidates[i];
-      const dx = posX[idx] - tx;
-      const dz = posZ[idx] - tz;
-      const distSq = dx * dx + dz * dz;
-      if (distSq > maxRSq || distSq < minRSq) continue;
-      const e = items[idx];
+      const e = items[candidates[i]];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !hitsFlyers) continue;
       const score = e.hp;
@@ -95,13 +83,15 @@ export function acquireTarget(
   }
 
   if (mode === 'closest') {
+    const posX = spatialHash.posX;
+    const posZ = spatialHash.posZ;
     let bestScore = Infinity;
     for (let i = 0; i < count; i++) {
       const idx = candidates[i];
       const dx = posX[idx] - tx;
       const dz = posZ[idx] - tz;
       const distSq = dx * dx + dz * dz;
-      if (distSq > maxRSq || distSq < minRSq || distSq >= bestScore) continue;
+      if (distSq >= bestScore) continue;
       const e = items[idx];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !hitsFlyers) continue;
@@ -114,12 +104,7 @@ export function acquireTarget(
   // mode === 'last'
   let bestScore = Infinity;
   for (let i = 0; i < count; i++) {
-    const idx = candidates[i];
-    const dx = posX[idx] - tx;
-    const dz = posZ[idx] - tz;
-    const distSq = dx * dx + dz * dz;
-    if (distSq > maxRSq || distSq < minRSq) continue;
-    const e = items[idx];
+    const e = items[candidates[i]];
     if (!e.active || e.hp <= 0 || e.burrowed) continue;
     if (e.flying && !hitsFlyers) continue;
     const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
