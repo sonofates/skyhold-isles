@@ -240,5 +240,6 @@ page errors. Shots `settings-en-1280x720.jpg`, `settings-tr-1280x720.jpg`, `sett
   fail · sim:balance PASSED (62 levels) · sim:difficulty all PASS (Normal 46/46) · sim:items all 6
   PASS · sim:heroes ok · build ok.
 - Round 7 (last-ones ring, hit squash, boss bar; commit after `6ad65f2f`, ~08:40 UTC): tsc ok ·
-  lint ok · vitest 206 files / 2514 passed | 2 expected fail · build ok. Render-only changes; the
+  lint ok · vitest 206 files / 2514 passed | 2 expected fail · build ok. After the heartbeat cue
+  (`08fa62bc`): vitest 207 files / 2517 passed | 2 expected fail, lint ok. Render-only changes; the
   balance sims (`scripts/sim*`) import no render code, so the round-6 sim results stand.

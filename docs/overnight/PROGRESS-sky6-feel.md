@@ -60,7 +60,9 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   soundManager clean.
 
 ## Next (optional; core deliverable complete)
-- full gate re-run at the end of round 7 (vitest/build/lint; sims don't import render code)
+- (round 7 closed green: vitest 207 files / 2517 passed, lint, tsc, build)
+- remaining ideas are marginal (boss bar shield overlay, damage-type colours need a sim event field
+  = out of scope); next round: if nothing clearly valuable, write BACKLOG BİTTİ.
 - re-run feelshots after the ch6 branches merge (200+ foe waves) to see load thinning live — not possible on this branch alone
 - If nothing else adds value: write BACKLOG BİTTİ.
 
