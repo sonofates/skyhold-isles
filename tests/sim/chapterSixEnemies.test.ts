@@ -249,6 +249,17 @@ describe('Mirage Dancer', () => {
     expect(log.casts).toBe(MIRAGE!.maxDoubles + 1);
   });
 
+  it('a fresh Mirage joins this tick’s spatial hash at once (like other mid-tick summons)', () => {
+    const { world, dancer, log } = dancerWorld();
+    dancer.abilityTimer = 0;
+    enemyStep(world, DT);
+    expect(log.casts).toBe(1);
+    const [m] = active(world, 'mirage_double');
+    const near: number[] = [];
+    world.spatialHash.query(m.x, m.z, 0.5, near);
+    expect(near).toContain(m.poolIndex);
+  });
+
   it('a struck Mirage vanishes: no kill, no gold, no kill credit', () => {
     const { world, dancer, log } = dancerWorld();
     dancer.abilityTimer = 0;

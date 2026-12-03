@@ -118,6 +118,7 @@ export class EnemySystem {
       spawn: (type, lane, dist, maxHp, speed, reward, livesCost, scale, rawSpeed) =>
         this.initEnemyAt(type, lane, dist, maxHp, speed, reward, livesCost, scale, false, rawSpeed),
       scaleReward: (base) => this.scaleReward(base),
+      insertHash: (e) => this.spatialHash.insert(e.poolIndex, e.x, e.z),
     });
     for (let i = 0; i < FROST_PATCH_CAP; i++) {
       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });

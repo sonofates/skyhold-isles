@@ -52,6 +52,11 @@ export interface SunspireHost {
   /** `EnemySystem.initEnemyAt` (resets every field, emits `enemySpawned`). */
   readonly spawn: LinkedSpawn;
   readonly scaleReward: (base: number) => number;
+  /**
+   * Puts a foe made during the abilities pass into this tick's spatial hash (like the Glacier Warden's
+   * beetles and the boss's mites), so towers, splash and the hero see it at once.
+   */
+  readonly insertHash: (e: EnemyEntity) => void;
 }
 
 /** `EnemyEntity.linkLimit` of a Mirage / Wyrm Coil whose owner is gone (it fades / crumbles). */
@@ -248,6 +253,7 @@ export class SunspireFoes {
     );
     dancer.abilityTimer = ability.interval;
     if (!mirage) return;
+    this.host.insertHash(mirage);
     this.linking = true;
     mirage.linkUid = dancer.uid;
     mirage.abilityTimer = ability.doubleSec;
