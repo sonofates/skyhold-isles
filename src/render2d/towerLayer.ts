@@ -675,6 +675,11 @@ export class TowerLayer {
       if (d > 0) v.drain = v.drain * 0.6 + (d / simDt) * 0.4;
     }
     v.prevCd = t.cooldownTimer;
+    let knownHasTarget = -1;
+    const checkHasTarget = (): boolean => {
+      if (knownHasTarget < 0) knownHasTarget = this.hasTarget(t) ? 1 : 0;
+      return knownHasTarget === 1;
+    };
     if (sheetNow) {
       if (v.cachedPlanSheet !== sheetNow || !v.cachedSheetPlan) {
         v.cachedPlanSheet = sheetNow;
@@ -683,18 +688,20 @@ export class TowerLayer {
       const plan = v.cachedSheetPlan;
       if (v.armed && v.attackT > plan.releaseDelay + PREROLL_GRACE) v.armed = false;
       const busy = v.attackT >= 0 && v.attackPlan !== null && v.attackT < v.attackPlan.releaseDelay;
-      if (!busy) {
-        const pr = this.prerollScratch;
+      if (!busy && !v.armed && plan.releaseDelay > 0 && t.stunTimer <= 0) {
         const eta = shotEta(t.cooldownTimer, v.drain);
-        pr.hasTarget = t.stunTimer <= 0 && this.hasTarget(t);
-        pr.eta = eta;
-        pr.releaseDelay = plan.releaseDelay;
-        pr.armed = v.armed;
-        if (shouldPreroll(pr)) {
-          v.attackSheet = sheetNow;
-          v.attackPlan = plan;
-          v.attackT = prerollStart(plan.releaseDelay, eta, simDt);
-          v.armed = true;
+        if (eta <= plan.releaseDelay) {
+          const pr = this.prerollScratch;
+          pr.hasTarget = checkHasTarget();
+          pr.eta = eta;
+          pr.releaseDelay = plan.releaseDelay;
+          pr.armed = v.armed;
+          if (shouldPreroll(pr)) {
+            v.attackSheet = sheetNow;
+            v.attackPlan = plan;
+            v.attackT = prerollStart(plan.releaseDelay, eta, simDt);
+            v.armed = true;
+          }
         }
       }
     }
@@ -709,7 +716,7 @@ export class TowerLayer {
     v.muzzle = ringMuzzle(fit, ring, py, art.spec.muzzleFrac, HEIGHT_TO_SCREEN * ppu);
     v.turretArt = turret;
     const bodyAim = !turret && BODY_AIM_TOWERS.has(t.type);
-    if (bodyAim && t.stunTimer <= 0 && this.hasTarget(t)) {
+    if (bodyAim && t.stunTimer <= 0 && checkHasTarget()) {
       const pose = bodyAimPose(yawToScreenAngle(t.targetYaw), v.aimed ? v.sector : -1, v.bodyMirror);
       v.sector = pose.sector;
       v.bodyMirror = pose.mirror;
@@ -778,7 +785,7 @@ export class TowerLayer {
     v.sprite.scale.set(f2.scale * (1 + pop * 0.5 + pulse) * mirrorSign, f2.scale * (1 + pop - squash + pulse));
     v.sprite.rotation = bodyAim && v.aimed ? v.bodyRot : 0;
     v.sprite.position.set(f2.x, f2.y);
-    v.sprite.zIndex = f2.y;
+    if (v.sprite.zIndex !== f2.y) v.sprite.zIndex = f2.y;
     v.ringScratch.cx = f2.x;
     v.ringScratch.bottom = f2.y;
     v.ringScratch.width = texRing.ringWidthPx * f2.scale;
@@ -786,7 +793,7 @@ export class TowerLayer {
     const h = ring.ringBottomPx * fit.scale;
     v.topY = fit.y - h;
     v.midY = fit.y - h * 0.55;
-    if (turret) this.syncTurret(v, t, turret, fit, ring, 1 + pop * 0.5, 1 + pop, simDt);
+    if (turret) this.syncTurret(v, t, turret, fit, ring, 1 + pop * 0.5, 1 + pop, simDt, knownHasTarget);
     else if (v.turret) v.turret.visible = false;
     if (bodyAim) {
       v.mount.x = fit.x;
@@ -803,8 +810,8 @@ export class TowerLayer {
    * sim's current target (hysteresis at sector borders; idle keeps the last one, SE before the
    * first target), mirrored for W / SW / NW, recoil after a shot.
    */
-  private syncTurret(v: TowerView, t: TowerEntity, tur: TurretRuntime, fit: SpriteFit, ring: RingSpec, popX: number, popY: number, simDt: number): void {
-    if (t.stunTimer <= 0 && this.hasTarget(t)) {
+  private syncTurret(v: TowerView, t: TowerEntity, tur: TurretRuntime, fit: SpriteFit, ring: RingSpec, popX: number, popY: number, simDt: number, knownHasTarget = -1): void {
+    if (t.stunTimer <= 0 && (knownHasTarget === 1 || (knownHasTarget < 0 && this.hasTarget(t)))) {
       v.sector = pickSector(yawToScreenAngle(t.targetYaw), v.aimed ? v.sector : -1);
       v.aimed = true;
     }
@@ -835,7 +842,8 @@ export class TowerLayer {
     s.scale.set(ts * popX * (mirror ? -1 : 1), ts * popY);
     s.rotation = 0;
     // Right above its own body (bodies sort by ring bottom y).
-    s.zIndex = fit.y + 0.01;
+    const tz = fit.y + 0.01;
+    if (s.zIndex !== tz) s.zIndex = tz;
     v.topY = Math.min(v.topY, mount.y - spec.pivot[1] * ts);
   }
 

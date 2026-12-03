@@ -2,17 +2,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Container, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
+import { ObjectPool } from '../../src/core/pool.ts';
 import type { Level2DLayout } from '../../src/data/levels/types.ts';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { codexEnemyUrl } from '../../src/render2d/codex2d.ts';
+import { deathBlendAlphas } from '../../src/render2d/deathFx.ts';
 import { getDigitAtlas, PooledNumberLabel } from '../../src/render2d/digitAtlas.ts';
 import { flyingOnlyEnemyArtKeys, runEnemyTypes, waveWindowEnemyTypes } from '../../src/render2d/enemyArtSet.ts';
 import { FxLayer } from '../../src/render2d/fxLayer.ts';
 import { WorldLayers } from '../../src/render2d/layers.ts';
 import { parseManifest } from '../../src/render2d/manifest.ts';
 import { MapView } from '../../src/render2d/mapView.ts';
+import { MeleeDirector } from '../../src/render2d/meleeDirector.ts';
+import { PlotLayer } from '../../src/render2d/plotLayer.ts';
 import { createProcTextures } from '../../src/render2d/procTextures.ts';
 import { GoldPops2D } from '../../src/render2d/ui/goldPops2d.ts';
+import type { EnemyEntity } from '../../src/sim/entities.ts';
+import type { SoldierEntity, SoldierSystem } from '../../src/sim/soldierSystem.ts';
 
 function fakeCanvas2D() {
   const noop = () => undefined;
@@ -220,5 +226,96 @@ describe('procedural texture atlas & painted digit atlas', () => {
       },
     } as never;
     expect(codexEnemyUrl(fakeArt, 'grunt')).toBe('/art2d/' + manifest.enemies.raider.file);
+  });
+
+  it('fast-paths MeleeDirector with zero soldiers, tracks enemy poolIndex, and reuses deathBlendAlphas scratch', () => {
+    const scratch = { death: 0, ghost: 0 };
+    const r = deathBlendAlphas(0.05, 0.1, scratch);
+    expect(r).toBe(scratch);
+    expect(r.death).toBeCloseTo(0.75, 5);
+    expect(r.ghost).toBeCloseTo(0.5, 5);
+
+    const look = {
+      enemyHeight: () => 1.5,
+      soldierHeight: 1.2,
+      clip: () => ({ duration: 0.4, lead: 0.2 }),
+      heavy: () => false,
+    };
+    const melee = new MeleeDirector(look);
+    const pool = new ObjectPool<EnemyEntity>(8, (id) => ({
+      id,
+      active: false,
+      uid: 0,
+      type: 'grunt',
+      x: 0,
+      y: 0,
+      z: 0,
+      prevX: 0,
+      prevY: 0,
+      prevZ: 0,
+      radius: 0.5,
+      blockers: 0,
+    }) as EnemyEntity);
+    const e0 = pool.acquire()!;
+    e0.uid = 42;
+    e0.x = 5;
+    e0.prevX = 5;
+    const countSpy = vi.spyOn(pool, 'getActiveCount');
+    const sys = { soldiers: [] as SoldierEntity[] } as SoldierSystem;
+    // Zero soldiers: must not scan active enemies at all.
+    melee.update(sys, pool, 1, 0.016);
+    expect(countSpy).not.toHaveBeenCalled();
+    expect(melee.enemy(42)).toBeUndefined();
+
+    // Engaged soldier tracks enemy via poolIndex without scanning the whole pool.
+    e0.blockers = 1;
+    sys.soldiers.push({
+      id: 1,
+      state: 'fighting',
+      x: 4,
+      z: 0,
+      prevX: 4,
+      prevZ: 0,
+      targetPoolIndex: e0.id,
+      targetUid: 42,
+    } as SoldierEntity);
+    melee.update(sys, pool, 1, 0.016);
+    expect(countSpy).not.toHaveBeenCalled();
+    const est = melee.enemy(42);
+    expect(est).toBeDefined();
+    expect(est!.engaged).toBe(true);
+    expect(est!.poolIndex).toBe(e0.id);
+
+    // Releasing the enemy removes its melee state cleanly in O(1).
+    pool.releaseAtActivePos(0);
+    sys.soldiers.length = 0;
+    melee.update(sys, pool, 1, 0.016);
+    expect(melee.enemy(42)).toBeUndefined();
+  });
+
+  it('separates PlotLayer additive highlights from normal plot sprites', () => {
+    vi.stubGlobal('document', fakeCanvas2D());
+    try {
+      const layout: Level2DLayout = {
+        image: 'test',
+        imageSize: [1024, 1024],
+        pxPerUnit: 32,
+        origin: [512, 512],
+        safeArea: [0, 0, 1024, 1024],
+        plotRadius: 1,
+        plots: [{ x: 0, z: 0 }, { x: 4, z: 0 }],
+      };
+      const tex = createProcTextures();
+      const plots = new PlotLayer(layout, { texture: Texture.WHITE, ring: null }, tex);
+      expect(plots.root.children.length).toBe(4);
+      const spritesBox = plots.root.children[2] as Container;
+      const hiBox = plots.root.children[3] as Container;
+      plots.sync(() => 'free', 0, 1, false, 0.016);
+      expect(spritesBox.children.every((c) => c.blendMode !== 'add')).toBe(true);
+      expect(hiBox.children.every((c) => c.blendMode === 'add')).toBe(true);
+      expect(hiBox.children.filter((c) => c.visible).length).toBe(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

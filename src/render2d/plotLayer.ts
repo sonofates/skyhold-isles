@@ -33,6 +33,9 @@ interface PlotView {
   readonly shadow: Sprite;
   readonly halo: Sprite;
   readonly hi: Sprite;
+  lastShow: boolean;
+  lastTint: number;
+  lastGlow: boolean;
 }
 
 /**
@@ -55,7 +58,8 @@ export class PlotLayer {
     const shadows = new Container();
     const halos = new Container();
     const sprites = new Container();
-    this.root.addChild(shadows, halos, sprites);
+    const highlights = new Container();
+    this.root.addChild(shadows, halos, sprites, highlights);
     this.geometry.rects.forEach((rect, i) => {
       const ring = this.geometry.rings[i];
       const shadow = new Sprite(tex.shadow);
@@ -81,8 +85,9 @@ export class PlotLayer {
       hi.visible = false;
       shadows.addChild(shadow);
       halos.addChild(halo);
-      sprites.addChild(sprite, hi);
-      this.views.push({ sprite, shadow, halo, hi });
+      sprites.addChild(sprite);
+      highlights.addChild(hi);
+      this.views.push({ sprite, shadow, halo, hi, lastShow: true, lastTint: 0xffffff, lastGlow: false });
     });
   }
 
@@ -98,16 +103,26 @@ export class PlotLayer {
       const v = this.views[i];
       const st = state(i);
       const show = st !== 'covered';
-      v.sprite.visible = show;
-      v.shadow.visible = show;
+      if (v.lastShow !== show) {
+        v.lastShow = show;
+        v.sprite.visible = show;
+        v.shadow.visible = show;
+      }
       if (show) visible++;
       const free = st === 'free';
       const sel = i === selected;
       const hov = !sel && i === hover && free;
-      v.sprite.tint = free && dim && !sel ? DIM_TINT : 0xffffff;
+      const tint = free && dim && !sel ? DIM_TINT : 0xffffff;
+      if (v.lastTint !== tint) {
+        v.lastTint = tint;
+        v.sprite.tint = tint;
+      }
       const glow = show && (sel || hov);
-      v.halo.visible = glow;
-      v.hi.visible = glow;
+      if (v.lastGlow !== glow) {
+        v.lastGlow = glow;
+        v.halo.visible = glow;
+        v.hi.visible = glow;
+      }
       if (glow) {
         const w = this.geometry.rings[i].width;
         const k = sel ? 1.55 + 0.06 * pulse : 1.4;

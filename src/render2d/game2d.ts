@@ -440,6 +440,9 @@ export class Game2D {
     this.newRun();
   }
 
+  /** Per-tower O(1) cache of the last in-range enemy pool slot + uid (avoids O(T*N) scans). */
+  private readonly towerTargetCache = new Map<number, { idx: number; uid: number }>();
+
   /**
    * Render-side estimate of "this tower has something to shoot" (drives the attack-sheet pre-roll):
    * a live enemy inside its (beacon-buffed) range ring that it can hit (flyers / mortar blind spot).
@@ -451,11 +454,29 @@ export class Game2D {
     const maxSq = towerReach(t) ** 2;
     const minSq = st.minRange * st.minRange;
     const pool = this.world.enemyPool;
-    for (let i = 0; i < pool.getActiveCount(); i++) {
-      const e = pool.items[pool.getActiveIndex(i)];
+    const cached = this.towerTargetCache.get(t.id);
+    if (cached && cached.idx >= 0 && cached.idx < pool.items.length) {
+      const e = pool.items[cached.idx];
+      if (e.active && e.uid === cached.uid && e.hp > 0 && !e.burrowed && (!e.flying || def.hitsFlyers)) {
+        const d = (e.x - t.x) ** 2 + (e.z - t.z) ** 2;
+        if (d <= maxSq && d >= minSq) return true;
+      }
+    }
+    const count = pool.getActiveCount();
+    for (let i = 0; i < count; i++) {
+      const idx = pool.getActiveIndex(i);
+      const e = pool.items[idx];
       if (!e.active || e.hp <= 0 || e.burrowed || (e.flying && !def.hitsFlyers)) continue;
       const d = (e.x - t.x) ** 2 + (e.z - t.z) ** 2;
-      if (d <= maxSq && d >= minSq) return true;
+      if (d <= maxSq && d >= minSq) {
+        if (cached) {
+          cached.idx = idx;
+          cached.uid = e.uid;
+        } else {
+          this.towerTargetCache.set(t.id, { idx, uid: e.uid });
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -641,6 +662,7 @@ export class Game2D {
     this.inspectRing.visible = false;
     this.enemies.reset();
     this.towers.reset();
+    this.towerTargetCache.clear();
     this.fx.clear();
     this.damageNumbers.clear();
     this.goldPops.clear();
