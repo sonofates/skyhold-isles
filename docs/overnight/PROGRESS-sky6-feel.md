@@ -117,6 +117,9 @@ H. Wave start: dust burst at cave mouths used by the wave (cheap).
   step (playBossStep, 420 ms). QA `sky-heavy timeout 1500 python3 .tune/dev.py qa/feelsteps.mjs`
   (i24 0.67 s/step, i45 0.89, 0 frozen) — NOTE `__p0.replay.step(1)` = one 0.1 s frame, count
   ticks with replay.probe. Merge check: only known damageNumbers2d x perf. Report "Round 17".
+- round 17: "3, 2, 1" countdown ticks (fx/countdownTicks.ts, f13297d6; playCountdownTick; game2d
+  HUD sync hook + `countdown` in debugState). QA `qa/feelcount.mjs` (--manual=1 forces auto-wave
+  off via replay.probe): 3 ticks per 12 s countdown, 0 for auto-wave gaps / frozen.
 - still unmarked (checked, left): enemy slow has the specials' frost tint already; marks have the
   hero reticle; frozen = ice tint. Hit numbers for burn ticks exist.
 

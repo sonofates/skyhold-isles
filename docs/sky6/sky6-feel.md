@@ -427,6 +427,21 @@ A boss arrived with a shock ring and a rumble, then walked the road as lightly a
   `qa/feelsteps.mjs` (frame-stepped autoplay to the boss wave, counts sim ticks via `replay.probe`):
   i24 + i45 ok. Stills `after-i24-steps.jpg`, `after-i45-steps.jpg`.
 
+## Round 17 addition — "3, 2, 1" countdown ticks
+Between waves the horn's ring runs down and its seconds pulse red over the last three, but the count
+was silent: for anyone not watching that corner the next wave still came out of nowhere.
+- The last three seconds now tick softly (`SoundManager.playCountdownTick`: a 784 Hz wooden
+  triangle tick with a faint octave, the "1" at 1046 Hz), straight into the wave-start horn triad.
+- Rules (`fx/countdownTicks.ts`, pure, watched once per frame in game2d's HUD sync): only a
+  countdown at least 4 s long (the 12 s between-waves count; auto-wave's 0.75 s gaps stay silent),
+  each number must follow the one before it (a reload or a call-early never ticks out of turn),
+  silent while paused and on the endless bench. 250 ms cue throttle.
+- No visual change (the red pulse is already there); sound only, so not gated by Battle moments.
+- Tests `tests/render/countdownTicks.test.ts` (5: 3-2-1 at 60 / 30 / 10 / 3.3 fps, every countdown,
+  short gaps silent, mid-count join + call-early, not live + reset). QA `qa/feelcount.mjs` (i01
+  autoplay with auto-wave forced off through `replay.probe`): 3 ticks in each of three 12 s
+  countdowns, none while frozen; with auto-wave on (0.7 s gaps) 0 ticks.
+
 ## Merge notes (checked against the sibling branches, round 6)
 Per-file 3-way merges (`git merge-file` on blobs; no refs touched) of this branch with
 `hermes/sky6-perf`, `-foes`, `-tower`, `-simperf` as they stood at ~07:45 UTC:
