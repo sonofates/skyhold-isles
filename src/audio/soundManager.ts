@@ -641,6 +641,65 @@ export class SoundManager {
     this.noiseBurst(1400, 0.5, 0.14);
   }
 
+  // ---- Hero cues (render2d/audio2d.ts binds these; the hero had no sound of its own before) ----
+
+  /** The hero's blow lands (melee thwack) or its shot leaves the bow (string twang); `crit` adds a bright ting. */
+  playHeroStrike(mode: 'melee' | 'ranged', crit: boolean): void {
+    if (mode === 'melee') {
+      if (this.canPlay('hero_strike', 110)) {
+        this.jitter = 0.06;
+        this.noiseBurst(1100, 0.07, 0.1);
+        this.tone('triangle', 210, 90, 0.1, 0.12);
+        this.resetVoice();
+      }
+    } else if (this.canPlay('hero_loose', 120)) {
+      this.jitter = 0.05;
+      this.tone('triangle', 330, 240, 0.07, 0.08);
+      this.noiseBurst(2600, 0.04, 0.05);
+      this.resetVoice();
+    }
+    if (crit && this.canPlay('hero_crit', 200)) {
+      this.tone('sine', 1760, 2093, 0.09, 0.07);
+      this.tone('triangle', 2637, 2637, 0.12, 0.03, 0.02);
+    }
+  }
+
+  /** The hero casts a skill: an airy whoosh under a rising call (slot 0 lower, slot 1 higher). */
+  playHeroSkill(slot: number): void {
+    if (!this.canPlay(slot === 1 ? 'hero_skill_1' : 'hero_skill_0', 250)) return;
+    const base = slot === 1 ? 523 : 392;
+    this.noiseBurst(1400, 0.22, 0.09);
+    this.tone('triangle', base, base * 2, 0.2, 0.13);
+    this.tone('sine', base * 1.5, base * 3, 0.24, 0.05, 0.04);
+  }
+
+  /** The hero falls: a body-fall thud and a falling minor third. */
+  playHeroDown(): void {
+    if (!this.canPlay('hero_down', 1500)) return;
+    this.tone('sine', 110, 45, 0.3, 0.22);
+    this.noiseBurst(520, 0.2, 0.1);
+    this.tone('triangle', 330, 330, 0.18, 0.12, 0.12);
+    this.tone('triangle', 277, 262, 0.36, 0.12, 0.3);
+  }
+
+  /** The hero stands again at the castle: a quick rising major arpeggio. */
+  playHeroBack(): void {
+    if (!this.canPlay('hero_back', 1500)) return;
+    this.tone('triangle', 392, 392, 0.1, 0.12, 0);
+    this.tone('triangle', 494, 494, 0.1, 0.12, 0.07);
+    this.tone('triangle', 587, 784, 0.22, 0.13, 0.14);
+    this.tone('sine', 1568, 1568, 0.26, 0.04, 0.14);
+  }
+
+  /** The hero's health just fell into the low band: two quick low pulses (fx/heroCue.ts decides when). */
+  playHeroDanger(): void {
+    if (!this.canPlay('hero_danger', 4000)) return;
+    this.tone('square', 220, 196, 0.08, 0.06, 0);
+    this.tone('sine', 110, 98, 0.1, 0.16, 0);
+    this.tone('square', 220, 196, 0.08, 0.06, 0.16);
+    this.tone('sine', 110, 98, 0.1, 0.16, 0.16);
+  }
+
   bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),

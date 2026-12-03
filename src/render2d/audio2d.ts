@@ -1,6 +1,7 @@
 import { SoundManager } from '../audio/soundManager.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import { getPlatform, type PlatformAdapter } from '../platform/index.ts';
+import { HeroDangerCue } from './fx/heroCue.ts';
 import { audioSettings2d, type AudioSettings2D } from './settings2d.ts';
 
 export function screenPan(x: number, width: number): number {
@@ -36,11 +37,29 @@ export function bindAudio2D(
     sound.setScreenPan(panAt(e.points[1].x));
     sound.playImpact('tesla');
   });
+  // [sky6-feel] The hero's own cues: blows / shots (a cleave is the same swing), skills, fall,
+  // return, and one warning when a hit drops its health into the low band.
+  const danger = new HeroDangerCue();
+  const hero = [
+    spatial.on('heroAttack', e => {
+      if (!e.cleave) sound.playHeroStrike(e.mode, e.crit);
+    }),
+    spatial.on('heroSkillCast', e => sound.playHeroSkill(e.slot)),
+    spatial.on('heroHit', e => {
+      if (danger.hit(e.hp, e.maxHp, e.damage)) sound.playHeroDanger();
+    }),
+    spatial.on('heroDied', () => sound.playHeroDown()),
+    spatial.on('heroRespawn', () => {
+      danger.reset();
+      sound.playHeroBack();
+    }),
+  ];
   return () => {
     shared();
     swing();
     hit();
     lightning();
+    for (const off of hero) off();
   };
 }
 
