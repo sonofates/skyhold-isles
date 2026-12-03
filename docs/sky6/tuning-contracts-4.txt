@@ -1,0 +1,83 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+i17 attempt 50 {"target":47,"hp1.015":3}
+FORMATION i17 Two Choirs elite brute HP 1.42 -> 2.15
+PASS i17 HP 2.0128 -> 1.98261 anchors [9,10] lost 8 xp 463 rejects {"target":70,"hp1.015":3,"hp1.03":2}
+i18 attempt 50 {"hard 3star":2,"target":48}
+i18 attempt 100 {"hard 3star":2,"target":94,"base":3,"sela":1}
+i18 attempt 150 {"hard 3star":4,"target":135,"base":8,"sela":1,"wren":1,"tobb":1}
+i18 attempt 200 {"hard 3star":4,"target":180,"base":9,"sela":2,"wren":2,"tobb":2,"hp1.015":1}
+i18 attempt 250 {"hard 3star":4,"target":223,"base":11,"sela":3,"wren":2,"tobb":3,"hp1.015":1,"hp0.97":1,"mira":1,"hp1.03":1}
+i18 attempt 300 {"hard 3star":4,"target":268,"base":14,"sela":3,"wren":3,"tobb":3,"hp1.015":1,"hp0.97":1,"mira":2,"hp1.03":1}
+i18 attempt 350 {"hard 3star":4,"target":309,"base":18,"sela":3,"wren":4,"tobb":4,"hp1.015":4,"hp0.97":1,"mira":2,"hp1.03":1}
+i18 attempt 400 {"hard 3star":5,"target":349,"base":21,"sela":4,"wren":5,"tobb":7,"hp1.015":4,"hp0.97":1,"mira":2,"hp1.03":1,"hp0.985":1}
+i18 attempt 450 {"hard 3star":5,"target":396,"base":23,"sela":4,"wren":5,"tobb":7,"hp1.015":4,"hp0.97":1,"mira":3,"hp1.03":1,"hp0.985":1}
+PASS i18 HP 2.38 -> 2.56511 anchors [4,5] lost 8 xp 485 rejects {"hard 3star":5,"target":403,"base":23,"sela":4,"wren":5,"tobb":7,"hp1.015":4,"hp0.97":1,"mira":3,"hp1.03":1,"hp0.985":1}
+PASS i19 HP 1.74 -> 1.7052 anchors "even" lost 10 xp 525 rejects {}
+PASS i20 HP 2.03 -> 2.09953 anchors "even" lost 10 xp 507 rejects {"wren":2,"target":4,"hp0.985":1}
+PASS i21 HP 2.68 -> 2.7604 anchors "even" lost 10 xp 551 rejects {}
+PASS i22 HP 1.88 -> 1.87206 anchors "even" lost 11 xp 555 rejects {"wren":5,"target":19,"tobb":2,"sela":1}
+i23 attempt 50 {"wren":3,"target":47}
+i23 attempt 100 {"wren":3,"target":96,"flyers":1}
+i23 attempt 150 {"wren":4,"target":144,"flyers":2}
+i23 attempt 200 {"wren":7,"target":189,"flyers":4}
+PASS i23 HP 2.54 -> 2.47829 anchors [4,10] lost 10 xp 592 rejects {"wren":7,"target":197,"flyers":4}
+PASS i27 HP 1.625 -> 1.38938 anchors "even" lost 10 xp 584 rejects {}
+i24 attempt 50 {"sela":5,"target":36,"tobb":6,"hard tempest":1,"wren":1,"hard 3star":1}
+i24 attempt 100 {"sela":5,"target":75,"tobb":8,"hard tempest":4,"wren":6,"hard 3star":1,"mira":1}
+i24 attempt 150 {"sela":6,"target":116,"tobb":8,"hard tempest":9,"wren":8,"hard 3star":2,"mira":1}
+PASS i24 HP 1.98 -> 1.90406 anchors [2,8] lost 10 xp 603 rejects {"sela":7,"target":129,"tobb":8,"hard tempest":11,"wren":8,"hard 3star":2,"mira":2}
+i28 attempt 50 {"weak win":3,"target":47}
+i28 attempt 100 {"weak win":3,"target":97}
+i28 attempt 150 {"weak win":3,"target":147}
+i28 attempt 200 {"weak win":3,"target":197}
+i28 attempt 250 {"weak win":3,"target":247}
+i28 attempt 300 {"weak win":4,"target":296}
+i28 attempt 350 {"weak win":4,"target":346}
+i28 attempt 400 {"weak win":5,"target":395}
+i28 attempt 450 {"weak win":5,"target":444,"wren":1}
+i28 attempt 500 {"weak win":5,"target":493,"wren":1,"tobb":1}
+PASS i28 HP 1.98 -> 2.24286 anchors [5,10] lost 9 xp 489 rejects {"weak win":5,"target":508,"wren":2,"tobb":1}
+i29 attempt 50 {"weak win":6,"target":44}
+i29 attempt 100 {"weak win":7,"target":93}
+i29 attempt 150 {"weak win":8,"target":142}
+PASS i29 HP 2.96 -> 2.8906 anchors [6,6] lost 11 xp 521 rejects {"weak win":10,"target":163,"tobb":1}
+PASS i30 HP 2.395 -> 2.38302 anchors "even" lost 12 xp 529 rejects {}
+i31 attempt 50 {"frost":2,"target":39,"mira":1,"weak win":7,"wren":1}
+i31 attempt 100 {"frost":3,"target":86,"mira":2,"weak win":7,"wren":1,"sela":1}
+PASS i31 HP 1.842 -> 1.769 anchors [6,3] lost 14 xp 478 rejects {"frost":4,"target":95,"mira":2,"weak win":7,"wren":2,"sela":1}
+PASS i32 HP 2.96 -> 2.75524 anchors "even" lost 15 xp 499 rejects {"flyers":2,"target":19,"frost":1,"weak win":1}
+PASS i33 HP 1.96 -> 2.0384 anchors "even" lost 16 xp 485 rejects {}
+PASS i34 HP 3.65 -> 3.6135 anchors "even" lost 17 xp 479 rejects {}
+i35 attempt 50 {"mira":2,"target":43,"wren":4,"sela":1}
+i35 attempt 100 {"mira":2,"target":92,"wren":5,"sela":1}
+i35 attempt 150 {"mira":2,"target":142,"wren":5,"sela":1}
+i35 attempt 200 {"mira":2,"target":191,"wren":5,"sela":2}
+i35 attempt 250 {"mira":2,"target":240,"wren":6,"sela":2}
+i35 attempt 300 {"mira":2,"target":289,"wren":7,"sela":2}
+i35 attempt 350 {"mira":3,"target":337,"wren":8,"sela":2}
+i35 attempt 400 {"mira":5,"target":384,"wren":9,"sela":2}
+i35 attempt 450 {"mira":5,"target":433,"wren":10,"sela":2}
+i35 attempt 500 {"mira":5,"target":483,"wren":10,"sela":2}
+i35 attempt 550 {"mira":5,"target":531,"wren":12,"sela":2}
+i35 attempt 600 {"mira":5,"target":580,"wren":13,"sela":2}
+i35 attempt 650 {"mira":5,"target":628,"wren":15,"sela":2}
+i35 attempt 700 {"mira":5,"target":676,"wren":17,"sela":2}
+UNRESOLVED i35 {"mira":5,"target":676,"wren":17,"sela":2}

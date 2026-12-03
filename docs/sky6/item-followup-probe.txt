@@ -1,0 +1,4 @@
+{"id":"i10","normal":["won",14,638],"hard":["won",4],"weakEasy":["lost",0,13],"hard:emberPot":["won",14,2,13],"easy:emberPot":["won",7,1,13],"hard:galeBell":["won",14,2,13],"easy:galeBell":["won",19,1,13]}
+{"id":"i12","normal":["won",13,639],"hard":["lost",0],"weakEasy":["lost",0,13],"hard:emberPot":["lost",0,0,14],"easy:emberPot":["lost",0,0,13],"hard:galeBell":["lost",0,0,14],"easy:galeBell":["lost",0,0,13]}
+{"id":"i18","normal":["won",14,485],"hard":["won",14],"weakEasy":["lost",0,14],"hard:emberPot":["won",22,3,14],"easy:emberPot":["lost",0,0,14],"hard:galeBell":["won",22,3,14],"easy:galeBell":["lost",0,0,14]}
+{"id":"i27","normal":["won",12,584],"hard":["won",10],"weakEasy":["won",5,16],"hard:emberPot":["won",8,2,16],"easy:emberPot":["won",9,1,16],"hard:galeBell":["won",10,2,16],"easy:galeBell":["won",12,1,16]}

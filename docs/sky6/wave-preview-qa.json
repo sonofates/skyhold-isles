@@ -1,0 +1,139 @@
+{
+  "results": [
+    {
+      "tag": "i05-breather-en-1366x768",
+      "kind": "breather",
+      "index": 9,
+      "total": 13,
+      "preview": {
+        "waveOneBased": 10,
+        "items": [
+          {
+            "enemyType": "runner",
+            "count": 4
+          }
+        ],
+        "rhythm": "breather"
+      },
+      "text": "Next: wave 10 · Resupply · +24 gold\n×4\nMarches in 6s\nCall early: +11",
+      "title": "Next: wave 10 · Resupply · +24 gold",
+      "box": {
+        "x": 14,
+        "y": 7,
+        "width": 219.2220001220703,
+        "height": 100.02604675292969
+      },
+      "environment": {
+        "quality": "low",
+        "reducedMotion": true
+      },
+      "titleFits": true,
+      "opacity": 1,
+      "bytes": 152085
+    },
+    {
+      "tag": "i05-captain-tr-1366x768",
+      "kind": "captain",
+      "index": 7,
+      "total": 13,
+      "preview": {
+        "waveOneBased": 8,
+        "items": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "eliteCount": 1
+          }
+        ],
+        "rhythm": "captain"
+      },
+      "text": "Sıradaki: 8. dalga · Seçkin yüzbaşı\n×1\n6 sn sonra yola çıkar\nErken çağır: +11",
+      "title": "Sıradaki: 8. dalga · Seçkin yüzbaşı",
+      "box": {
+        "x": 14,
+        "y": 7,
+        "width": 219.74229431152344,
+        "height": 99.51177978515625
+      },
+      "environment": {
+        "quality": "low",
+        "reducedMotion": true
+      },
+      "titleFits": true,
+      "opacity": 1,
+      "bytes": 152385
+    },
+    {
+      "tag": "i45-air-tr-844x390",
+      "kind": "air",
+      "index": 10,
+      "total": 20,
+      "preview": {
+        "waveOneBased": 11,
+        "items": [
+          {
+            "enemyType": "draftwing",
+            "count": 3
+          }
+        ],
+        "rhythm": "air"
+      },
+      "text": "×3",
+      "title": "Sıradaki: 11. dalga · Hava akını",
+      "box": {
+        "x": 8,
+        "y": 6,
+        "width": 85,
+        "height": 50
+      },
+      "environment": {
+        "quality": "low",
+        "reducedMotion": true
+      },
+      "titleFits": true,
+      "opacity": 1,
+      "bytes": 76031
+    },
+    {
+      "tag": "i45-finale-en-844x390",
+      "kind": "finale",
+      "index": 19,
+      "total": 20,
+      "preview": {
+        "waveOneBased": 20,
+        "items": [
+          {
+            "enemyType": "eclipse_sovereign",
+            "count": 1
+          },
+          {
+            "enemyType": "duskhound",
+            "count": 10,
+            "eliteCount": 5
+          },
+          {
+            "enemyType": "veilcaster",
+            "count": 3
+          }
+        ],
+        "rhythm": "finale"
+      },
+      "text": "×1\nNew\n×10\n×3",
+      "title": "Next: wave 20 · The Eclipse Sovereign",
+      "box": {
+        "x": 8,
+        "y": 6,
+        "width": 240,
+        "height": 86
+      },
+      "environment": {
+        "quality": "low",
+        "reducedMotion": true
+      },
+      "titleFits": true,
+      "opacity": 1,
+      "bytes": 75982
+    }
+  ],
+  "failures": []
+}

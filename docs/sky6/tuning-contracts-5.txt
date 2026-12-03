@@ -1,0 +1,68 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+SKIP i17 lost 8 xp 463
+SKIP i18 lost 8 xp 485
+SKIP i19 lost 10 xp 525
+SKIP i20 lost 10 xp 507
+SKIP i21 lost 10 xp 551
+SKIP i22 lost 11 xp 555
+SKIP i23 lost 10 xp 592
+SKIP i27 lost 10 xp 584
+SKIP i24 lost 10 xp 603
+SKIP i28 lost 9 xp 489
+SKIP i29 lost 11 xp 521
+SKIP i30 lost 12 xp 529
+SKIP i31 lost 14 xp 478
+SKIP i32 lost 15 xp 499
+SKIP i33 lost 16 xp 485
+SKIP i34 lost 17 xp 479
+i35 attempt 50 {"mira":2,"target":46,"wren":1,"sela":1}
+i35 attempt 100 {"mira":2,"target":96,"wren":1,"sela":1}
+PASS i35 HP 2.285 -> 2.22529 anchors [13,5] lost 19 xp 519 rejects {"mira":2,"target":108,"wren":1,"sela":2}
+i36 attempt 50 {"target":47,"wren":2,"warden":1}
+i36 attempt 100 {"target":95,"wren":2,"warden":3}
+PASS i36 HP 2.22 -> 2.1955 anchors [11,5,4] lost 20 xp 529 rejects {"target":115,"wren":2,"warden":4,"mira":1}
+PASS i37 HP 2.563 -> 2.65357 anchors "even" lost 14 xp 471 rejects {"target":20,"sela":1,"hp1.03":1}
+PASS i38 HP 2.416 -> 2.42808 anchors "even" lost 15 xp 503 rejects {}
+i39 attempt 50 {"wren":3,"target":47}
+i39 attempt 100 {"wren":3,"target":97}
+i39 attempt 150 {"wren":5,"target":145}
+i39 attempt 200 {"wren":8,"target":192}
+i39 attempt 250 {"wren":10,"target":240}
+i39 attempt 300 {"wren":13,"target":287}
+i39 attempt 350 {"wren":15,"target":335}
+i39 attempt 400 {"wren":15,"target":385}
+i39 attempt 450 {"wren":16,"target":432,"mira":1,"tobb":1}
+i39 attempt 500 {"wren":16,"target":480,"mira":2,"tobb":2}
+i39 attempt 550 {"wren":17,"target":528,"mira":2,"tobb":3}
+i39 attempt 600 {"wren":20,"target":574,"mira":2,"tobb":4}
+i39 attempt 650 {"wren":20,"target":624,"mira":2,"tobb":4}
+i39 attempt 700 {"wren":20,"target":672,"mira":3,"tobb":5}
+i39 attempt 750 {"wren":22,"target":720,"mira":3,"tobb":5}
+i39 attempt 800 {"wren":24,"target":765,"mira":5,"tobb":6}
+i39 attempt 850 {"wren":24,"target":813,"mira":7,"tobb":6}
+i39 attempt 900 {"wren":24,"target":863,"mira":7,"tobb":6}
+i39 attempt 950 {"wren":24,"target":910,"mira":8,"tobb":8}
+i39 attempt 1000 {"wren":24,"target":959,"mira":8,"tobb":9}
+i39 attempt 1050 {"wren":24,"target":1009,"mira":8,"tobb":9}
+i39 attempt 1100 {"wren":26,"target":1056,"mira":8,"tobb":10}
+i39 attempt 1150 {"wren":26,"target":1106,"mira":8,"tobb":10}
+i39 attempt 1200 {"wren":27,"target":1154,"mira":8,"tobb":11}
+UNRESOLVED i39 {"wren":27,"target":1154,"mira":8,"tobb":11}

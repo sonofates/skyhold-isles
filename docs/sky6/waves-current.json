@@ -1,0 +1,4233 @@
+[
+  {
+    "id": "l1c",
+    "chapter": "prologue",
+    "waves": 10,
+    "startingGold": 200,
+    "hp": 1.38,
+    "growth": 0.13,
+    "foes": 201,
+    "clearGold": 277,
+    "clearXpCredits": 10,
+    "featured": "grunt",
+    "rhythm": [
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial",
+      "tutorial"
+    ],
+    "extraBeats": [],
+    "xpAtEntry": 0,
+    "starsAtEntry": 0,
+    "heroLevel": 1,
+    "won": true,
+    "lost": 2,
+    "stars": 3,
+    "xp": 395,
+    "gold": 1115,
+    "seconds": 387.2,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i01",
+    "chapter": "ch1",
+    "waves": 12,
+    "startingGold": 205,
+    "hp": 1.09252,
+    "growth": 0.08,
+    "foes": 193,
+    "clearGold": 273,
+    "clearXpCredits": 10,
+    "featured": "brute",
+    "rhythm": [
+      "build",
+      "build",
+      "rush",
+      "elite",
+      "breather",
+      "air",
+      "rush",
+      "captain",
+      "air",
+      "rush",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 20,
+        "groups": [
+          {
+            "enemyType": "grunt",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1.5,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 395,
+    "starsAtEntry": 3,
+    "heroLevel": 3,
+    "won": true,
+    "lost": 2,
+    "stars": 3,
+    "xp": 389,
+    "gold": 1168,
+    "seconds": 353.2833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i02",
+    "chapter": "ch1",
+    "waves": 12,
+    "startingGold": 300,
+    "hp": 1.72,
+    "growth": 0.265,
+    "foes": 249,
+    "clearGold": 1117,
+    "clearXpCredits": 10,
+    "featured": "boss",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "build",
+      "captain",
+      "air",
+      "air",
+      "build",
+      "breather",
+      "air",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "captain",
+        "donor": 4,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1.3,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "breather",
+        "donor": 7,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 784,
+    "starsAtEntry": 6,
+    "heroLevel": 4,
+    "won": true,
+    "lost": 5,
+    "stars": 2,
+    "xp": 450,
+    "gold": 2384,
+    "seconds": 454.76666666666665,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
+  },
+  {
+    "id": "i03",
+    "chapter": "ch1",
+    "waves": 12,
+    "startingGold": 280,
+    "hp": 1.66,
+    "growth": 0.4693,
+    "foes": 388,
+    "clearGold": 2361,
+    "clearXpCredits": 10,
+    "featured": "splitter",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "air",
+      "breather",
+      "elite",
+      "build",
+      "build",
+      "captain",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.78,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 1234,
+    "starsAtEntry": 8,
+    "heroLevel": 6,
+    "won": true,
+    "lost": 5,
+    "stars": 3,
+    "xp": 638,
+    "gold": 4567,
+    "seconds": 711.0833333333334,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i04",
+    "chapter": "ch1",
+    "waves": 12,
+    "startingGold": 285,
+    "hp": 1.15575,
+    "growth": 0.28,
+    "foes": 341,
+    "clearGold": 1382,
+    "clearXpCredits": 10,
+    "featured": "brute",
+    "rhythm": [
+      "build",
+      "rush",
+      "rush",
+      "air",
+      "captain",
+      "build",
+      "air",
+      "air",
+      "breather",
+      "air",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "captain",
+        "donor": 4,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1.25,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "breather",
+        "donor": 7,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 1872,
+    "starsAtEntry": 11,
+    "heroLevel": 7,
+    "won": true,
+    "lost": 5,
+    "stars": 2,
+    "xp": 572,
+    "gold": 3135,
+    "seconds": 427.0333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
+  },
+  {
+    "id": "i05",
+    "chapter": "ch1",
+    "waves": 13,
+    "startingGold": 270,
+    "hp": 1.5943,
+    "growth": 0.31,
+    "foes": 367,
+    "clearGold": 1509,
+    "clearXpCredits": 10,
+    "featured": "flyer",
+    "rhythm": [
+      "build",
+      "air",
+      "build",
+      "build",
+      "air",
+      "air",
+      "air",
+      "captain",
+      "build",
+      "breather",
+      "build",
+      "air",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.8,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "flyer",
+            "count": 14,
+            "spawnInterval": 0.32,
+            "startDelay": 0,
+            "hpScale": 0.75
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 2444,
+    "starsAtEntry": 13,
+    "heroLevel": 8,
+    "won": true,
+    "lost": 5,
+    "stars": 2,
+    "xp": 610,
+    "gold": 3290,
+    "seconds": 457.43333333333334,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
+  },
+  {
+    "id": "i06",
+    "chapter": "ch1",
+    "waves": 13,
+    "startingGold": 285,
+    "hp": 1.34823,
+    "growth": 0.575,
+    "foes": 337,
+    "clearGold": 1621,
+    "clearXpCredits": 11,
+    "featured": "boss",
+    "rhythm": [
+      "build",
+      "rush",
+      "build",
+      "build",
+      "air",
+      "breather",
+      "build",
+      "build",
+      "captain",
+      "elite",
+      "build",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.82,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 3054,
+    "starsAtEntry": 15,
+    "heroLevel": 9,
+    "won": true,
+    "lost": 6,
+    "stars": 2,
+    "xp": 575,
+    "gold": 3378,
+    "seconds": 710.8166666666666,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      5
+    ]
+  },
+  {
+    "id": "i07",
+    "chapter": "ch1",
+    "waves": 13,
+    "startingGold": 290,
+    "hp": 1.65,
+    "growth": 0.425,
+    "foes": 523,
+    "clearGold": 2167,
+    "clearXpCredits": 11,
+    "featured": "runner",
+    "rhythm": [
+      "build",
+      "rush",
+      "build",
+      "build",
+      "air",
+      "captain",
+      "elite",
+      "build",
+      "build",
+      "breather",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "captain",
+        "donor": 5,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 3629,
+    "starsAtEntry": 17,
+    "heroLevel": 10,
+    "won": true,
+    "lost": 5,
+    "stars": 3,
+    "xp": 799,
+    "gold": 4836,
+    "seconds": 669.6166666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i08",
+    "chapter": "ch1",
+    "waves": 14,
+    "startingGold": 250,
+    "hp": 1.98,
+    "growth": 0.54,
+    "foes": 456,
+    "clearGold": 3308,
+    "clearXpCredits": 11,
+    "featured": "flyer",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "air",
+      "breather",
+      "elite",
+      "build",
+      "captain",
+      "build",
+      "elite",
+      "build",
+      "air",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.68,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "flyer",
+            "count": 11,
+            "spawnInterval": 0.495,
+            "startDelay": 0,
+            "hpScale": 0.33
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 4428,
+    "starsAtEntry": 20,
+    "heroLevel": 11,
+    "won": true,
+    "lost": 5,
+    "stars": 3,
+    "xp": 700,
+    "gold": 5993,
+    "seconds": 836.6833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i09",
+    "chapter": "ch1",
+    "waves": 14,
+    "startingGold": 336,
+    "hp": 1.96,
+    "growth": 0.63,
+    "foes": 502,
+    "clearGold": 4074,
+    "clearXpCredits": 11,
+    "featured": "boss",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "air",
+      "breather",
+      "build",
+      "build",
+      "captain",
+      "elite",
+      "air",
+      "air",
+      "elite",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.58,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "air",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "flyer",
+            "count": 13,
+            "spawnInterval": 0.29,
+            "startDelay": 0,
+            "hpScale": 0.75
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 5128,
+    "starsAtEntry": 23,
+    "heroLevel": 12,
+    "won": true,
+    "lost": 5,
+    "stars": 3,
+    "xp": 742,
+    "gold": 6701,
+    "seconds": 743.2,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i10",
+    "chapter": "ch2",
+    "waves": 13,
+    "startingGold": 360,
+    "hp": 1.2321,
+    "growth": 0.545,
+    "foes": 432,
+    "clearGold": 2316,
+    "clearXpCredits": 11,
+    "featured": "mite",
+    "rhythm": [
+      "split",
+      "split",
+      "split",
+      "rush",
+      "split",
+      "breather",
+      "elite",
+      "air",
+      "split",
+      "captain",
+      "split",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "grunt",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.7,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 5870,
+    "starsAtEntry": 26,
+    "heroLevel": 13,
+    "won": true,
+    "lost": 8,
+    "stars": 2,
+    "xp": 638,
+    "gold": 4234,
+    "seconds": 418.46666666666664,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8
+    ]
+  },
+  {
+    "id": "i11",
+    "chapter": "ch2",
+    "waves": 13,
+    "startingGold": 265,
+    "hp": 2.09734,
+    "growth": 0.6,
+    "foes": 416,
+    "clearGold": 3160,
+    "clearXpCredits": 11,
+    "featured": "golem",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "build",
+      "elite",
+      "build",
+      "captain",
+      "build",
+      "elite",
+      "breather",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.4,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 6508,
+    "starsAtEntry": 28,
+    "heroLevel": 14,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 714,
+    "gold": 5982,
+    "seconds": 624.3166666666666,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      9,
+      0
+    ]
+  },
+  {
+    "id": "i12",
+    "chapter": "ch2",
+    "waves": 14,
+    "startingGold": 360,
+    "hp": 2.26,
+    "growth": 0.49,
+    "foes": 402,
+    "clearGold": 2355,
+    "clearXpCredits": 12,
+    "featured": "hexer",
+    "rhythm": [
+      "build",
+      "build",
+      "build",
+      "rush",
+      "build",
+      "breather",
+      "elite",
+      "build",
+      "build",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "hexer",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.5,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 7222,
+    "starsAtEntry": 30,
+    "heroLevel": 14,
+    "won": true,
+    "lost": 9,
+    "stars": 2,
+    "xp": 639,
+    "gold": 4733,
+    "seconds": 956.8666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      5
+    ]
+  },
+  {
+    "id": "i13",
+    "chapter": "ch2",
+    "waves": 14,
+    "startingGold": 360,
+    "hp": 1.94553,
+    "growth": 0.49,
+    "foes": 552,
+    "clearGold": 3748,
+    "clearXpCredits": 12,
+    "featured": "bellrunner",
+    "rhythm": [
+      "split",
+      "split",
+      "split",
+      "split",
+      "air",
+      "rush",
+      "captain",
+      "elite",
+      "rush",
+      "breather",
+      "split",
+      "split",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.8,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "mite",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 7861,
+    "starsAtEntry": 32,
+    "heroLevel": 15,
+    "won": true,
+    "lost": 8,
+    "stars": 2,
+    "xp": 788,
+    "gold": 6319,
+    "seconds": 793.35,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i14",
+    "chapter": "ch2",
+    "waves": 14,
+    "startingGold": 375,
+    "hp": 3.40921,
+    "growth": 0.214,
+    "foes": 474,
+    "clearGold": 3411,
+    "clearXpCredits": 12,
+    "featured": "reedpiper",
+    "rhythm": [
+      "split",
+      "split",
+      "rush",
+      "split",
+      "air",
+      "elite",
+      "rush",
+      "breather",
+      "split",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 8,
+        "kind": "breather",
+        "donor": 7,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "mite",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 2
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.55,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 8649,
+    "starsAtEntry": 34,
+    "heroLevel": 15,
+    "won": true,
+    "lost": 6,
+    "stars": 3,
+    "xp": 724,
+    "gold": 6003,
+    "seconds": 532.7333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i15",
+    "chapter": "ch2",
+    "waves": 14,
+    "startingGold": 385,
+    "hp": 3.82,
+    "growth": 0.208,
+    "foes": 458,
+    "clearGold": 3403,
+    "clearXpCredits": 12,
+    "featured": "draftwing",
+    "rhythm": [
+      "build",
+      "rush",
+      "rush",
+      "build",
+      "air",
+      "captain",
+      "build",
+      "elite",
+      "rush",
+      "breather",
+      "rush",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "captain",
+        "donor": 5,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.85,
+            "startDelay": 0,
+            "hpScale": 0.55,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "hexer",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 9373,
+    "starsAtEntry": 37,
+    "heroLevel": 16,
+    "won": true,
+    "lost": 6,
+    "stars": 3,
+    "xp": 708,
+    "gold": 5648,
+    "seconds": 739.4666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i25",
+    "chapter": "ch2",
+    "waves": 14,
+    "startingGold": 375,
+    "hp": 1.98243,
+    "growth": 0.09,
+    "foes": 282,
+    "clearGold": 428,
+    "clearXpCredits": 12,
+    "featured": "golem",
+    "rhythm": [
+      "split",
+      "split",
+      "rush",
+      "split",
+      "rush",
+      "elite",
+      "elite",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 8,
+        "kind": "breather",
+        "donor": 7,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "captain",
+        "donor": 10,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.04,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 10081,
+    "starsAtEntry": 40,
+    "heroLevel": 17,
+    "won": true,
+    "lost": 9,
+    "stars": 2,
+    "xp": 550,
+    "gold": 2211,
+    "seconds": 442.21666666666664,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ]
+  },
+  {
+    "id": "i26",
+    "chapter": "ch2",
+    "waves": 15,
+    "startingGold": 390,
+    "hp": 1.98658,
+    "growth": 0.095,
+    "foes": 299,
+    "clearGold": 474,
+    "clearXpCredits": 13,
+    "featured": "carrier",
+    "rhythm": [
+      "split",
+      "rush",
+      "rush",
+      "rush",
+      "captain",
+      "split",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "breather",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "captain",
+        "donor": 4,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.25,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 14,
+        "kind": "breather",
+        "donor": 12,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 10631,
+    "starsAtEntry": 42,
+    "heroLevel": 17,
+    "won": true,
+    "lost": 8,
+    "stars": 2,
+    "xp": 573,
+    "gold": 2602,
+    "seconds": 470.55,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i16",
+    "chapter": "ch2",
+    "waves": 15,
+    "startingGold": 360,
+    "hp": 2.28,
+    "growth": 0.275,
+    "foes": 478,
+    "clearGold": 3839,
+    "clearXpCredits": 13,
+    "featured": "kilnback",
+    "rhythm": [
+      "split",
+      "rush",
+      "rush",
+      "split",
+      "breather",
+      "air",
+      "split",
+      "elite",
+      "split",
+      "split",
+      "captain",
+      "rush",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "captain",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "warden",
+            "count": 1,
+            "spawnInterval": 0.95,
+            "startDelay": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 11204,
+    "starsAtEntry": 44,
+    "heroLevel": 17,
+    "won": true,
+    "lost": 7,
+    "stars": 3,
+    "xp": 746,
+    "gold": 6345,
+    "seconds": 674.65,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i17",
+    "chapter": "ch3",
+    "waves": 14,
+    "startingGold": 320,
+    "hp": 1.98261,
+    "growth": 0.0674,
+    "foes": 236,
+    "clearGold": 268,
+    "clearXpCredits": 12,
+    "featured": "bellrunner",
+    "rhythm": [
+      "split",
+      "split",
+      "build",
+      "split",
+      "rush",
+      "split",
+      "split",
+      "air",
+      "elite",
+      "split",
+      "breather",
+      "elite",
+      "captain",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 11,
+        "kind": "breather",
+        "donor": 10,
+        "bonus": 14,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 13,
+        "kind": "captain",
+        "donor": 11,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 0.7,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 11950,
+    "starsAtEntry": 47,
+    "heroLevel": 18,
+    "won": true,
+    "lost": 8,
+    "stars": 2,
+    "xp": 463,
+    "gold": 1621,
+    "seconds": 411.59999999999997,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i18",
+    "chapter": "ch3",
+    "waves": 14,
+    "startingGold": 325,
+    "hp": 2.56511,
+    "growth": 0.088,
+    "foes": 247,
+    "clearGold": 339,
+    "clearXpCredits": 12,
+    "featured": "kilnback",
+    "rhythm": [
+      "build",
+      "build",
+      "rush",
+      "build",
+      "captain",
+      "rush",
+      "build",
+      "breather",
+      "build",
+      "build",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "captain",
+        "donor": 4,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "kilnback",
+            "count": 1,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "breather",
+        "donor": 6,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 12413,
+    "starsAtEntry": 49,
+    "heroLevel": 18,
+    "won": true,
+    "lost": 8,
+    "stars": 2,
+    "xp": 485,
+    "gold": 2039,
+    "seconds": 600.45,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "i19",
+    "chapter": "ch3",
+    "waves": 14,
+    "startingGold": 360,
+    "hp": 1.7052,
+    "growth": 0.0853,
+    "foes": 285,
+    "clearGold": 346,
+    "clearXpCredits": 12,
+    "featured": "draftwing",
+    "rhythm": [
+      "rush",
+      "split",
+      "air",
+      "split",
+      "rush",
+      "breather",
+      "elite",
+      "rush",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.75,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 12898,
+    "starsAtEntry": 51,
+    "heroLevel": 19,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 525,
+    "gold": 2041,
+    "seconds": 460.4166666666667,
+    "waveLosses": [
+      0,
+      1,
+      0,
+      0,
+      3,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4
+    ]
+  },
+  {
+    "id": "i20",
+    "chapter": "ch3",
+    "waves": 15,
+    "startingGold": 380,
+    "hp": 2.09953,
+    "growth": 0.1,
+    "foes": 262,
+    "clearGold": 425,
+    "clearXpCredits": 12,
+    "featured": "splitter",
+    "rhythm": [
+      "split",
+      "rush",
+      "build",
+      "split",
+      "breather",
+      "split",
+      "build",
+      "rush",
+      "captain",
+      "elite",
+      "elite",
+      "rush",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.43,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "rush",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "bellrunner",
+            "count": 7,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 13423,
+    "starsAtEntry": 53,
+    "heroLevel": 19,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 507,
+    "gold": 2216,
+    "seconds": 475.5833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10
+    ]
+  },
+  {
+    "id": "i21",
+    "chapter": "ch3",
+    "waves": 15,
+    "startingGold": 375,
+    "hp": 2.7604,
+    "growth": 0.101,
+    "foes": 301,
+    "clearGold": 430,
+    "clearXpCredits": 12,
+    "featured": "golem",
+    "rhythm": [
+      "build",
+      "rush",
+      "air",
+      "rush",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "air",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.78,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.52,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 13930,
+    "starsAtEntry": 55,
+    "heroLevel": 19,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 551,
+    "gold": 2394,
+    "seconds": 633.8666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      1,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      3
+    ]
+  },
+  {
+    "id": "i22",
+    "chapter": "ch3",
+    "waves": 15,
+    "startingGold": 380,
+    "hp": 1.69025,
+    "growth": 0.095,
+    "foes": 294,
+    "clearGold": 480,
+    "clearXpCredits": 13,
+    "featured": "reedpiper",
+    "rhythm": [
+      "split",
+      "rush",
+      "split",
+      "split",
+      "rush",
+      "air",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "breather",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.24,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "breather",
+        "donor": 10,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "hexer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 14481,
+    "starsAtEntry": 57,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 556,
+    "gold": 2423,
+    "seconds": 529.1333333333333,
+    "waveLosses": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ]
+  },
+  {
+    "id": "i23",
+    "chapter": "ch3",
+    "waves": 15,
+    "startingGold": 380,
+    "hp": 2.47829,
+    "growth": 0.1035,
+    "foes": 328,
+    "clearGold": 479,
+    "clearXpCredits": 13,
+    "featured": "kilnback",
+    "rhythm": [
+      "split",
+      "rush",
+      "air",
+      "split",
+      "split",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 13,
+        "kind": "captain",
+        "donor": 11,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "kilnback",
+            "count": 1,
+            "spawnInterval": 1.05,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 15037,
+    "starsAtEntry": 59,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 592,
+    "gold": 2724,
+    "seconds": 557.4666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      3
+    ]
+  },
+  {
+    "id": "i27",
+    "chapter": "ch3",
+    "waves": 16,
+    "startingGold": 405,
+    "hp": 1.4658,
+    "growth": 0.1,
+    "foes": 314,
+    "clearGold": 480,
+    "clearXpCredits": 13,
+    "featured": "draftwing",
+    "rhythm": [
+      "split",
+      "rush",
+      "build",
+      "split",
+      "breather",
+      "split",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "air",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "kilnback",
+            "count": 1,
+            "spawnInterval": 1.04,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.98,
+            "startDelay": 0,
+            "lane": 0,
+            "hpScale": 0.78
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 15629,
+    "starsAtEntry": 61,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 584,
+    "gold": 2671,
+    "seconds": 456.7833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10
+    ]
+  },
+  {
+    "id": "i24",
+    "chapter": "ch3",
+    "waves": 16,
+    "startingGold": 410,
+    "hp": 1.90406,
+    "growth": 0.1,
+    "foes": 324,
+    "clearGold": 535,
+    "clearXpCredits": 14,
+    "featured": "tempest",
+    "rhythm": [
+      "split",
+      "rush",
+      "air",
+      "split",
+      "breather",
+      "split",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.75,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 16213,
+    "starsAtEntry": 63,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 10,
+    "stars": 2,
+    "xp": 603,
+    "gold": 2846,
+    "seconds": 546.7,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i28",
+    "chapter": "ch4",
+    "waves": 15,
+    "startingGold": 405,
+    "hp": 2.24286,
+    "growth": 0.1,
+    "foes": 246,
+    "clearGold": 481,
+    "clearXpCredits": 13,
+    "featured": "kilnback",
+    "rhythm": [
+      "split",
+      "rush",
+      "rush",
+      "split",
+      "split",
+      "split",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "breather",
+        "donor": 6,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 13,
+        "kind": "captain",
+        "donor": 11,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.76,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 16816,
+    "starsAtEntry": 65,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 9,
+    "stars": 2,
+    "xp": 489,
+    "gold": 2110,
+    "seconds": 454.25,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ]
+  },
+  {
+    "id": "i29",
+    "chapter": "ch4",
+    "waves": 15,
+    "startingGold": 405,
+    "hp": 2.8906,
+    "growth": 0.1,
+    "foes": 265,
+    "clearGold": 475,
+    "clearXpCredits": 13,
+    "featured": "rimebeetle",
+    "rhythm": [
+      "split",
+      "rush",
+      "rush",
+      "split",
+      "split",
+      "elite",
+      "split",
+      "captain",
+      "elite",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.16,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "breather",
+        "donor": 8,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 17305,
+    "starsAtEntry": 67,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 11,
+    "stars": 2,
+    "xp": 521,
+    "gold": 2148,
+    "seconds": 528.1666666666666,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      11,
+      0
+    ]
+  },
+  {
+    "id": "i30",
+    "chapter": "ch4",
+    "waves": 15,
+    "startingGold": 405,
+    "hp": 2.38302,
+    "growth": 0.1,
+    "foes": 288,
+    "clearGold": 481,
+    "clearXpCredits": 13,
+    "featured": "rimebeetle",
+    "rhythm": [
+      "rush",
+      "rush",
+      "split",
+      "split",
+      "split",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "captain",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.13,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 17826,
+    "starsAtEntry": 69,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 12,
+    "stars": 2,
+    "xp": 529,
+    "gold": 2469,
+    "seconds": 534.0166666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      6,
+      2
+    ]
+  },
+  {
+    "id": "i31",
+    "chapter": "ch4",
+    "waves": 16,
+    "startingGold": 435,
+    "hp": 1.769,
+    "growth": 0.1,
+    "foes": 239,
+    "clearGold": 519,
+    "clearXpCredits": 14,
+    "featured": "sledguard",
+    "rhythm": [
+      "rush",
+      "split",
+      "split",
+      "rush",
+      "breather",
+      "split",
+      "elite",
+      "split",
+      "captain",
+      "elite",
+      "elite",
+      "split",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "mite",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "captain",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "sledguard",
+            "count": 1,
+            "spawnInterval": 1.46,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 18355,
+    "starsAtEntry": 71,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 14,
+    "stars": 2,
+    "xp": 478,
+    "gold": 2101,
+    "seconds": 512.1333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      10
+    ]
+  },
+  {
+    "id": "i32",
+    "chapter": "ch4",
+    "waves": 16,
+    "startingGold": 415,
+    "hp": 2.75524,
+    "growth": 0.1,
+    "foes": 277,
+    "clearGold": 519,
+    "clearXpCredits": 14,
+    "featured": "sledguard",
+    "rhythm": [
+      "rush",
+      "build",
+      "build",
+      "build",
+      "rush",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "build",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "mite",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "captain",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "sledguard",
+            "count": 1,
+            "spawnInterval": 1.43,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 18833,
+    "starsAtEntry": 73,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 15,
+    "stars": 1,
+    "xp": 499,
+    "gold": 2520,
+    "seconds": 717.2666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      8
+    ]
+  },
+  {
+    "id": "i33",
+    "chapter": "ch4",
+    "waves": 16,
+    "startingGold": 445,
+    "hp": 2.0384,
+    "growth": 0.1,
+    "foes": 261,
+    "clearGold": 522,
+    "clearXpCredits": 14,
+    "featured": "rimebeetle",
+    "rhythm": [
+      "split",
+      "split",
+      "build",
+      "rush",
+      "split",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "air",
+      "breather",
+      "elite",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "captain",
+        "donor": 5,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "rimebeetle",
+            "count": 1,
+            "spawnInterval": 0.91,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "breather",
+        "donor": 10,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "healer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 19332,
+    "starsAtEntry": 74,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 16,
+    "stars": 1,
+    "xp": 485,
+    "gold": 2502,
+    "seconds": 564.3333333333334,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      14
+    ]
+  },
+  {
+    "id": "i34",
+    "chapter": "ch4",
+    "waves": 17,
+    "startingGold": 440,
+    "hp": 3.6135,
+    "growth": 0.1,
+    "foes": 257,
+    "clearGold": 520,
+    "clearXpCredits": 14,
+    "featured": "sledguard",
+    "rhythm": [
+      "rush",
+      "build",
+      "build",
+      "air",
+      "build",
+      "build",
+      "breather",
+      "elite",
+      "build",
+      "elite",
+      "captain",
+      "elite",
+      "elite",
+      "build",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 4,
+        "kind": "air",
+        "donor": 3,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 2,
+            "spawnInterval": 0.93,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 7,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "bellrunner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.21,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 19817,
+    "starsAtEntry": 75,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 17,
+    "stars": 1,
+    "xp": 479,
+    "gold": 2401,
+    "seconds": 813.5333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      7,
+      2,
+      6
+    ]
+  },
+  {
+    "id": "i35",
+    "chapter": "ch4",
+    "waves": 17,
+    "startingGold": 455,
+    "hp": 2.22529,
+    "growth": 0.1,
+    "foes": 272,
+    "clearGold": 570,
+    "clearXpCredits": 15,
+    "featured": "rimebeetle",
+    "rhythm": [
+      "split",
+      "rush",
+      "split",
+      "rush",
+      "elite",
+      "split",
+      "captain",
+      "elite",
+      "elite",
+      "build",
+      "elite",
+      "elite",
+      "split",
+      "elite",
+      "breather",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "rimebeetle",
+            "count": 1,
+            "spawnInterval": 0.86,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 15,
+        "kind": "breather",
+        "donor": 13,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "hexer",
+            "count": 2,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 20296,
+    "starsAtEntry": 76,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 19,
+    "stars": 1,
+    "xp": 519,
+    "gold": 2610,
+    "seconds": 546.95,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      3,
+      0,
+      0,
+      0,
+      10
+    ]
+  },
+  {
+    "id": "i36",
+    "chapter": "ch4",
+    "waves": 18,
+    "startingGold": 460,
+    "hp": 2.1955,
+    "growth": 0.1,
+    "foes": 290,
+    "clearGold": 567,
+    "clearXpCredits": 15,
+    "featured": "glacier_warden",
+    "rhythm": [
+      "split",
+      "rush",
+      "split",
+      "split",
+      "elite",
+      "rush",
+      "rush",
+      "captain",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "elite",
+      "split",
+      "breather",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "rush",
+        "donor": 5,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 5,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 2
+          }
+        ]
+      },
+      {
+        "wave": 8,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "sledguard",
+            "count": 1,
+            "spawnInterval": 1.43,
+            "startDelay": 0,
+            "lane": 2,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 15,
+        "kind": "breather",
+        "donor": 12,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 20815,
+    "starsAtEntry": 77,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 20,
+    "stars": 1,
+    "xp": 529,
+    "gold": 2725,
+    "seconds": 647.4833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10,
+      10
+    ]
+  },
+  {
+    "id": "i37",
+    "chapter": "ch5",
+    "waves": 16,
+    "startingGold": 415,
+    "hp": 2.65357,
+    "growth": 0.1,
+    "foes": 217,
+    "clearGold": 522,
+    "clearXpCredits": 14,
+    "featured": "sledguard",
+    "rhythm": [
+      "rush",
+      "build",
+      "rush",
+      "air",
+      "rush",
+      "breather",
+      "build",
+      "build",
+      "elite",
+      "build",
+      "build",
+      "captain",
+      "rush",
+      "elite",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "mite",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "captain",
+        "donor": 10,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.74,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 21344,
+    "starsAtEntry": 78,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 14,
+    "stars": 2,
+    "xp": 471,
+    "gold": 1851,
+    "seconds": 638.2833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      2,
+      6
+    ]
+  },
+  {
+    "id": "i38",
+    "chapter": "ch5",
+    "waves": 16,
+    "startingGold": 415,
+    "hp": 2.42808,
+    "growth": 0.1,
+    "foes": 254,
+    "clearGold": 521,
+    "clearXpCredits": 14,
+    "featured": "duskhound",
+    "rhythm": [
+      "build",
+      "rush",
+      "rush",
+      "build",
+      "build",
+      "captain",
+      "build",
+      "build",
+      "elite",
+      "rush",
+      "elite",
+      "breather",
+      "build",
+      "elite",
+      "build",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "captain",
+        "donor": 5,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "kilnback",
+            "count": 1,
+            "spawnInterval": 1.07,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "breather",
+        "donor": 10,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 21815,
+    "starsAtEntry": 80,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 15,
+    "stars": 1,
+    "xp": 503,
+    "gold": 1962,
+    "seconds": 596.3,
+    "waveLosses": [
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i39",
+    "chapter": "ch5",
+    "waves": 17,
+    "startingGold": 415,
+    "hp": 2.22707,
+    "growth": 0.1,
+    "foes": 240,
+    "clearGold": 526,
+    "clearXpCredits": 14,
+    "featured": "duskhound",
+    "rhythm": [
+      "rush",
+      "split",
+      "rush",
+      "split",
+      "split",
+      "elite",
+      "captain",
+      "split",
+      "breather",
+      "split",
+      "split",
+      "air",
+      "elite",
+      "split",
+      "elite",
+      "split",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "captain",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1.03,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "breather",
+        "donor": 7,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.89,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 22318,
+    "starsAtEntry": 81,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 16,
+    "stars": 1,
+    "xp": 474,
+    "gold": 2066,
+    "seconds": 493.7833333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i40",
+    "chapter": "ch5",
+    "waves": 17,
+    "startingGold": 430,
+    "hp": 2.68975,
+    "growth": 0.1,
+    "foes": 243,
+    "clearGold": 571,
+    "clearXpCredits": 15,
+    "featured": "veilcaster",
+    "rhythm": [
+      "build",
+      "rush",
+      "build",
+      "rush",
+      "build",
+      "breather",
+      "rush",
+      "build",
+      "elite",
+      "build",
+      "build",
+      "build",
+      "captain",
+      "elite",
+      "elite",
+      "rush",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 6,
+        "kind": "breather",
+        "donor": 5,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 13,
+        "kind": "captain",
+        "donor": 11,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "brute",
+            "count": 1,
+            "spawnInterval": 1.03,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 22792,
+    "starsAtEntry": 82,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 16,
+    "stars": 1,
+    "xp": 486,
+    "gold": 1960,
+    "seconds": 550.85,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      4
+    ]
+  },
+  {
+    "id": "i41",
+    "chapter": "ch5",
+    "waves": 18,
+    "startingGold": 425,
+    "hp": 1.77881,
+    "growth": 0.1,
+    "foes": 220,
+    "clearGold": 571,
+    "clearXpCredits": 15,
+    "featured": "veilcaster",
+    "rhythm": [
+      "rush",
+      "split",
+      "split",
+      "breather",
+      "split",
+      "captain",
+      "rush",
+      "split",
+      "split",
+      "split",
+      "split",
+      "rush",
+      "elite",
+      "elite",
+      "split",
+      "rush",
+      "rush",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 4,
+        "kind": "breather",
+        "donor": 3,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 6,
+        "kind": "captain",
+        "donor": 4,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "burrower",
+            "count": 1,
+            "spawnInterval": 0.84,
+            "startDelay": 0,
+            "lane": 1,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 16,
+        "kind": "rush",
+        "donor": 13,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 5,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 23278,
+    "starsAtEntry": 83,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 17,
+    "stars": 1,
+    "xp": 476,
+    "gold": 1850,
+    "seconds": 546.1,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      4,
+      0,
+      0,
+      0,
+      6
+    ]
+  },
+  {
+    "id": "i42",
+    "chapter": "ch5",
+    "waves": 18,
+    "startingGold": 425,
+    "hp": 2.1708,
+    "growth": 0.1,
+    "foes": 227,
+    "clearGold": 568,
+    "clearXpCredits": 15,
+    "featured": "duskhound",
+    "rhythm": [
+      "split",
+      "rush",
+      "split",
+      "split",
+      "breather",
+      "split",
+      "rush",
+      "elite",
+      "split",
+      "captain",
+      "elite",
+      "air",
+      "split",
+      "split",
+      "elite",
+      "elite",
+      "rush",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 3,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "sledguard",
+            "count": 1,
+            "spawnInterval": 1.35,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.93,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true,
+            "hpScale": 1.4
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 23754,
+    "starsAtEntry": 84,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 18,
+    "stars": 1,
+    "xp": 470,
+    "gold": 1954,
+    "seconds": 559.05,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      6,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "i43",
+    "chapter": "ch5",
+    "waves": 19,
+    "startingGold": 425,
+    "hp": 3.3166,
+    "growth": 0.1,
+    "foes": 199,
+    "clearGold": 587,
+    "clearXpCredits": 15,
+    "featured": "veilcaster",
+    "rhythm": [
+      "rush",
+      "build",
+      "air",
+      "rush",
+      "build",
+      "build",
+      "breather",
+      "build",
+      "rush",
+      "rush",
+      "build",
+      "captain",
+      "build",
+      "air",
+      "rush",
+      "elite",
+      "build",
+      "elite",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "breather",
+        "donor": 6,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "grunt",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 9,
+        "kind": "rush",
+        "donor": 7,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "bellrunner",
+            "count": 5,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 12,
+        "kind": "captain",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "veilcaster",
+            "count": 1,
+            "spawnInterval": 1.34,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 14,
+        "kind": "air",
+        "donor": 10,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.92,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 24224,
+    "starsAtEntry": 85,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 18,
+    "stars": 1,
+    "xp": 446,
+    "gold": 1825,
+    "seconds": 795.5333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      2,
+      10
+    ]
+  },
+  {
+    "id": "i44",
+    "chapter": "ch5",
+    "waves": 19,
+    "startingGold": 425,
+    "hp": 2.45349,
+    "growth": 0.1,
+    "foes": 227,
+    "clearGold": 638,
+    "clearXpCredits": 16,
+    "featured": "duskhound",
+    "rhythm": [
+      "rush",
+      "rush",
+      "air",
+      "rush",
+      "breather",
+      "rush",
+      "split",
+      "split",
+      "split",
+      "captain",
+      "split",
+      "split",
+      "split",
+      "elite",
+      "rush",
+      "rush",
+      "elite",
+      "split",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 5,
+        "kind": "breather",
+        "donor": 4,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "runner",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      },
+      {
+        "wave": 10,
+        "kind": "captain",
+        "donor": 8,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "sledguard",
+            "count": 1,
+            "spawnInterval": 1.42,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 15,
+        "kind": "rush",
+        "donor": 12,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 24670,
+    "starsAtEntry": 86,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 19,
+    "stars": 1,
+    "xp": 491,
+    "gold": 1951,
+    "seconds": 626.6333333333333,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      0,
+      6,
+      0,
+      8
+    ]
+  },
+  {
+    "id": "i45",
+    "chapter": "ch5",
+    "waves": 20,
+    "startingGold": 425,
+    "hp": 1.81452,
+    "growth": 0.1,
+    "foes": 219,
+    "clearGold": 639,
+    "clearXpCredits": 16,
+    "featured": "eclipse_sovereign",
+    "rhythm": [
+      "rush",
+      "split",
+      "rush",
+      "split",
+      "split",
+      "split",
+      "rush",
+      "rush",
+      "split",
+      "split",
+      "air",
+      "split",
+      "captain",
+      "elite",
+      "elite",
+      "split",
+      "breather",
+      "elite",
+      "split",
+      "finale"
+    ],
+    "extraBeats": [
+      {
+        "wave": 7,
+        "kind": "rush",
+        "donor": 6,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "blinker",
+            "count": 4,
+            "spawnInterval": 0.3,
+            "startDelay": 0,
+            "lane": 2
+          }
+        ]
+      },
+      {
+        "wave": 11,
+        "kind": "air",
+        "donor": 9,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "draftwing",
+            "count": 3,
+            "spawnInterval": 0.92,
+            "startDelay": 0,
+            "lane": 0
+          }
+        ]
+      },
+      {
+        "wave": 13,
+        "kind": "captain",
+        "donor": 10,
+        "bonus": 8,
+        "groups": [
+          {
+            "enemyType": "golem",
+            "count": 1,
+            "spawnInterval": 1.28,
+            "startDelay": 0,
+            "lane": 0,
+            "elite": true
+          }
+        ]
+      },
+      {
+        "wave": 17,
+        "kind": "breather",
+        "donor": 13,
+        "bonus": 24,
+        "groups": [
+          {
+            "enemyType": "splitter",
+            "count": 4,
+            "spawnInterval": 0.9,
+            "startDelay": 0,
+            "lane": 1
+          }
+        ]
+      }
+    ],
+    "xpAtEntry": 25161,
+    "starsAtEntry": 87,
+    "heroLevel": 20,
+    "won": true,
+    "lost": 20,
+    "stars": 1,
+    "xp": 476,
+    "gold": 2050,
+    "seconds": 652.7666666666667,
+    "waveLosses": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      6,
+      0,
+      5
+    ]
+  }
+]

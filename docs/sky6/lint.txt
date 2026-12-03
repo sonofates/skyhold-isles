@@ -1,0 +1,6 @@
+
+> skyhold-isles-td@1.0.0 lint
+> eslint src tests scripts qa/bot
+
+
+EXIT lint: 0

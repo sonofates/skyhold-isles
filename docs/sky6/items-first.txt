@@ -1,0 +1,159 @@
+
+> skyhold-isles-td@1.0.0 sim:items
+> node --import tsx scripts/itemSim.ts --workers=2
+
+Normal first-clear belt (Heartstone, Sky Purse, Ember Pot). Net lives lost after healing:
+Island  no belt  same kit  own progression  leaks  heals  stars  casts
+l1c	2	0	0	0	0	3	1
+i01	2	0	0	0	0	3	1
+i02	5	5	5	5	0	2	1
+i03	5	5	5	5	0	3	2
+i04	5	5	5	5	0	2	1
+i05	5	5	5	5	0	2	1
+i06	6	5	5	5	0	3	2
+i07	5	0	0	0	0	3	1
+i08	5	5	5	5	0	3	2
+i09	5	5	0	0	0	3	1
+i10	8	5	5	5	0	3	1
+i11	10	9	10	10	0	2	2
+i12	9	11	11	11	0	2	2
+i13	8	0	7	7	0	3	2
+i14	6	1	9	9	0	2	2
+i15	6	6	6	6	0	3	1
+i25	9	10	10	10	0	2	2
+i26	8	6	6	6	0	3	2
+i16	7	0	0	0	0	3	1
+i17	8	6	6	6	0	2	2
+i18	8	2	2	2	0	3	1
+i19	10	8	8	8	0	2	2
+i20	10	16	16	18	2	1	3
+i21	10	6	6	6	0	3	2
+i22	11	9	9	9	0	2	1
+i23	10	5	5	5	0	3	2
+i27	10	2	2	2	0	3	1
+i24	10	10	10	10	0	2	1
+i28	9	0	0	0	0	3	1
+i29	11	8	8	8	0	2	2
+i30	12	5	5	5	0	3	2
+i31	14	10	10	10	0	2	2
+i32	15	11	11	13	2	2	3
+i33	16	11	11	13	2	2	3
+i34	17	14	14	14	0	2	2
+i35	19	11	11	11	0	2	2
+i36	20	17	17	18	1	1	3
+i37	14	12	12	12	0	2	2
+i38	15	10	10	10	0	2	2
+i39	16	6	6	6	0	3	2
+i40	16	13	13	14	1	2	3
+i41	17	11	11	11	0	2	2
+i42	18	11	11	14	3	2	3
+i43	18	13	13	13	0	2	2
+i44	19	17	17	18	1	1	3
+i45	20	14	14	18	4	1	3
+PASS  Normal belt clears 46/46 on both profiles and retains ≥60% of net lives lost: 341/489 paired, 352/489 with its own XP and stars
+=== Skyhold Isles Market Item & Economy Simulator ===
+3-item belt policy loadout: [cloudguard, skyPurse, emberPot] (Easy cap=3, Normal cap=1, Hard cap=1)
+
+### 1. Single-Item Marginal Value (46 islands × 3 difficulties × 2 kits = 276 runs/item)
+Item          Price  Casts  Crystals  ΔWins  ΔLives  ΔStars  ΔWaves(L)  MargVal  Val/CrysSpent  TotVal/Price
+------------  -----  -----  --------  -----  ------  ------  ---------  -------  -------------  ------------
+cloudguard       11    324      3564    +12    +337     +35       +121    614.5          0.172         55.86
+skyPurse         16    258      4128    +15    +302     +40       +173    681.5          0.165         42.59
+emberPot         12    327      3924    +13    +330     +42       +117    609.5          0.155         50.79
+galeBell         14    313      4382    +12    +449     +43        +90    680.0          0.155         48.57
+heartstone       22    206      4532    +14    +293     +14        +94    546.0          0.120         24.82
+frostLantern     11    323      3553     +3    +177     +18        +87    331.5          0.093         30.14
+
+Dominance ratios: top/2nd Val/CrysSpent = 1.04x (cloudguard vs skyPurse) | top/2nd TotVal/Price = 1.10x (cloudguard vs emberPot) | max/min Val/CrysSpent spread = 1.85x
+
+### 2. Aggregate Summary: No Items vs 3-Item Belt [cloudguard, skyPurse, emberPot]
+Profile / Diff   No-Item Wins     Belt Wins  ΔWins  No-Item Lives  Belt Lives   No-Item ★       Belt ★  Avg Casts  Avg Crys
+---------------  ------------  ------------  -----  -------------  ----------  ----------  -----------  ---------  --------
+campaign easy    46/46 (100%)  46/46 (100%)     +0           25.8        26.2  46 (1.00★)   46 (1.00★)       1.13      14.4
+campaign normal  46/46 (100%)  46/46 (100%)     +0           11.1        14.2  88 (1.91★)  109 (2.37★)       1.89      25.6
+campaign hard     18/46 (39%)   31/46 (67%)    +13            2.8         6.1  26 (0.57★)   52 (1.13★)       2.65      34.9
+weak easy         34/46 (74%)   34/46 (74%)     +0           13.5        17.1  34 (0.74★)   34 (0.74★)       6.26      78.4
+weak normal        5/46 (11%)   14/46 (30%)     +9            1.3         2.3  10 (0.22★)   20 (0.43★)       2.57      32.7
+weak hard           3/46 (7%)     4/46 (9%)     +1            0.7         0.7   5 (0.11★)    5 (0.11★)       2.93      38.3
+
+### 3. Per-Island Results (No Items -> With Belt)
+Island            campaign easy          campaign normal            campaign hard                weak easy              weak normal                weak hard
+------  -----------------------  -----------------------  -----------------------  -----------------------  -----------------------  -----------------------
+l1c     W 25/25 1★ → W 25/25 1★  W 18/20 3★ → W 20/20 3★  W 17/20 2★ → W 18/20 3★  W 25/25 1★ → W 25/25 1★  W 18/20 3★ → W 20/20 3★  W 17/20 2★ → W 15/20 2★
+i01     W 25/25 1★ → W 25/25 1★  W 18/20 3★ → W 20/20 3★   W 10/20 2★ → W 9/20 1★  W 25/25 1★ → W 25/25 1★  W 18/20 3★ → W 20/20 3★   W 10/20 2★ → W 9/20 1★
+i02     W 25/25 1★ → W 25/25 1★  W 16/21 2★ → W 16/21 2★    W 5/21 1★ → W 9/21 1★  W 20/25 1★ → W 25/25 1★  W 11/21 2★ → W 11/21 2★    W 3/21 1★ → W 5/21 1★
+i03     W 25/25 1★ → W 25/25 1★  W 16/21 3★ → W 11/21 2★        L @10 → W 5/21 1★  W 25/25 1★ → W 25/25 1★            L @11 → L @11            L @10 → L @10
+i04     W 25/25 1★ → W 25/25 1★  W 16/21 2★ → W 16/21 2★       L @12 → W 10/21 1★   W 9/25 1★ → W 20/25 1★    W 6/21 1★ → W 6/21 1★        L @12 → W 4/21 1★
+i05     W 26/26 1★ → W 26/26 1★  W 16/21 2★ → W 16/21 2★        W 9/21 1★ → L @13  W 26/26 1★ → W 26/26 1★   W 7/21 1★ → W 11/21 2★            L @13 → L @13
+i06     W 26/26 1★ → W 26/26 1★  W 15/21 2★ → W 16/21 3★              L @4 → L @5  W 21/26 1★ → W 26/26 1★        L @13 → W 4/21 1★             L @4 → L @11
+i07     W 26/26 1★ → W 26/26 1★  W 16/21 3★ → W 21/21 3★    W 1/21 1★ → W 7/21 1★  W 11/26 1★ → W 11/26 1★            L @12 → L @12             L @5 → L @12
+i08     W 26/26 1★ → W 26/26 1★   W 16/21 3★ → W 8/21 2★             L @7 → L @10  W 21/26 1★ → W 21/26 1★            L @14 → L @13            L @10 → L @10
+i09     W 26/26 1★ → W 26/26 1★  W 17/22 3★ → W 17/22 3★  W 12/22 2★ → W 17/22 3★  W 26/26 1★ → W 26/26 1★            L @14 → L @14            L @13 → L @13
+i10     W 26/26 1★ → W 26/26 1★  W 14/22 2★ → W 17/22 3★   W 4/22 1★ → W 14/22 2★        L @13 → W 7/26 1★            L @12 → L @12              L @5 → L @8
+i11     W 26/26 1★ → W 26/26 1★  W 12/22 2★ → W 14/22 2★   W 9/22 2★ → W 17/22 3★  W 18/26 1★ → W 26/26 1★            L @12 → L @12            L @12 → L @12
+i12     W 26/26 1★ → W 26/26 1★  W 13/22 2★ → W 11/22 2★            L @13 → L @14            L @13 → L @13            L @12 → L @12             L @9 → L @11
+i13     W 26/26 1★ → W 26/26 1★  W 14/22 2★ → W 22/22 3★  W 11/22 2★ → W 11/22 2★       W 16/26 1★ → L @14            L @13 → L @13             L @5 → L @12
+i14     W 26/26 1★ → W 26/26 1★  W 16/22 3★ → W 22/22 3★            L @14 → L @14   W 7/26 1★ → W 26/26 1★            L @14 → L @14            L @13 → L @14
+i15     W 26/26 1★ → W 26/26 1★  W 16/22 3★ → W 16/22 3★         L @3 → W 2/22 1★   W 6/26 1★ → W 20/26 1★            L @12 → L @12             L @7 → L @12
+i25     W 26/26 1★ → W 26/26 1★  W 13/22 2★ → W 13/22 2★        L @6 → W 22/22 3★            L @10 → L @14              L @9 → L @9              L @3 → L @5
+i26     W 26/26 1★ → W 26/26 1★  W 14/22 2★ → W 16/22 3★   W 3/22 1★ → W 10/22 2★            L @11 → L @13              L @7 → L @7              L @3 → L @3
+i16     W 26/26 1★ → W 26/26 1★  W 15/22 3★ → W 22/22 3★             L @8 → L @15            L @15 → L @15            L @14 → L @14             L @8 → L @13
+i17     W 26/26 1★ → W 26/26 1★  W 14/22 2★ → W 16/22 2★       L @12 → W 12/22 2★            L @14 → L @14             L @9 → L @14              L @4 → L @7
+i18     W 26/26 1★ → W 26/26 1★  W 14/22 2★ → W 20/22 3★        L @11 → W 9/22 2★            L @14 → L @14            L @11 → L @11              L @4 → L @7
+i19     W 27/27 1★ → W 27/27 1★  W 12/22 2★ → W 17/22 3★            L @14 → L @14   W 4/27 1★ → W 16/27 1★            L @12 → L @14             L @5 → L @12
+i20     W 27/27 1★ → W 27/27 1★   W 12/22 2★ → W 9/22 2★        W 4/22 1★ → L @15            L @15 → L @15            L @11 → L @11            L @10 → L @11
+i21     W 27/27 1★ → W 27/27 1★  W 12/22 2★ → W 15/22 3★              L @6 → L @6            L @14 → L @14              L @6 → L @8              L @6 → L @6
+i22     W 27/27 1★ → W 27/27 1★  W 11/22 2★ → W 13/22 2★        L @15 → W 3/22 1★            L @15 → L @15            L @13 → L @13            L @12 → L @13
+i23     W 27/27 1★ → W 27/27 1★  W 12/22 2★ → W 18/22 3★         L @7 → W 8/22 2★            L @14 → L @14              L @7 → L @7              L @7 → L @7
+i27     W 27/27 1★ → W 27/27 1★  W 12/22 2★ → W 20/22 3★  W 10/22 2★ → W 16/22 3★   W 9/27 1★ → W 27/27 1★            L @15 → L @15            L @15 → L @16
+i24     W 27/27 1★ → W 27/27 1★  W 12/22 2★ → W 12/22 2★   W 1/22 1★ → W 13/22 2★            L @16 → L @15            L @12 → L @13             L @8 → L @11
+i28     W 27/27 1★ → W 27/27 1★  W 13/22 2★ → W 19/22 3★         L @5 → W 7/22 1★  W 27/27 1★ → W 27/27 1★            L @14 → L @14             L @5 → L @10
+i29     W 27/27 1★ → W 27/27 1★  W 11/22 2★ → W 16/22 3★             L @6 → L @14  W 27/27 1★ → W 27/27 1★        L @15 → W 7/22 1★              L @6 → L @9
+i30     W 27/27 1★ → W 27/27 1★  W 10/22 2★ → W 11/22 2★         L @8 → W 2/22 1★  W 27/27 1★ → W 27/27 1★        L @15 → W 2/22 1★              L @7 → L @9
+i31     W 27/27 1★ → W 27/27 1★   W 8/22 2★ → W 16/22 3★        L @16 → W 8/22 2★  W 19/27 1★ → W 27/27 1★        L @16 → W 6/22 1★             L @6 → L @16
+i32     W 27/27 1★ → W 27/27 1★    W 7/22 1★ → W 9/22 2★        L @14 → W 4/22 1★  W 21/27 1★ → W 23/27 1★        L @16 → W 3/22 1★             L @7 → L @15
+i33     W 27/27 1★ → W 27/27 1★   W 6/22 1★ → W 11/22 2★        W 4/22 1★ → L @16  W 21/27 1★ → W 27/27 1★        L @16 → W 6/22 1★            L @13 → L @16
+i34     W 27/27 1★ → W 27/27 1★    W 5/22 1★ → W 7/22 1★            L @13 → L @15  W 27/27 1★ → W 27/27 1★            L @16 → L @16              L @5 → L @9
+i35     W 27/27 1★ → W 27/27 1★   W 3/22 1★ → W 11/22 2★             L @5 → L @12  W 13/27 1★ → W 27/27 1★            L @11 → L @16             L @5 → L @12
+i36     W 27/27 1★ → W 27/27 1★    W 2/22 1★ → W 6/22 1★    W 6/22 1★ → W 8/22 2★  W 13/27 1★ → W 19/27 1★            L @17 → L @18            L @11 → L @17
+i37     W 27/27 1★ → W 27/27 1★    W 8/22 2★ → W 9/22 2★        L @16 → W 1/22 1★  W 23/27 1★ → W 27/27 1★            L @15 → L @16            L @10 → L @14
+i38     W 27/27 1★ → W 27/27 1★   W 7/22 1★ → W 16/22 3★    W 8/22 2★ → W 7/22 1★  W 27/27 1★ → W 27/27 1★        L @16 → W 5/22 1★             L @7 → L @14
+i39     W 23/27 1★ → W 27/27 1★   W 6/22 1★ → W 16/22 3★       L @15 → W 10/22 2★  W 19/27 1★ → W 25/27 1★             L @8 → L @13              L @4 → L @4
+i40     W 27/27 1★ → W 27/27 1★   W 6/22 1★ → W 10/22 2★            L @14 → L @17  W 11/27 1★ → W 21/27 1★            L @15 → L @17              L @3 → L @9
+i41     W 27/27 1★ → W 27/27 1★   W 5/22 1★ → W 11/22 2★  W 12/22 2★ → W 10/22 2★  W 22/27 1★ → W 27/27 1★            L @14 → L @18            L @10 → L @10
+i42     W 25/27 1★ → W 27/27 1★   W 4/22 1★ → W 13/22 2★            L @16 → L @16  W 18/27 1★ → W 27/27 1★            L @16 → L @16             L @8 → L @14
+i43     W 25/27 1★ → W 27/27 1★    W 4/22 1★ → W 9/22 2★        L @19 → W 5/22 1★  W 21/27 1★ → W 27/27 1★        L @19 → W 2/22 1★             L @6 → L @18
+i44     W 18/27 1★ → W 21/27 1★    W 3/22 1★ → W 4/22 1★        L @19 → W 3/22 1★  W 10/27 1★ → W 13/27 1★        L @19 → W 2/22 1★             L @9 → L @13
+i45     W 17/27 1★ → W 23/27 1★    W 2/22 1★ → W 4/22 1★    W 2/22 1★ → W 2/22 1★    W 7/27 1★ → W 9/27 1★            L @19 → L @20            L @18 → L @18
+
+### 4. Campaign Economy Simulation (46 islands, no IAP, avg catalog price = 14.33 crystals)
+Playthrough Scenario                             Total Crystals  Crystals / Isle  Bought Items / Isle  Incl. Starter / Isle
+-----------------------------------------------  --------------  ---------------  -------------------  --------------------
+Typical Campaign (No IAP)                                  2369             51.5                 3.59                  3.72
+First Clears Only (Zero Replays / Dailies)                 1944             42.3                 2.95                  3.08
+Struggling Player (Mixed Easy/Normal + Retries)            1913             41.6                 2.90                  3.03
+Easy-Only Casual                                           1440             31.3                 2.18                  2.31
+
+Cumulative wallet checkpoints (Typical Campaign (No IAP)):
+Checkpoint  Island  Cumulative Crystals  Cumulative Items Affordable
+----------  ------  -------------------  ---------------------------
+Isle 1         l1c                   74                          5.2
+Isle 5         i04                  286                         20.0
+Isle 10        i09                  554                         38.7
+Isle 15        i14                  813                         56.7
+Isle 20        i17                 1066                         74.4
+Isle 25        i22                 1346                         93.9
+Isle 30        i29                 1600                        111.6
+Isle 35        i34                 1833                        127.9
+Isle 40        i39                 2071                        144.5
+Isle 45        i44                 2331                        162.6
+Isle 46        i45                 2369                        165.3
+
+PASS  Selected Normal belt clears the campaign and retains ≥60% of net lives lost: 349/489
+FAIL  Items turn struggling losses into wins: weak Normal 5/46 -> 14/46, weak Easy 34/46 -> 34/46
+PASS  Items help on Hard without clearing everything effortlessly: campaign Hard 18/46 -> 31/46 (Ch2 6/9)
+FAIL  Hard stays non-trivial: Ch2 Hard 3★ = 1/6, total Hard 3★ = 5/31, i24 Hard = W 13/22 2★, weak Hard wins = 4/46
+PASS  No single item dominates (>2x next best per crystal): Val/CrysSpent ratio = 1.04x, TotVal/Price ratio = 1.10x, max/min spread = 1.85x
+PASS  Economy affords ~2–4 items/island without grinding: first-clears = 2.95/isle, typical = 3.59/isle
+
+EXIT items: 1
