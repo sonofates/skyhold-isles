@@ -87,6 +87,52 @@ interface DeferredMidWaveSpawn {
   bossPhase: number;
 }
 
+const PASS1_NONE = 0;
+const PASS1_BURROWER = 1;
+const PASS1_BLINKER = 2;
+const PASS1_MOMENTUM = 3;
+const PASS1_DRAFT = 4;
+const PASS1_PACK = 5;
+const PASS1_SOVEREIGN = 6;
+
+const PASS2_NONE = 0;
+const PASS2_REFRAIN = 1;
+const PASS2_DRAFT = 2;
+const PASS2_GUARD = 3;
+const PASS2_GLACIER = 4;
+const PASS2_VEIL = 5;
+const PASS2_HEALER = 6;
+const PASS2_WARDEN = 7;
+const PASS2_HEXER = 8;
+const PASS2_TEMPEST = 9;
+const PASS2_BOSS = 10;
+
+function computePass1Kind(type: EnemyType): number {
+  if (type === 'eclipse_sovereign') return PASS1_SOVEREIGN;
+  if (type === 'burrower') return PASS1_BURROWER;
+  if (type === 'blinker') return PASS1_BLINKER;
+  const kind = ENEMY_DEFS[type].ability?.kind;
+  if (kind === 'momentum') return PASS1_MOMENTUM;
+  if (kind === 'draft') return PASS1_DRAFT;
+  if (kind === 'pack') return PASS1_PACK;
+  return PASS1_NONE;
+}
+
+function computePass2Kind(type: EnemyType): number {
+  const kind = ENEMY_DEFS[type].ability?.kind;
+  if (kind === 'refrain') return PASS2_REFRAIN;
+  if (kind === 'draft') return PASS2_DRAFT;
+  if (kind === 'guard') return PASS2_GUARD;
+  if (kind === 'glacier') return PASS2_GLACIER;
+  if (kind === 'veil') return PASS2_VEIL;
+  if (type === 'healer') return PASS2_HEALER;
+  if (type === 'warden') return PASS2_WARDEN;
+  if (type === 'hexer') return PASS2_HEXER;
+  if (type === 'tempest') return PASS2_TEMPEST;
+  if (type === 'boss') return PASS2_BOSS;
+  return PASS2_NONE;
+}
+
 /** A Rime Beetle frost patch: towers within `radius` fire at `rateMul` while `timeLeft > 0`. */
 export interface FrostPatch {
   active: boolean;
@@ -111,6 +157,9 @@ export class EnemySystem {
   private readonly events: EventBus;
   /** Rime Beetle frost patches (fixed slots, `active` marks the live ones). Read by CombatSystem. */
   readonly frostPatches: FrostPatch[] = [];
+  private activeFrostPatchCount = 0;
+  private pass2Actors: Int32Array;
+  private pass2Count = 0;
   /** Ring buffer for mid-wave spawns (splits, drops, boss summons) deferred while the enemy pool is full. */
   private deferredRing: DeferredMidWaveSpawn[] | null = null;
   private deferredHead = 0;
@@ -139,6 +188,7 @@ export class EnemySystem {
     this.hexRadius = hexRadius;
     this.spatialHash = spatialHash;
     this.events = events;
+    this.pass2Actors = new Int32Array(Math.max(64, pool.items.length));
     for (let i = 0; i < FROST_PATCH_CAP; i++) {
       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });
     }
@@ -146,8 +196,11 @@ export class EnemySystem {
 
   /** Number of live frost patches (QA / tests). */
   get frostPatchCount(): number {
+    if (this.activeFrostPatchCount > 0) return this.activeFrostPatchCount;
+    if (!this.frostPatches[0].active) return 0;
     let n = 0;
     for (let i = 0; i < this.frostPatches.length; i++) if (this.frostPatches[i].active) n++;
+    this.activeFrostPatchCount = n;
     return n;
   }
 
@@ -252,6 +305,9 @@ export class EnemySystem {
       if (insertIntoHash && !entity.burrowed) {
         this.spatialHash.insert(entity.poolIndex, entity.x, entity.z);
       }
+      if (entity.pass2Kind !== PASS2_NONE && this.pass2Count < this.pass2Actors.length) {
+        this.pass2Actors[this.pass2Count++] = entity.poolIndex;
+      }
     }
   }
 
@@ -264,7 +320,9 @@ export class EnemySystem {
 
   /** Drops every frost patch (run end, skip, dispose). */
   clearFrostPatches(): void {
+    if (this.activeFrostPatchCount === 0) return;
     for (let i = 0; i < this.frostPatches.length; i++) this.frostPatches[i].active = false;
+    this.activeFrostPatchCount = 0;
   }
 
   private addFrostPatch(x: number, y: number, z: number, radius: number, duration: number, rateMul: number): void {
@@ -278,6 +336,7 @@ export class EnemySystem {
       if (!slot || p.timeLeft < slot.timeLeft) slot = p;
     }
     if (!slot) return;
+    if (!slot.active) this.activeFrostPatchCount++;
     slot.active = true;
     slot.x = x;
     slot.z = z;
@@ -289,6 +348,7 @@ export class EnemySystem {
   }
 
   private tickFrostPatches(dt: number): void {
+    let active = 0;
     for (let i = 0; i < this.frostPatches.length; i++) {
       const p = this.frostPatches[i];
       if (!p.active) continue;
@@ -296,8 +356,11 @@ export class EnemySystem {
       if (p.timeLeft <= 0) {
         p.timeLeft = 0;
         p.active = false;
+      } else {
+        active++;
       }
     }
+    this.activeFrostPatchCount = active;
   }
 
   /** Compiled path an enemy follows (flight lane for flyers), e.g. for shell target leading. */
@@ -566,12 +629,17 @@ export class EnemySystem {
     entity.heroBlockers = 0;
     entity.heroDamageReduction = 0;
     entity.heroMeleeTimer = 0;
+    entity.pass1Kind = computePass1Kind(type);
+    entity.pass2Kind = computePass2Kind(type);
+    entity.holdCost = ENEMY_MELEE[type].holdCost;
 
-    this.events.emit('enemySpawned', {
-      enemyId: entity.uid,
-      enemyType: type,
-      flying: def.flying,
-    });
+    if (this.events.hasListeners('enemySpawned')) {
+      this.events.emit('enemySpawned', {
+        enemyId: entity.uid,
+        enemyType: type,
+        flying: def.flying,
+      });
+    }
 
     return entity;
   }
@@ -609,23 +677,27 @@ export class EnemySystem {
       const absorbed = Math.min(entity.shield, reduced * shieldMul);
       entity.shield -= absorbed;
       reduced = Math.max(0, reduced - Math.ceil(absorbed / shieldMul));
-      this.events.emit('shieldAbsorb', {
-        enemyId: entity.uid,
-        amount: absorbed,
-        x: entity.x,
-        y: entity.y + entity.height * 0.6,
-        z: entity.z,
-        guard: guard?.kind === 'guard',
-        breaker: shieldMul > 1,
-      });
-      if (entity.shield <= 0) {
-        entity.shield = 0;
-        this.events.emit('shieldBroken', {
+      if (this.events.hasListeners('shieldAbsorb')) {
+        this.events.emit('shieldAbsorb', {
           enemyId: entity.uid,
+          amount: absorbed,
           x: entity.x,
           y: entity.y + entity.height * 0.6,
           z: entity.z,
+          guard: guard?.kind === 'guard',
+          breaker: shieldMul > 1,
         });
+      }
+      if (entity.shield <= 0) {
+        entity.shield = 0;
+        if (this.events.hasListeners('shieldBroken')) {
+          this.events.emit('shieldBroken', {
+            enemyId: entity.uid,
+            x: entity.x,
+            y: entity.y + entity.height * 0.6,
+            z: entity.z,
+          });
+        }
       }
       if (reduced <= 0) {
         return { actualDamage: 0, killed: false };
@@ -640,15 +712,17 @@ export class EnemySystem {
       entity.armorBreakTimer = ability.resetSec;
     }
 
-    this.events.emit('enemyHit', {
-      enemyId: entity.uid,
-      enemyType: entity.type,
-      damage: actualDamage,
-      x: entity.x,
-      y: entity.y + entity.height * 0.9,
-      z: entity.z,
-      isBoss: ENEMY_DEFS[entity.type].isBoss === true,
-    });
+    if (this.events.hasListeners('enemyHit')) {
+      this.events.emit('enemyHit', {
+        enemyId: entity.uid,
+        enemyType: entity.type,
+        damage: actualDamage,
+        x: entity.x,
+        y: entity.y + entity.height * 0.9,
+        z: entity.z,
+        isBoss: ENEMY_DEFS[entity.type].isBoss === true,
+      });
+    }
 
     if (entity.hp <= 0) {
       entity.hp = 0;
@@ -715,167 +789,16 @@ export class EnemySystem {
     currentHpScale = 1,
   ): void {
     this.spatialHash.clear();
-    this.tickFrostPatches(dt);
+    if (this.activeFrostPatchCount > 0 || this.frostPatches[0].active) this.tickFrostPatches(dt);
     if (this.eclipseTimer > 0) {
       this.eclipseTimer = Math.max(0, this.eclipseTimer - dt);
       if (this.eclipseTimer === 0) this.clearEclipse();
     }
     _packDeathCount = 0;
+    this.pass2Count = 0;
 
     // First pass: advance movement, handle leaks & deaths, rebuild spatial hash
-    let pos = 0;
-    while (pos < this.pool.getActiveCount()) {
-      const idx = this.pool.getActiveIndex(pos);
-      const e = this.pool.items[idx];
-
-      // Eclipse Sovereign: eclipse / split thresholds (a split frees this slot for the halves).
-      if (e.type === 'eclipse_sovereign' && this.updateSovereign(e, pos, currentHpScale)) continue;
-
-      if (e.hp <= 0) {
-        onKill(e);
-        this.events.emit('enemyKilled', {
-          enemyId: e.uid,
-          enemyType: e.type,
-          reward: e.reward,
-          x: e.x,
-          y: e.y + e.height * 0.6,
-          z: e.z,
-        });
-        if (e.type === 'splitter' && !e.isSplitChild) {
-          this.events.emit('enemySplit', {
-            parentUid: e.uid,
-            x: e.x,
-            y: e.y + 0.4,
-            z: e.z,
-            count: 2,
-          });
-          // Both hatchlings spawn at or behind the parent so a splitter killed next to the goal
-          // cannot push a child past it (which would leak extra lives instantly).
-          this.spawnSplitChild(e, Math.max(0, e.dist - 0.35));
-          this.spawnSplitChild(e, Math.max(0, e.dist));
-        } else if (e.type === 'rimebeetle') {
-          const rime = ENEMY_DEFS.rimebeetle.ability;
-          if (rime?.kind === 'rime') {
-            this.addFrostPatch(e.x, e.y, e.z, rime.patchRadius, rime.patchSec, rime.rateMul);
-          }
-        } else if (e.type === 'duskhound') {
-          this.notePackDeath(e);
-        } else if (e.type === 'carrier') {
-          _wreck.x = e.x;
-          _wreck.y = e.y;
-          _wreck.z = e.z;
-          _wreck.hpScale = e.cargoHpScale;
-          this.pool.releaseAtActivePos(pos);
-          this.spawnDroppedRaiders(_wreck);
-          continue;
-        }
-        this.pool.releaseAtActivePos(pos);
-        continue;
-      }
-
-      e.prevX = e.x;
-      e.prevY = e.y;
-      e.prevZ = e.z;
-      e.prevYaw = e.yaw;
-
-      if (e.hitFlashTimer > 0) {
-        e.hitFlashTimer = Math.max(0, e.hitFlashTimer - dt);
-      }
-
-      if (e.slowTimer > 0) {
-        e.slowTimer -= dt;
-        if (e.slowTimer <= 0) {
-          e.slowTimer = 0;
-          e.slowRatio = 0;
-        }
-      }
-
-      if (e.armorBreakTimer > 0) {
-        e.armorBreakTimer -= dt;
-        if (e.armorBreakTimer <= 0) {
-          e.armorBreakTimer = 0;
-          e.armor = e.baseArmor;
-        }
-      }
-
-      if (e.markTimer > 0) {
-        e.markTimer -= dt;
-        if (e.markTimer <= 0) {
-          e.markTimer = 0;
-          e.markVuln = 0;
-        }
-      }
-
-      let stunMul = 1;
-      if (e.stunTimer > 0) {
-        e.stunTimer = Math.max(0, e.stunTimer - dt);
-        stunMul = 0;
-      }
-
-      if (e.frozenTimer > 0) e.frozenTimer = Math.max(0, e.frozenTimer - dt);
-      // A Frost Lantern freeze holds the dive / blink clock; a stun (Shield Bash) only blocks the jump or
-      // dive itself, which then waits for the stun to end (updateBurrow / updateBlink).
-      if (e.type === 'burrower' && e.frozenTimer <= 0) {
-        this.updateBurrow(e, dt);
-      }
-
-      const burrowMul = e.burrowed ? (ENEMY_DEFS.burrower.burrowSpeedMul ?? 1.6) : 1;
-      let channelMul = 1;
-      if (e.channelTimer > 0) {
-        e.channelTimer = Math.max(0, e.channelTimer - dt);
-        channelMul = 0;
-      }
-      let effectiveSpeed = e.speed * (1 - e.slowRatio) * burrowMul * channelMul * stunMul;
-      const totalBlockers = e.blockers + e.heroBlockers;
-      const ability = ENEMY_DEFS[e.type].ability;
-      if (ability?.kind === 'momentum') {
-        const interrupted = totalBlockers > 0 || stunMul === 0 || e.slowRatio > 0;
-        e.abilityTimer = interrupted ? 0 : Math.min(ability.runUpSec, e.abilityTimer + dt);
-        effectiveSpeed *= 1 + ability.speedBonus * e.abilityTimer / ability.runUpSec;
-      } else if (ability?.kind === 'draft') {
-        effectiveSpeed *= 1 + ability.speedBonus * e.abilityTimer / ability.coastSec;
-      } else if (ability?.kind === 'pack' && e.enrageStacks > 0) {
-        e.enrageTimer = Math.max(0, e.enrageTimer - dt);
-        if (e.enrageTimer === 0) e.enrageStacks = 0;
-        else effectiveSpeed *= 1 + ability.speedBonus * e.enrageStacks;
-      }
-      if (totalBlockers > 0) {
-        // Held by barracks soldiers or a melee hero: stopped, or slowed while short of holdCost.
-        effectiveSpeed *= Math.max(0, 1 - totalBlockers / ENEMY_MELEE[e.type].holdCost);
-      }
-      e.dist += effectiveSpeed * dt;
-      e.walkPhase += effectiveSpeed * dt * 3.4;
-
-      if (e.type === 'blinker' && e.frozenTimer <= 0) {
-        this.updateBlink(e, dt);
-      }
-
-      if (e.dist >= e.totalDist) {
-        onLeak(e);
-        this.events.emit('enemyLeaked', {
-          enemyType: e.type,
-          livesLost: e.livesCost,
-          x: e.x,
-          y: e.y,
-          z: e.z,
-        });
-        this.pool.releaseAtActivePos(pos);
-        continue;
-      }
-
-      const path = this.getPath(e.flying, e.lane);
-      e.pathSeg = path.sampleWithHint(e.dist, e.pathSeg, _samplePose);
-      e.yaw = _samplePose.yaw;
-      e.x = _samplePose.x;
-      e.y = _samplePose.y;
-      e.z = _samplePose.z;
-
-      if (!e.burrowed) {
-        // Burrowed enemies stay out of the hash: no targeting, splash, chains, meteors or heals.
-        this.spatialHash.insert(e.poolIndex, e.x, e.z);
-      }
-      pos++;
-    }
+    this.stepMovementPass(dt, onLeak, onKill, currentHpScale);
 
     // Dusk Hound deaths this tick enrage the pack mates around them (uses the new spatial hash).
     if (_packDeathCount > 0) this.applyPackEnrage();
@@ -886,35 +809,292 @@ export class EnemySystem {
     // Second pass: Healer aura pulses & Boss abilities (uses newly populated spatial hash).
     // Hex, veil and refrain hold or break while stunned; heal / ward pulses and boss jams keep their clocks
     // (design call, docs/audit-logic.md U1).
-    const activeCount = this.pool.getActiveCount();
-    for (let i = 0; i < activeCount; i++) {
-      const idx = this.pool.getActiveIndex(i);
-      const actor = this.pool.items[idx];
+    if (this.pass2Count > 0) {
+      this.stepAbilitiesPass(dt, towers, currentHpScale);
+    }
+  }
+
+  private handleEnemyDeath(e: EnemyEntity, pos: number, onKill: (enemy: EnemyEntity) => void): void {
+    onKill(e);
+    if (this.events.hasListeners('enemyKilled')) {
+      this.events.emit('enemyKilled', {
+        enemyId: e.uid,
+        enemyType: e.type,
+        reward: e.reward,
+        x: e.x,
+        y: e.y + e.height * 0.6,
+        z: e.z,
+      });
+    }
+    if (e.type === 'splitter' && !e.isSplitChild) {
+      if (this.events.hasListeners('enemySplit')) {
+        this.events.emit('enemySplit', {
+          parentUid: e.uid,
+          x: e.x,
+          y: e.y + 0.4,
+          z: e.z,
+          count: 2,
+        });
+      }
+      // Both hatchlings spawn at or behind the parent so a splitter killed next to the goal
+      // cannot push a child past it (which would leak extra lives instantly).
+      this.spawnSplitChild(e, Math.max(0, e.dist - 0.35));
+      this.spawnSplitChild(e, Math.max(0, e.dist));
+    } else if (e.type === 'rimebeetle') {
+      const rime = ENEMY_DEFS.rimebeetle.ability;
+      if (rime?.kind === 'rime') {
+        this.addFrostPatch(e.x, e.y, e.z, rime.patchRadius, rime.patchSec, rime.rateMul);
+      }
+    } else if (e.type === 'duskhound') {
+      this.notePackDeath(e);
+    } else if (e.type === 'carrier') {
+      _wreck.x = e.x;
+      _wreck.y = e.y;
+      _wreck.z = e.z;
+      _wreck.hpScale = e.cargoHpScale;
+      this.pool.releaseAtActivePos(pos);
+      this.spawnDroppedRaiders(_wreck);
+      return;
+    }
+    this.pool.releaseAtActivePos(pos);
+  }
+
+  private handleEnemyLeak(e: EnemyEntity, pos: number, onLeak: (enemy: EnemyEntity) => void): void {
+    onLeak(e);
+    if (this.events.hasListeners('enemyLeaked')) {
+      this.events.emit('enemyLeaked', {
+        enemyType: e.type,
+        livesLost: e.livesCost,
+        x: e.x,
+        y: e.y,
+        z: e.z,
+      });
+    }
+    this.pool.releaseAtActivePos(pos);
+  }
+
+  private applyPass1SpeedMod(
+    e: EnemyEntity,
+    dt: number,
+    totalBlockers: number,
+    stunMul: number,
+    effectiveSpeed: number,
+  ): number {
+    const ability = ENEMY_DEFS[e.type].ability;
+    if (ability?.kind === 'momentum') {
+      const interrupted = totalBlockers > 0 || stunMul === 0 || e.slowRatio > 0;
+      e.abilityTimer = interrupted ? 0 : Math.min(ability.runUpSec, e.abilityTimer + dt);
+      return effectiveSpeed * (1 + (ability.speedBonus * e.abilityTimer) / ability.runUpSec);
+    }
+    if (ability?.kind === 'draft') {
+      return effectiveSpeed * (1 + (ability.speedBonus * e.abilityTimer) / ability.coastSec);
+    }
+    if (ability?.kind === 'pack' && e.enrageStacks > 0) {
+      e.enrageTimer = Math.max(0, e.enrageTimer - dt);
+      if (e.enrageTimer === 0) e.enrageStacks = 0;
+      else return effectiveSpeed * (1 + ability.speedBonus * e.enrageStacks);
+    }
+    return effectiveSpeed;
+  }
+
+  private stepMovementPass(
+    dt: number,
+    onLeak: (enemy: EnemyEntity) => void,
+    onKill: (enemy: EnemyEntity) => void,
+    currentHpScale: number,
+  ): void {
+    const pool = this.pool;
+    const items = pool.items;
+    const spatialHash = this.spatialHash;
+    const groundPaths = this.groundPaths;
+    const groundPath = this.groundPath;
+    const flightPath = this.flightPath;
+    const pass2Actors = this.pass2Actors;
+    let pass2Count = 0;
+
+    let pos = 0;
+    while (pos < pool.getActiveCount()) {
+      const idx = pool.getActiveIndex(pos);
+      const e = items[idx];
+      const p1 = e.pass1Kind;
+
+      // Eclipse Sovereign: eclipse / split thresholds (a split frees this slot for the halves).
+      if (p1 === PASS1_SOVEREIGN && this.updateSovereign(e, pos, currentHpScale)) continue;
+
+      if (e.hp <= 0) {
+        this.handleEnemyDeath(e, pos, onKill);
+        continue;
+      }
+
+      e.prevX = e.x;
+      e.prevY = e.y;
+      e.prevZ = e.z;
+      e.prevYaw = e.yaw;
+
+      if (e.hitFlashTimer > 0) {
+        const nf = e.hitFlashTimer - dt;
+        e.hitFlashTimer = nf > 0 ? nf : 0;
+      }
+      if (e.slowTimer > 0) {
+        const ns = e.slowTimer - dt;
+        if (ns <= 0) {
+          e.slowTimer = 0;
+          e.slowRatio = 0;
+        } else {
+          e.slowTimer = ns;
+        }
+      }
+      if (e.armorBreakTimer > 0) {
+        const na = e.armorBreakTimer - dt;
+        if (na <= 0) {
+          e.armorBreakTimer = 0;
+          e.armor = e.baseArmor;
+        } else {
+          e.armorBreakTimer = na;
+        }
+      }
+      if (e.markTimer > 0) {
+        const nm = e.markTimer - dt;
+        if (nm <= 0) {
+          e.markTimer = 0;
+          e.markVuln = 0;
+        } else {
+          e.markTimer = nm;
+        }
+      }
+
+      let stunMul = 1;
+      if (e.stunTimer > 0) {
+        const nst = e.stunTimer - dt;
+        e.stunTimer = nst > 0 ? nst : 0;
+        stunMul = 0;
+      }
+
+      if (e.frozenTimer > 0) {
+        const nfr = e.frozenTimer - dt;
+        e.frozenTimer = nfr > 0 ? nfr : 0;
+      }
+
+      // A Frost Lantern freeze holds the dive / blink clock; a stun (Shield Bash) only blocks the jump or
+      // dive itself, which then waits for the stun to end (updateBurrow / updateBlink).
+      if (p1 === PASS1_BURROWER && e.frozenTimer <= 0) {
+        this.updateBurrow(e, dt);
+      }
+
+      const burrowMul = e.burrowed ? (ENEMY_DEFS.burrower.burrowSpeedMul ?? 1.6) : 1;
+      let channelMul = 1;
+      if (e.channelTimer > 0) {
+        const nc = e.channelTimer - dt;
+        e.channelTimer = nc > 0 ? nc : 0;
+        channelMul = 0;
+      }
+      let effectiveSpeed = e.speed * (1 - e.slowRatio) * burrowMul * channelMul * stunMul;
+      const totalBlockers = e.blockers + e.heroBlockers;
+      if (p1 >= PASS1_MOMENTUM && p1 <= PASS1_PACK) {
+        effectiveSpeed = this.applyPass1SpeedMod(e, dt, totalBlockers, stunMul, effectiveSpeed);
+      }
+      if (totalBlockers > 0) {
+        // Held by barracks soldiers or a melee hero: stopped, or slowed while short of holdCost.
+        const holdFactor = 1 - totalBlockers / e.holdCost;
+        effectiveSpeed *= holdFactor > 0 ? holdFactor : 0;
+      }
+      const stepDist = effectiveSpeed * dt;
+      e.dist += stepDist;
+      e.walkPhase += stepDist * 3.4;
+
+      if (p1 === PASS1_BLINKER && e.frozenTimer <= 0) {
+        this.updateBlink(e, dt);
+      }
+
+      if (e.dist >= e.totalDist) {
+        this.handleEnemyLeak(e, pos, onLeak);
+        continue;
+      }
+
+      const path = e.flying ? flightPath : (groundPaths[e.lane] ?? groundPath);
+      e.pathSeg = path.sampleWithHint(e.dist, e.pathSeg, _samplePose);
+      e.yaw = _samplePose.yaw;
+      e.x = _samplePose.x;
+      e.y = _samplePose.y;
+      e.z = _samplePose.z;
+
+      if (!e.burrowed) {
+        // Burrowed enemies stay out of the hash: no targeting, splash, chains, meteors or heals.
+        spatialHash.insert(e.poolIndex, e.x, e.z);
+      }
+      if (e.pass2Kind !== PASS2_NONE) {
+        pass2Actors[pass2Count++] = e.poolIndex;
+      }
+      pos++;
+    }
+    this.pass2Count = pass2Count;
+  }
+
+  private stepAbilitiesPass(
+    dt: number,
+    towers: readonly TowerEntity[] | undefined,
+    currentHpScale: number,
+  ): void {
+    const items = this.pool.items;
+    const actors = this.pass2Actors;
+    const count = this.pass2Count;
+    for (let i = 0; i < count; i++) {
+      const actor = items[actors[i]];
       if (!actor.active || actor.hp <= 0 || actor.frozenTimer > 0) continue;
 
-      const ability = ENEMY_DEFS[actor.type].ability;
-      if (ability?.kind === 'refrain') {
-        this.updateRefrain(actor, dt, ability.interval, ability.channelSec, ability.radius);
-      } else if (ability?.kind === 'draft') {
-        actor.abilityTimer = this.hasDraftLeader(actor, ability.reach, ability.spacing)
-          ? ability.coastSec
-          : Math.max(0, actor.abilityTimer - dt);
-      } else if (ability?.kind === 'guard') {
-        this.updateGuardShield(actor, dt, ability.shieldFrac, ability.regenSec);
-      } else if (ability?.kind === 'glacier') {
-        this.updateGlacierWarden(actor, towers, currentHpScale, ability);
-      } else if (ability?.kind === 'veil') {
-        this.updateVeil(actor, dt, towers, ability);
-      } else if (actor.type === 'healer') {
-        this.updateHealerAura(actor, dt);
-      } else if (actor.type === 'warden') {
-        this.updateWardenPulse(actor, dt);
-      } else if (actor.type === 'hexer') {
-        this.updateHex(actor, dt, towers);
-      } else if (actor.type === 'tempest') {
-        this.updateTempest(actor, dt, towers, currentHpScale);
-      } else if (actor.type === 'boss') {
-        this.updateBossAbilities(actor, dt, towers, currentHpScale);
+      switch (actor.pass2Kind) {
+        case PASS2_REFRAIN: {
+          const ability = ENEMY_DEFS[actor.type].ability;
+          if (ability?.kind === 'refrain') {
+            this.updateRefrain(actor, dt, ability.interval, ability.channelSec, ability.radius);
+          }
+          break;
+        }
+        case PASS2_DRAFT: {
+          const ability = ENEMY_DEFS[actor.type].ability;
+          if (ability?.kind === 'draft') {
+            actor.abilityTimer = this.hasDraftLeader(actor, ability.reach, ability.spacing)
+              ? ability.coastSec
+              : Math.max(0, actor.abilityTimer - dt);
+          }
+          break;
+        }
+        case PASS2_GUARD: {
+          const ability = ENEMY_DEFS[actor.type].ability;
+          if (ability?.kind === 'guard') {
+            this.updateGuardShield(actor, dt, ability.shieldFrac, ability.regenSec);
+          }
+          break;
+        }
+        case PASS2_GLACIER: {
+          const ability = ENEMY_DEFS[actor.type].ability;
+          if (ability?.kind === 'glacier') {
+            this.updateGlacierWarden(actor, towers, currentHpScale, ability);
+          }
+          break;
+        }
+        case PASS2_VEIL: {
+          const ability = ENEMY_DEFS[actor.type].ability;
+          if (ability?.kind === 'veil') {
+            this.updateVeil(actor, dt, towers, ability);
+          }
+          break;
+        }
+        case PASS2_HEALER:
+          this.updateHealerAura(actor, dt);
+          break;
+        case PASS2_WARDEN:
+          this.updateWardenPulse(actor, dt);
+          break;
+        case PASS2_HEXER:
+          this.updateHex(actor, dt, towers);
+          break;
+        case PASS2_TEMPEST:
+          this.updateTempest(actor, dt, towers, currentHpScale);
+          break;
+        case PASS2_BOSS:
+          this.updateBossAbilities(actor, dt, towers, currentHpScale);
+          break;
       }
     }
   }

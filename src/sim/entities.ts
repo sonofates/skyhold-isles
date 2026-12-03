@@ -92,6 +92,10 @@ export interface EnemyEntity {
   enrageTimer: number;
   /** Internal monotonic segment hint for O(1) CompiledPath sampling (not part of gameplay state). */
   pathSeg: number;
+  /** Internal integer dispatch tags set at spawn to avoid per-tick ENEMY_DEFS lookups. */
+  pass1Kind: number;
+  pass2Kind: number;
+  holdCost: number;
 }
 
 export function createEnemyEntity(poolIndex: number): EnemyEntity {
@@ -154,6 +158,9 @@ export function createEnemyEntity(poolIndex: number): EnemyEntity {
     enrageStacks: 0,
     enrageTimer: 0,
     pathSeg: 0,
+    pass1Kind: 0,
+    pass2Kind: 0,
+    holdCost: 1,
   };
 }
 

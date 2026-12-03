@@ -58,6 +58,7 @@ export class CombatSystem {
   private readonly projectileSystem: ProjectileSystem;
   private readonly events: EventBus;
   private resetGen = 0;
+  private hadFrostPatches = false;
 
   constructor(
     enemyPool: ObjectPool<EnemyEntity>,
@@ -116,20 +117,20 @@ export class CombatSystem {
    * (the strongest patch wins; patches never stack). Barracks and Beacons are not affected.
    */
   applyFrostPatches(towers: readonly TowerEntity[]): void {
-    const patches = this.enemySystem.frostPatches;
-    let any = false;
-    for (let p = 0; p < patches.length; p++) {
-      if (patches[p].active) {
-        any = true;
-        break;
+    const activeCount = this.enemySystem.frostPatchCount;
+    if (activeCount === 0) {
+      if (!this.hadFrostPatches) return;
+      this.hadFrostPatches = false;
+      for (let i = 0; i < towers.length; i++) {
+        const t = towers[i];
+        if (t.frostSlow) t.frostSlow = 0;
       }
+      return;
     }
+    this.hadFrostPatches = true;
+    const patches = this.enemySystem.frostPatches;
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
-      if (!any) {
-        if (t.frostSlow) t.frostSlow = 0;
-        continue;
-      }
       let slow = 0;
       const role = TOWER_DEFS[t.type].role;
       if (role !== 'barracks' && role !== 'support') {
@@ -139,7 +140,8 @@ export class CombatSystem {
           const dx = t.x - patch.x;
           const dz = t.z - patch.z;
           if (dx * dx + dz * dz > patch.radius * patch.radius) continue;
-          slow = Math.max(slow, 1 - patch.rateMul);
+          const s = 1 - patch.rateMul;
+          if (s > slow) slow = s;
         }
       }
       t.frostSlow = slow;
@@ -273,40 +275,51 @@ export class CombatSystem {
         }
 
         if (tower.cooldownTimer <= 0) {
-          tower.cooldownTimer = 1 / stats.fireRate;
-          tower.recoil = 1;
-          const def = TOWER_DEFS[tower.type];
-
-          tower.shotCount++;
-          let special = false;
-          if (tower.type === 'tesla') {
-            special = (stats.overloadEvery ?? 0) > 0 && tower.shotCount % stats.overloadEvery! === 0;
-            this.fireChainLightning(tower, target, stats, special, gen);
-            if (this.resetGen !== gen) return;
-          } else {
-            this.projectileSystem.spawnProjectile(tower, target, stats.splashFalloffMin);
-            if ((stats.volleyEvery ?? 0) > 0 && tower.shotCount % stats.volleyEvery! === 0) {
-              special = true;
-              this.fireVolley(tower, target, stats);
-            }
-          }
-
-          this.events.emit('towerFired', {
-            towerId: tower.id,
-            type: tower.type,
-            tier: stats.tier,
-            x: tower.x,
-            y: def.turretHeight + 0.15,
-            z: tower.z,
-            yaw: tower.yaw,
-            special,
-          });
+          this.fireTower(tower, target, stats, gen);
           if (this.resetGen !== gen) return;
         }
       } else {
         // Gentle idle scan sweep
         tower.yaw += dt * 0.35;
       }
+    }
+  }
+
+  private fireTower(
+    tower: TowerEntity,
+    target: EnemyEntity,
+    stats: ReturnType<typeof towerStats>,
+    gen: number,
+  ): void {
+    tower.cooldownTimer = 1 / stats.fireRate;
+    tower.recoil = 1;
+    const def = TOWER_DEFS[tower.type];
+
+    tower.shotCount++;
+    let special = false;
+    if (tower.type === 'tesla') {
+      special = (stats.overloadEvery ?? 0) > 0 && tower.shotCount % stats.overloadEvery! === 0;
+      this.fireChainLightning(tower, target, stats, special, gen);
+      if (this.resetGen !== gen) return;
+    } else {
+      this.projectileSystem.spawnProjectile(tower, target, stats.splashFalloffMin);
+      if ((stats.volleyEvery ?? 0) > 0 && tower.shotCount % stats.volleyEvery! === 0) {
+        special = true;
+        this.fireVolley(tower, target, stats);
+      }
+    }
+
+    if (this.events.hasListeners('towerFired')) {
+      this.events.emit('towerFired', {
+        towerId: tower.id,
+        type: tower.type,
+        tier: stats.tier,
+        x: tower.x,
+        y: def.turretHeight + 0.15,
+        z: tower.z,
+        yaw: tower.yaw,
+        special,
+      });
     }
   }
 

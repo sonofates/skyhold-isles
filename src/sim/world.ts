@@ -776,6 +776,7 @@ export class SimWorld {
       z,
       type,
       tier: 1,
+      specialization: undefined,
       totalInvested: stats.upgradeCost,
       targetingMode: safeMode,
       cooldownTimer: 0.15,
@@ -790,6 +791,14 @@ export class SimWorld {
       auraRate: 0,
       auraRange: 0,
       shotCount: 0,
+      heroRateBonus: 0,
+      heroRangeBonus: 0,
+      overhaulTimer: 0,
+      overhaulRateBonus: 0,
+      frostSlow: 0,
+      frostLockTimer: 0,
+      veilTimer: 0,
+      rangeCut: 0,
     };
 
     this.towers.push(tower);
@@ -1097,7 +1106,9 @@ export class SimWorld {
     this.enemiesKilledTotal++;
     this.gold += killed.reward;
     this.heroSystem.onEnemyKilled(killed);
-    this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
+    if (this.events.hasListeners('economyChanged')) {
+      this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
+    }
   };
 
   fixedTick(dt: number): void {
