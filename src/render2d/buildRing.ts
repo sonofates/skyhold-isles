@@ -2,6 +2,7 @@ import { ColorMatrixFilter, Container, Graphics, NineSliceSprite, Sprite, Textur
 import type { TargetingMode, TowerType } from '../core/types.ts';
 import type { TowerSpecializationDef, TowerTierStats } from '../data/towers.ts';
 import { abilityDesc, abilityName, signatureDesc, signatureName, specDesc, specName, specRole, towerName, towerShortName } from '../i18n/data.ts';
+import { DENY_WIGGLE_S, denyWiggle } from './fx/uiTicks.ts';
 import { loadSpecPortrait, specPortrait } from './specArt.ts';
 import { branchById, branchStats } from './ui/specInfo.ts';
 import { t as msg, type MsgKey } from '../i18n/index.ts';
@@ -493,6 +494,13 @@ export class BuildRing {
   private closing = false;
   private selected = -1;
   private hovered = -1;
+  /** [sky6-feel] Running counts of first-tap previews / refused taps (fx/uiTicks.ts voices them). */
+  selects = 0;
+  denied = 0;
+  /** [sky6-feel] Set by the run scene; a refused token does not shake with Reduced motion. */
+  reducedMotion = false;
+  private denyIdx = -1;
+  private denyT = 0;
   private gold = 0;
   private screenW = 1;
   private screenH = 1;
@@ -612,6 +620,7 @@ export class BuildRing {
   close(): void {
     if (this.mode === null) return;
     this.mode = null;
+    this.denyIdx = -1;
     this.plot = -1;
     this.infoTip = null;
     this.selected = -1;
@@ -1097,7 +1106,14 @@ export class BuildRing {
     const r = ringTap(t, t.enabled, this.selected === i);
     if (r === 'select') {
       this.select(i);
+      this.selects++;
       return null;
+    }
+    if (r === null && !t.enabled) {
+      // [sky6-feel] Refused (too dear / banned): the token shakes its head and a buzz plays.
+      this.denied++;
+      this.denyIdx = i;
+      this.denyT = 0;
     }
     return r;
   }
@@ -1134,6 +1150,7 @@ export class BuildRing {
     }
     const tip = this.tooltip.root;
     if (tip.visible) tip.alpha = Math.min(1, tip.alpha + dt * 8);
+    if (this.denyIdx >= 0 && (this.denyT += dt) >= DENY_WIGGLE_S) this.denyIdx = -1;
     this.applyAnim();
   }
 
@@ -1144,7 +1161,8 @@ export class BuildRing {
       const p = this.closing ? Math.max(0, Math.min(1, this.openT)) : Math.max(0, Math.min(1, this.openT - i * stag));
       const move = easeOutCubic(p);
       const s = (this.closing ? move : easeOutBack(p)) * (1 + 0.08 * t.hoverK);
-      t.root.position.set(this.originX + (t.tx - this.originX) * move, this.originY + (t.ty - this.originY) * move);
+      const wiggle = i === this.denyIdx ? denyWiggle(this.denyT, this.reducedMotion) * this.tokenR : 0;
+      t.root.position.set(this.originX + (t.tx - this.originX) * move + wiggle, this.originY + (t.ty - this.originY) * move);
       t.root.scale.set(Math.max(0.001, s));
       t.root.alpha = Math.min(1, p * 2.2);
     }

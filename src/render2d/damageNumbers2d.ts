@@ -6,11 +6,13 @@
 import { Container, type TextureSource } from 'pixi.js';
 import type { GameSettings } from '../core/types.ts';
 import { getDigitAtlas, PooledNumberLabel, type DigitAtlas } from './digitAtlas.ts';
+import { damageTint, resistedHit } from './fx/feelBudget.ts';
 import { HEIGHT_TO_SCREEN } from './layers.ts';
 import type { MapView } from './mapView.ts';
 import {
   clearDamagePopupPool2D,
   createDamagePopupPool2D,
+  HEAVY_DAMAGE_THRESHOLD,
   spawnDamageNumber2D,
   stepDamageNumbers2D,
   type DamageHitInput2D,
@@ -20,8 +22,11 @@ import {
 const POOL_SIZE = 28;
 const NORMAL_TINT = 0xfff4dc;
 const HEAVY_TINT = 0xffd45a;
+/** [sky6-feel] Armour turned (nearly) every hit in this number. */
+const RESISTED_TINT = 0xa3b6ca;
 const NORMAL_SIZE = 17;
 const HEAVY_SIZE = 22;
+const RESISTED_SIZE = 16;
 
 export class DamageNumbers2D {
   readonly pool: DamagePopupPool2D = createDamagePopupPool2D(POOL_SIZE);
@@ -29,6 +34,9 @@ export class DamageNumbers2D {
   private readonly labels: PooledNumberLabel[] = [];
   private readonly atlas: DigitAtlas;
   private readonly map: MapView;
+  /** [sky6-feel] Per slot: was every merged hit turned by armour; and the spawn it belongs to. */
+  private readonly resisted = new Uint8Array(POOL_SIZE);
+  private readonly resistedSeq = new Int32Array(POOL_SIZE).fill(-1);
 
   constructor(map: MapView, parent: Container) {
     this.map = map;
@@ -50,11 +58,22 @@ export class DamageNumbers2D {
 
   clear(): void {
     clearDamagePopupPool2D(this.pool);
+    this.resisted.fill(0);
+    this.resistedSeq.fill(-1);
     for (let i = 0; i < this.labels.length; i++) this.labels[i].root.visible = false;
   }
 
-  spawn(hit: DamageHitInput2D, nowSec: number, settings: Pick<GameSettings, 'damageNumbers'>): void {
-    spawnDamageNumber2D(this.pool, hit, nowSec, settings);
+  /** `armor` = the foe's base armour (0 = never grey). */
+  spawn(hit: DamageHitInput2D, nowSec: number, settings: Pick<GameSettings, 'damageNumbers'>, armor = 0): void {
+    const slot = spawnDamageNumber2D(this.pool, hit, nowSec, settings);
+    if (!slot) return;
+    const i = this.pool.slots.indexOf(slot);
+    if (i < 0 || i >= POOL_SIZE) return;
+    const res = resistedHit(armor, hit.damage);
+    // A fresh number takes this hit's verdict; a merged one stays grey only while every hit was turned.
+    const fresh = this.resistedSeq[i] !== slot.createdSeq;
+    this.resisted[i] = res && (fresh || this.resisted[i] === 1) ? 1 : 0;
+    this.resistedSeq[i] = slot.createdSeq;
   }
 
   update(dt: number, settings: Pick<GameSettings, 'damageNumbers'>): number {
@@ -73,10 +92,11 @@ export class DamageNumbers2D {
       const px = this.map.pxX(s.x);
       const basePy = this.map.pxY(s.z) - (s.y + 0.65) * HEIGHT_TO_SCREEN * ppu;
       const rise = 24 * (1 - (1 - k) * (1 - k));
-      label.setNumber(s.amount, false, s.heavy ? HEAVY_TINT : NORMAL_TINT);
+      const tint = damageTint(this.resisted[i] === 1, s.heavy, s.amount, HEAVY_DAMAGE_THRESHOLD);
+      label.setNumber(s.amount, false, tint === 'heavy' ? HEAVY_TINT : tint === 'resisted' ? RESISTED_TINT : NORMAL_TINT);
       r.position.set(px, basePy - rise);
       const pop = k < 0.12 ? 0.75 + (k / 0.12) * 0.35 : 1.1 - Math.min(0.1, (k - 0.12) * 0.25);
-      const sizeScale = (s.heavy ? HEAVY_SIZE : NORMAL_SIZE) / baseSize;
+      const sizeScale = (tint === 'heavy' ? HEAVY_SIZE : tint === 'resisted' ? RESISTED_SIZE : NORMAL_SIZE) / baseSize;
       r.scale.set(pop * sizeScale);
       r.alpha = k < 0.6 ? 1 : Math.max(0, (1 - k) / 0.4);
       r.visible = true;

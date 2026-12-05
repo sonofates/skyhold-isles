@@ -47,6 +47,9 @@ export function fillNoiseChannel(dst: Float32Array): void {
   }
 }
 
+/** [sky6-feel] Bonus coin landing ticks: C6 major scale upward (playCoinLand). */
+const COIN_LAND_HZ = [1046, 1175, 1318, 1397, 1568, 1760, 1976] as const;
+
 export class SoundManager {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -587,6 +590,240 @@ export class SoundManager {
     this.tone('sine', 300, 120, 0.26, 0.1, 0.03);
   }
 
+  // ---- Game-feel moments (render2d/fx/feelFx.ts calls these; throttled like the rest) ----
+
+  /**
+   * A wave is beaten (not the island's last one: the outcome fanfare has that): two soft bells;
+   * `clean` (a leak-free streak is showing) adds a third, higher one.
+   */
+  playWaveClear(clean = false): void {
+    if (!this.canPlay('wave_clear', 600)) return;
+    this.tone('triangle', 523, 523, 0.16, 0.15, 0);
+    this.tone('triangle', 784, 784, 0.24, 0.15, 0.1);
+    this.tone('sine', 1568, 1568, 0.32, 0.05, 0.1);
+    if (clean) this.tone('triangle', 1046, 1046, 0.3, 0.12, 0.2);
+  }
+
+  /** A foe reached the keep: a low wooden thud under the leak sting (`heavy` = 2+ lives). */
+  playCastleHit(heavy: boolean): void {
+    if (!this.canPlay('castle_hit', 140)) return;
+    this.tone('sine', heavy ? 92 : 120, 40, heavy ? 0.34 : 0.22, 0.3);
+    this.noiseBurst(480, heavy ? 0.22 : 0.15, 0.14);
+  }
+
+  /** A boss sets foot on the road: a deep rumble and a falling horn. */
+  playBossArrive(): void {
+    if (!this.canPlay('boss_arrive', 1500)) return;
+    this.tone('sine', 72, 36, 0.9, 0.3, 0);
+    this.noiseBurst(320, 0.7, 0.2);
+    this.tone('sawtooth', 147, 104, 0.6, 0.07, 0.12);
+  }
+
+  /** The last three seconds before a wave (fx/countdownTicks.ts): a soft wooden tick, the 1 higher. */
+  playCountdownTick(n: number): void {
+    if (!this.canPlay('count_tick', 250)) return;
+    const f = n <= 1 ? 1046 : 784;
+    this.tone('triangle', f, f * 0.97, 0.06, 0.06);
+    this.tone('sine', f * 2, f * 2, 0.035, 0.018, 0.004);
+  }
+
+  /** A boss's heavy footfall (fx/bossSteps.ts, every second step): a soft, low thud. */
+  playBossStep(): void {
+    if (!this.canPlay('boss_step', 380)) return;
+    this.tone('sine', 66, 42, 0.18, 0.13);
+    this.noiseBurst(220, 0.09, 0.05);
+  }
+
+  /** A blow mostly turned by armour: a short metallic tick. */
+  playArmorClink(): void {
+    if (!this.canPlay('armor_clink', 90)) return;
+    this.jitter = 0.1;
+    this.tone('square', 2600, 2100, 0.035, 0.035);
+    this.tone('triangle', 3900, 3300, 0.05, 0.03, 0.005);
+    this.resetVoice();
+  }
+
+  /** Many foes fall at once: one quick rising arpeggio per volley. */
+  playMultiKill(): void {
+    if (!this.canPlay('multi_kill', 900)) return;
+    this.tone('triangle', 659, 659, 0.08, 0.1, 0);
+    this.tone('triangle', 784, 784, 0.08, 0.1, 0.05);
+    this.tone('triangle', 988, 1046, 0.16, 0.11, 0.1);
+  }
+
+  /** The island's last wave marches: a low two-note war horn under the usual triad. */
+  playFinalWaveHorn(): void {
+    if (!this.canPlay('final_wave', 2000)) return;
+    this.tone('sawtooth', 73, 73, 0.55, 0.09, 0.05);
+    this.tone('sine', 73, 73, 0.6, 0.2, 0.05);
+    this.tone('sawtooth', 110, 104, 0.8, 0.08, 0.55);
+    this.tone('sine', 110, 104, 0.85, 0.18, 0.55);
+  }
+
+  /** Lives just dropped into the low band: two slow heartbeats ("lub-dub" ×2), once per drop. */
+  playLowLives(): void {
+    if (!this.canPlay('low_lives', 8000)) return;
+    for (let i = 0; i < 2; i++) {
+      const at = i * 0.62;
+      this.tone('sine', 62, 44, 0.16, 0.34, at);
+      this.tone('sine', 54, 40, 0.18, 0.24, at + 0.17);
+    }
+  }
+
+  /**
+   * A bonus coin dropped into the gold counter (fx/coinFlight.ts): a bright tick that climbs a
+   * major scale with the coin's place in the flight (`step` 0 = first), so a payout "counts up".
+   */
+  playCoinLand(step = 0): void {
+    if (!this.canPlay('coin_land', 35)) return;
+    const f = COIN_LAND_HZ[Math.max(0, Math.min(COIN_LAND_HZ.length - 1, step))];
+    this.tone('sine', f, f * 1.04, 0.07, 0.07);
+    this.tone('triangle', f * 2, f * 2, 0.04, 0.025, 0.01);
+  }
+
+  /** A foe is about to reach the keep (fx/gateThreat.ts): two quick taps of a watch-bell. */
+  playGateAlarm(): void {
+    if (!this.canPlay('gate_alarm', 6000)) return;
+    for (let i = 0; i < 2; i++) {
+      const at = i * 0.17;
+      this.tone('triangle', 988, 962, 0.16, 0.09, at);
+      this.tone('sine', 1976, 1930, 0.08, 0.03, at + 0.005);
+    }
+  }
+
+  /** The island's final blow: a low swell under the victory fanfare. */
+  playFinalBlow(): void {
+    if (!this.canPlay('final_blow', 1000)) return;
+    this.tone('sine', 110, 52, 0.7, 0.26, 0);
+    this.noiseBurst(1400, 0.5, 0.14);
+  }
+
+  // ---- Hero cues (render2d/audio2d.ts binds these; the hero had no sound of its own before) ----
+
+  /** The hero's blow lands (melee thwack) or its shot leaves the bow (string twang); `crit` adds a bright ting. */
+  playHeroStrike(mode: 'melee' | 'ranged', crit: boolean): void {
+    if (mode === 'melee') {
+      if (this.canPlay('hero_strike', 110)) {
+        this.jitter = 0.06;
+        this.noiseBurst(1100, 0.07, 0.1);
+        this.tone('triangle', 210, 90, 0.1, 0.12);
+        this.resetVoice();
+      }
+    } else if (this.canPlay('hero_loose', 120)) {
+      this.jitter = 0.05;
+      this.tone('triangle', 330, 240, 0.07, 0.08);
+      this.noiseBurst(2600, 0.04, 0.05);
+      this.resetVoice();
+    }
+    if (crit && this.canPlay('hero_crit', 200)) {
+      this.tone('sine', 1760, 2093, 0.09, 0.07);
+      this.tone('triangle', 2637, 2637, 0.12, 0.03, 0.02);
+    }
+  }
+
+  /** The hero casts a skill: an airy whoosh under a rising call (slot 0 lower, slot 1 higher). */
+  playHeroSkill(slot: number): void {
+    if (!this.canPlay(slot === 1 ? 'hero_skill_1' : 'hero_skill_0', 250)) return;
+    const base = slot === 1 ? 523 : 392;
+    this.noiseBurst(1400, 0.22, 0.09);
+    this.tone('triangle', base, base * 2, 0.2, 0.13);
+    this.tone('sine', base * 1.5, base * 3, 0.24, 0.05, 0.04);
+  }
+
+  /** The hero falls: a body-fall thud and a falling minor third. */
+  playHeroDown(): void {
+    if (!this.canPlay('hero_down', 1500)) return;
+    this.tone('sine', 110, 45, 0.3, 0.22);
+    this.noiseBurst(520, 0.2, 0.1);
+    this.tone('triangle', 330, 330, 0.18, 0.12, 0.12);
+    this.tone('triangle', 277, 262, 0.36, 0.12, 0.3);
+  }
+
+  /** The hero stands again at the castle: a quick rising major arpeggio. */
+  playHeroBack(): void {
+    if (!this.canPlay('hero_back', 1500)) return;
+    this.tone('triangle', 392, 392, 0.1, 0.12, 0);
+    this.tone('triangle', 494, 494, 0.1, 0.12, 0.07);
+    this.tone('triangle', 587, 784, 0.22, 0.13, 0.14);
+    this.tone('sine', 1568, 1568, 0.26, 0.04, 0.14);
+  }
+
+  /** A tier-IV branch is bought (render2d specFlourish): a low gong swell under the upgrade chime. */
+  playSpecUnlock(): void {
+    if (!this.canPlay('spec_unlock', 800)) return;
+    this.tone('sine', 98, 92, 0.9, 0.24, 0.04);
+    this.tone('triangle', 196, 185, 0.7, 0.1, 0.04);
+    this.tone('sine', 294, 277, 0.6, 0.06, 0.06);
+    this.tone('sine', 1568, 2093, 0.5, 0.04, 0.32);
+  }
+
+  /** The end board's hero XP bar bursts into a new level: a quick bright run up and a sparkle. */
+  playHeroLevelUp(): void {
+    if (!this.canPlay('hero_level', 1500)) return;
+    const notes = [523, 659, 784, 1046];
+    for (let i = 0; i < notes.length; i++) this.tone('triangle', notes[i], notes[i], 0.14, 0.13, i * 0.07);
+    this.tone('sine', 2093, 2637, 0.4, 0.05, 0.28);
+  }
+
+  /** The hero's health just fell into the low band: two quick low pulses (fx/heroCue.ts decides when). */
+  playHeroDanger(): void {
+    if (!this.canPlay('hero_danger', 4000)) return;
+    this.tone('square', 220, 196, 0.08, 0.06, 0);
+    this.tone('sine', 110, 98, 0.1, 0.16, 0);
+    this.tone('square', 220, 196, 0.08, 0.06, 0.16);
+    this.tone('sine', 110, 98, 0.1, 0.16, 0.16);
+  }
+
+  /** A barracks soldier falls: a short dropping grunt and a soft thud (throttled: lines break in bursts). */
+  playSoldierDown(): void {
+    if (!this.canPlay('soldier_down', 220)) return;
+    this.jitter = 0.08;
+    this.tone('triangle', 300, 140, 0.12, 0.07);
+    this.noiseBurst(600, 0.08, 0.07);
+    this.resetVoice();
+  }
+
+  /** A blow soaked by a ward / shield: a dull glassy "tunk", quieter than the armour clink. */
+  playShieldAbsorb(): void {
+    if (!this.canPlay('shield_absorb', 250)) return;
+    this.jitter = 0.05;
+    this.tone('sine', 880, 700, 0.06, 0.04);
+    this.resetVoice();
+  }
+
+  /** The player sent the hero or a rally flag somewhere: a quick two-note acknowledgement. */
+  playOrder(): void {
+    if (!this.canPlay('order', 120)) return;
+    this.tone('triangle', 587, 587, 0.05, 0.07, 0);
+    this.tone('triangle', 880, 880, 0.07, 0.07, 0.045);
+  }
+
+  /**
+   * Battle UI ticks (render2d/fx/uiTicks.ts decides when): pause = a falling blip, resume = rising,
+   * speed = one blip per step (1×–4×, higher each step), ring open = a soft wooden tick, token
+   * preview (first tap) = a lighter tick, refused press (too dear / cooldown / banned) = a short
+   * low buzz, an ability or hero skill ready again = a soft high bell.
+   */
+  playUiTick(kind: 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny' | 'ready', speed = 1): void {
+    if (!this.canPlay(`ui_${kind}`, kind === 'ready' ? 400 : 60)) return;
+    if (kind === 'ready') {
+      this.tone('sine', 1318, 1318, 0.2, 0.05, 0);
+      this.tone('sine', 1976, 1976, 0.26, 0.03, 0.06);
+    } else if (kind === 'deny') {
+      this.tone('square', 150, 130, 0.07, 0.05, 0);
+      this.tone('square', 150, 130, 0.07, 0.05, 0.09);
+    } else if (kind === 'select') this.tone('sine', 1500, 1300, 0.03, 0.04);
+    else if (kind === 'pause') this.tone('triangle', 660, 440, 0.08, 0.07);
+    else if (kind === 'resume') this.tone('triangle', 440, 660, 0.08, 0.07);
+    else if (kind === 'speed') {
+      const steps = Math.max(1, Math.min(4, Math.round(speed)));
+      for (let i = 0; i < steps; i++) this.tone('triangle', 520 + 110 * i, 520 + 110 * i, 0.04, 0.06, i * 0.05);
+    } else {
+      this.tone('sine', 1250, 900, 0.035, 0.05);
+      this.noiseBurst(3200, 0.02, 0.025);
+    }
+  }
+
   bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),
@@ -629,8 +866,10 @@ export class SoundManager {
       events.on('abilityTargeted', () => this.playAbilityTarget()),
       events.on('meteorImpact', () => this.playMeteorImpact()),
       events.on('overchargeActivated', () => this.playOvercharge()),
-      events.on('waveStarted', () => {
+      events.on('waveStarted', (e) => {
         this.playWaveStart();
+        // [sky6-feel] The island's last wave gets a war horn (the call-out banner already names it).
+        if (!e.endless && e.totalWaves > 1 && e.waveIndex === e.totalWaves - 1) this.playFinalWaveHorn();
         this.setMusicScene('wave');
       }),
       events.on('waveCompleted', () => this.setMusicScene('build')),

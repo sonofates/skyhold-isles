@@ -384,6 +384,11 @@ export class FxLayer {
     return { particles: this.pool.snapshot(), beams: this.beamPool.snapshot(), zones: this.zonePool.snapshot() };
   }
 
+  /** [sky6-feel] Live particles over this tier's cap (64 low / 144 med / 360 high), 0..1; no allocation. */
+  get particleOccupancy(): number {
+    return this.particleLimit > 0 ? Math.min(1, this.pool.active / this.particleLimit) : 1;
+  }
+
   /** Clears everything (new run). */
   clear(): void {
     for (const p of this.particles) {

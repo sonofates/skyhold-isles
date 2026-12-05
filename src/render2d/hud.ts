@@ -534,6 +534,20 @@ export class Hud {
     return { x: this.hornX, y: this.hornY };
   }
 
+  /** [sky6-feel] Gold counter centre (screen px) and a coin size for it: where bonus coins land (fx/coinFlight.ts). */
+  goldScreenInto(out: { x: number; y: number; size: number }): void {
+    const b = this.goldBox;
+    out.x = b.x + b.w / 2;
+    out.y = b.y + b.h / 2;
+    out.size = Math.round(this.numFont * 1.15);
+  }
+
+  /** [sky6-feel] A bonus coin landed in the counter: the same warm bump as an earn. */
+  tapGold(): void {
+    this.goldBump = 0.3;
+    this.goldTint = 0xffe27a;
+  }
+
   /** Keeps the horn sprite and ring anchored to `(hornX, hornY)` immediately on resize / re-placement (never lagging until the next ticker frame). */
   private syncHornSprite(): void {
     this.horn.position.set(this.hornX, this.hornY);

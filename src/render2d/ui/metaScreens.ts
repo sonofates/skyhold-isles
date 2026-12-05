@@ -20,6 +20,7 @@ import { desktopBridge, type DesktopWindowMode } from '../../platform/desktopShe
 import { eventKey, keyFor, loadKeyBindings, rebind, resetKeyBindings, saveKeyBindings, type KeyAction } from './keyBindings.ts';
 import { keyName } from './padBadges.ts';
 import { announceGraphicsChange, clampUiScale, FPS_CAPS, loadGraphics, reapplyGraphicsSettings, saveGraphics, UI_SCALE_MAX, UI_SCALE_MIN, type EffectsDensity, type FpsCap, type GraphicsSettings } from './graphicsSettings.ts';
+import type { ShakeStrength } from '../fx/feelPrefs.ts';
 import { branchName, challengeDesc, challengeName, difficultyName, featDesc, featName, islandName, upgradeName, upgradeRankText } from '../../i18n/data.ts';
 import { getLocale, LANGUAGE_NAMES, LOCALES, pct, setLocale, shortDate, t, type Locale, type MsgKey } from '../../i18n/index.ts';
 import { reapplyLocaleSetting, saveLocaleSetting } from '../../i18n/localeSetting.ts';
@@ -738,11 +739,42 @@ export function openSettings(ctx: SettingsContext): Sheet {
         s.cameraShake = v;
         save();
         announceGraphicsChange();
+        paintMotion();
       }),
+    );
+    // [sky6-feel] Shake strength (Gentle / Strong) and battle moments (slow-motion final blow …).
+    const strengthRow = row(
+      t('set.shakeStrength'),
+      t('set.shakeStrengthNote'),
+      choice<ShakeStrength>(
+        [
+          ['gentle', t('set.shakeGentle')],
+          ['strong', t('set.shakeStrong')],
+        ],
+        g.shakeStrength,
+        t('set.shakeStrength'),
+        'set2d-shakestrength',
+        (v) => {
+          g.shakeStrength = v;
+          saveGfx();
+        },
+      ),
+      'set2d-shakestrength-row',
+    );
+    const momentsRow = row(
+      t('set.moments'),
+      t('set.momentsNote'),
+      toggle(g.moments, t('set.moments'), 'set2d-moments', (v) => {
+        g.moments = v;
+        saveGfx();
+      }),
+      'set2d-moments-row',
     );
     const paintMotion = (): void => {
       shakeRow.classList.toggle('off', g.reducedMotion);
       shakeNote.textContent = g.reducedMotion ? t('set.shakeOffByMotion') : t('set.shakeNote');
+      strengthRow.classList.toggle('off', g.reducedMotion || !s.cameraShake);
+      momentsRow.classList.toggle('off', g.reducedMotion);
     };
     paintMotion();
     rows.push(
@@ -756,6 +788,8 @@ export function openSettings(ctx: SettingsContext): Sheet {
         }),
       ),
       shakeRow,
+      strengthRow,
+      momentsRow,
     );
     const shell = desktopBridge();
     if (shell) {

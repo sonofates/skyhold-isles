@@ -30,6 +30,27 @@
   filter: drop-shadow(0 0 calc(var(--s) * 0.9) rgba(255, 200, 80, 0.85));
 }
 
+/* [sky6-feel] wave-rhythm beats (fx/waveRhythm.ts): smaller than boss / final, own glow. */
+.pu-wave-callout[data-kind='air'] .pu-wave-callout-head,
+.pu-wave-callout[data-kind='horde'] .pu-wave-callout-head,
+.pu-wave-callout[data-kind='half'] .pu-wave-callout-head {
+  font-size: clamp(24px, calc(var(--s) * 3.1), calc(50 * var(--ux)));
+}
+
+.pu-wave-callout[data-kind='air'] .pu-wave-callout-head {
+  color: #e4f4ff;
+  filter: drop-shadow(0 0 calc(var(--s) * 0.8) rgba(90, 170, 255, 0.85));
+}
+
+.pu-wave-callout[data-kind='horde'] .pu-wave-callout-head {
+  color: #ffe0c4;
+  filter: drop-shadow(0 0 calc(var(--s) * 0.8) rgba(240, 130, 40, 0.85));
+}
+
+.pu-wave-callout[data-kind='half'] .pu-wave-callout-head {
+  filter: drop-shadow(0 0 calc(var(--s) * 0.7) rgba(255, 230, 160, 0.7));
+}
+
 .pu-wave-callout.go {
   animation: pu-callout 2.6s ease-out forwards;
 }
