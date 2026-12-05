@@ -9,8 +9,8 @@ export function elite(g: Group, hpScale: number): Group {
   return { ...g, elite: true, hpScale };
 }
 
-/** A tougher (non-elite) formation. */
-export function tough(g: Group, hpScale: number): Group {
+/** A formation with its own HP multiplier (no elite ring), e.g. the finale boss. */
+export function withHp(g: Group, hpScale: number): Group {
   return { ...g, hpScale };
 }
 

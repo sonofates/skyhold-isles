@@ -1,5 +1,5 @@
 import { group, type ChapterIsland } from './chapterIsland.ts';
-import { elite, sunspire, sunspireBuilds, tough } from './chapter6Waves.ts';
+import { elite, sunspire, sunspireBuilds, withHp } from './chapter6Waves.ts';
 import { gridSizeFor, parseLevel2D } from './loader.ts';
 import json from './i54.json';
 
@@ -41,7 +41,7 @@ export const I54 = {
       group('healer', 2, 2, 12, 1)],
     // The side gates send the vanguard; the Wyrm takes the main road with a glass escort behind it.
     ['The Dune Wyrm', group('duskhound', 5, 0.4, 4, 1), group('sledguard', 4, 1.5, 6, 2), group('mirage', 2, 2.4, 10),
-      tough(group('dune_wyrm', 1, 1, 18), 0.68), group('glasswing', 4, 0.9, 21)],
+      withHp(group('dune_wyrm', 1, 1, 18), 0.68), group('glasswing', 4, 0.9, 21)],
   ]),
   scriptedBuildOrder: sunspireBuilds([12, 13, 16, 11, 0, 10, 6, 4, 1, 9]),
   weakBuildOrder: sunspireBuilds([2, 5, 16, 3, 14, 8, 15]),

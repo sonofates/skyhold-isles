@@ -11,6 +11,8 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   manifest fallback) → fixed in assets2d.ts prefetchEnemyArt. QA shots done (10, 1.88 MB). Report drafted
   (docs/sky6/sky6-ch6bal.md, gate section placeholder). Full gate running (/tmp/ch6bal_gate.py →
   .tune/gate-*.txt). Gate GREEN at ~19:30 UTC; report complete.
+  Then i46/i47 retuned for item margin (Ember 0.139 vs Gale 0.130), `tough` → `withHp`; gate GREEN
+  again ~19:40 UTC, ch1–ch5 balance lines still byte-identical to base.
 
 ## Plan / checklist
 - [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
@@ -35,8 +37,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   weak-script targeting change (base bug, failed i46–i54 weak).
 - balanceSim: i54 set-piece check (molt once, ≥3 coils broken, wyrm never leaks).
 
-- sim:items belt auto-pick (value/crystal over 55 islands) is a knife edge: Ember 0.138 / Gale 0.134 /
-  Heart 0.131. Gale Bell belt fails "Hard stays non-trivial" (ch2 Hard 3★). Any ch6 edit → re-run
+- sim:items belt auto-pick (value/crystal over 55 islands): Ember 0.139 / Gale 0.130 / Heart 0.129. Gale Bell belt fails "Hard stays non-trivial" (ch2 Hard 3★). Any ch6 edit → re-run
   `.tune/items.ts` (ch6 item gains) before the full sim:items.
 - assets2d.ts prefetch fix is outside "ch6 data" but needed (else new foes render as white squares).
 

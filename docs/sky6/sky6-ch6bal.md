@@ -15,7 +15,7 @@ Mira, Tobb, Sela, base towers) — all of them clear.
 
 | Island | Waves (authored + beats) | Featured foe | Rhythm | New foes on the island | Window | Greedy (variants) | Weak |
 |---|---|---|---|---|---|---|---|
-| i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 10–12 | 11 lost 2★ (9–13) | lost, wave 16/18 |
+| i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 10–12 | 12 lost 2★ (9–12) | lost, wave 17/18 |
 | i47 Windscar Steps | 18 (15 + 3) | **mirage** | S S S V R S C R S B S A A S E R E F | **Mirage Dancer intro, wave 4**: 2 dancers (2.6 s apart) behind 8 grunts; then 2–3 per wave | 11–13 | 13 lost 2★ (13–15) | lost, wave 18/18 |
 | i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (9–20) | lost, wave 19/19 |
 | i49 Mirror Crossing | 19 (16 + 3) | veilcaster | V V V A V R B R V C V V A A E V R E F | dancers with Veilcasters | 12–14 | 13 lost 2★ (6–16) | lost, wave 18/19 |
@@ -31,10 +31,9 @@ air-raid beats come from the island's own fast / flying formations. Mirage Dance
 wave (the sky6-foes probe showed a hound pack's worth of dancers breaks a maxed kit), Glasswings never
 exceed 7.
 
-Normal (sim:difficulty) climbs **i45 2 → i46 11 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives left**: the
+Normal (sim:difficulty) climbs **i45 2 → i46 10 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives left**: the
 chapter opens softer than the throne (new chapter, new tower) and the Dune Wyrm is the hardest island
-with room at the top, like i45. Easy keeps ≥ 22 lives (of 27) on every ch6 island; Hard clears only i46 and i50
-(5 and 6 lives, 1★).
+with room at the top, like i45. Easy keeps ≥ 18 lives (of 27) on every ch6 island; Hard clears i46, i47 and i50 (4–6 lives, 1★).
 
 In-game sim tallies (greedy, `sim:balance` "dunes"): 6–33 Mirages cast per island (1–10 k damage spent
 on them); the glass cap turns aside 4–14 % of the damage aimed at Glasswings; on i54 the wyrm molts
@@ -54,8 +53,8 @@ beats between pulses.
 
 | Island | HP (`enemyHpScale`) old → new | mid elite walls | finale wall | build changes |
 |---|---|---|---|---|
-| i46 | 5.3 → 5.077 | golem ×3 / sledguard ×3 at ×1.58 | elite golem ×3 at ×4.11 | — |
-| i47 | 3.0 → 2.487 | golem ×3 / kilnback ×3 at ×4.98 | elite golem ×3 at ×1.55 | — |
+| i46 | 5.3 → 4.894 | golem ×3 / sledguard ×3 at ×1.51 | elite golem ×3 at ×4.46 | — |
+| i47 | 3.0 → 2.449 | golem ×3 / kilnback ×3 at ×4.97 | elite golem ×3 at ×1.5 | — |
 | i48 | 3.9 → 3.359 | golem ×2 / golem ×3 at ×1.17 | elite golem ×3 at ×2.14 | — |
 | i49 | 5.6 → 4.888 | golem ×3 / golem ×2 at ×1.8 | elite golem ×3 at ×1.43 | weak tesla plot 3 → 11 (under the flight path) |
 | i50 | 3.3 → 2.951 | golem ×3 / sledguard ×3 at ×1.82 | elite golem ×3 at ×4.26 | — |
@@ -115,8 +114,9 @@ featured foes, rising 18–22 rhythm with distinct neighbours, EN/TR titles, lan
   ch6 tuning lifted Gale Bell (0.134) just past Ember Pot (0.130); the Gale Bell belt 3-stars a
   chapter-two Hard island and fails "Hard stays non-trivial". The forced Ember Pot belt passes every
   check, so i48 and i54 were retuned (in-window knobs where an Ember Pot no longer turns a ch6 win into
-  a loss): Ember Pot 0.138 vs Gale Bell 0.134, belt [skyPurse, cloudguard, emberPot]. This pick stays
-  fragile by design (any island edit can flip it) — see Open.
+  a loss), then i46 and i47 (knobs where a Gale Bell gains nothing on ch6) to widen the margin: Ember
+  Pot 0.139 vs Gale Bell 0.130 vs Heartstone 0.129, belt [cloudguard, skyPurse, emberPot]. The pick
+  still depends on every island (any edit can move it) — see Open.
 
 ## 4. Browser verification
 
@@ -148,8 +148,8 @@ Kilnback stand-in) walks the main road with three coils behind it.
 1. **Foe art is still placeholder** (sky6-foes `foe-art-needs.md`). The Mirage Dancer's wave-card
    chip is a letter glyph ("M") and the stand-ins are tinted older foes. The prefetch fix above keeps
    them visible until the paintings land.
-2. **`sim:items` belt auto-pick is a knife edge** (Ember Pot 0.138 vs Gale Bell 0.134 vs Heartstone
-   0.131). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
+2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.139 vs Gale Bell 0.130 vs
+   Heartstone 0.129). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
    island. Not a ch6 problem as such; consider pinning the policy belt or ranking it on the story
    campaign only (owner decision, not done here).
 3. i53 loses nearly all its lives in the finale (17 of 17); in window and robust to every hero, but less
@@ -161,7 +161,7 @@ Kilnback stand-in) walks the main road with three coils behind it.
 
 ## 6. Gate
 
-Final run on the final tree, 2026-12-05 ~19:20–19:30 UTC on hermes, each step through `sky-heavy`, one
+Final run on the final tree, 2026-12-05 ~19:30–19:40 UTC on hermes, each step through `sky-heavy`, one
 at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`, so the DOM suites ran):
 
 - `npx tsc --noEmit` ✔ · `npm run lint` ✔
@@ -172,9 +172,9 @@ at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`
   same node_modules); the base itself failed 13 ch6 checks (i51 / i54 windows, i52 / i54 drops, nine
   "weak used 1 targeting mode changes").
 - `npm run sim:difficulty`: **14 PASS / 0 FAIL** (incl. the new "Sunspire eases after the throne and
-  climbs to the Dune Wyrm: i45 2, then 11 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives"; Normal 29 two-star,
+  climbs to the Dune Wyrm: i45 2, then 10 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives"; Normal 29 two-star,
   9 three-star).
-- `npm run sim:items -- --workers=2`: **7 PASS / 0 FAIL**, belt [skyPurse, cloudguard, emberPot].
+- `npm run sim:items -- --workers=2`: **7 PASS / 0 FAIL**, belt [cloudguard, skyPurse, emberPot].
 - `npm run sim:heroes`: exit 0.
 - `npm run build` ✔ (the usual chunk-size advisory).
 - Browser: `qa/ch6waves.mjs` on port 4691 — 10 shots, 0 failures (section 4).
