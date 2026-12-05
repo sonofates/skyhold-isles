@@ -110,6 +110,15 @@ function verdict(rows: Row[]): void {
   check(throne[0] > throne[1] && throne[1] > throne[2] && throne[2] >= 2
     && otherEclipse.every(r => r.runs.normal.campaign.finalLives > throne[2]),
     `Normal reaches its Eclipse peak at the throne with room at the top: ${throne.join(' > ')} lives`);
+  // [sky6-ch6bal] Sunspire opens well below the throne's peak and climbs to the Dune Wyrm, which keeps
+  // the fewest lives of the chapter without running out (docs/sky6/sky6-ch6bal.md).
+  const sunspireIds = ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'];
+  const sunspire = sunspireIds.map(normalLives);
+  check(sunspire[0] > normalLives('i45') + 4
+    && sunspire.every((n, i) => n > 0 && (i === 0 || n <= sunspire[i - 1]))
+    && sunspire[0] - sunspire[sunspire.length - 1] >= 5
+    && sunspire.slice(0, -1).every(n => n > sunspire[sunspire.length - 1]) && sunspire[sunspire.length - 1] >= 2,
+    `Sunspire eases after the throne and climbs to the Dune Wyrm: i45 ${normalLives('i45')}, then ${sunspire.join(' ≥ ')} lives`);
   const twos = normal.filter(r => r.stars === 2).length;
   const threes = normal.filter(r => r.stars === 3).length;
   check(twos > rows.length / 2 && threes <= Math.floor(rows.length * 0.4),
