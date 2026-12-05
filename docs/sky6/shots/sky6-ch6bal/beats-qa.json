@@ -1,0 +1,38 @@
+{
+  "results": [
+    {
+      "tag": "beat-i50-air-en-1920x1080",
+      "text": "Next: wave 17 · Air raid\n×3\nMarches in 6s\nCall early: +10",
+      "wave": 17,
+      "total": 20,
+      "groups": [
+        {
+          "enemyType": "glasswing",
+          "count": 3,
+          "spawnInterval": 0.75,
+          "startDelay": 0,
+          "lane": 0
+        }
+      ],
+      "bytes": 209161
+    },
+    {
+      "tag": "beat-i54-captain-tr-932x430",
+      "text": "×1",
+      "wave": 6,
+      "total": 22,
+      "groups": [
+        {
+          "enemyType": "kilnback",
+          "count": 1,
+          "spawnInterval": 1.4,
+          "startDelay": 0,
+          "lane": 0,
+          "elite": true
+        }
+      ],
+      "bytes": 79157
+    }
+  ],
+  "failures": []
+}

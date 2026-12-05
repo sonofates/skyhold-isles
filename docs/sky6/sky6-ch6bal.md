@@ -138,6 +138,13 @@ boss bar for the wyrm, no page / console errors. Result: **10 shots, 0 failures,
 | i54 wave 22 card | ![](shots/sky6-ch6bal/i54-1920x1080-card.jpg) | ![](shots/sky6-ch6bal/i54-932x430-card.jpg) |
 | i54 Dune Wyrm + coils, boss bar, glass escort | ![](shots/sky6-ch6bal/i54-1920x1080-battle.jpg) | ![](shots/sky6-ch6bal/i54-932x430-battle.jpg) |
 
+Rhythm beats (`qa/ch6beats.mjs`, same port, 2 cards, 0 failures, `beats-qa.json`): the i50 air raid
+reads "Next: wave 17 · Air raid — Glasswing ×3" with the flyer badge
+([1920×1080](shots/sky6-ch6bal/beat-i50-air-en-1920x1080.jpg)); the i54 captain (TR, phone) is one elite
+Kilnback with the gold star, chips only as on every phone card
+([932×430](shots/sky6-ch6bal/beat-i54-captain-tr-932x430.jpg)). Chips of foes whose art is not loaded yet
+draw a plain disc until the wave's prefetch lands (in play that happens one wave ahead).
+
 Seen in the shots: the wave card reads "Next: wave 4 · Heat Shimmer — grunt ×8, M ×2 New" (EN) and
 "Sıradaki: 5. dalga · Cam Uçurtmalar — ×4 Yeni, ×6" (TR); the new-foe toast teaches the counterplay;
 "Final wave! Dune Wyrm leads the charge" and the "Dune Wyrm" boss bar on i54; the wyrm (tinted
