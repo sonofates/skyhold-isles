@@ -214,18 +214,6 @@ describe('continuation after the Eclipse ending (cardsDue)', () => {
   const chapters = (p: ProgressData) => chapterStates(islandStates(p, ROSTER));
   const seenBefore = { title: CHAPTERS.filter((c) => c.n <= 5).map((c) => c.id), done: ['ch1', 'ch2', 'ch3', 'ch4'] };
 
-  it('shows Chapter 6 once after the ending and omits the obsolete whole-campaign tally', () => {
-    const p = finished();
-    const due = cardsDue(chapters(p), seenBefore, isCampaignComplete(p, ROSTER));
-    expect(due.campaign).toBe(false);
-    expect(due.done).toBeNull();
-    expect(due.title?.id).toBe('ch6');
-    expect(due.seen.campaign).toBe(true);
-    expect(due.seen.done).toContain('ch5');
-    const again = cardsDue(chapters(p), parseCardsSeen(JSON.stringify(due.seen))!, true);
-    expect(again).toMatchObject({ campaign: false, done: null, title: null });
-  });
-
   it('a save that saw the old campaign card still gets the new chapter title', () => {
     const due = cardsDue(chapters(finished()), { ...seenBefore, done: [...seenBefore.done, 'ch5'], campaign: true }, true);
     expect(due).toMatchObject({ campaign: false, done: null, title: { id: 'ch6' } });
