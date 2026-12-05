@@ -1,0 +1,232 @@
+{
+  "results": [
+    {
+      "tag": "i47-1920x1080-card",
+      "file": "docs/sky6/shots/sky6-ch6bal/i47-1920x1080-card.jpg",
+      "bytes": 254668,
+      "card": {
+        "text": "Next: wave 4 · Heat Shimmer\n×8\n×2\nNew\nMarches in 20s\nCall early: +25",
+        "news": 1,
+        "rect": {
+          "x": 19,
+          "y": 14,
+          "width": 278,
+          "height": 119.703125,
+          "top": 14,
+          "right": 297,
+          "bottom": 133.703125,
+          "left": 19
+        }
+      },
+      "wave": 4,
+      "total": 18,
+      "kind": "build"
+    },
+    {
+      "tag": "i47-1920x1080-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i47-1920x1080-battle.jpg",
+      "bytes": 253874,
+      "battle": {
+        "step": 76,
+        "n": 2,
+        "coils": 0,
+        "mirages": 1,
+        "wave": 4
+      },
+      "state": {
+        "wave": 4,
+        "waveState": "clearing",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": false,
+          "frac": 0,
+          "tracked": 0
+        }
+      },
+      "hud": "Wave 4/18"
+    },
+    {
+      "tag": "i47-932x430-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i47-932x430-battle.jpg",
+      "bytes": 80642,
+      "battle": {
+        "step": 76,
+        "n": 2,
+        "coils": 0,
+        "mirages": 1,
+        "wave": 4
+      },
+      "state": {
+        "wave": 4,
+        "waveState": "clearing",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": false,
+          "frac": 0,
+          "tracked": 0
+        }
+      },
+      "hud": "Wave 4/18"
+    },
+    {
+      "tag": "i50-1920x1080-card",
+      "file": "docs/sky6/shots/sky6-ch6bal/i50-1920x1080-card.jpg",
+      "bytes": 258641,
+      "card": {
+        "text": "Sıradaki: 5. dalga · Cam Uçurtmalar\n×4\nYeni\n×6\n16 sn sonra yola çıkar\nErken çağır: +24",
+        "news": 1,
+        "rect": {
+          "x": 19,
+          "y": 14,
+          "width": 288.24639892578125,
+          "height": 123.07318115234375,
+          "top": 14,
+          "right": 307.24639892578125,
+          "bottom": 137.07318115234375,
+          "left": 19
+        }
+      },
+      "wave": 5,
+      "total": 20,
+      "kind": "air"
+    },
+    {
+      "tag": "i50-1920x1080-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i50-1920x1080-battle.jpg",
+      "bytes": 266965,
+      "battle": {
+        "step": 41,
+        "n": 4,
+        "coils": 0,
+        "mirages": 0,
+        "wave": 5
+      },
+      "state": {
+        "wave": 5,
+        "waveState": "spawning",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": false,
+          "frac": 0,
+          "tracked": 0
+        }
+      },
+      "hud": "Dalga 5/20"
+    },
+    {
+      "tag": "i50-932x430-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i50-932x430-battle.jpg",
+      "bytes": 79874,
+      "battle": {
+        "step": 41,
+        "n": 4,
+        "coils": 0,
+        "mirages": 0,
+        "wave": 5
+      },
+      "state": {
+        "wave": 5,
+        "waveState": "spawning",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": false,
+          "frac": 0,
+          "tracked": 0
+        }
+      },
+      "hud": "Dalga 5/20"
+    },
+    {
+      "tag": "i54-1920x1080-card",
+      "file": "docs/sky6/shots/sky6-ch6bal/i54-1920x1080-card.jpg",
+      "bytes": 249188,
+      "card": {
+        "text": "Next: wave 22 · The Dune Wyrm\n×1\nNew\n×5\n×4\n×2\n×4\nMarches in 15s\nCall early: +24",
+        "news": 1,
+        "rect": {
+          "x": 19,
+          "y": 14,
+          "width": 288.74041748046875,
+          "height": 123.78277587890625,
+          "top": 14,
+          "right": 307.74041748046875,
+          "bottom": 137.78277587890625,
+          "left": 19
+        }
+      },
+      "wave": 22,
+      "total": 22,
+      "kind": "finale"
+    },
+    {
+      "tag": "i54-1920x1080-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i54-1920x1080-battle.jpg",
+      "bytes": 251738,
+      "battle": {
+        "step": 330,
+        "n": 1,
+        "coils": 3,
+        "mirages": 0,
+        "wave": 22
+      },
+      "state": {
+        "wave": 22,
+        "waveState": "allSpawned",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": true,
+          "frac": 0.974,
+          "tracked": 1
+        }
+      },
+      "hud": "Wave 22/22"
+    },
+    {
+      "tag": "i54-932x430-card",
+      "file": "docs/sky6/shots/sky6-ch6bal/i54-932x430-card.jpg",
+      "bytes": 78809,
+      "card": {
+        "text": "×1\nNew\n×5\n×4\n×2\n×4",
+        "news": 1,
+        "rect": {
+          "x": 8,
+          "y": 6,
+          "width": 240,
+          "height": 76,
+          "top": 6,
+          "right": 248,
+          "bottom": 82,
+          "left": 8
+        }
+      },
+      "wave": 22,
+      "total": 22,
+      "kind": "finale"
+    },
+    {
+      "tag": "i54-932x430-battle",
+      "file": "docs/sky6/shots/sky6-ch6bal/i54-932x430-battle.jpg",
+      "bytes": 76452,
+      "battle": {
+        "step": 330,
+        "n": 1,
+        "coils": 3,
+        "mirages": 0,
+        "wave": 22
+      },
+      "state": {
+        "wave": 22,
+        "waveState": "allSpawned",
+        "outcome": "ongoing",
+        "boss": {
+          "shown": true,
+          "frac": 0.979,
+          "tracked": 1
+        }
+      },
+      "hud": "Wave 22/22"
+    }
+  ],
+  "failures": [],
+  "bytes": 1850851
+}

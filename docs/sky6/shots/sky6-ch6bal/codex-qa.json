@@ -1,0 +1,22 @@
+{
+ "level": "i01",
+ "tiles": {
+  "mirage": {
+   "src": "/art2d/enemy-veilcaster.webp",
+   "w": 174
+  },
+  "glasswing": {
+   "src": "/art2d/enemy-kite.webp",
+   "w": 512
+  },
+  "dune_wyrm": {
+   "src": "/art2d/enemy-kilnback.webp",
+   "w": 167
+  }
+ },
+ "detail": {
+  "src": "/art2d/enemy-veilcaster.webp",
+  "w": 174
+ },
+ "failures": []
+}

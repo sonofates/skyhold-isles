@@ -995,6 +995,30 @@ export async function prefetchEnemyArt(
       for (const s of collectEnemySources(rt)) sources.push(s);
     }),
   );
+  // [sky6-ch6bal] A late foe whose own art has not landed yet (the chapter-six foes today) draws its
+  // manifest fallback chain, as the boot set does (`loadArt2D`): load the chain's sheets and alias the
+  // foe to the tinted stand-in. Without this a foe first met after the boot waves drew blank textures.
+  const has = (p: string): boolean => present.has(p);
+  const enemies = art.enemies as Record<string, EnemyArtRuntime>;
+  for (const key of toLoad) {
+    const rt = enemies[key];
+    if (!rt || enemyHasArt(rt.spec, has)) continue;
+    for (const k of resolveEnemyArt(art.manifest, key, has).chain) {
+      const spec = art.manifest.enemies[k];
+      if (k === key || enemies[k] || !spec) continue;
+      started.add(k);
+      const flyingOnly = Boolean(opts.flyingOnlyKeys?.has(k));
+      const chained = await loadEnemy(art.baseUrl, k, spec, [], present, {
+        skipUnusedFronts: opts.skipUnusedFronts ?? true,
+        loadAttack: !flyingOnly && opts.loadAttack === true,
+      });
+      enemies[k] = chained;
+      for (const s of collectEnemySources(chained)) sources.push(s);
+    }
+    const res = resolveEnemyArt(art.manifest, key, has);
+    const target = enemies[res.key];
+    if (!res.own && target) enemies[key] = { ...target, key, tintMul: res.tint, scaleMul: res.scale, fallbackOf: res.key };
+  }
   if (sources.length > 0) onReady?.(sources);
   return sources;
 }
