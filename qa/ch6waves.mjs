@@ -109,10 +109,14 @@ try {
         await page.evaluate(() => window.__p0.freeze(false));
       }
       // 2) Battle: start the wave and step until enough of the new foe are well on the road.
+      // skipToWave prefetches art for the next four waves asynchronously (in play that happens one wave
+      // ahead): skip to the wave before first, give the loads a moment, then start the target wave.
+      await page.evaluate((wave) => { window.__p0.freeze(true); window.__p0.skipToWave(wave - 1); }, c.wave);
+      await page.waitForTimeout(2500);
+      await page.evaluate((wave) => window.__p0.skipToWave(wave), c.wave);
       const battle = await page.evaluate(({ wave, foe, want }) => {
         const p = window.__p0;
-        p.skipToWave(wave);
-        p.freeze(true);
+        let since = -1;
         window.__seen = { n: 0, best: 0, coils: 0, mirages: 0 };
         p.replay.probe((w) => {
           const pool = w.enemyPool;
@@ -137,7 +141,8 @@ try {
           if (i % 20 === 0) { p.setLives(200); p.setGold(30000); }
           const s = window.__seen;
           if (s.wave > wave) return { step: -2, ...s };
-          const ready = foe === 'dune_wyrm' ? s.n === 1 && s.coils === 3 && i > 120
+          if (foe === 'dune_wyrm' && s.n === 1 && since < 0) since = i;
+          const ready = foe === 'dune_wyrm' ? s.n === 1 && s.coils === 3 && since >= 0 && i - since > 150
             : foe === 'mirage' ? s.n >= want && s.mirages >= 1
             : s.n >= want && i > 40;
           if (ready) return { step: i, ...s };
@@ -146,7 +151,7 @@ try {
       }, c);
       // Let the ticker-driven HUD (wave call-out, new-foe toast, boss bar) catch up on live frames.
       await page.evaluate(() => window.__p0.freeze(false));
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(3000);
       await page.evaluate(() => window.__p0.freeze(true));
       if (battle.step < 0) failures.push(`${tag}: ${c.foe} never reached the road (${JSON.stringify(battle)})`);
       const st = await page.evaluate(() => { const s = window.__p0.state(); return { wave: s.wave, waveState: s.waveState, outcome: s.outcome, boss: s.feel?.bossBar ?? null }; });
