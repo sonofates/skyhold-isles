@@ -11,19 +11,19 @@ Rhythm letters (as in `docs/sky6/codex-waves.md`): V vanguard/build-up, S split 
 raid, B breather/resupply, C captain, E elite column, F finale. Windows are lives **lost** of 22
 (Bastion), greedy Normal first clear with the campaign kit. "Greedy" = the default greedy run; the
 range after it is every robustness variant (HP ×0.97 / 0.985 / 1.015 / 1.03, seeds 1 / 727, Wren,
-Mira, Tobb, Sela) — all of them clear.
+Mira, Tobb, Sela, base towers) — all of them clear.
 
 | Island | Waves (authored + beats) | Featured foe | Rhythm | New foes on the island | Window | Greedy (variants) | Weak |
 |---|---|---|---|---|---|---|---|
 | i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 10–12 | 11 lost 2★ (9–13) | lost, wave 16/18 |
 | i47 Windscar Steps | 18 (15 + 3) | **mirage** | S S S V R S C R S B S A A S E R E F | **Mirage Dancer intro, wave 4**: 2 dancers (2.6 s apart) behind 8 grunts; then 2–3 per wave | 11–13 | 13 lost 2★ (13–15) | lost, wave 18/18 |
-| i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (9–15) | lost, wave 19/19 |
+| i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (9–20) | lost, wave 19/19 |
 | i49 Mirror Crossing | 19 (16 + 3) | veilcaster | V V V A V R B R V C V V A A E V R E F | dancers with Veilcasters | 12–14 | 13 lost 2★ (6–16) | lost, wave 18/19 |
 | i50 Caravan Crown | 20 (16 + 4) | **glasswing** | S S S R A S C R A S B A R R E A A E S F | **Glasswing intro, wave 5**: flight of 4 (0.8 s); later flights of 4–6 with hound packs / draftwings; dancers | 13–15 | 14 lost 2★ (9–14) | lost, wave 16/20 |
-| i51 The Hanging Cistern | 20 (16 + 4) | burrower | V V V A V R B R V C V A E A A V R R E F | both new foes (smaller glass flights: short flight line) | 14–16 | 15 lost 1★ (14–17) | lost, wave 20/20 |
+| i51 The Hanging Cistern | 20 (16 + 4) | burrower | V V V A V R B R V C V A E A A V R R E F | both new foes (smaller glass flights: short flight line) | 14–16 | 15 lost 1★ (6–16) | lost, wave 20/20 |
 | i52 Needlewind Ridge | 21 (17 + 4) | draftwing | V V A V V C V R A A V E R B A V E V R A F | glass kites and sails; dancers | 15–17 | 17 lost 1★ (12–18) | lost, wave 12/21 |
 | i53 Dawnglass Works | 21 (17 + 4) | kilnback | S S S S A R B R S S S C A A E S R R S E F | glass kites, dancers in trios | 16–18 | 17 lost 1★ (12–17) | lost, wave 18/21 |
-| i54 Sunspire Sanctum | 22 (18 + 4) | **dune_wyrm** | S S S A R C R S S B A A E S R R S S S E S F | **Dune Wyrm, last wave only**: main road (lane 0), 4-kite glass escort taking off behind it, side gates send hounds / sledges / dancers; `defeatOnStoryLeak: ['dune_wyrm']` | 17–19 | 18 lost 1★ (12–18) | lost, wave 13/22 |
+| i54 Sunspire Sanctum | 22 (18 + 4) | **dune_wyrm** | S S S A R C R S S B A A E S R R S S S E S F | **Dune Wyrm, last wave only**: main road (lane 0), 4-kite glass escort taking off behind it, side gates send hounds / sledges / dancers; `defeatOnStoryLeak: ['dune_wyrm']` | 17–19 | 18 lost 1★ (12–19) | lost, wave 13/22 |
 
 No two consecutive waves share a preview signature (enforced by `arrangeWaveRhythm` and the new
 test). Every island has breathers, a captain, an elite column and a set-piece finale; the rush and
@@ -33,7 +33,7 @@ exceed 7.
 
 Normal (sim:difficulty) climbs **i45 2 → i46 11 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives left**: the
 chapter opens softer than the throne (new chapter, new tower) and the Dune Wyrm is the hardest island
-with room at the top, like i45. Easy keeps ≥ 21 lives on every ch6 island; Hard clears only i46 and i50
+with room at the top, like i45. Easy keeps ≥ 22 lives (of 27) on every ch6 island; Hard clears only i46 and i50
 (5 and 6 lives, 1★).
 
 In-game sim tallies (greedy, `sim:balance` "dunes"): 6–33 Mirages cast per island (1–10 k damage spent
@@ -154,9 +154,27 @@ Kilnback stand-in) walks the main road with three coils behind it.
    campaign only (owner decision, not done here).
 3. i53 loses nearly all its lives in the finale (17 of 17); in window and robust to every hero, but less
    spread than the other islands.
-4. The temporary wave helper `sunspireWaves` is gone; `sunspireBuilds` (the authored plot orders) stays.
-5. Steam achievements for ch6 remain a proposal (owner-gated, see sky6-foes §1).
+4. Some alternate-hero clears are close: i48 with Sela loses 20 of 22, i54 with Mira 19 (they clear;
+   only Bran is in the window by design). Worth a look if Sela/Mira get rebalanced.
+5. The temporary wave helper `sunspireWaves` is gone; `sunspireBuilds` (the authored plot orders) stays.
+6. Steam achievements for ch6 remain a proposal (owner-gated, see sky6-foes §1).
 
 ## 6. Gate
 
-GATE_RESULTS_PLACEHOLDER
+Final run on the final tree, 2026-12-05 ~19:20–19:30 UTC on hermes, each step through `sky-heavy`, one
+at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`, so the DOM suites ran):
+
+- `npx tsc --noEmit` ✔ · `npm run lint` ✔
+- `npx vitest run --maxWorkers=2`: **233 files passed, 2831 tests passed, 2 expected fail**.
+- `npm run sim:balance`: **Balance check PASSED: Greedy & Weak targets met across 71 level(s)!** Every
+  non-ch6 line of its output (Prologue, L1–L16, i01–i45, Workshop-max, Endless, robustness) is
+  **byte-identical to the base 8c37ad9e** run the same way (base tree extracted with `git archive`,
+  same node_modules); the base itself failed 13 ch6 checks (i51 / i54 windows, i52 / i54 drops, nine
+  "weak used 1 targeting mode changes").
+- `npm run sim:difficulty`: **14 PASS / 0 FAIL** (incl. the new "Sunspire eases after the throne and
+  climbs to the Dune Wyrm: i45 2, then 11 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4 lives"; Normal 29 two-star,
+  9 three-star).
+- `npm run sim:items -- --workers=2`: **7 PASS / 0 FAIL**, belt [skyPurse, cloudguard, emberPot].
+- `npm run sim:heroes`: exit 0.
+- `npm run build` ✔ (the usual chunk-size advisory).
+- Browser: `qa/ch6waves.mjs` on port 4691 — 10 shots, 0 failures (section 4).

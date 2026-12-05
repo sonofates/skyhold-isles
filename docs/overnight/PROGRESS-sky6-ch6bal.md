@@ -10,7 +10,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   knob search `.tune/itemtune.ts`) → PASS. Browser QA found white-square foes (late prefetch ignored the
   manifest fallback) → fixed in assets2d.ts prefetchEnemyArt. QA shots done (10, 1.88 MB). Report drafted
   (docs/sky6/sky6-ch6bal.md, gate section placeholder). Full gate running (/tmp/ch6bal_gate.py →
-  .tune/gate-*.txt).
+  .tune/gate-*.txt). Gate GREEN at ~19:30 UTC; report complete.
 
 ## Plan / checklist
 - [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
@@ -19,7 +19,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
 - [x] 4. ch6 balance windows (islandLossWindow) + tuned enemyHpScale / elite walls / finale walls
 - [x] 5. sim:items / sim:heroes pass (difficulty PASSED; Sunspire curve check added)
 - [x] 6. Browser QA shots i47/i50/i54 (port 4691) → docs/sky6/shots/sky6-ch6bal/ (qa/ch6waves.mjs)
-- [ ] 7. docs/sky6/sky6-ch6bal.md (drafted) + full gate (running) → fill section 6 with gate lines
+- [x] 7. docs/sky6/sky6-ch6bal.md + full gate GREEN (19:30 UTC; ch1–ch5 sim:balance lines byte-identical to base)
 - [ ] 8. (if time) HUD wave preview/chips check for new foes + rhythm labels in browser
 
 ## Decisions
@@ -27,8 +27,8 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   i53 16-18, i54 17-19. First four ≤14 keep 2★ (sim:difficulty needs > half of Normal clears at 2★).
 - Featured foes: i46 golem, i47 mirage, i48 carrier, i49 veilcaster, i50 glasswing, i51 burrower,
   i52 draftwing, i53 kilnback, i54 dune_wyrm.
-- Dune Wyrm hpScale 0.62 (island HP 3.304): higher made every alternate hero lose (the wyrm leaks → defeat).
-  Comparable absolute HP to the Sovereign (0.62×3.3 ≈ 2.0 vs 1.35×1.8 ≈ 2.4).
+- Dune Wyrm hpScale 0.68 (island HP 3.283): higher made every alternate hero lose (the wyrm leaks → defeat).
+  Comparable absolute HP to the Sovereign (0.68×3.28 ≈ 2.2 vs 1.35×1.8 ≈ 2.4).
 - Glasswing flights trimmed on i51/i54 (10-hit cap + short flight lines = flyer-dominated losses).
 - Weak build plans on i49/i51/i54 moved one archer/tesla under the flight path (weak flyer share > 70 %).
 - balanceSim: a tower built on its default targeting (Sun Lens = strongest) is no longer counted as a
