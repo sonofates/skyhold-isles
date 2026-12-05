@@ -21,6 +21,11 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   codexSheet img onerror chain; test tests/render/codexPendingArt.dom.test.ts; browser qa/ch6codex.mjs on
   i01 → 0 failures, shot codex-pending-art-1920x1080.jpg). Render code only, no data change → balance
   sims not rerun; tsc / lint / full vitest (2836 passed) / build green.
+  Then ch6 windows centred (i46 11-13, i47 12-14, i52 16-18; no data change) → sim:balance PASSED.
+  Reviewed R1 runtime code (assets2d prefetch alias, balanceSim default-targeting fix): no issues.
+  Considered and skipped: tinting the Codex stand-in portrait (placeholder art, goes away with the
+  paintings); raising the sim:difficulty 2-star margin (29 vs 28 needed) would need ch6 data edits that
+  risk the sim:items belt pick.
 
 ## Plan / checklist
 - [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
@@ -34,7 +39,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
 
 ## Next round
 All task items are done and the full gate is green on the final data (see docs/sky6/sky6-ch6bal.md §6).
-Nothing required is left. Only optional ideas, each risky for the item-belt pick / robustness margins:
+Nothing required is left (R2: backlog finished). Only optional ideas, each risky for the item-belt pick / robustness margins:
 i53 loss spread (tried, rejected). Codex portrait fallback: DONE in R2.
 If a later round changes ANY island data: rerun `.tune/items.ts` + full sim:items, sim:balance, sim:difficulty.
 
