@@ -55,6 +55,17 @@ const PROFILES: Readonly<Record<string, RhythmPlan>> = {
   i43: { count: 19, featured: 'veilcaster', beats: RBCA },
   i44: { count: 19, featured: 'duskhound', beats: BCR },
   i45: { count: 20, featured: 'eclipse_sovereign', beats: RBCA },
+  // [sky6-ch6bal] Sunspire Dunes: 18 → 22 waves. Anchors keep the Mirage Dancer's first wave (i47 wave 4)
+  // and the Glasswing's first flight (i50 wave 5) in place and spread the beats between pulses.
+  i46: { count: 18, featured: 'golem', beats: BCR },
+  i47: { count: 18, featured: 'mirage', beats: ['captain', 'breather', 'air'], anchors: [5, 7, 9] },
+  i48: { count: 19, featured: 'carrier', beats: ['rush', 'breather', 'captain'], anchors: [6, 8, 13] },
+  i49: { count: 19, featured: 'veilcaster', beats: ['breather', 'air', 'captain'], anchors: [5, 10, 7] },
+  i50: { count: 20, featured: 'glasswing', beats: ['breather', 'captain', 'air', 'rush'], anchors: [8, 5, 12, 10] },
+  i51: { count: 20, featured: 'burrower', beats: ['rush', 'captain', 'breather', 'air'], anchors: [12, 7, 5, 11] },
+  i52: { count: 21, featured: 'draftwing', beats: ['air', 'breather', 'captain', 'rush'], anchors: [7, 10, 4, 14] },
+  i53: { count: 21, featured: 'kilnback', beats: ['breather', 'rush', 'captain', 'air'], anchors: [5, 12, 9, 10] },
+  i54: { count: 22, featured: 'dune_wyrm', beats: RBCA, anchors: [11, 7, 4, 8] },
 };
 
 export const CAMPAIGN_RHYTHMS: Readonly<Record<string, RhythmPlan>> = Object.fromEntries(
