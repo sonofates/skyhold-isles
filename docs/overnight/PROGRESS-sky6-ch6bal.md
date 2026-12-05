@@ -3,22 +3,50 @@
 Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 TR (06:00 UTC).
 
 ## Round log
-- R1 (2026-12-05 18:05 UTC): read docs, npm ci, writing plan.
+- R1 (2026-12-05 18:05 UTC →): docs read, npm ci, waves authored for i46–i54, rhythm profiles,
+  tuned all 9 islands with a knob search, ch6 windows in balanceSim, TR titles, tests.
+  Filtered `sim:balance --levels=i46..i54` PASSED; full `sim:difficulty` PASSED (29 two-star — margin 1
+  over the "> half" rule). sim:items first FAILED (belt flipped to Gale Bell) → i48/i54 retuned (item-aware
+  knob search `.tune/itemtune.ts`) → PASS. Browser QA found white-square foes (late prefetch ignored the
+  manifest fallback) → fixed in assets2d.ts prefetchEnemyArt. QA shots done (10, 1.88 MB). Report drafted
+  (docs/sky6/sky6-ch6bal.md, gate section placeholder). Full gate running (/tmp/ch6bal_gate.py →
+  .tune/gate-*.txt).
 
 ## Plan / checklist
-- [ ] 1. Author real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
-- [ ] 2. Rhythm profiles for i46–i54 in CAMPAIGN_RHYTHMS (18–22 waves, rising)
-- [ ] 3. Subtitles EN/TR for i47/i50/i54
-- [ ] 4. ch6 balance windows (islandLossWindow) + tune enemyHpScale/waves
-- [ ] 5. sim:difficulty / sim:items / sim:heroes pass
-- [ ] 6. Browser QA shots i47/i50/i54 (port 4691)
-- [ ] 7. docs/sky6/sky6-ch6bal.md + full gate
+- [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
+- [x] 2. Rhythm profiles for i46–i54 in CAMPAIGN_RHYTHMS (18–22 waves, anchors keep intros in place)
+- [x] 3. Subtitles EN/TR for i47/i50/i54 + per-island TR wave titles (src/i18n/sunspireTr.ts)
+- [x] 4. ch6 balance windows (islandLossWindow) + tuned enemyHpScale / elite walls / finale walls
+- [x] 5. sim:items / sim:heroes pass (difficulty PASSED; Sunspire curve check added)
+- [x] 6. Browser QA shots i47/i50/i54 (port 4691) → docs/sky6/shots/sky6-ch6bal/ (qa/ch6waves.mjs)
+- [ ] 7. docs/sky6/sky6-ch6bal.md (drafted) + full gate (running) → fill section 6 with gate lines
+- [ ] 8. (if time) HUD wave preview/chips check for new foes + rhythm labels in browser
 
 ## Decisions
-- (none yet)
+- Windows (lives LOST, 22 lives): i46 10-12, i47 11-13, i48/i49 12-14, i50 13-15, i51 14-16, i52 15-17,
+  i53 16-18, i54 17-19. First four ≤14 keep 2★ (sim:difficulty needs > half of Normal clears at 2★).
+- Featured foes: i46 golem, i47 mirage, i48 carrier, i49 veilcaster, i50 glasswing, i51 burrower,
+  i52 draftwing, i53 kilnback, i54 dune_wyrm.
+- Dune Wyrm hpScale 0.62 (island HP 3.304): higher made every alternate hero lose (the wyrm leaks → defeat).
+  Comparable absolute HP to the Sovereign (0.62×3.3 ≈ 2.0 vs 1.35×1.8 ≈ 2.4).
+- Glasswing flights trimmed on i51/i54 (10-hit cap + short flight lines = flyer-dominated losses).
+- Weak build plans on i49/i51/i54 moved one archer/tesla under the flight path (weak flyer share > 70 %).
+- balanceSim: a tower built on its default targeting (Sun Lens = strongest) is no longer counted as a
+  weak-script targeting change (base bug, failed i46–i54 weak).
+- balanceSim: i54 set-piece check (molt once, ≥3 coils broken, wyrm never leaks).
 
-## Known issues
-- Base: sim:balance fails i51 (3 lives left, window 6-13) and i54 (12, window 4-11).
+- sim:items belt auto-pick (value/crystal over 55 islands) is a knife edge: Ember 0.138 / Gale 0.134 /
+  Heart 0.131. Gale Bell belt fails "Hard stays non-trivial" (ch2 Hard 3★). Any ch6 edit → re-run
+  `.tune/items.ts` (ch6 item gains) before the full sim:items.
+- assets2d.ts prefetch fix is outside "ch6 data" but needed (else new foes render as white squares).
 
-## Tools
-- `.tune/` is gitignored — throwaway probes live there.
+## Known issues / open
+- i53 loses everything in its finale (17 on the last wave) — fine for the window, less spread.
+- i47 sits at the top of its window (13) but every variant gives exactly 13 (capped walls).
+
+## Tools (gitignored `.tune/`)
+- `.tune/ch6lib.ts` score(level) mirrors sim:balance/difficulty checks; `.tune/entry.json` caches the
+  i46 entry kit. `node --import tsx .tune/probe.ts [ids] [--full]`.
+- `.tune/tune.ts <id> <n> <seed> [--hpr=a:b --midr= --finr=]` random knob search; apply with
+  `python3 /tmp/ch6bal_apply.py <id> '<json>'` (rewrites hp / mid elites / finale elite or wyrm).
+- `.tune/dump.ts [ids] [-v]` compiled rhythm strings.
