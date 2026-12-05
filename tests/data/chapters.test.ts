@@ -134,7 +134,7 @@ describe('LEVELS_2D order comes from the chapters', () => {
     expect(order).toHaveLength(37 + ECLIPSE.length + SUNSPIRE.length);
   });
 
-  it('the first four chapters each show their nine islands', () => {
+  it('all six chapters each show their nine islands', () => {
     const pages = chapterPages(ids(LEVELS_2D));
     expect(pages.map((p) => p.own.length)).toEqual([9, 9, 9, 9, ECLIPSE.length, SUNSPIRE.length]);
     expect(pages[0].indexes).toEqual([0, ...pages[0].own]);
@@ -245,6 +245,9 @@ describe('unlock chain', () => {
     expect(nextIslandOpen('i37', true)?.id).toBe('i38');
     expect(nextIslandOpen('i38', true)?.id).toBe('i39');
     for (const [i, id] of ECLIPSE.entries()) expect(nextIslandOpen(id, true)?.id).toBe(ECLIPSE[i + 1]);
+    expect(nextIsland2D('i45')?.id).toBe('i46');
+    expect(nextIslandOpen('i45', true)).toBeUndefined();
+    for (const [i, id] of SUNSPIRE.entries()) expect(nextIslandOpen(id, true)?.id).toBe(SUNSPIRE[i + 1]);
     expect(nextIslandOpen('i08', true)?.id).toBe('i09');
     expect(nextIslandOpen('i10', true)?.id).toBe('i11');
   });
@@ -266,7 +269,7 @@ describe('old saves never relock', () => {
     return p;
   }
 
-  it.each([['i33', 'i34'], ['i36', 'i37'], ['i39', 'i40'], ['i42', 'i43']])('an older save opens %s’s successor %s only after victory', (last, next) => {
+  it.each([['i33', 'i34'], ['i36', 'i37'], ['i39', 'i40'], ['i42', 'i43'], ['i45', 'i46']])('an older save opens %s’s successor %s only after victory', (last, next) => {
     const before = ids(LEVELS_2D).slice(0, ids(LEVELS_2D).indexOf(next));
     const p = createDefaultProgress(before.length);
     for (const id of before) {
@@ -324,9 +327,9 @@ describe('old saves never relock', () => {
     // Before the new islands, the flat order and the chapter order were the same.
     expect(legacyIdOrder(PRE_NEW)).toEqual(ids(PRE_NEW));
     // With them registered, an id-less save is still read flat; the new islands come after it.
-    expect(legacyIdOrder(LEVELS_2D)).toEqual([...LEGACY_2D_ORDER, 'i25', 'i26', 'i27', ...FROSTVEIL, ...ECLIPSE]);
+    expect(legacyIdOrder(LEVELS_2D)).toEqual([...LEGACY_2D_ORDER, 'i25', 'i26', 'i27', ...FROSTVEIL, ...ECLIPSE, ...SUNSPIRE]);
     expect(legacyIdOrder(LEVELS_2D)).not.toEqual(ids(LEVELS_2D));
-    expect(legacyIdOrder(PARTIAL)).toEqual([...LEGACY_2D_ORDER, 'i26', ...FROSTVEIL, ...ECLIPSE]);
+    expect(legacyIdOrder(PARTIAL)).toEqual([...LEGACY_2D_ORDER, 'i26', ...FROSTVEIL, ...ECLIPSE, ...SUNSPIRE]);
     expect(legacyIdOrder([{ id: 'a' }, { id: 'b' }])).toEqual(['a', 'b']);
     const ls = memStorage();
     vi.stubGlobal('localStorage', ls);

@@ -195,6 +195,11 @@ export function campaignFinaleId(): string | null {
   return null;
 }
 
+/** The Eclipse ending remains at i45 when later chapters extend the island campaign. */
+export function storyEndingFinaleId(): string | null {
+  return CHAPTERS.find((chapter) => chapter.id === 'ch5')?.finale ?? null;
+}
+
 /** The free version's scope on mobile (owner decision 2026-11-24): the Prologue + Chapter 1. */
 export function freeIslandIds(): string[] {
   return [...PROLOGUE.islands, ...CHAPTERS[0].islands];

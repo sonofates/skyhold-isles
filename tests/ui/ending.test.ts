@@ -1,8 +1,7 @@
 /**
  * The game's ending (docs/handoff-ending.md): the `campaignComplete` trigger (only the first win of
- * the last chapter's finale), the save flag and its migration, the one-time "Campaign complete"
- * card, the ending's art slots and copy, and (with happy-dom, dev-only) skipping the story and the
- * credits roll, and Chapter 5's "Chapter complete" card promising no next chapter.
+ * Eclipse finale), the legacy save flag and its migration, the continuation's title card,
+ * the ending's art slots and copy, and (with happy-dom, dev-only) skipping the story and credits.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
@@ -40,7 +39,7 @@ import {
 
 const ROOT = resolve(__dirname, '../..');
 
-/** Today's roster plus stand-ins for chapter slots not registered yet (i43-i45 while in production). */
+/** Today's roster plus stand-ins for any chapter slots still in production. */
 const ROSTER: LevelDef[] = (() => {
   const have = new Set(LEVELS_2D.map((l) => l.id));
   const base = LEVELS_2D[LEVELS_2D.length - 1];
@@ -90,7 +89,7 @@ describe('campaign finale (data)', () => {
 });
 
 describe('campaignComplete trigger', () => {
-  it('fires on the first win of the last chapter’s finale only', () => {
+  it('fires on the first Eclipse finale win and opens the continuation', () => {
     const p = wonUpTo('i45');
     expect(isCampaignComplete(p, ROSTER)).toBe(false);
     const res = run(p, 'i45');
@@ -98,6 +97,7 @@ describe('campaignComplete trigger', () => {
     expect(res.campaignComplete).toBe(true);
     expect(p.campaignComplete).toBe(true);
     expect(isCampaignComplete(p, ROSTER)).toBe(true);
+    expect(ROSTER[p.unlockedLevelIndex].id).toBe('i46');
     // Replays of the finale (any difficulty) never fire it again.
     expect(run(p, 'i45').campaignComplete).toBeUndefined();
     expect(run(p, 'i45', true, { difficulty: 'hard' }).campaignComplete).toBeUndefined();
@@ -118,6 +118,14 @@ describe('campaignComplete trigger', () => {
   it('a Hard first win of the finale completes it too', () => {
     const p = wonUpTo('i45');
     expect(run(p, 'i45', true, { difficulty: 'hard' }).campaignComplete).toBe(true);
+  });
+
+  it('never repeats the Eclipse ending on a continuation island or its finale', () => {
+    for (const id of ['i46', 'i54']) {
+      const p = wonUpTo(id);
+      expect(run(p, id).campaignComplete, id).toBeUndefined();
+      expect(p.campaignComplete, id).toBe(true);
+    }
   });
 
   it('a save that won the finale before the flag existed does not fire it again', () => {
@@ -146,6 +154,20 @@ describe('campaignComplete trigger', () => {
 });
 
 describe('campaignComplete save flag', () => {
+  it('keeps a completed 46-island save and opens i46 without replaying its ending', () => {
+    const oldRoster = ROSTER.slice(0, at('i46'));
+    const old = createDefaultProgress(oldRoster.length);
+    for (let i = 0; i < oldRoster.length; i++) applyWin(old, i, oldRoster.length, 2, 10, []);
+    old.campaignComplete = true;
+    const remapped = remapProgress(old, oldRoster.map((level) => level.id), ROSTER);
+    expect(oldRoster).toHaveLength(46);
+    expect(ROSTER).toHaveLength(55);
+    expect(ROSTER[remapped.unlockedLevelIndex].id).toBe('i46');
+    expect(remapped.bestStars.slice(0, oldRoster.length)).toEqual(old.bestStars);
+    expect(remapped.campaignComplete).toBe(true);
+    expect(run(remapped, 'i45').campaignComplete).toBeUndefined();
+  });
+
   it('old saves without the flag: computed from the finale win when loading', () => {
     vi.stubGlobal('localStorage', memStorage());
     try {
@@ -158,7 +180,7 @@ describe('campaignComplete save flag', () => {
       const p = loadProgress2D(ROSTER);
       expect(p.campaignComplete).toBeUndefined();
       expect(isCampaignComplete(p, ROSTER)).toBe(false);
-      // A roster without the finale (today's LEVELS_2D before i45 ships) is never complete by itself.
+      // A roster without the Eclipse finale does not earn the ending by itself.
       expect(isCampaignComplete(createDefaultProgress(3), [{ id: 'l1c' }, { id: 'i01' }, { id: 'i02' }])).toBe(false);
     } finally {
       vi.unstubAllGlobals();
@@ -183,24 +205,38 @@ describe('campaignComplete save flag', () => {
   });
 });
 
-describe('"Campaign complete" card (cardsDue)', () => {
+describe('continuation after the Eclipse ending (cardsDue)', () => {
   const finished = (): ProgressData => {
     const p = wonUpTo('i45');
     run(p, 'i45');
     return p;
   };
   const chapters = (p: ProgressData) => chapterStates(islandStates(p, ROSTER));
-  const seenBefore = { title: CHAPTERS.map((c) => c.id), done: ['ch1', 'ch2', 'ch3', 'ch4'] };
+  const seenBefore = { title: CHAPTERS.filter((c) => c.n <= 5).map((c) => c.id), done: ['ch1', 'ch2', 'ch3', 'ch4'] };
 
-  it('shows once after the campaign, in place of Chapter 5’s "Chapter complete"', () => {
+  it('shows Chapter 6 once after the ending and omits the obsolete whole-campaign tally', () => {
     const p = finished();
     const due = cardsDue(chapters(p), seenBefore, isCampaignComplete(p, ROSTER));
-    expect(due.campaign).toBe(true);
+    expect(due.campaign).toBe(false);
     expect(due.done).toBeNull();
+    expect(due.title?.id).toBe('ch6');
     expect(due.seen.campaign).toBe(true);
     expect(due.seen.done).toContain('ch5');
     const again = cardsDue(chapters(p), parseCardsSeen(JSON.stringify(due.seen))!, true);
     expect(again).toMatchObject({ campaign: false, done: null, title: null });
+  });
+
+  it('a save that saw the old campaign card still gets the new chapter title', () => {
+    const due = cardsDue(chapters(finished()), { ...seenBefore, done: [...seenBefore.done, 'ch5'], campaign: true }, true);
+    expect(due).toMatchObject({ campaign: false, done: null, title: { id: 'ch6' } });
+    expect(cardsDue(chapters(finished()), due.seen, true)).toMatchObject({ campaign: false, done: null, title: null });
+  });
+
+  it('the continuation finale receives its own completion card without replaying the ending', () => {
+    const p = wonUpTo('i54');
+    expect(run(p, 'i54').campaignComplete).toBeUndefined();
+    const seen = { title: CHAPTERS.map((c) => c.id), done: ['ch1', 'ch2', 'ch3', 'ch4', 'ch5'], campaign: true };
+    expect(cardsDue(chapters(p), seen, true)).toMatchObject({ campaign: false, done: { id: 'ch6' }, title: null });
   });
 
   it('is not due before the campaign; Chapter 5’s own card still is when its finale is won without the flag', () => {

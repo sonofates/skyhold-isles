@@ -67,7 +67,7 @@ export function frontierPage(chapters: readonly ChapterState[]): number {
 export interface CardsSeen {
   readonly title: readonly string[];
   readonly done: readonly string[];
-  /** The "Campaign complete" card was shown (absent on records from before the ending). */
+  /** The original ending's campaign card was shown or superseded by a continuation chapter. */
   readonly campaign?: boolean;
 }
 
@@ -77,8 +77,8 @@ export interface CardsDue {
   /** Then the title card of this chapter (null: none). */
   readonly title: ChapterDef | null;
   /**
-   * Show the "Campaign complete" card (ending2d.ts), once. It stands in for the last chapter's
-   * "Chapter complete" card (that one is marked seen silently: no two cards in a row).
+   * Show the original ending's "Campaign complete" card only when no playable chapter follows.
+   * A continuation goes directly to its title card after the ending.
    */
   readonly campaign: boolean;
   /** What to store as seen (everything due now, plus cards skipped silently). */

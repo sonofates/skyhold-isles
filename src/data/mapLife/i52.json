@@ -1,0 +1,39 @@
+{
+  "island": "i52",
+  "heatHaze": {
+    "mask": "life/i52-sand.webp",
+    "strength": 0.32,
+    "dir": [
+      0.3,
+      -1
+    ],
+    "speed": 0.8,
+    "warmth": 0.008
+  },
+  "dust": {
+    "count": 4,
+    "dir": [
+      1,
+      -0.12
+    ],
+    "speed": 32,
+    "alpha": 0.035,
+    "tint": "#f0d4a4",
+    "sizeRange": [
+      180,
+      280
+    ]
+  },
+  "wind": {
+    "mask": "life/i52-sand.webp",
+    "dir": [
+      1,
+      -0.12
+    ],
+    "strength": 0.3,
+    "gustPeriod": 8.5,
+    "gustSpeed": 90,
+    "breezeFreq": 0.45,
+    "sheen": 0.012
+  }
+}

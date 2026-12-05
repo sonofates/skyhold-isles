@@ -32,7 +32,7 @@ import {
   isHeroId,
 } from '../../data/heroes.ts';
 import { rankOf, sanitizeRanks, WORKSHOP_UPGRADES, workshopStarsSpent } from '../../data/workshop.ts';
-import { campaignFinaleId, LEGACY_2D_ORDER } from '../../data/chapters.ts';
+import { storyEndingFinaleId, LEGACY_2D_ORDER } from '../../data/chapters.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
 import { applyEndlessRecord, applyWin, isIslandMastered, starWallet, type WinRecord } from '../../game/progression.ts';
@@ -991,12 +991,12 @@ export function indexOf2D(levelId: string, levels: readonly LevelDef[] = LEVELS_
 }
 
 /**
- * Is the 2D campaign complete? The save's `campaignComplete` flag, or (a save written before the
- * flag) a recorded win of the last chapter's finale (`campaignFinaleId`, i45). Pure.
+ * Has the original story ending been earned? The legacy `campaignComplete` flag retains that
+ * meaning as later chapters arrive; a pre-flag save records it through the Eclipse finale win.
  */
 export function isCampaignComplete(progress: ProgressData, levels: readonly Pick<LevelDef, 'id'>[] = LEVELS_2D): boolean {
   if (progress.campaignComplete === true) return true;
-  const finale = campaignFinaleId();
+  const finale = storyEndingFinaleId();
   const i = finale ? levels.findIndex((l) => l.id === finale) : -1;
   if (i < 0) return false;
   const won = (arr: unknown): boolean => {
@@ -1008,15 +1008,15 @@ export function isCampaignComplete(progress: ProgressData, levels: readonly Pick
 
 /**
  * The `campaignComplete` hook (docs/handoff-ending.md): after a recorded win, sets the save flag
- * when that win completed the campaign. True only for the run that did it (the first win of the
- * last chapter's finale); replays and every other island return false.
+ * when that win earned the Eclipse ending. True only for that first win; later chapter finales
+ * and replays never repeat the original ending or change the saved milestone's meaning.
  */
 function markCampaignComplete(progress: ProgressData, levelId: string, before: boolean, levels: readonly Pick<LevelDef, 'id'>[]): boolean {
   if (before) {
     progress.campaignComplete = true;
     return false;
   }
-  if (levelId !== campaignFinaleId() || !isCampaignComplete(progress, levels)) return false;
+  if (levelId !== storyEndingFinaleId() || !isCampaignComplete(progress, levels)) return false;
   progress.campaignComplete = true;
   return true;
 }

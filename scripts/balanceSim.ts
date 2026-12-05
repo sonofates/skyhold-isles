@@ -619,6 +619,16 @@ function islandLossWindow(index: number, id: string): readonly [number, number] 
   if (id === 'i43') return [17, 19];
   if (id === 'i44') return [18, 20];
   if (id === 'i45') return [19, 20];
+  // Temporary Sunspire first-clear windows; replace alongside the merged ch6 foes/kit.
+  if (id === 'i46') return [9, 14];
+  if (id === 'i47') return [10, 16];
+  if (id === 'i48') return [9, 15];
+  if (id === 'i49') return [9, 16];
+  if (id === 'i50') return [9, 16];
+  if (id === 'i51') return [9, 16];
+  if (id === 'i52') return [10, 17];
+  if (id === 'i53') return [10, 17];
+  if (id === 'i54') return [11, 18];
   if (index <= 1) return [1, 3];
   if (index <= 5) return [2, 6];
   if (index === 6) return [6, 8]; // Three bosses, five lives apiece.

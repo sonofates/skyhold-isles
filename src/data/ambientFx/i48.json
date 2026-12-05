@@ -1,0 +1,26 @@
+{
+  "island": "i48",
+  "maxParticles": 6,
+  "zones": [
+    {
+      "id": "oasis-fall-mist",
+      "kind": "mist",
+      "rect": [
+        904,
+        744,
+        40,
+        20
+      ],
+      "rate": 0.6,
+      "color": "#d8efe2",
+      "color2": "#b3e1d6",
+      "size": 35,
+      "drift": [
+        5,
+        -12
+      ],
+      "life": 3,
+      "alpha": 0.12
+    }
+  ]
+}

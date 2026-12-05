@@ -1,0 +1,17 @@
+{
+  "island": "i46",
+  "maxParticles": 4,
+  "glows": [
+    {
+      "id": "quay-lantern",
+      "x": 900,
+      "y": 690,
+      "rx": 25,
+      "ry": 17,
+      "color": "#ffc36a",
+      "minAlpha": 0.035,
+      "maxAlpha": 0.1,
+      "speed": 0.7
+    }
+  ]
+}

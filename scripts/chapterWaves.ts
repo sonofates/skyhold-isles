@@ -16,6 +16,7 @@ const BANDS: Readonly<Record<ChapterId, Band>> = {
   ch3: { label: 'Ch 3', min: 12, max: 14, finale: 'i24' },
   ch4: { label: 'Ch 4', min: 13, max: 15, finale: 'i36' },
   ch5: { label: 'Ch 5', min: 14, max: 16, finale: 'i45' },
+  ch6: { label: 'Ch 6', min: 18, max: 22, finale: 'i54' },
 };
 
 function storyHpScale(base: number, growth: number, waveIndex: number): number {

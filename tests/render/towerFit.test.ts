@@ -193,12 +193,20 @@ describe('fit rule: towers stand exactly on their plot', () => {
   const plot = M.plot!;
   const PLOT_TEX: [number, number] = [512, 343];
 
-  it('every tower ships an attack sheet or an aimable turret per tier, and each sheet JSON carries its ring', () => {
+  it('each tier ships its attack art, with static Sun Lens sprites for procedural beams', () => {
     for (const [type, art] of Object.entries(M.towers)) {
       // Art still on its way (no tier file yet; the manifest fallback draws a tinted stand-in, e.g. the
       // Sun Lens until codex/ch6-isles paints it): nothing to check until its own files land.
       if (art!.fallback && !existsSync(resolve(ROOT, 'public/art2d', art!.tiers[0]))) continue;
       art!.attack.forEach((p, i) => {
+        if (type === 'sunlens') {
+          expect(p, `Sun Lens T${i + 1}: the beam is procedural`).toBeNull();
+          expect(art!.turret[i]).toBeNull();
+          expect(art!.tiers[i]).toBe(`tower-sunlens-t${i + 1}.webp`);
+          expect(art!.ring[i]).not.toBeNull();
+          expect(existsSync(resolve(ROOT, 'public/art2d', art!.tiers[i]))).toBe(true);
+          return;
+        }
         if (art!.turret[i]) {
           // Directional towers aim a turret instead of playing a baked attack video.
           expect(p, `${type} T${i + 1}: turret towers carry no attack sheet`).toBeNull();
@@ -275,7 +283,7 @@ describe('fit rule: towers stand exactly on their plot', () => {
         checked++;
       });
     }
-    expect(checked).toBe(24); // 8 towers x 3 tiers, all on the shared ring
+    expect(checked).toBe(Object.values(M.towers).reduce((total, art) => total + (art?.tiers.length ?? 0), 0));
   });
 
   it('per-tower ringScale tweaks the width only', () => {

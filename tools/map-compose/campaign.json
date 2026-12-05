@@ -1051,5 +1051,85 @@
     "cave-h": 1.7,
     "castle-h": 2.15,
     "entranceHeights": {"A": 2.18, "B": 1.42, "C": 1.42}
+  },
+  "i46": {
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1946, "biome": "sunspire",
+    "dressingMask": "land-i46.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i47": {
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1947, "biome": "sunspire",
+    "seedPlots": [[650, 500], [660, 640]],
+    "dressingMask": "land-i47.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch", "B": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i48": {
+    "assetsDir": "design/ch6/assets",
+    "seedPlots": [[530, 410], [650, 650]],
+    "plots": 17, "seed": 1948, "biome": "sunspire",
+    "dressingMask": "land-i48.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch", "B": "sun-arch", "C": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i49": {
+    "seedPlots": [[350, 370], [580, 540]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1949, "biome": "sunspire",
+    "dressingMask": "land-i49.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i50": {
+    "seedPlots": [[350, 400], [530, 510]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1950, "biome": "sunspire",
+    "dressingMask": "land-i50.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch", "B": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i51": {
+    "seedPlots": [[550, 270], [1270, 470]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1951, "biome": "sunspire",
+    "dressingMask": "land-i51.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i52": {
+    "seedPlots": [[1400, 240], [1200, 630]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1952, "biome": "sunspire",
+    "dressingMask": "land-i52.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i53": {
+    "seedPlots": [[820, 490], [730, 530]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1953, "biome": "sunspire",
+    "dressingMask": "land-i53.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch", "B": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
+  },
+  "i54": {
+    "seedPlots": [[1280, 300], [1480, 400], [1480, 530], [1325, 575]],
+    "assetsDir": "design/ch6/assets",
+    "plots": 17, "seed": 1954, "biome": "sunspire",
+    "dressingMask": "land-i54.webp", "roadMaterial": "tex-road.webp",
+    "entranceArt": {"A": "sun-arch", "B": "sun-arch", "C": "sun-arch"}, "thresholdRoad": true,
+    "props": 0, "groundDecals": false, "windmill": "none", "landmarks": [],
+    "cave-h": 1.2, "castle-h": 1.5
   }
 }
