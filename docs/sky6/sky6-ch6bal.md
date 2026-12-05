@@ -90,6 +90,14 @@ Mirage Dancer drew **white squares** on i47 wave 4 (found in browser QA). The la
 chain like the boot path (`loadArt2D`) and aliases the foe to its tinted stand-in. Islands whose foes
 have art are unaffected (the chain is followed only when the foe's own files are missing).
 
+**Codex portrait fix** (`src/render2d/codex2d.ts` `codexEnemyFallbackUrls`, `ui/codexSheet.ts`): on
+every island that does not load a chapter-six foe (all of ch1–ch5), its Codex medallion pointed at the
+foe's own, still missing file and drew a broken image. The Codex now walks the manifest fallback chain
+when an image fails (Mirage Dancer → Veilcaster, Glasswing → Kite, Dune Wyrm → Kilnback); a painted
+foe is untouched. Unit + happy-dom test `tests/render/codexPendingArt.dom.test.ts`; browser check
+`qa/ch6codex.mjs` on i01 (3 medallions + the detail head load, 0 failures,
+[shot](shots/sky6-ch6bal/codex-pending-art-1920x1080.jpg)).
+
 **Tests**: `tests/data/chapterSixWaves.test.ts` (new: introductions, dancer / glass caps, wyrm finale,
 featured foes, rising 18–22 rhythm with distinct neighbours, EN/TR titles, lanes);
 `tests/data/chapterSixIsles.test.ts` counts the compiled waves (18–22) instead of the raw list.
@@ -154,9 +162,10 @@ Kilnback stand-in) walks the main road with three coils behind it.
 ## 5. Open / for the owner
 
 1. **Foe art is still placeholder** (sky6-foes `foe-art-needs.md`): the stand-ins are tinted older
-   foes. The prefetch fix above keeps them visible until the paintings land. The Codex portrait
-   (`codexEnemyUrl`) of a pending-art foe whose art this run has not loaded yet points at the missing
-   file (no fallback there); not touched here (codex / art owner).
+   foes. The prefetch fix above keeps them visible until the paintings land, and the Codex falls
+   back to the stand-in portrait (see "Codex portrait fix"). The Codex portraits are the untinted
+   stand-in sprites (the Mirage Dancer's medallion is the Veilcaster's), so they read as their
+   stand-ins until the paintings land.
 2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.141 vs Gale Bell 0.133 vs
    Heartstone 0.129). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
    island. Not a ch6 problem as such; consider pinning the policy belt or ranking it on the story
@@ -174,7 +183,7 @@ Final runs on the final data (last balance edit: i48, commit 0c68b843), 2026-12-
 hermes, each step through `sky-heavy`, one at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`, so the DOM suites ran):
 
 - `npx tsc --noEmit` ✔ · `npm run lint` ✔
-- `npx vitest run --maxWorkers=2`: **233 files passed, 2831 tests passed, 2 expected fail**.
+- `npx vitest run --maxWorkers=2`: **233 files passed, 2831 tests passed, 2 expected fail**; after the Codex fix (render code only, no data change; 20:07 UTC) **2836 tests passed, 2 expected fail** (one new test file), tsc / lint / build green again.
 - `npm run sim:balance`: **Balance check PASSED: Greedy & Weak targets met across 71 level(s)!** Every
   non-ch6 line of its output (Prologue, L1–L16, i01–i45, Workshop-max, Endless, robustness) is
   **byte-identical to the base 8c37ad9e** run the same way (base tree extracted with `git archive`,
@@ -186,4 +195,4 @@ hermes, each step through `sky-heavy`, one at a time (`/tmp/ch6bal_gate.py`; Pla
 - `npm run sim:items -- --workers=2`: **7 PASS / 0 FAIL**, belt [cloudguard, skyPurse, emberPot].
 - `npm run sim:heroes`: exit 0.
 - `npm run build` ✔ (the usual chunk-size advisory).
-- Browser: `qa/ch6waves.mjs` on port 4691 — 10 shots, 0 failures (section 4).
+- Browser: `qa/ch6waves.mjs` on port 4691 — 10 shots, 0 failures (section 4); `qa/ch6codex.mjs` — 0 failures.

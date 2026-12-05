@@ -17,6 +17,10 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   (i50 air raid, i54 captain cards). Full gate green on the final data ~20:00 UTC.
   Tried and rejected: i53 loss spread via capped walls (alt heroes up to 21 lost → less robust);
   i54 knob variants (current already the most robust).
+- R2 (20:01 UTC →): Codex portrait fallback for pending-art foes (codex2d `codexEnemyFallbackUrls` +
+  codexSheet img onerror chain; test tests/render/codexPendingArt.dom.test.ts; browser qa/ch6codex.mjs on
+  i01 → 0 failures, shot codex-pending-art-1920x1080.jpg). Render code only, no data change → balance
+  sims not rerun; tsc / lint / full vitest (2836 passed) / build green.
 
 ## Plan / checklist
 - [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
@@ -31,7 +35,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
 ## Next round
 All task items are done and the full gate is green on the final data (see docs/sky6/sky6-ch6bal.md §6).
 Nothing required is left. Only optional ideas, each risky for the item-belt pick / robustness margins:
-i53 loss spread (tried, rejected), Codex portrait fallback for pending-art foes (codex/art owner).
+i53 loss spread (tried, rejected). Codex portrait fallback: DONE in R2.
 If a later round changes ANY island data: rerun `.tune/items.ts` + full sim:items, sim:balance, sim:difficulty.
 
 ## Decisions
