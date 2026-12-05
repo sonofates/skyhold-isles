@@ -40,5 +40,5 @@ export const I49 = {
       group('sledguard', 5, 1.5, 12), group('bellrunner', 9, 0.5, 18)],
   ]),
   scriptedBuildOrder: sunspireBuilds([11, 13, 9, 8, 0, 10, 16, 5, 2, 1]),
-  weakBuildOrder: sunspireBuilds([3, 6, 7, 14, 15, 12, 4]),
+  weakBuildOrder: sunspireBuilds([11, 6, 7, 14, 15, 12, 4]),
 } satisfies ChapterIsland;

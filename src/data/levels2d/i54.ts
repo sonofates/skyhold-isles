@@ -44,5 +44,5 @@ export const I54 = {
       tough(group('dune_wyrm', 1, 1, 18), 0.62), group('glasswing', 4, 0.9, 21)],
   ]),
   scriptedBuildOrder: sunspireBuilds([12, 13, 16, 11, 0, 10, 6, 4, 1, 9]),
-  weakBuildOrder: sunspireBuilds([2, 5, 7, 3, 14, 8, 15]),
+  weakBuildOrder: sunspireBuilds([2, 5, 16, 3, 14, 8, 15]),
 } satisfies ChapterIsland;
