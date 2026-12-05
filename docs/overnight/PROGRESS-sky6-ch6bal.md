@@ -13,6 +13,10 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
   .tune/gate-*.txt). Gate GREEN at ~19:30 UTC; report complete.
   Then i46/i47 retuned for item margin (Ember 0.139 vs Gale 0.130), `tough` → `withHp`; gate GREEN
   again ~19:40 UTC, ch1–ch5 balance lines still byte-identical to base.
+  Then i48 retuned for alt-hero margin (Sela 20 → 13 lost; HP 3.39, walls 1.12/2.07); qa/ch6beats.mjs
+  (i50 air raid, i54 captain cards). Full gate green on the final data ~20:00 UTC.
+  Tried and rejected: i53 loss spread via capped walls (alt heroes up to 21 lost → less robust);
+  i54 knob variants (current already the most robust).
 
 ## Plan / checklist
 - [x] 1. Real ch6 waves (i46–i54) with mirage (i47 w4), glasswing (i50 w5), dune_wyrm (i54 last wave, lane 0, glasswing escort, defeatOnStoryLeak)
@@ -22,7 +26,7 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
 - [x] 5. sim:items / sim:heroes pass (difficulty PASSED; Sunspire curve check added)
 - [x] 6. Browser QA shots i47/i50/i54 (port 4691) → docs/sky6/shots/sky6-ch6bal/ (qa/ch6waves.mjs)
 - [x] 7. docs/sky6/sky6-ch6bal.md + full gate GREEN (19:30 UTC; ch1–ch5 sim:balance lines byte-identical to base)
-- [ ] 8. (if time) HUD wave preview/chips check for new foes + rhythm labels in browser
+- [x] 8. HUD wave preview/chips check for new foes + rhythm labels in browser (qa/ch6waves + qa/ch6beats)
 
 ## Decisions
 - Windows (lives LOST, 22 lives): i46 10-12, i47 11-13, i48/i49 12-14, i50 13-15, i51 14-16, i52 15-17,

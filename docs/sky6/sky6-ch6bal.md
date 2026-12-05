@@ -168,8 +168,8 @@ Kilnback stand-in) walks the main road with three coils behind it.
 
 ## 6. Gate
 
-Final run on the final tree, 2026-12-05 ~19:30–19:40 UTC on hermes, each step through `sky-heavy`, one
-at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`, so the DOM suites ran):
+Final runs on the final data (last balance edit: i48, commit 0c68b843), 2026-12-05 ~19:45–20:00 UTC on
+hermes, each step through `sky-heavy`, one at a time (`/tmp/ch6bal_gate.py`; Playwright and happy-dom installed `--no-save`, so the DOM suites ran):
 
 - `npx tsc --noEmit` ✔ · `npm run lint` ✔
 - `npx vitest run --maxWorkers=2`: **233 files passed, 2831 tests passed, 2 expected fail**.
