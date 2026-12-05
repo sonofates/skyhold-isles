@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { CHAPTER6_ISLANDS } from '../../src/data/levels2d/chapter6.ts';
+import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { getMapLifeConfig } from '../../src/render2d/mapLifeLayer.ts';
 import { hardShapes } from '../../src/render2d/fullBleed.ts';
@@ -16,7 +17,8 @@ describe('Sunspire island delivery', () => {
     expect(CHAPTER6_ISLANDS.map(l => l.id)).toEqual(['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54']);
     const roads = CHAPTER6_ISLANDS.map(l => JSON.stringify(l.layout2d.paths));
     expect(new Set(roads).size).toBe(roads.length);
-    expect(CHAPTER6_ISLANDS.map(l => l.waves.length)).toEqual([18, 18, 19, 19, 20, 20, 21, 21, 22]);
+    // The authored encounters gain their breathers, rushes, captains and air raids at registration.
+    expect(CHAPTER6_ISLANDS.map(l => getLevelById(l.id)!.waves.length)).toEqual([18, 18, 19, 19, 20, 20, 21, 21, 22]);
     expect(CHAPTER6_ISLANDS.filter(l => l.layout2d.entrances.length === 3).length).toBeGreaterThanOrEqual(2);
     expect(CHAPTER6_ISLANDS.some(l => l.layout2d.paths.some(path =>
       new Set(path.map(p => `${p.x},${p.z}`)).size < path.length))).toBe(true);

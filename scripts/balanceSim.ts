@@ -11,7 +11,7 @@ import { LEVELS, type LevelDef } from '../src/data/levels/index.ts';
 import { LEVELS_2D } from '../src/data/levels2d/index.ts';
 import { chapterOf } from '../src/data/chapters.ts';
 import { NEUTRAL_RUN_MODIFIERS, type RunModifiers } from '../src/data/runModifiers.ts';
-import { getTowerTierStats, specializationsFor, TOWER_DEFS } from '../src/data/towers.ts';
+import { defaultTargetingFor, getTowerTierStats, specializationsFor, TOWER_DEFS } from '../src/data/towers.ts';
 import { maxedWorkshopRanks, workshopModifiers, workshopStarsSpent } from '../src/data/workshop.ts';
 import { endlessMutatorsAt } from '../src/data/endlessMutators.ts';
 import { challengesForLevel, runModifiersFor } from '../src/data/challenges.ts';
@@ -156,7 +156,8 @@ function tryExecuteAction(
       invalid: false,
       cost,
       isBuild: true,
-      changedTargeting: mode !== 'first',
+      // A tower built on its own default (the Sun Lens holds the strongest foe) is not a targeting change.
+      changedTargeting: mode !== defaultTargetingFor(act.towerType),
     };
   }
 
@@ -624,16 +625,18 @@ function islandLossWindow(index: number, id: string): readonly [number, number] 
   if (id === 'i43') return [17, 19];
   if (id === 'i44') return [18, 20];
   if (id === 'i45') return [19, 20];
-  // Temporary Sunspire first-clear windows; replace alongside the merged ch6 foes/kit.
-  if (id === 'i46') return [9, 14];
-  if (id === 'i47') return [10, 16];
-  if (id === 'i48') return [9, 15];
-  if (id === 'i49') return [9, 16];
-  if (id === 'i50') return [9, 16];
-  if (id === 'i51') return [9, 16];
-  if (id === 'i52') return [10, 17];
-  if (id === 'i53') return [10, 17];
-  if (id === 'i54') return [11, 18];
+  // Sunspire opens softer than the throne (i45 loses 19-20) with the new Sun Lens in the kit and climbs
+  // to the Dune Wyrm: 10-12 → 17-19 lost (docs/sky6/sky6-ch6bal.md). The first four islands keep two
+  // stars (≤ 14 lost); the finale keeps room at the top, like i45.
+  if (id === 'i46') return [10, 12];
+  if (id === 'i47') return [11, 13];
+  if (id === 'i48') return [12, 14];
+  if (id === 'i49') return [12, 14];
+  if (id === 'i50') return [13, 15];
+  if (id === 'i51') return [14, 16];
+  if (id === 'i52') return [15, 17];
+  if (id === 'i53') return [16, 18];
+  if (id === 'i54') return [17, 19];
   if (index <= 1) return [1, 3];
   if (index <= 5) return [2, 6];
   if (index === 6) return [6, 8]; // Three bosses, five lives apiece.
@@ -904,6 +907,14 @@ export function evaluateBalance(
         const { eclipseAt, splitAt, halvesDownAt } = greedyRes.shadow;
         summary[summary.length - 1] += ` | Throne: eclipse ${eclipseAt.toFixed(1)} s and split ${splitAt.toFixed(1)} s after the Sovereign enters,` +
           ` split at ${(100 * splitProgress).toFixed(1)}% of the processional, ${shadeKills} halves defeated by ${halvesDownAt.toFixed(1)} s`;
+      }
+      if (level.id === 'i54') {
+        // The Dune Wyrm finale: it molts once, its coils break under fire (none left to crumble) and it never leaks.
+        const du = greedyRes.dunes;
+        const last = greedyRes.waves.at(-1);
+        if (!du || du.molts !== 1 || du.coilsBroken < 3 || last?.leaksByType.dune_wyrm) {
+          failures.push('i54 must make the Dune Wyrm molt once, break at least three coils and defeat it before the keep');
+        }
       }
       if (level.id === 'i36') {
         const last = greedyRes.waves.at(-1);

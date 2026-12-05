@@ -17,7 +17,7 @@ export const I47 = {
   flightPath: [],
   decorationSeed: 1947,
   startingGold: 425,
-  enemyHpScale: 3.0,
+  enemyHpScale: 2.487,
   waveHpGrowth: 0.05,
   // The Mirage Dancer arrives on wave 4, two of them behind a known grunt file (docs/sky6/sky6-foes.md §4).
   waves: sunspire([
@@ -32,10 +32,10 @@ export const I47 = {
     ['Under the Dunes', group('burrower', 6, 0.9), group('blinker', 6, 0.9, 8, 1)],
     ['High Sails', group('draftwing', 6, 0.85), group('warden', 4, 1.5, 3, 1), group('reedpiper', 2, 2.4, 6)],
     ['Mirage Watch', group('mirage', 3, 2.4), group('brute', 4, 1.3, 3, 1), group('healer', 2, 2, 6)],
-    ['Stone Procession', elite(group('golem', 3, 2.2, 0, 1), 1.5), group('bellrunner', 8, 0.5, 6)],
+    ['Stone Procession', elite(group('golem', 3, 2.2, 0, 1), 4.98), group('bellrunner', 8, 0.5, 6)],
     ['Long Shadows', group('duskhound', 6, 0.38, 0, 1), group('sledguard', 4, 1.5, 8), group('mirage', 2, 2.4, 10)],
-    ['Cargo in the Sky', group('carrier', 2, 3), group('runner', 10, 0.5, 5, 1), elite(group('kilnback', 3, 1.4, 9), 1.5)],
-    ['The Last Wind', elite(group('golem', 3, 2), 2.2), group('mirage', 3, 2.4, 6, 1),
+    ['Cargo in the Sky', group('carrier', 2, 3), group('runner', 10, 0.5, 5, 1), elite(group('kilnback', 3, 1.4, 9), 4.98)],
+    ['The Last Wind', elite(group('golem', 3, 2), 1.55), group('mirage', 3, 2.4, 6, 1),
       group('sledguard', 5, 1.5, 8, 1), group('bellrunner', 9, 0.5, 16)],
   ]),
   scriptedBuildOrder: sunspireBuilds([14, 16, 3, 13, 10, 5, 1, 11, 12, 7]),
