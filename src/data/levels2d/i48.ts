@@ -17,7 +17,7 @@ export const I48 = {
   flightPath: [],
   decorationSeed: 1948,
   startingGold: 425,
-  enemyHpScale: 3.359,
+  enemyHpScale: 3.39,
   waveHpGrowth: 0.05,
   // Caravans on three roads; Cloud Haulers carry the cargo, dancers walk in pairs.
   waves: sunspire([
@@ -32,11 +32,11 @@ export const I48 = {
     ['Hot Stones', group('kilnback', 4, 1.4), group('healer', 2, 2, 5), group('bellrunner', 8, 0.5, 7, 1)],
     ['Cargo in the Sky', group('carrier', 3, 2.8), group('grunt', 8, 0.7, 5, 2), group('warden', 3, 1.6, 8, 1)],
     ['Shifting Sands', group('splitter', 6, 1, 0, 1), group('hexer', 2, 1.8, 6), group('mite', 14, 0.24, 10, 2)],
-    ['Veiled Wells', group('veilcaster', 2, 2), elite(group('golem', 2, 2.8, 4, 1), 1.17), group('mirage', 3, 2.4, 8, 2)],
+    ['Veiled Wells', group('veilcaster', 2, 2), elite(group('golem', 2, 2.8, 4, 1), 1.12), group('mirage', 3, 2.4, 8, 2)],
     ['The Second Bell', group('bellrunner', 8, 0.5), group('carrier', 2, 3, 6, 1), group('bellrunner', 8, 0.5, 12, 2)],
     ['Long Shadows', group('duskhound', 6, 0.38, 0, 1), group('sledguard', 4, 1.5, 8), group('healer', 2, 2, 10, 2)],
-    ['The Dry Season', elite(group('golem', 3, 2.2, 0, 2), 1.17), group('kilnback', 4, 1.4, 5), group('mirage', 2, 2.4, 9, 1)],
-    ['Last Water', elite(group('golem', 3, 2), 2.14), group('carrier', 3, 2.8, 6, 1), group('sledguard', 5, 1.5, 8, 2),
+    ['The Dry Season', elite(group('golem', 3, 2.2, 0, 2), 1.12), group('kilnback', 4, 1.4, 5), group('mirage', 2, 2.4, 9, 1)],
+    ['Last Water', elite(group('golem', 3, 2), 2.07), group('carrier', 3, 2.8, 6, 1), group('sledguard', 5, 1.5, 8, 2),
       group('mirage', 2, 2.4, 12), group('bellrunner', 9, 0.5, 16, 1)],
   ]),
   scriptedBuildOrder: sunspireBuilds([12, 13, 4, 14, 8, 15, 2, 11, 6, 3]),

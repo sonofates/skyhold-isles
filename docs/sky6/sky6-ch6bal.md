@@ -17,7 +17,7 @@ Mira, Tobb, Sela, base towers) — all of them clear.
 |---|---|---|---|---|---|---|---|
 | i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 10–12 | 12 lost 2★ (9–12) | lost, wave 17/18 |
 | i47 Windscar Steps | 18 (15 + 3) | **mirage** | S S S V R S C R S B S A A S E R E F | **Mirage Dancer intro, wave 4**: 2 dancers (2.6 s apart) behind 8 grunts; then 2–3 per wave | 11–13 | 13 lost 2★ (13–15) | lost, wave 18/18 |
-| i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (9–20) | lost, wave 19/19 |
+| i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (6–15) | lost, wave 19/19 |
 | i49 Mirror Crossing | 19 (16 + 3) | veilcaster | V V V A V R B R V C V V A A E V R E F | dancers with Veilcasters | 12–14 | 13 lost 2★ (6–16) | lost, wave 18/19 |
 | i50 Caravan Crown | 20 (16 + 4) | **glasswing** | S S S R A S C R A S B A R R E A A E S F | **Glasswing intro, wave 5**: flight of 4 (0.8 s); later flights of 4–6 with hound packs / draftwings; dancers | 13–15 | 14 lost 2★ (9–14) | lost, wave 16/20 |
 | i51 The Hanging Cistern | 20 (16 + 4) | burrower | V V V A V R B R V C V A E A A V R R E F | both new foes (smaller glass flights: short flight line) | 14–16 | 15 lost 1★ (6–16) | lost, wave 20/20 |
@@ -55,7 +55,7 @@ beats between pulses.
 |---|---|---|---|---|
 | i46 | 5.3 → 4.894 | golem ×3 / sledguard ×3 at ×1.51 | elite golem ×3 at ×4.46 | — |
 | i47 | 3.0 → 2.449 | golem ×3 / kilnback ×3 at ×4.97 | elite golem ×3 at ×1.5 | — |
-| i48 | 3.9 → 3.359 | golem ×2 / golem ×3 at ×1.17 | elite golem ×3 at ×2.14 | — |
+| i48 | 3.9 → 3.39 | golem ×2 / golem ×3 at ×1.12 | elite golem ×3 at ×2.07 | — |
 | i49 | 5.6 → 4.888 | golem ×3 / golem ×2 at ×1.8 | elite golem ×3 at ×1.43 | weak tesla plot 3 → 11 (under the flight path) |
 | i50 | 3.3 → 2.951 | golem ×3 / sledguard ×3 at ×1.82 | elite golem ×3 at ×4.26 | — |
 | i51 | 3.6 → 2.42 | golem ×3 / sledguard ×3 at ×2.71 | elite golem ×3 at ×3.77 | weak plots 9,5 → 16,1 (tesla / archer under the flight path) |
@@ -115,7 +115,7 @@ featured foes, rising 18–22 rhythm with distinct neighbours, EN/TR titles, lan
   chapter-two Hard island and fails "Hard stays non-trivial". The forced Ember Pot belt passes every
   check, so i48 and i54 were retuned (in-window knobs where an Ember Pot no longer turns a ch6 win into
   a loss), then i46 and i47 (knobs where a Gale Bell gains nothing on ch6) to widen the margin: Ember
-  Pot 0.139 vs Gale Bell 0.130 vs Heartstone 0.129, belt [cloudguard, skyPurse, emberPot]. The pick
+  Pot 0.141 vs Gale Bell 0.133 vs Heartstone 0.129, belt [cloudguard, skyPurse, emberPot]. The pick
   still depends on every island (any edit can move it) — see Open.
 
 ## 4. Browser verification
@@ -148,14 +148,14 @@ Kilnback stand-in) walks the main road with three coils behind it.
 1. **Foe art is still placeholder** (sky6-foes `foe-art-needs.md`). The Mirage Dancer's wave-card
    chip is a letter glyph ("M") and the stand-ins are tinted older foes. The prefetch fix above keeps
    them visible until the paintings land.
-2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.139 vs Gale Bell 0.130 vs
+2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.141 vs Gale Bell 0.133 vs
    Heartstone 0.129). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
    island. Not a ch6 problem as such; consider pinning the policy belt or ranking it on the story
    campaign only (owner decision, not done here).
 3. i53 loses nearly all its lives in the finale (17 of 17); in window and robust to every hero, but less
    spread than the other islands.
-4. Some alternate-hero clears are close: i48 with Sela loses 20 of 22, i54 with Mira 19 (they clear;
-   only Bran is in the window by design). Worth a look if Sela/Mira get rebalanced.
+4. The finale is close for one alternate hero: i54 with Mira loses 19 of 22 (it clears; only Bran is
+   held to the window, as on i45). i48 was retuned from Sela 20 → 13 lost.
 5. The temporary wave helper `sunspireWaves` is gone; `sunspireBuilds` (the authored plot orders) stays.
 6. Steam achievements for ch6 remain a proposal (owner-gated, see sky6-foes §1).
 
