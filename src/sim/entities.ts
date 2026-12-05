@@ -238,6 +238,34 @@ export interface TowerEntity {
    * (the barracks rally range and the Beacon aura are untouched).
    */
   rangeCut?: number;
+  /** Sun Lens beam state; only Sun Lens towers ever get one (CombatSystem creates it on first use). */
+  beam?: SunBeamState;
+}
+
+/**
+ * The beams a Sun Lens holds. Slot 0 follows the tower's targeting mode; Prism Split's extra slots
+ * take the foes nearest slot 0. A slot is empty when `uids[i] === 0`. `times[i]` is how many seconds
+ * the beam has stayed on that foe (the ramp clock; 0 when it just locked on).
+ */
+export interface SunBeamState {
+  readonly uids: number[];
+  readonly poolIdx: number[];
+  readonly times: number[];
+  /** Seconds until Solar Flare may burst again. */
+  flareTimer: number;
+}
+
+export function createSunBeamState(): SunBeamState {
+  return { uids: [], poolIdx: [], times: [], flareTimer: 0 };
+}
+
+/** Drops every beam (stun, new targeting order): the next lock starts the ramp from zero. */
+export function releaseSunBeams(beam: SunBeamState): void {
+  for (let i = 0; i < beam.uids.length; i++) {
+    beam.uids[i] = 0;
+    beam.poolIdx[i] = -1;
+    beam.times[i] = 0;
+  }
 }
 
 export interface ProjectileEntity {
