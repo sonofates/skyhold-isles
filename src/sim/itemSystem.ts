@@ -151,7 +151,7 @@ export class ItemSystem {
         world.spatialHash.clear();
         for (let i = 0; i < pool.getActiveCount(); i++) {
           const e = pool.items[pool.getActiveIndex(i)];
-          if (e.hp > 0 && !e.burrowed) world.spatialHash.insert(e.poolIndex, e.x, e.z);
+          if (e.hp > 0 && !e.burrowed) world.spatialHash.insertEnemy(e);
         }
         break;
       }

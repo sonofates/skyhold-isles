@@ -1,6 +1,6 @@
 import type { Vec3 } from '../core/types.ts';
 import { HERO_RULES } from '../data/heroes.ts';
-import type { CompiledPath } from './path.ts';
+import type { CompiledPath, NearestPointOut } from './path.ts';
 
 export interface GroundWaypoint {
   readonly x: number;
@@ -32,6 +32,8 @@ const SAMPLE_STEP = 0.65;
 const JUNCTION_DIST = 1.05;
 const DIRECT_SAMPLE_STEP = 0.25;
 const MAX_ROAD_JUMP = JUNCTION_DIST + 0.35;
+const NODE_CHUNK_SIZE = 8;
+const REACH_CACHE_SLOTS = 8;
 const _v: Vec3 = { x: 0, y: 0, z: 0 };
 const _v2: Vec3 = { x: 0, y: 0, z: 0 };
 
@@ -42,12 +44,47 @@ const _v2: Vec3 = { x: 0, y: 0, z: 0 };
  */
 export class GroundGraph {
   readonly nodes: readonly GraphNode[];
+  /** Zero-boxing argument buffer: `[ax, az, bx, bz, maxGraphDist]` or `[wantX, wantZ, maxOffRoad]`. */
+  readonly queryBuf = new Float64Array(5);
   private readonly paths: readonly CompiledPath[];
+  private readonly nodeX: Float64Array;
+  private readonly nodeZ: Float64Array;
+  private readonly nodeChunkCount: number;
+  private readonly nodeChunkMinX: Float64Array;
+  private readonly nodeChunkMaxX: Float64Array;
+  private readonly nodeChunkMinZ: Float64Array;
+  private readonly nodeChunkMaxZ: Float64Array;
   private readonly distBuf: Float64Array;
   private readonly prevBuf: Int32Array;
   private readonly visitedBuf: Uint8Array;
   private readonly walkDistBuf: Float64Array;
   private readonly walkVisitedBuf: Uint8Array;
+  private readonly walkTouched: Int32Array;
+  private readonly walkHeapNode: Int32Array;
+  private readonly walkHeapDist: Float64Array;
+  /** 8-slot pure reachability cache keyed by `(startIdx, maxGraphDist)` for `areNodesLocallyConnected`. */
+  private readonly reachCacheStart = new Int32Array(REACH_CACHE_SLOTS).fill(-1);
+  private readonly reachCacheLimit = new Float64Array(REACH_CACHE_SLOTS);
+  private readonly reachCacheBits: Array<Uint8Array | null> = new Array<Uint8Array | null>(
+    REACH_CACHE_SLOTS,
+  ).fill(null);
+  private reachCacheNext = 0;
+  /** 8-slot pure cache for unbounded `clampToGroundOut(x, z, Infinity)` queries. */
+  private readonly clampCacheX = new Float64Array(8);
+  private readonly clampCacheZ = new Float64Array(8);
+  private readonly clampCacheRoadX = new Float64Array(8);
+  private readonly clampCacheRoadZ = new Float64Array(8);
+  private readonly clampCacheLane = new Int32Array(8);
+  private readonly clampCacheDist = new Float64Array(8);
+  private clampCacheNext = 0;
+  private readonly nearestScratch: NearestPointOut = {
+    x: 0,
+    z: 0,
+    dist: 0,
+    distSq: 0,
+    projX: 0,
+    projZ: 0,
+  };
   private readonly findClampDest: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
   private readonly findClampFrom: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
   private readonly segClampA: GroundClampResult = { x: 0, z: 0, roadX: 0, roadZ: 0, lane: 0, dist: 0 };
@@ -101,11 +138,52 @@ export class GroundGraph {
     }
 
     this.nodes = nodes;
-    this.distBuf = new Float64Array(nodes.length);
-    this.prevBuf = new Int32Array(nodes.length);
-    this.visitedBuf = new Uint8Array(nodes.length);
-    this.walkDistBuf = new Float64Array(nodes.length);
-    this.walkVisitedBuf = new Uint8Array(nodes.length);
+    const nodeCount = nodes.length;
+    this.nodeX = new Float64Array(nodeCount);
+    this.nodeZ = new Float64Array(nodeCount);
+    for (let i = 0; i < nodeCount; i++) {
+      this.nodeX[i] = nodes[i].x;
+      this.nodeZ[i] = nodes[i].z;
+    }
+    const chunkCount = Math.ceil(nodeCount / NODE_CHUNK_SIZE);
+    this.nodeChunkCount = chunkCount;
+    this.nodeChunkMinX = new Float64Array(chunkCount);
+    this.nodeChunkMaxX = new Float64Array(chunkCount);
+    this.nodeChunkMinZ = new Float64Array(chunkCount);
+    this.nodeChunkMaxZ = new Float64Array(chunkCount);
+    for (let c = 0; c < chunkCount; c++) {
+      const start = c * NODE_CHUNK_SIZE;
+      const end = Math.min(nodeCount, start + NODE_CHUNK_SIZE);
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minZ = Infinity;
+      let maxZ = -Infinity;
+      for (let i = start; i < end; i++) {
+        const nx = this.nodeX[i];
+        const nz = this.nodeZ[i];
+        if (nx < minX) minX = nx;
+        if (nx > maxX) maxX = nx;
+        if (nz < minZ) minZ = nz;
+        if (nz > maxZ) maxZ = nz;
+      }
+      this.nodeChunkMinX[c] = minX;
+      this.nodeChunkMaxX[c] = maxX;
+      this.nodeChunkMinZ[c] = minZ;
+      this.nodeChunkMaxZ[c] = maxZ;
+    }
+
+    this.distBuf = new Float64Array(nodeCount);
+    this.prevBuf = new Int32Array(nodeCount);
+    this.visitedBuf = new Uint8Array(nodeCount);
+    this.walkDistBuf = new Float64Array(nodeCount);
+    this.walkDistBuf.fill(Infinity);
+    this.walkVisitedBuf = new Uint8Array(nodeCount);
+    this.walkTouched = new Int32Array(nodeCount);
+    const heapCap = Math.max(64, nodeCount * 4);
+    this.walkHeapNode = new Int32Array(heapCap);
+    this.walkHeapDist = new Float64Array(heapCap);
+    this.clampCacheX.fill(NaN);
+    this.clampCacheZ.fill(NaN);
   }
 
   /** Castle threshold position where the hero spawns at run start and respawns after death. */
@@ -121,9 +199,27 @@ export class GroundGraph {
   }
 
   /**
+   * Zero-allocation, zero-float-boxing clamp reading `(queryBuf[0], queryBuf[1], queryBuf[2])`
+   * = `(wantX, wantZ, maxOffRoad)` and writing into `out`.
+   */
+  clampFromBuf(out: GroundClampResult): GroundClampResult {
+    const buf = this.queryBuf;
+    return this.clampCore(buf[0], buf[1], buf[2], out);
+  }
+
+  /**
    * Zero-allocation clamp of `(wantX, wantZ)` onto the road or its shoulder verge into `out`.
    */
   clampToGroundOut(
+    wantX: number,
+    wantZ: number,
+    maxOffRoad: number,
+    out: GroundClampResult,
+  ): GroundClampResult {
+    return this.clampCore(wantX, wantZ, maxOffRoad, out);
+  }
+
+  private clampCore(
     wantX: number,
     wantZ: number,
     maxOffRoad: number,
@@ -142,26 +238,42 @@ export class GroundGraph {
       return out;
     }
 
+    if (maxOffRoad === Infinity) {
+      const cx = this.clampCacheX;
+      const cz = this.clampCacheZ;
+      for (let i = 0; i < 8; i++) {
+        if (cx[i] === wantX && cz[i] === wantZ) {
+          out.x = wantX;
+          out.z = wantZ;
+          out.roadX = this.clampCacheRoadX[i];
+          out.roadZ = this.clampCacheRoadZ[i];
+          out.lane = this.clampCacheLane[i];
+          out.dist = this.clampCacheDist[i];
+          return out;
+        }
+      }
+    }
+
     let bestLane = 0;
     let bestDist = 0;
     let bestRoadX = wantX;
     let bestRoadZ = wantZ;
     let bestSq = Infinity;
+    const ns = this.nearestScratch;
+    ns.x = wantX;
+    ns.z = wantZ;
 
     for (let lane = 0; lane < this.paths.length; lane++) {
       const path = this.paths[lane];
       if (path.points.length === 0) continue;
-      const nd = path.nearestDist(wantX, wantZ);
-      path.sample(nd, _v);
-      const dx = wantX - _v.x;
-      const dz = wantZ - _v.z;
-      const dSq = dx * dx + dz * dz;
+      path.nearestPointInto(ns);
+      const dSq = ns.distSq;
       if (dSq < bestSq - 1e-9) {
         bestSq = dSq;
         bestLane = lane;
-        bestDist = nd;
-        bestRoadX = _v.x;
-        bestRoadZ = _v.z;
+        bestDist = ns.dist;
+        bestRoadX = ns.projX;
+        bestRoadZ = ns.projZ;
       }
     }
 
@@ -169,6 +281,20 @@ export class GroundGraph {
     out.roadZ = bestRoadZ;
     out.lane = bestLane;
     out.dist = bestDist;
+
+    if (maxOffRoad === Infinity) {
+      const slot = this.clampCacheNext;
+      this.clampCacheNext = (slot + 1) & 7;
+      this.clampCacheX[slot] = wantX;
+      this.clampCacheZ[slot] = wantZ;
+      this.clampCacheRoadX[slot] = bestRoadX;
+      this.clampCacheRoadZ[slot] = bestRoadZ;
+      this.clampCacheLane[slot] = bestLane;
+      this.clampCacheDist[slot] = bestDist;
+      out.x = wantX;
+      out.z = wantZ;
+      return out;
+    }
 
     const safeMaxOff =
       maxOffRoad === Infinity
@@ -197,7 +323,7 @@ export class GroundGraph {
     wantZ: number,
     maxOffRoad: number = HERO_RULES.maxOffRoadDist,
   ): GroundClampResult {
-    return this.clampToGroundOut(
+    return this.clampCore(
       wantX,
       wantZ,
       maxOffRoad,
@@ -206,17 +332,90 @@ export class GroundGraph {
   }
 
   private nearestNodeIndex(x: number, z: number): number {
+    const nodeCount = this.nodeX.length;
+    if (nodeCount === 0) return -1;
+    const nodeX = this.nodeX;
+    const nodeZ = this.nodeZ;
+    const chunkCount = this.nodeChunkCount;
+    const cMinX = this.nodeChunkMinX;
+    const cMaxX = this.nodeChunkMaxX;
+    const cMinZ = this.nodeChunkMinZ;
+    const cMaxZ = this.nodeChunkMaxZ;
+
+    // Pass 1: closest node chunk AABB -> tight upper bound.
+    let bestC = 0;
+    let minChunkSq = Infinity;
+    for (let c = 0; c < chunkCount; c++) {
+      const cdx = x < cMinX[c] ? cMinX[c] - x : x > cMaxX[c] ? x - cMaxX[c] : 0;
+      const cdz = z < cMinZ[c] ? cMinZ[c] - z : z > cMaxZ[c] ? z - cMaxZ[c] : 0;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq < minChunkSq) {
+        minChunkSq = cSq;
+        bestC = c;
+        if (cSq === 0) break;
+      }
+    }
+
+    let ubSq = Infinity;
+    {
+      const start = bestC * NODE_CHUNK_SIZE;
+      const end = start + NODE_CHUNK_SIZE < nodeCount ? start + NODE_CHUNK_SIZE : nodeCount;
+      for (let i = start; i < end; i++) {
+        const dx = nodeX[i] - x;
+        const dz = nodeZ[i] - z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < ubSq) ubSq = dSq;
+      }
+    }
+
+    // Pass 2: exact ascending order over candidate chunks (preserves 1e-9 earliest-node tie-break).
+    const pruneLimit = ubSq + 1e-5;
     let best = -1;
     let bestSq = Infinity;
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
-      const dSq = (n.x - x) ** 2 + (n.z - z) ** 2;
-      if (dSq < bestSq - 1e-9) {
-        bestSq = dSq;
-        best = i;
+    for (let c = 0; c < chunkCount; c++) {
+      const cdx = x < cMinX[c] ? cMinX[c] - x : x > cMaxX[c] ? x - cMaxX[c] : 0;
+      const cdz = z < cMinZ[c] ? cMinZ[c] - z : z > cMaxZ[c] ? z - cMaxZ[c] : 0;
+      const cSq = cdx * cdx + cdz * cdz;
+      if (cSq > pruneLimit || cSq >= bestSq) continue;
+      const start = c * NODE_CHUNK_SIZE;
+      const end = start + NODE_CHUNK_SIZE < nodeCount ? start + NODE_CHUNK_SIZE : nodeCount;
+      for (let i = start; i < end; i++) {
+        const dx = nodeX[i] - x;
+        const dz = nodeZ[i] - z;
+        const dSq = dx * dx + dz * dz;
+        if (dSq < bestSq - 1e-9) {
+          bestSq = dSq;
+          best = i;
+        }
       }
     }
     return best;
+  }
+
+  /**
+   * Zero-float-boxing connectivity check reading `queryBuf = [ax, az, bx, bz, maxGraphDist]`.
+   */
+  isLocallyConnectedFromBuf(): boolean {
+    const buf = this.queryBuf;
+    const ax = buf[0];
+    const az = buf[1];
+    const bx = buf[2];
+    const bz = buf[3];
+    const maxGraphDist = buf[4];
+    if (!Number.isFinite(ax) || !Number.isFinite(az) || !Number.isFinite(bx) || !Number.isFinite(bz)) {
+      return false;
+    }
+    if (this.nodes.length === 0) return true;
+    const ca = this.clampCore(ax, az, Infinity, this.walkClampPrev);
+    const cb = this.clampCore(bx, bz, Infinity, this.walkClampCur);
+    if (ca.lane === cb.lane && Math.abs(ca.dist - cb.dist) <= maxGraphDist) {
+      return true;
+    }
+    return this.areNodeIndicesLocallyConnected(
+      this.nearestNodeIndex(ca.roadX, ca.roadZ),
+      this.nearestNodeIndex(cb.roadX, cb.roadZ),
+      maxGraphDist,
+    );
   }
 
   /**
@@ -225,16 +424,13 @@ export class GroundGraph {
    * unconnected canyon, river chasm, or long hairpin switchback). Deterministic, zero-allocation.
    */
   isLocallyConnected(ax: number, az: number, bx: number, bz: number, maxGraphDist: number): boolean {
-    if (!Number.isFinite(ax) || !Number.isFinite(az) || !Number.isFinite(bx) || !Number.isFinite(bz)) {
-      return false;
-    }
-    if (this.nodes.length === 0) return true;
-    const ca = this.clampToGroundOut(ax, az, Infinity, this.walkClampPrev);
-    const cb = this.clampToGroundOut(bx, bz, Infinity, this.walkClampCur);
-    if (ca.lane === cb.lane && Math.abs(ca.dist - cb.dist) <= maxGraphDist) {
-      return true;
-    }
-    return this.areNodesLocallyConnected(ca.roadX, ca.roadZ, cb.roadX, cb.roadZ, maxGraphDist);
+    const buf = this.queryBuf;
+    buf[0] = ax;
+    buf[1] = az;
+    buf[2] = bx;
+    buf[3] = bz;
+    buf[4] = maxGraphDist;
+    return this.isLocallyConnectedFromBuf();
   }
 
   private areNodesLocallyConnected(
@@ -244,41 +440,119 @@ export class GroundGraph {
     bz: number,
     maxGraphDist: number,
   ): boolean {
-    const startIdx = this.nearestNodeIndex(ax, az);
-    const endIdx = this.nearestNodeIndex(bx, bz);
+    return this.areNodeIndicesLocallyConnected(
+      this.nearestNodeIndex(ax, az),
+      this.nearestNodeIndex(bx, bz),
+      maxGraphDist,
+    );
+  }
+
+  private areNodeIndicesLocallyConnected(
+    startIdx: number,
+    endIdx: number,
+    maxGraphDist: number,
+  ): boolean {
     if (startIdx < 0 || endIdx < 0) return false;
     if (startIdx === endIdx) return true;
 
-    const count = this.nodes.length;
+    // 8-slot pure reachability cache keyed by (startIdx, maxGraphDist).
+    const cacheStart = this.reachCacheStart;
+    const cacheLimit = this.reachCacheLimit;
+    const cacheBits = this.reachCacheBits;
+    for (let s = 0; s < REACH_CACHE_SLOTS; s++) {
+      if (cacheStart[s] === startIdx && cacheLimit[s] === maxGraphDist) {
+        const bits = cacheBits[s];
+        if (bits !== null) return bits[endIdx] === 1;
+      }
+    }
+
+    const slot = this.reachCacheNext;
+    this.reachCacheNext = (slot + 1) & (REACH_CACHE_SLOTS - 1);
+    let bits = cacheBits[slot];
+    if (bits === null) {
+      bits = new Uint8Array(this.nodes.length);
+      cacheBits[slot] = bits;
+    } else {
+      bits.fill(0);
+    }
+    cacheStart[slot] = startIdx;
+    cacheLimit[slot] = maxGraphDist;
+
     const dist = this.walkDistBuf;
     const vis = this.walkVisitedBuf;
-    dist.fill(Infinity);
-    vis.fill(0);
-    dist[startIdx] = 0;
+    const touched = this.walkTouched;
+    const heapNode = this.walkHeapNode;
+    const heapDist = this.walkHeapDist;
+    const heapCap = heapNode.length;
+    const nodes = this.nodes;
 
-    for (let step = 0; step < count; step++) {
-      let u = -1;
-      let best = Infinity;
-      for (let i = 0; i < count; i++) {
-        if (!vis[i] && dist[i] < best) {
-          best = dist[i];
-          u = i;
+    let touchedCount = 0;
+    dist[startIdx] = 0;
+    touched[touchedCount++] = startIdx;
+    heapNode[0] = startIdx;
+    heapDist[0] = 0;
+    let heapSize = 1;
+
+    while (heapSize > 0) {
+      const u = heapNode[0];
+      const best = heapDist[0];
+      heapSize--;
+      if (heapSize > 0) {
+        const lastN = heapNode[heapSize];
+        const lastD = heapDist[heapSize];
+        let p = 0;
+        for (;;) {
+          let left = (p << 1) + 1;
+          if (left >= heapSize) break;
+          const right = left + 1;
+          if (right < heapSize && heapDist[right] < heapDist[left]) left = right;
+          if (lastD <= heapDist[left]) break;
+          heapNode[p] = heapNode[left];
+          heapDist[p] = heapDist[left];
+          p = left;
         }
+        heapNode[p] = lastN;
+        heapDist[p] = lastD;
       }
-      if (u === -1 || best > maxGraphDist) return false;
-      if (u === endIdx) return true;
+
+      if (vis[u]) continue;
+      if (best > maxGraphDist) break;
       vis[u] = 1;
-      const edges = this.nodes[u].edges;
+      bits[u] = 1;
+
+      const edges = nodes[u].edges;
       for (let e = 0; e < edges.length; e++) {
         const edge = edges[e];
-        if (vis[edge.to]) continue;
+        const to = edge.to;
+        if (vis[to]) continue;
         const cand = best + edge.cost;
-        if (cand < dist[edge.to] - 1e-9) {
-          dist[edge.to] = cand;
+        if (cand <= maxGraphDist && cand < dist[to] - 1e-9) {
+          if (dist[to] === Infinity) {
+            touched[touchedCount++] = to;
+          }
+          dist[to] = cand;
+          if (heapSize < heapCap) {
+            let c = heapSize++;
+            while (c > 0) {
+              const parent = (c - 1) >>> 1;
+              if (heapDist[parent] <= cand) break;
+              heapNode[c] = heapNode[parent];
+              heapDist[c] = heapDist[parent];
+              c = parent;
+            }
+            heapNode[c] = to;
+            heapDist[c] = cand;
+          }
         }
       }
     }
-    return dist[endIdx] <= maxGraphDist;
+
+    for (let i = 0; i < touchedCount; i++) {
+      const idx = touched[i];
+      dist[idx] = Infinity;
+      vis[idx] = 0;
+    }
+    return bits[endIdx] === 1;
   }
 
   /**

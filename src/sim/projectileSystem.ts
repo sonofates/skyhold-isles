@@ -1,20 +1,36 @@
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType } from '../core/types.ts';
+import { BALANCE } from '../data/balance.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { TOWER_DEFS, towerStats } from '../data/towers.ts';
 import type { EnemyEntity, ProjectileEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
-const _burnCandidates: number[] = [];
-const _splashCandidates: number[] = [];
-const _pierceCandidates: number[] = [];
+const INITIAL_PROJ_CAND_CAP = Math.max(512, BALANCE.pools.maxEnemies);
+let _burnCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
+let _splashCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
+let _pierceCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
 /** Seconds between burn ticks (all patches tick together so overlapping patches never double-hit). */
 export const BURN_TICK_INTERVAL = 0.5;
 const MAX_BURN_ZONES = 14;
-const _burnHit = new Set<number>();
-const _pierceUsed = new Set<number>();
+let _burnStamp = new Uint32Array(INITIAL_PROJ_CAND_CAP);
+let _burnStampGen = 0;
+let _pierceStamp = new Uint32Array(INITIAL_PROJ_CAND_CAP);
+let _pierceStampGen = 0;
+
+function ensureProjScratch(cap: number): void {
+  if (_splashCandidates.length < cap) {
+    _burnCandidates = new Int32Array(cap);
+    _splashCandidates = new Int32Array(cap);
+    _pierceCandidates = new Int32Array(cap);
+    _burnStamp = new Uint32Array(cap);
+    _burnStampGen = 0;
+    _pierceStamp = new Uint32Array(cap);
+    _pierceStampGen = 0;
+  }
+}
 /** Half-width of the corridor a piercing bolt can hit enemies in. */
 const PIERCE_HALF_WIDTH = 0.55;
 const _leadVec = { x: 0, y: 0, z: 0 };
@@ -62,7 +78,7 @@ export interface HeroShotParams {
 
 export class ProjectileSystem {
   private readonly burnZones: BurnZone[] = [];
-  private readonly burnTickZones: BurnZone[] = [];
+  private readonly burnTickOrder = new Int32Array(MAX_BURN_ZONES);
   private burnTickTimer = BURN_TICK_INTERVAL;
   private resetGen = 0;
   /** Invoked when a `fromHero` projectile deals positive damage to an enemy. */
@@ -134,10 +150,12 @@ export class ProjectileSystem {
     slot.timeLeft = duration;
     slot.damage = damage;
     slot.towerId = towerId;
-    this.events.emit('groundZone', {
-      kind: 'fire',
-      x, z, radius, duration,
-    });
+    if (this.events.hasListeners('groundZone')) {
+      this.events.emit('groundZone', {
+        kind: 'fire',
+        x, z, radius, duration,
+      });
+    }
   }
 
   private updateBurnZones(dt: number, towers: readonly TowerEntity[]): void {
@@ -157,28 +175,50 @@ export class ProjectileSystem {
     if (this.burnTickTimer > 0) return;
     this.burnTickTimer += BURN_TICK_INTERVAL;
 
-    // Strongest covering patch wins. Stable sorting preserves pool-slot credit for ties.
-    const zones = this.burnTickZones;
-    zones.length = 0;
-    for (const zone of this.burnZones) if (zone.active) zones.push(zone);
-    zones.sort((a, b) => b.damage - a.damage);
-    _burnHit.clear();
+    // Strongest covering patch wins. Stable insertion sort preserves pool-slot credit for ties.
+    const order = this.burnTickOrder;
+    const burnZones = this.burnZones;
+    let zoneCount = 0;
+    for (let i = 0; i < burnZones.length; i++) {
+      if (burnZones[i].active) order[zoneCount++] = i;
+    }
+    for (let i = 1; i < zoneCount; i++) {
+      const curIdx = order[i];
+      const curDmg = burnZones[curIdx].damage;
+      let j = i - 1;
+      while (j >= 0 && burnZones[order[j]].damage < curDmg) {
+        order[j + 1] = order[j];
+        j--;
+      }
+      order[j + 1] = curIdx;
+    }
+    ensureProjScratch(this.spatialHash.capacity);
+    if (++_burnStampGen === 0) {
+      _burnStamp.fill(0);
+      _burnStampGen = 1;
+    }
+    const bStamp = _burnStampGen;
     const gen = this.resetGen;
-    for (const z of zones) {
+    const qb = this.spatialHash.queryBuf;
+    for (let zi = 0; zi < zoneCount; zi++) {
       if (this.resetGen !== gen) return;
-      this.spatialHash.query(z.x, z.z, z.radius, _burnCandidates);
+      const z = burnZones[order[zi]];
+      qb[0] = z.x;
+      qb[1] = z.z;
+      qb[2] = z.radius;
+      const candCount = this.spatialHash.queryIntoFromBuf(_burnCandidates);
       const rSq = z.radius * z.radius;
-      for (let k = 0; k < _burnCandidates.length; k++) {
+      for (let k = 0; k < candCount; k++) {
         if (this.resetGen !== gen) return;
         const idx = _burnCandidates[k];
-        if (_burnHit.has(idx)) continue;
+        if (_burnStamp[idx] === bStamp) continue;
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
         const dx = e.x - z.x;
         const dz = e.z - z.z;
         if (dx * dx + dz * dz > rSq) continue;
-        _burnHit.add(idx);
-        const res = this.enemySystem.applyDamage(e, z.damage, true);
+        _burnStamp[idx] = bStamp;
+        const res = this.enemySystem.applyDamageFast(e, z.damage, true);
         if (res.actualDamage > 0) {
           const src = this.findTowerById(towers, z.towerId);
           if (src) {
@@ -471,13 +511,15 @@ export class ProjectileSystem {
     } else if (p.targetPoolIndex >= 0) {
       const target = this.enemyPool.items[p.targetPoolIndex];
       if (target.active && target.uid === p.targetUid && target.hp > 0 && !target.burrowed) {
-        const res = this.enemySystem.applyDamage(target, p.damage + Math.min(target.armor, p.armorPierce));
-        if (ENEMY_DEFS[target.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+        const res = this.enemySystem.applyDamageFast(target, p.damage + Math.min(target.armor, p.armorPierce));
+        const actualDamage = res.actualDamage;
+        const killed = res.killed;
+        if (ENEMY_DEFS[target.type].isBoss === true && actualDamage > 0) hitBoss = true;
         if (sourceTower) {
-          sourceTower.totalDamageDealt += res.actualDamage;
-          if (res.killed) sourceTower.kills++;
-        } else if (p.fromHero && res.actualDamage > 0) {
-          this.onHeroHit?.(target, res.actualDamage, res.killed);
+          sourceTower.totalDamageDealt += actualDamage;
+          if (killed) sourceTower.kills++;
+        } else if (p.fromHero && actualDamage > 0) {
+          this.onHeroHit?.(target, actualDamage, killed);
         }
         if (this.resetGen !== gen) return;
         if (p.slowRatio > 0 && target.hp > 0) {
@@ -491,23 +533,25 @@ export class ProjectileSystem {
       }
     }
 
-    const pierceLen = p.pierceCount > 0 ? p.pierceLength : 0;
-    let pierce: { dx: number; dz: number; length: number } | undefined;
-    if (pierceLen > 0) {
-      const dx = p.endX - p.startX;
-      const dz = p.endZ - p.startZ;
-      const l = Math.hypot(dx, dz);
-      if (l > 0.0001) pierce = { dx: dx / l, dz: dz / l, length: pierceLen };
+    if (this.events.hasListeners('projectileImpact')) {
+      const pierceLen = p.pierceCount > 0 ? p.pierceLength : 0;
+      let pierce: { dx: number; dz: number; length: number } | undefined;
+      if (pierceLen > 0) {
+        const dx = p.endX - p.startX;
+        const dz = p.endZ - p.startZ;
+        const l = Math.hypot(dx, dz);
+        if (l > 0.0001) pierce = { dx: dx / l, dz: dz / l, length: pierceLen };
+      }
+      this.events.emit('projectileImpact', {
+        towerType: p.towerType as TowerType,
+        x: p.endX,
+        y: p.endY,
+        z: p.endZ,
+        radius: p.splashRadius,
+        isBossHit: hitBoss,
+        pierce,
+      });
     }
-    this.events.emit('projectileImpact', {
-      towerType: p.towerType as TowerType,
-      x: p.endX,
-      y: p.endY,
-      z: p.endZ,
-      radius: p.splashRadius,
-      isBossHit: hitBoss,
-      pierce,
-    });
   }
 
   /** Radial splash damage around (cx, cz); returns whether a boss took damage. */
@@ -523,18 +567,25 @@ export class ProjectileSystem {
     gen = this.resetGen,
   ): boolean {
     let hitBoss = false;
-    this.spatialHash.query(cx, cz, radius, _splashCandidates);
+    ensureProjScratch(this.spatialHash.capacity);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = cx;
+    qb[1] = cz;
+    qb[2] = radius;
+    const candCount = this.spatialHash.queryIntoFromBuf(_splashCandidates);
     const rSq = radius * radius;
-    for (let i = 0; i < _splashCandidates.length; i++) {
+    const posX = this.spatialHash.posX;
+    const posZ = this.spatialHash.posZ;
+    for (let i = 0; i < candCount; i++) {
       if (this.resetGen !== gen) return hitBoss;
-      const e = this.enemyPool.items[_splashCandidates[i]];
-      if (!e.active || e.hp <= 0 || e.burrowed) continue;
-      if (e.flying && !hitsFlyers) continue;
-
-      const dx = e.x - cx;
-      const dz = e.z - cz;
+      const idx = _splashCandidates[i];
+      const dx = posX[idx] - cx;
+      const dz = posZ[idx] - cz;
       const dSq = dx * dx + dz * dz;
       if (dSq > rSq) continue;
+      const e = this.enemyPool.items[idx];
+      if (!e.active || e.hp <= 0 || e.burrowed) continue;
+      if (e.flying && !hitsFlyers) continue;
 
       const dist = Math.sqrt(dSq);
       const falloff = computeSplashMultiplier(dist, radius, p.splashFalloffMin);
@@ -542,16 +593,18 @@ export class ProjectileSystem {
       const dmg = Math.round(p.damage * damageScale * falloff * chill);
       const pierce = p.armorPierce > 0 ? Math.min(e.armor, p.armorPierce) : 0;
       // Mortar blasts are shield breakers (Sledge Warden shields take 2x).
-      const res = this.enemySystem.applyDamage(e, dmg + pierce, false, p.towerType === 'mortar' && !p.fromHero);
-      if (ENEMY_DEFS[e.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+      const res = this.enemySystem.applyDamageFast(e, dmg + pierce, false, p.towerType === 'mortar' && !p.fromHero);
+      const actualDamage = res.actualDamage;
+      const killed = res.killed;
+      if (ENEMY_DEFS[e.type].isBoss === true && actualDamage > 0) hitBoss = true;
       if (sourceTower) {
-        sourceTower.totalDamageDealt += res.actualDamage;
-        if (res.killed) sourceTower.kills++;
-      } else if (p.fromHero && res.actualDamage > 0) {
-        this.onHeroHit?.(e, res.actualDamage, res.killed);
+        sourceTower.totalDamageDealt += actualDamage;
+        if (killed) sourceTower.kills++;
+      } else if (p.fromHero && actualDamage > 0) {
+        this.onHeroHit?.(e, actualDamage, killed);
       }
       if (this.resetGen !== gen) return hitBoss;
-      if (chill > 1.05 && res.actualDamage > 0) {
+      if (chill > 1.05 && actualDamage > 0 && this.events.hasListeners('brittleCrack')) {
         this.events.emit('brittleCrack', { x: e.x, y: e.flying ? e.y : 0.5, z: e.z, bonus: chill - 1 });
         if (this.resetGen !== gen) return hitBoss;
       }
@@ -578,14 +631,16 @@ export class ProjectileSystem {
       const bz = p.endZ + Math.sin(a) * p.clusterOffset;
       const boss = this.applySplash(p, sourceTower, hitsFlyers, bx, bz, p.clusterRadius, p.clusterDamage, 0, gen);
       if (this.resetGen !== gen) return;
-      this.events.emit('projectileImpact', {
-        towerType: p.towerType as TowerType,
-        x: bx,
-        y: 0.15,
-        z: bz,
-        radius: p.clusterRadius,
-        isBossHit: boss,
-      });
+      if (this.events.hasListeners('projectileImpact')) {
+        this.events.emit('projectileImpact', {
+          towerType: p.towerType as TowerType,
+          x: bx,
+          y: 0.15,
+          z: bz,
+          radius: p.clusterRadius,
+          isBossHit: boss,
+        });
+      }
     }
   }
 
@@ -609,21 +664,25 @@ export class ProjectileSystem {
     dirZ /= dirLen;
 
     const reach = p.pierceLength;
-    this.spatialHash.query(
-      primary.x + dirX * reach * 0.5,
-      primary.z + dirZ * reach * 0.5,
-      reach * 0.5 + 0.9,
-      _pierceCandidates,
-    );
-    _pierceUsed.clear();
+    ensureProjScratch(this.spatialHash.capacity);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = primary.x + dirX * reach * 0.5;
+    qb[1] = primary.z + dirZ * reach * 0.5;
+    qb[2] = reach * 0.5 + 0.9;
+    const candCount = this.spatialHash.queryIntoFromBuf(_pierceCandidates);
+    if (++_pierceStampGen === 0) {
+      _pierceStamp.fill(0);
+      _pierceStampGen = 1;
+    }
+    const pStamp = _pierceStampGen;
     const dmg = Math.round(p.damage * p.pierceFalloff);
     for (let n = 0; n < p.pierceCount; n++) {
       if (this.resetGen !== gen) return hitBoss;
       let best: EnemyEntity | null = null;
       let bestAlong = Infinity;
-      for (let i = 0; i < _pierceCandidates.length; i++) {
+      for (let i = 0; i < candCount; i++) {
         const idx = _pierceCandidates[i];
-        if (idx === primary.poolIndex || _pierceUsed.has(idx)) continue;
+        if (idx === primary.poolIndex || _pierceStamp[idx] === pStamp) continue;
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.burrowed) continue;
         if (e.flying && !hitsFlyers) continue;
@@ -639,14 +698,16 @@ export class ProjectileSystem {
         }
       }
       if (!best) break;
-      _pierceUsed.add(best.poolIndex);
-      const res = this.enemySystem.applyDamage(best, dmg + Math.min(best.armor, p.armorPierce));
-      if (ENEMY_DEFS[best.type].isBoss === true && res.actualDamage > 0) hitBoss = true;
+      _pierceStamp[best.poolIndex] = pStamp;
+      const res = this.enemySystem.applyDamageFast(best, dmg + Math.min(best.armor, p.armorPierce));
+      const actualDamage = res.actualDamage;
+      const killed = res.killed;
+      if (ENEMY_DEFS[best.type].isBoss === true && actualDamage > 0) hitBoss = true;
       if (sourceTower) {
-        sourceTower.totalDamageDealt += res.actualDamage;
-        if (res.killed) sourceTower.kills++;
-      } else if (p.fromHero && res.actualDamage > 0) {
-        this.onHeroHit?.(best, res.actualDamage, res.killed);
+        sourceTower.totalDamageDealt += actualDamage;
+        if (killed) sourceTower.kills++;
+      } else if (p.fromHero && actualDamage > 0) {
+        this.onHeroHit?.(best, actualDamage, killed);
       }
       if (this.resetGen !== gen) return hitBoss;
     }

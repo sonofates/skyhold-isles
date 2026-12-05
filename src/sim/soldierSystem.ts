@@ -7,7 +7,7 @@ import { ENEMY_MELEE, SOLDIER_FORMATION, SOLDIER_RULES } from '../data/soldiers.
 import { getTowerTierStats, type TowerTierStats } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
-import type { CompiledPath } from './path.ts';
+import type { CompiledPath, PathPoseOut } from './path.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
 /**
@@ -79,7 +79,7 @@ export interface RoadPoint {
 }
 
 const _v: Vec3 = { x: 0, y: 0, z: 0 };
-const _baseVec: Vec3 = { x: 0, y: 0, z: 0 };
+const _spreadPose: PathPoseOut = { x: 0, y: 0, z: 0, yaw: 0 };
 const _rallyRoadPt: RoadPoint = { x: 0, z: 0, yaw: 0 };
 
 /** Golden-ratio conjugate: spreads consecutive integer uids evenly across [-1, 1] with zero RNG. */
@@ -147,6 +147,12 @@ export class SoldierSystem {
   blockedCount = 0;
   /** Per tower type attack-rate multiplier (Workshop / run modifiers); missing = 1. */
   towerRateMul: Readonly<Partial<Record<TowerType, number>>> = {};
+  private cachedRateMulRef: Readonly<Partial<Record<TowerType, number>>> | null = null;
+  private cachedBarracksRateMul = 1;
+  private readonly barracksStatsRef: (TowerTierStats | null)[] = [];
+  private readonly barracksRate: number[] = [];
+  private readonly barracksDamage: number[] = [];
+  private readonly barracksCleave: number[] = [];
   /** Optional hero-hold check wired by `HeroSystem` so mid-`HeroSystem.update` barracks releases see co-holds. */
   isHeroHoldingEnemy: ((poolIndex: number, uid: number) => boolean) | null = null;
   private readonly claims: Int16Array;
@@ -161,35 +167,26 @@ export class SoldierSystem {
   private readonly wantOffX: Float64Array;
   private readonly wantOffZ: Float64Array;
   private readonly isBlockedSlot: Uint8Array;
-  private readonly blockedList: number[] = [];
-  private readonly prevBlocked: number[] = [];
-  private readonly prevBlockedUid: number[] = [];
-  private readonly stepBarracksIds: number[] = [];
+  private readonly activeSpreadSlots: Int32Array;
+  private readonly inActiveSpread: Uint8Array;
+  private activeSpreadCount = 0;
+  private readonly blockedList: Int32Array;
+  private blockedListLen = 0;
+  private readonly prevBlocked: Int32Array;
+  private readonly prevBlockedUid: Int32Array;
+  private prevBlockedLen = 0;
+  private stepBarracksIds = new Int32Array(32);
   private readonly sweepSoldiers: SoldierEntity[] = [];
-  private readonly candidates: number[] = [];
-  private readonly engageList: number[] = [];
-  private readonly spreadOrder: number[] = [];
-  private readonly extraHoldOrder: number[] = [];
+  private readonly candidates: Int32Array;
+  private readonly engageList: Int32Array;
+  private engageListLen = 0;
+  private readonly spreadOrder: Int32Array;
+  private readonly extraHoldOrder: Int32Array;
 
   private readonly pool: ObjectPool<EnemyEntity>;
   private readonly spatialHash: SpatialHashGrid;
   private readonly enemySystem: EnemySystem;
   private readonly events: EventBus;
-
-  private readonly byExtraHoldOrder = (ia: number, ib: number): number => {
-    const a = this.pool.items[ia];
-    const b = this.pool.items[ib];
-    if (b.dist !== a.dist) return b.dist - a.dist;
-    return a.uid - b.uid;
-  };
-
-  private readonly bySpreadOrder = (ia: number, ib: number): number => {
-    const a = this.pool.items[ia];
-    const b = this.pool.items[ib];
-    if (a.lane !== b.lane) return a.lane - b.lane;
-    if (b.dist !== a.dist) return b.dist - a.dist;
-    return a.uid - b.uid;
-  };
 
   constructor(pool: ObjectPool<EnemyEntity>, spatialHash: SpatialHashGrid, enemySystem: EnemySystem, events: EventBus) {
     this.pool = pool;
@@ -207,6 +204,16 @@ export class SoldierSystem {
     this.wantOffX = new Float64Array(n);
     this.wantOffZ = new Float64Array(n);
     this.isBlockedSlot = new Uint8Array(n);
+    this.activeSpreadSlots = new Int32Array(Math.max(64, n));
+    this.inActiveSpread = new Uint8Array(n);
+    const cap = Math.max(64, n);
+    this.blockedList = new Int32Array(cap);
+    this.prevBlocked = new Int32Array(cap);
+    this.prevBlockedUid = new Int32Array(cap);
+    this.candidates = new Int32Array(cap);
+    this.engageList = new Int32Array(cap);
+    this.spreadOrder = new Int32Array(cap);
+    this.extraHoldOrder = new Int32Array(cap);
   }
 
   getBarracks(towerId: number): BarracksState | null {
@@ -437,7 +444,7 @@ export class SoldierSystem {
     if (!e.active || e.uid !== uid) return false;
     if (e.blockers > 0) return true;
     if (this.inUpdate) {
-      for (let k = 0; k < this.prevBlocked.length; k++) {
+      for (let k = 0; k < this.prevBlockedLen; k++) {
         if (this.prevBlocked[k] === poolIndex && this.prevBlockedUid[k] === uid) return true;
       }
     }
@@ -464,7 +471,7 @@ export class SoldierSystem {
       }
     }
     if (this.inUpdate) {
-      for (let k = 0; k < this.prevBlocked.length; k++) {
+      for (let k = 0; k < this.prevBlockedLen; k++) {
         const uid = this.prevBlockedUid[k];
         if (uid < 0) continue;
         this.prevBlockedUid[k] = -1;
@@ -497,9 +504,10 @@ export class SoldierSystem {
     this.wantOffX.fill(0);
     this.wantOffZ.fill(0);
     this.isBlockedSlot.fill(0);
-    this.blockedList.length = 0;
-    this.prevBlocked.length = 0;
-    this.prevBlockedUid.length = 0;
+    this.inActiveSpread.fill(0);
+    this.activeSpreadCount = 0;
+    this.blockedListLen = 0;
+    this.prevBlockedLen = 0;
     this.blockedCount = 0;
     this.dirty = false;
   }
@@ -509,6 +517,7 @@ export class SoldierSystem {
     this.clearCombatState(false);
     this.soldiers.length = 0;
     this.barracks.length = 0;
+    this.barracksStatsRef.length = 0;
   }
 
   private layoutPosts(b: BarracksState, count: number): void {
@@ -585,7 +594,7 @@ export class SoldierSystem {
   private consumeBlockedTracking(e: EnemyEntity): boolean {
     if (!this.inUpdate) return true;
     let found = false;
-    for (let k = 0; k < this.prevBlocked.length; k++) {
+    for (let k = 0; k < this.prevBlockedLen; k++) {
       if (this.prevBlocked[k] === e.poolIndex && this.prevBlockedUid[k] === e.uid) {
         this.prevBlockedUid[k] = -1;
         found = true;
@@ -628,7 +637,9 @@ export class SoldierSystem {
   }
 
   private emitBlock(kind: 'enemyBlocked' | 'enemyUnblocked', e: EnemyEntity): void {
-    this.events.emit(kind, { enemyId: e.uid, enemyType: e.type, x: e.x, y: e.y, z: e.z });
+    if (this.events.hasListeners(kind)) {
+      this.events.emit(kind, { enemyId: e.uid, enemyType: e.type, x: e.x, y: e.y, z: e.z });
+    }
   }
 
   /** Can soldiers hold this enemy right now? */
@@ -688,25 +699,31 @@ export class SoldierSystem {
     // Snapshot last tick's holds, then rebuild them from scratch (lease).
     const prevBlocked = this.prevBlocked;
     const prevBlockedUid = this.prevBlockedUid;
-    const stepBarracksIds = this.stepBarracksIds;
-    prevBlocked.length = 0;
-    prevBlockedUid.length = 0;
-    for (let i = 0; i < pool.getActiveCount(); i++) {
-      const e = pool.items[pool.getActiveIndex(i)];
+    let prevBlockedLen = 0;
+    const activeTotal = pool.getActiveCount();
+    const poolItems = pool.items;
+    for (let i = 0; i < activeTotal; i++) {
+      const e = poolItems[pool.getActiveIndex(i)];
       if (e.blockers > 0) {
-        prevBlocked.push(e.poolIndex);
-        prevBlockedUid.push(e.uid);
+        prevBlocked[prevBlockedLen] = e.poolIndex;
+        prevBlockedUid[prevBlockedLen] = e.uid;
+        prevBlockedLen++;
         this.wasBlocked[e.poolIndex] = 1;
       }
       e.blockers = 0;
     }
+    this.prevBlockedLen = prevBlockedLen;
 
     // 1. Timers, respawns, regeneration, engagement validation (snapshot barracks IDs for sellTower safety).
-    stepBarracksIds.length = 0;
-    for (let bi = 0; bi < this.barracks.length; bi++) {
-      stepBarracksIds.push(this.barracks[bi].towerId);
+    const bCount1 = this.barracks.length;
+    if (this.stepBarracksIds.length < bCount1) {
+      this.stepBarracksIds = new Int32Array(Math.max(bCount1, this.stepBarracksIds.length * 2));
     }
-    for (let bi = 0; bi < stepBarracksIds.length; bi++) {
+    const stepBarracksIds = this.stepBarracksIds;
+    for (let bi = 0; bi < bCount1; bi++) {
+      stepBarracksIds[bi] = this.barracks[bi].towerId;
+    }
+    for (let bi = 0; bi < bCount1; bi++) {
       const b = this.getBarracks(stepBarracksIds[bi]);
       if (!b) continue;
       const tower = this.findTower(towers, b.towerId);
@@ -798,23 +815,28 @@ export class SoldierSystem {
     // 3. Free soldiers claim enemies near their rally point; spare ones peel off to new arrivals.
     const candidates = this.candidates;
     const engageList = this.engageList;
+    const qb = this.spatialHash.queryBuf;
     for (let bi = 0; bi < this.barracks.length; bi++) {
       const b = this.barracks[bi];
       let anyAlive = false;
       for (let i = 0; i < b.squad.length && !anyAlive; i++) anyAlive = b.squad[i].state !== 'dead';
       if (!anyAlive) continue;
-      this.spatialHash.query(b.rallyX, b.rallyZ, R.engageRadius, candidates);
-      engageList.length = 0;
+      qb[0] = b.rallyX;
+      qb[1] = b.rallyZ;
+      qb[2] = R.engageRadius;
+      const candCount = this.spatialHash.queryIntoFromBuf(candidates);
+      let engageLen = 0;
       const rSq = R.engageRadius * R.engageRadius;
-      for (let k = 0; k < candidates.length; k++) {
+      for (let k = 0; k < candCount; k++) {
         const e = pool.items[candidates[k]];
         if (!this.isHoldable(e)) continue;
         const dx = e.x - b.rallyX;
         const dz = e.z - b.rallyZ;
         if (dx * dx + dz * dz > rSq) continue;
-        engageList.push(e.poolIndex);
+        engageList[engageLen++] = e.poolIndex;
       }
-      if (engageList.length === 0) continue;
+      this.engageListLen = engageLen;
+      if (engageLen === 0) continue;
       for (let i = 0; i < b.squad.length; i++) {
         const s = b.squad[i];
         if (!this.isFree(b, s)) continue;
@@ -901,21 +923,60 @@ export class SoldierSystem {
     }
 
     // 5. Soldier swings (snapshot barracks IDs so mid-swing sellTower never shifts iteration).
-    const rate = Math.max(0.01, fireRateMultiplier);
-    stepBarracksIds.length = 0;
-    for (let bi = 0; bi < this.barracks.length; bi++) {
-      stepBarracksIds.push(this.barracks[bi].towerId);
+    if (this.cachedRateMulRef !== this.towerRateMul) {
+      this.cachedRateMulRef = this.towerRateMul;
+      this.cachedBarracksRateMul = this.towerRateMul.barracks ?? 1;
     }
-    for (let bi = 0; bi < stepBarracksIds.length; bi++) {
-      const b = this.getBarracks(stepBarracksIds[bi]);
+    const rate = Math.max(0.01, fireRateMultiplier);
+    const bCount5 = this.barracks.length;
+    if (this.stepBarracksIds.length < bCount5) {
+      this.stepBarracksIds = new Int32Array(Math.max(bCount5, this.stepBarracksIds.length * 2));
+    }
+    const stepBarracksIds5 = this.stepBarracksIds;
+    for (let bi = 0; bi < bCount5; bi++) {
+      const b = this.barracks[bi];
+      stepBarracksIds5[bi] = b.towerId;
+      if (this.barracksStatsRef[bi] !== b.stats) {
+        const st = b.stats;
+        this.barracksStatsRef[bi] = st;
+        this.barracksRate[bi] = Math.max(0.01, st.soldierRate ?? 1);
+        this.barracksDamage[bi] = st.soldierDamage ?? 0;
+        this.barracksCleave[bi] = st.soldierCleave ?? 0;
+      }
+    }
+    for (let bi = 0; bi < bCount5; bi++) {
+      const wantId = stepBarracksIds5[bi];
+      let b: BarracksState | null;
+      let cacheIdx = -1;
+      if (bi < this.barracks.length && this.barracks[bi].towerId === wantId) {
+        b = this.barracks[bi];
+        cacheIdx = bi;
+      } else {
+        b = this.getBarracks(wantId);
+      }
       if (!b) continue;
       const tower = this.findTower(towers, b.towerId);
       if (!tower && b.remainingSeconds === undefined) continue;
-      const stats = b.stats;
-      const swingRate = Math.max(0.01, stats.soldierRate ?? 1);
+      const swingRate =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksRate[cacheIdx]
+          : Math.max(0.01, b.stats.soldierRate ?? 1);
+      const soldierDmg =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksDamage[cacheIdx]
+          : (b.stats.soldierDamage ?? 0);
+      const soldierCleave =
+        cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
+          ? this.barracksCleave[cacheIdx]
+          : (b.stats.soldierCleave ?? 0);
+      const towerMul = tower
+        ? tower.type === 'barracks'
+          ? this.cachedBarracksRateMul
+          : (this.towerRateMul[tower.type] ?? 1)
+        : 1;
       const rateMul =
         rate *
-        (tower ? (this.towerRateMul[tower.type] ?? 1) : 1) *
+        towerMul *
         (1 +
           (tower?.auraRate ?? 0) +
           (tower?.heroRateBonus ?? 0) +
@@ -936,15 +997,14 @@ export class SoldierSystem {
           s.attackTimer += 1 / swingRate;
           if (s.attackTimer <= 0) s.attackTimer = 1 / swingRate;
           s.swingArmed = false;
-          const baseDmg = Math.round((stats.soldierDamage ?? 0) * s.damageMul);
+          const baseDmg = Math.round(soldierDmg * s.damageMul);
           this.strike(tower, s, e, baseDmg, false);
           if (this.abortedStep) return;
           if (s.state !== 'fighting') continue;
-          const cleave = stats.soldierCleave ?? 0;
-          if (cleave > 0) {
+          if (soldierCleave > 0) {
             const other = this.cleaveTarget(e);
             if (other) {
-              this.strike(tower, s, other, Math.round(baseDmg * cleave), true);
+              this.strike(tower, s, other, Math.round(baseDmg * soldierCleave), true);
               if (this.abortedStep) return;
               if (s.state !== 'fighting') continue;
             }
@@ -953,14 +1013,16 @@ export class SoldierSystem {
         // Announce the next blow (render timing only; the swing stays even if this blow killed).
         if (!s.swingArmed && s.state === 'fighting' && e.hp > 0) {
           s.swingArmed = true;
-          this.events.emit('meleeSwing', {
-            attacker: 'soldier',
-            attackerId: s.id,
-            targetId: e.uid,
-            impactIn: s.attackTimer / rateMul,
-            sweep: false,
-          });
-          if (this.abortedStep) return;
+          if (this.events.hasListeners('meleeSwing')) {
+            this.events.emit('meleeSwing', {
+              attacker: 'soldier',
+              attackerId: s.id,
+              targetId: e.uid,
+              impactIn: s.attackTimer / rateMul,
+              sweep: false,
+            });
+            if (this.abortedStep) return;
+          }
         }
       }
     }
@@ -968,17 +1030,19 @@ export class SoldierSystem {
     // 6. Holds: soldiers in contact with a living enemy (primary holds first, then multi-hold extras).
     const blockedList = this.blockedList;
     const sweepSoldiers = this.sweepSoldiers;
-    blockedList.length = 0;
+    this.blockedListLen = 0;
     let anyMultiHold = false;
     for (let i = 0; i < this.soldiers.length; i++) {
       const s = this.soldiers[i];
-      s.extraHoldPoolIndices.length = 0;
-      s.extraHoldUids.length = 0;
+      if (s.extraHoldPoolIndices.length > 0) {
+        s.extraHoldPoolIndices.length = 0;
+        s.extraHoldUids.length = 0;
+      }
       if (s.state !== 'fighting') continue;
       const e = this.target(s);
       if (!e || e.hp <= 0) continue;
       if (e.blockers === 0) {
-        blockedList.push(e.poolIndex);
+        blockedList[this.blockedListLen++] = e.poolIndex;
         this.primary[e.poolIndex] = s.id;
       }
       e.blockers++;
@@ -995,15 +1059,16 @@ export class SoldierSystem {
     }
 
     // 7. Held enemies strike back.
-    for (let k = 0; k < blockedList.length; k++) {
+    for (let k = 0; k < this.blockedListLen; k++) {
       const e = pool.items[blockedList[k]];
       if (!e.active || e.hp <= 0 || e.blockers <= 0) continue;
       const m = ENEMY_MELEE[e.type];
       if (!this.wasBlocked[e.poolIndex]) {
         // Track in prevBlocked (even when co-held alongside a hero) so mid-tick hero move +
         // barracks sell/rally or counter-attack soldier death always reconciles enemyUnblocked 1-to-1.
-        prevBlocked.push(e.poolIndex);
-        prevBlockedUid.push(e.uid);
+        prevBlocked[this.prevBlockedLen] = e.poolIndex;
+        prevBlockedUid[this.prevBlockedLen] = e.uid;
+        this.prevBlockedLen++;
         if (e.heroBlockers === 0) {
           this.emitBlock('enemyBlocked', e);
           if (this.abortedStep) return;
@@ -1061,7 +1126,7 @@ export class SoldierSystem {
           struck = 1;
           killed = first.hp <= 0;
         }
-        if (struck > 0) {
+        if (struck > 0 && this.events.hasListeners('meleeHit')) {
           this.events.emit('meleeHit', {
             attacker: 'enemy',
             attackerId: e.uid,
@@ -1095,25 +1160,27 @@ export class SoldierSystem {
       }
       if (!this.enemyArmed[e.poolIndex] && drain > 1e-6 && next) {
         this.enemyArmed[e.poolIndex] = 1;
-        this.events.emit('meleeSwing', {
-          attacker: 'enemy',
-          attackerId: e.uid,
-          targetId: next.id,
-          impactIn: e.meleeTimer / drain,
-          sweep: m.sweep === true,
-        });
-        if (this.abortedStep) return;
+        if (this.events.hasListeners('meleeSwing')) {
+          this.events.emit('meleeSwing', {
+            attacker: 'enemy',
+            attackerId: e.uid,
+            targetId: next.id,
+            impactIn: e.meleeTimer / drain,
+            sweep: m.sweep === true,
+          });
+          if (this.abortedStep) return;
+        }
       }
     }
-    for (let k = 0; k < blockedList.length; k++) this.primary[blockedList[k]] = -1;
+    for (let k = 0; k < this.blockedListLen; k++) this.primary[blockedList[k]] = -1;
 
     // 8. Holds that ended this tick.
     let held = 0;
-    for (let k = 0; k < blockedList.length; k++) {
+    for (let k = 0; k < this.blockedListLen; k++) {
       if (pool.items[blockedList[k]].blockers > 0) held++;
     }
     this.blockedCount = held;
-    for (let k = 0; k < prevBlocked.length; k++) {
+    for (let k = 0; k < this.prevBlockedLen; k++) {
       const slot = prevBlocked[k];
       const prevUid = prevBlockedUid[k];
       prevBlockedUid[k] = -1;
@@ -1151,20 +1218,36 @@ export class SoldierSystem {
     const candidates = this.candidates;
     const extraHoldOrder = this.extraHoldOrder;
     const reach = Math.max(SOLDIER_RULES.engageRadius, (s.holdCap + 1) * BLOCK_QUEUE_SPACING + 0.4);
-    this.spatialHash.query(primary.x, primary.z, reach, candidates);
-    extraHoldOrder.length = 0;
-    for (let k = 0; k < candidates.length; k++) {
-      const cand = this.pool.items[candidates[k]];
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = primary.x;
+    qb[1] = primary.z;
+    qb[2] = reach;
+    const candCount = this.spatialHash.queryIntoFromBuf(candidates);
+    const items = this.pool.items;
+    let extraLen = 0;
+    for (let k = 0; k < candCount; k++) {
+      const cand = items[candidates[k]];
       if (cand === primary || cand.lane !== primary.lane || !this.isHoldable(cand)) continue;
       if (cand.dist > primary.dist + 0.35 || primary.dist - cand.dist > BLOCK_CLUSTER_GAP + 0.35) continue;
-      extraHoldOrder.push(cand.poolIndex);
+      extraHoldOrder[extraLen++] = cand.poolIndex;
     }
-    if (extraHoldOrder.length === 0) return;
-    extraHoldOrder.sort(this.byExtraHoldOrder);
+    if (extraLen === 0) return;
+    for (let i = 1; i < extraLen; i++) {
+      const curIdx = extraHoldOrder[i];
+      const cur = items[curIdx];
+      let j = i - 1;
+      while (j >= 0) {
+        const prev = items[extraHoldOrder[j]];
+        if (prev.dist > cur.dist || (prev.dist === cur.dist && prev.uid <= cur.uid)) break;
+        extraHoldOrder[j + 1] = extraHoldOrder[j];
+        j--;
+      }
+      extraHoldOrder[j + 1] = curIdx;
+    }
     let rank = 1;
-    for (let k = 0; k < extraHoldOrder.length && added < maxExtra; k++) {
-      const cand = this.pool.items[extraHoldOrder[k]];
-      const candHoldCost = ENEMY_MELEE[cand.type].holdCost;
+    for (let k = 0; k < extraLen && added < maxExtra; k++) {
+      const cand = items[extraHoldOrder[k]];
+      const candHoldCost = cand.holdCost;
       if (cand.blockers + cand.heroBlockers >= candHoldCost) {
         rank++;
         continue;
@@ -1172,7 +1255,7 @@ export class SoldierSystem {
       const queueStopDist = primary.dist - rank * BLOCK_QUEUE_SPACING;
       if (cand.dist < queueStopDist - 0.12) continue;
       if (cand.blockers === 0) {
-        this.blockedList.push(cand.poolIndex);
+        this.blockedList[this.blockedListLen++] = cand.poolIndex;
         this.primary[cand.poolIndex] = soldierId;
       }
       while (added < maxExtra && cand.blockers + cand.heroBlockers < candHoldCost) {
@@ -1192,27 +1275,43 @@ export class SoldierSystem {
    */
   private applyBlockedSpread(dt: number): boolean {
     const pool = this.pool;
+    const items = pool.items;
     const spreadOrder = this.spreadOrder;
-    spreadOrder.length = 0;
-    for (let k = 0; k < this.blockedList.length; k++) {
+    let spreadLen = 0;
+    for (let k = 0; k < this.blockedListLen; k++) {
       const idx = this.blockedList[k];
-      const e = pool.items[idx];
+      const e = items[idx];
       if (e.active && e.hp > 0 && e.blockers > 0 && !e.flying && !e.burrowed) {
-        spreadOrder.push(idx);
+        spreadOrder[spreadLen++] = idx;
       }
     }
 
-    if (spreadOrder.length > 1) {
-      spreadOrder.sort(this.bySpreadOrder);
+    for (let i = 1; i < spreadLen; i++) {
+      const curIdx = spreadOrder[i];
+      const cur = items[curIdx];
+      let j = i - 1;
+      while (j >= 0) {
+        const prev = items[spreadOrder[j]];
+        if (
+          prev.lane < cur.lane ||
+          (prev.lane === cur.lane &&
+            (prev.dist > cur.dist || (prev.dist === cur.dist && prev.uid <= cur.uid)))
+        ) {
+          break;
+        }
+        spreadOrder[j + 1] = spreadOrder[j];
+        j--;
+      }
+      spreadOrder[j + 1] = curIdx;
     }
 
     let clusterLane = -1;
     let frontDist = 0;
     let prevDist = 0;
     let rank = 0;
-    for (let k = 0; k < spreadOrder.length; k++) {
+    for (let k = 0; k < spreadLen; k++) {
       const idx = spreadOrder[k];
-      const e = pool.items[idx];
+      const e = items[idx];
       if (k === 0 || e.lane !== clusterLane || prevDist - e.dist > BLOCK_CLUSTER_GAP) {
         clusterLane = e.lane;
         frontDist = e.dist;
@@ -1223,23 +1322,42 @@ export class SoldierSystem {
       prevDist = e.dist;
 
       const path = this.enemySystem.getPath(false, e.lane);
-      path.sample(e.dist, _baseVec);
+      path.sampleEntityPose(e, _spreadPose);
       const targetDist = Math.min(e.dist, frontDist - rank * BLOCK_QUEUE_SPACING);
       const roadYaw = samplePathWithBackoff(path, targetDist, _v);
       const lateral = blockedLateralOffset(e.uid);
       const wantX = _v.x + Math.cos(roadYaw) * lateral;
       const wantZ = _v.z - Math.sin(roadYaw) * lateral;
-      this.wantOffX[idx] = wantX - _baseVec.x;
-      this.wantOffZ[idx] = wantZ - _baseVec.z;
+      this.wantOffX[idx] = wantX - _spreadPose.x;
+      this.wantOffZ[idx] = wantZ - _spreadPose.z;
       this.isBlockedSlot[idx] = 1;
+      if (this.inActiveSpread[idx] === 0) {
+        this.inActiveSpread[idx] = 1;
+        this.activeSpreadSlots[this.activeSpreadCount++] = idx;
+      }
     }
+
+    if (this.activeSpreadCount === 0) return false;
 
     const ease = dt > 0 ? 1 - Math.exp(-dt * BLOCK_EASE_RATE) : 1;
     let anyOffset = false;
-    const activeCount = pool.getActiveCount();
-    for (let i = 0; i < activeCount; i++) {
-      const idx = pool.getActiveIndex(i);
-      const e = pool.items[idx];
+    let cellChanged = false;
+    const spatialHash = this.spatialHash;
+    const activeSpreadSlots = this.activeSpreadSlots;
+    const inActiveSpread = this.inActiveSpread;
+    let s = 0;
+    while (s < this.activeSpreadCount) {
+      const idx = activeSpreadSlots[s];
+      const e = items[idx];
+      if (!e.active) {
+        this.spreadUid[idx] = 0;
+        this.spreadOffX[idx] = 0;
+        this.spreadOffZ[idx] = 0;
+        this.isBlockedSlot[idx] = 0;
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+        continue;
+      }
       if (this.spreadUid[idx] !== e.uid) {
         this.spreadUid[idx] = e.uid;
         this.spreadOffX[idx] = 0;
@@ -1249,6 +1367,8 @@ export class SoldierSystem {
         this.spreadOffX[idx] = 0;
         this.spreadOffZ[idx] = 0;
         this.isBlockedSlot[idx] = 0;
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
         continue;
       }
       const blocked = this.isBlockedSlot[idx] === 1;
@@ -1258,7 +1378,11 @@ export class SoldierSystem {
 
       let cx = this.spreadOffX[idx];
       let cz = this.spreadOffZ[idx];
-      if (cx === 0 && cz === 0 && tx === 0 && tz === 0) continue;
+      if (cx === 0 && cz === 0 && tx === 0 && tz === 0) {
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+        continue;
+      }
 
       cx += (tx - cx) * ease;
       cz += (tz - cz) * ease;
@@ -1269,19 +1393,34 @@ export class SoldierSystem {
       this.spreadOffX[idx] = cx;
       this.spreadOffZ[idx] = cz;
 
+      const oldCell = cellChanged ? -1 : spatialHash.cellIndexOf(e);
       const path = this.enemySystem.getPath(false, e.lane);
-      path.sample(e.dist, _baseVec);
-      e.x = _baseVec.x + cx;
-      e.z = _baseVec.z + cz;
-      if (cx !== 0 || cz !== 0) anyOffset = true;
+      path.sampleEntityPose(e, _spreadPose);
+      e.x = _spreadPose.x + cx;
+      e.z = _spreadPose.z + cz;
+      if (!cellChanged) {
+        if (spatialHash.cellIndexOf(e) !== oldCell) {
+          cellChanged = true;
+        } else {
+          spatialHash.updatePose(idx, e);
+        }
+      }
+      if (cx !== 0 || cz !== 0) {
+        anyOffset = true;
+        s++;
+      } else {
+        inActiveSpread[idx] = 0;
+        activeSpreadSlots[s] = activeSpreadSlots[--this.activeSpreadCount];
+      }
     }
 
-    if (anyOffset) {
-      this.spatialHash.clear();
+    if (cellChanged) {
+      const activeCount = pool.getActiveCount();
+      spatialHash.clear();
       for (let i = 0; i < activeCount; i++) {
         const idx = pool.getActiveIndex(i);
-        const e = pool.items[idx];
-        if (!e.burrowed) this.spatialHash.insert(idx, e.x, e.z);
+        const e = items[idx];
+        if (!e.burrowed) spatialHash.insertEnemy(e);
       }
     }
     return anyOffset;
@@ -1293,9 +1432,10 @@ export class SoldierSystem {
    */
   private pickTarget(needyOnly: boolean): EnemyEntity | null {
     const engageList = this.engageList;
+    const engageLen = this.engageListLen;
     let best: EnemyEntity | null = null;
     let bestNeeds = false;
-    for (let k = 0; k < engageList.length; k++) {
+    for (let k = 0; k < engageLen; k++) {
       const e = this.pool.items[engageList[k]];
       const c = this.claims[e.poolIndex];
       const needs = c < ENEMY_MELEE[e.type].holdCost;
@@ -1447,46 +1587,56 @@ export class SoldierSystem {
   }
 
   private strike(tower: TowerEntity | null, s: SoldierEntity, e: EnemyEntity, damage: number, cleave: boolean): void {
-    const res = this.enemySystem.applyDamage(e, damage);
+    const res = this.enemySystem.applyDamageFast(e, damage);
+    const actualDamage = res.actualDamage;
+    const killed = res.killed;
     if (tower) {
-      tower.totalDamageDealt += res.actualDamage;
-      if (res.killed) tower.kills++;
+      tower.totalDamageDealt += actualDamage;
+      if (killed) tower.kills++;
     }
-    this.events.emit('soldierAttack', {
-      soldierId: s.id,
-      towerId: s.towerId,
-      enemyId: e.uid,
-      x: s.x,
-      z: s.z,
-      targetX: e.x,
-      targetZ: e.z,
-      damage: res.actualDamage,
-      cleave,
-    });
-    this.events.emit('meleeHit', {
-      attacker: 'soldier',
-      attackerId: s.id,
-      targetId: e.uid,
-      damage: res.actualDamage,
-      x: s.x,
-      z: s.z,
-      targetX: e.x,
-      targetZ: e.z,
-      struck: 1,
-      cleave,
-      sweep: false,
-      killed: res.killed,
-    });
+    if (this.events.hasListeners('soldierAttack')) {
+      this.events.emit('soldierAttack', {
+        soldierId: s.id,
+        towerId: s.towerId,
+        enemyId: e.uid,
+        x: s.x,
+        z: s.z,
+        targetX: e.x,
+        targetZ: e.z,
+        damage: actualDamage,
+        cleave,
+      });
+    }
+    if (this.events.hasListeners('meleeHit')) {
+      this.events.emit('meleeHit', {
+        attacker: 'soldier',
+        attackerId: s.id,
+        targetId: e.uid,
+        damage: actualDamage,
+        x: s.x,
+        z: s.z,
+        targetX: e.x,
+        targetZ: e.z,
+        struck: 1,
+        cleave,
+        sweep: false,
+        killed,
+      });
+    }
   }
 
   /** T3 Cleave: nearest other living ground enemy beside the struck one. */
   private cleaveTarget(primary: EnemyEntity): EnemyEntity | null {
     const r = SOLDIER_RULES.cleaveRadius;
     const candidates = this.candidates;
-    this.spatialHash.query(primary.x, primary.z, r, candidates);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = primary.x;
+    qb[1] = primary.z;
+    qb[2] = r;
+    const candCount = this.spatialHash.queryIntoFromBuf(candidates);
     let best: EnemyEntity | null = null;
     let bestSq = r * r;
-    for (let k = 0; k < candidates.length; k++) {
+    for (let k = 0; k < candCount; k++) {
       const e = this.pool.items[candidates[k]];
       if (e === primary || !e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
       const dx = e.x - primary.x;
@@ -1525,7 +1675,9 @@ export class SoldierSystem {
       s.targetUid = 0;
       s.respawnTimer = stats?.soldierRespawnSec ?? 8;
     }
-    this.events.emit('soldierHurt', { soldierId: s.id, towerId: s.towerId, enemyId: e.uid, damage, x: s.x, z: s.z });
+    if (this.events.hasListeners('soldierHurt')) {
+      this.events.emit('soldierHurt', { soldierId: s.id, towerId: s.towerId, enemyId: e.uid, damage, x: s.x, z: s.z });
+    }
     if (this.abortedStep || !killedSoldier) return damage;
     if (this.getBarracks(s.towerId)) {
       this.events.emit('soldierDied', {

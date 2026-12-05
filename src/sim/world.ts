@@ -161,7 +161,7 @@ export class SimWorld {
   private tickAbortGen = 0;
   private poolClearGen = 0;
   private readonly commandLog: StampedSimCommand[] = [];
-  private readonly hoverCandidates: number[] = [];
+  private readonly hoverCandidates: Int32Array;
   private readonly abilityStateCache: Partial<Record<AbilityId, AbilityRuntimeState>> = {};
   private abilitiesListCache: readonly [AbilityRuntimeState, AbilityRuntimeState] | null = null;
 
@@ -214,6 +214,7 @@ export class SimWorld {
     const worldW = layout ? layout.imageSize[0] / layout.pxPerUnit : level.cols * BALANCE.tileSize;
     const worldD = layout ? layout.imageSize[1] / layout.pxPerUnit : level.rows * BALANCE.tileSize;
     this.spatialHash = new SpatialHashGrid(worldW, worldD, BALANCE.pools.maxEnemies);
+    this.hoverCandidates = new Int32Array(this.spatialHash.capacity);
     this.enemyPool = new ObjectPool<EnemyEntity>(BALANCE.pools.maxEnemies, createEnemyEntity);
     this.projectilePool = new ObjectPool<ProjectileEntity>(
       BALANCE.pools.maxProjectiles,
@@ -623,6 +624,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.spatialHash.clear();
     if (this.lives <= 0) {
       this.lives = this.startingLives;
@@ -660,6 +662,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.spatialHash.clear();
   }
 
@@ -670,6 +673,7 @@ export class SimWorld {
     this.projectilePool.clear();
     this.projectileSystem.clearBurnZones();
     this.clearFrost();
+    this.enemySystem.clearDeferredSpawns();
     this.abilitySystem.clearPending();
     this.heroSystem.clearTransientZones(false, this.towers, true);
     this.soldierSystem.clearCombatState(true);
@@ -684,6 +688,7 @@ export class SimWorld {
     this.heroSystem.clearTransientZones(true, this.towers, false);
     this.soldierSystem.clearAll();
     this.enemyPool.clear();
+    this.enemySystem.clearDeferredSpawns();
     this.projectilePool.clear();
     this.projectileSystem.clearBurnZones();
     this.clearFrost();
@@ -779,6 +784,7 @@ export class SimWorld {
       z,
       type,
       tier: 1,
+      specialization: undefined,
       totalInvested: stats.upgradeCost,
       targetingMode: safeMode,
       cooldownTimer: 0.15,
@@ -793,6 +799,14 @@ export class SimWorld {
       auraRate: 0,
       auraRange: 0,
       shotCount: 0,
+      heroRateBonus: 0,
+      heroRangeBonus: 0,
+      overhaulTimer: 0,
+      overhaulRateBonus: 0,
+      frostSlow: 0,
+      frostLockTimer: 0,
+      veilTimer: 0,
+      rangeCut: 0,
     };
 
     this.towers.push(tower);
@@ -993,7 +1007,8 @@ export class SimWorld {
     return null;
   }
 
-  private readonly getActiveEnemiesFn = (): number => this.enemyPool.getActiveCount();
+  private readonly getActiveEnemiesFn = (): number =>
+    this.enemyPool.getActiveCount() + this.enemySystem.pendingSpawnCount;
 
   private readonly onWaveSpawnFn = (
     enemyType: EnemyEntity['type'],
@@ -1101,7 +1116,9 @@ export class SimWorld {
     this.enemiesKilledTotal++;
     this.gold += killed.reward;
     this.heroSystem.onEnemyKilled(killed);
-    this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
+    if (this.events.hasListeners('economyChanged')) {
+      this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
+    }
   };
 
   fixedTick(dt: number): void {
@@ -1182,8 +1199,8 @@ export class SimWorld {
     let bestDistSq = Infinity;
     const hoverCandidates = this.hoverCandidates;
 
-    this.spatialHash.query(flyerHitX, flyerHitZ, 1.4, hoverCandidates);
-    for (let i = 0; i < hoverCandidates.length; i++) {
+    const flyerCount = this.spatialHash.queryInto(flyerHitX, flyerHitZ, 1.4, hoverCandidates);
+    for (let i = 0; i < flyerCount; i++) {
       const e = this.enemyPool.items[hoverCandidates[i]];
       if (!e.active || e.hp <= 0 || !e.flying) continue;
       const dx = e.x - flyerHitX;
@@ -1197,8 +1214,8 @@ export class SimWorld {
     }
     if (best) return best;
 
-    this.spatialHash.query(groundHitX, groundHitZ, 1.4, hoverCandidates);
-    for (let i = 0; i < hoverCandidates.length; i++) {
+    const groundCount = this.spatialHash.queryInto(groundHitX, groundHitZ, 1.4, hoverCandidates);
+    for (let i = 0; i < groundCount; i++) {
       const e = this.enemyPool.items[hoverCandidates[i]];
       if (!e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
       const dx = e.x - groundHitX;

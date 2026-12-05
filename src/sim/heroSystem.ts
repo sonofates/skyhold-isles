@@ -198,6 +198,8 @@ export class HeroSystem {
   private readonly burnLeft: Float64Array;
   private readonly burnDps: Float64Array;
   private readonly burnUid: Int32Array;
+  private hasActiveBurns = false;
+  private hasActiveHeroHolds = false;
   private burnTickTimer = BURN_TICK_INTERVAL;
   private calmHealTimer = 1.0;
   private runtimeCache: HeroRuntimeState | null = null;
@@ -208,19 +210,20 @@ export class HeroSystem {
   private readonly skillCandidates1: number[] = [];
   private readonly fireRingCandidates0: number[] = [];
   private readonly fireRingCandidates1: number[] = [];
-  private readonly fireRingTickCandidates: number[] = [];
-  private readonly periodicCandidates: number[] = [];
-  private readonly strikeCandidates: number[] = [];
-  private readonly queryCandidates: number[] = [];
+  private readonly fireRingTickCandidates: Int32Array;
+  private readonly periodicCandidates: Int32Array;
+  private readonly strikeCandidates: Int32Array;
+  private readonly queryCandidates: Int32Array;
   private readonly pickCandidates: number[] = [];
-  private readonly holdCandidates: number[] = [];
-  private readonly cleaveCandidates: number[] = [];
+  private readonly holdCandidates: Int32Array;
+  private readonly cleaveCandidates: Int32Array;
   private readonly pickedEnemies: EnemyEntity[] = [];
   private readonly pickedTowers: TowerEntity[] = [];
-  private readonly prevHeroBlockedIdx: number[] = [];
-  private readonly prevHeroBlockedUid: number[] = [];
-  private readonly prevTotalBlocked: number[] = [];
-  private readonly extraHoldIndices: number[] = [];
+  private readonly prevHeroBlockedIdx: Int32Array;
+  private readonly prevHeroBlockedUid: Int32Array;
+  private readonly prevTotalBlocked: Int32Array;
+  private prevHeroBlockedLen = 0;
+  private readonly extraHoldIndices: Int32Array;
   private readonly hitSets = [new Set<number>(), new Set<number>()] as const;
   private readonly resolvedCastTargets: readonly [{ x: number; z: number }, { x: number; z: number }] = [
     { x: 0, z: 0 },
@@ -265,18 +268,6 @@ export class HeroSystem {
   private readonly grid: MapGrid | null;
   private readonly groundPaths: readonly CompiledPath[];
 
-  private readonly byUidAsc = (ia: number, ib: number): number =>
-    this.pool.items[ia].uid - this.pool.items[ib].uid;
-
-  private readonly byProgressDesc = (ia: number, ib: number): number => {
-    const a = this.pool.items[ia];
-    const b = this.pool.items[ib];
-    const pa = a.dist + a.laneProgressOffset;
-    const pb = b.dist + b.laneProgressOffset;
-    if (pb !== pa) return pb - pa;
-    return a.uid - b.uid;
-  };
-
   constructor(
     levelId: string,
     groundPaths: readonly CompiledPath[],
@@ -303,6 +294,17 @@ export class HeroSystem {
     this.burnLeft = new Float64Array(n);
     this.burnDps = new Float64Array(n);
     this.burnUid = new Int32Array(n);
+    const candCap = Math.max(64, spatialHash.capacity);
+    this.fireRingTickCandidates = new Int32Array(candCap);
+    this.periodicCandidates = new Int32Array(candCap);
+    this.strikeCandidates = new Int32Array(candCap);
+    this.queryCandidates = new Int32Array(candCap);
+    this.holdCandidates = new Int32Array(candCap);
+    this.cleaveCandidates = new Int32Array(candCap);
+    this.prevHeroBlockedIdx = new Int32Array(candCap);
+    this.prevHeroBlockedUid = new Int32Array(candCap);
+    this.prevTotalBlocked = new Int32Array(candCap);
+    this.extraHoldIndices = new Int32Array(candCap);
 
     const lvl = config?.level ?? 1;
     const seed =
@@ -374,14 +376,16 @@ export class HeroSystem {
     const gained = Math.floor(amount);
     if (gained <= 0) return;
     this.runXp += gained;
-    this.events.emit('heroXpGained', {
-      heroId: this.hero.heroId,
-      amount: gained,
-      totalRunXp: this.runXp,
-      source,
-      x: x ?? this.hero.x,
-      z: z ?? this.hero.z,
-    });
+    if (this.events.hasListeners('heroXpGained')) {
+      this.events.emit('heroXpGained', {
+        heroId: this.hero.heroId,
+        amount: gained,
+        totalRunXp: this.runXp,
+        source,
+        x: x ?? this.hero.x,
+        z: z ?? this.hero.z,
+      });
+    }
   }
 
   onEnemyKilled(enemy: EnemyEntity): void {
@@ -426,6 +430,8 @@ export class HeroSystem {
     this.burnLeft.fill(0);
     this.burnDps.fill(0);
     this.burnUid.fill(0);
+    this.hasActiveBurns = false;
+    this.hasActiveHeroHolds = false;
     this.burnTickTimer = BURN_TICK_INTERVAL;
     if (includeGizmos) {
       this.gizmos.length = 0;
@@ -454,9 +460,7 @@ export class HeroSystem {
         }
         this.releaseCurrentMeleeHolds(false);
       }
-      this.prevHeroBlockedIdx.length = 0;
-      this.prevHeroBlockedUid.length = 0;
-      this.prevTotalBlocked.length = 0;
+      this.prevHeroBlockedLen = 0;
       this.hero.rallyBannerTimer = 0;
       this.hero.invulnTimer = 0;
       this.hero.waypoints.length = 0;
@@ -1428,6 +1432,7 @@ export class HeroSystem {
   private igniteEnemy(e: EnemyEntity, dps: number, durationSec: number): void {
     if (!e.active || e.hp <= 0 || e.burrowed || dps <= 0 || durationSec <= 0) return;
     const idx = e.poolIndex;
+    this.hasActiveBurns = true;
     if (this.burnUid[idx] !== e.uid) {
       this.burnUid[idx] = e.uid;
       this.burnDps[idx] = dps;
@@ -1540,7 +1545,8 @@ export class HeroSystem {
     if (!e.active || e.uid !== uid) return false;
     if (e.heroBlockers > 0) return true;
     if (this.inUpdate) {
-      for (let k = 0; k < this.prevHeroBlockedIdx.length; k++) {
+      const len = this.prevHeroBlockedLen;
+      for (let k = 0; k < len; k++) {
         if (
           this.prevHeroBlockedIdx[k] === poolIndex &&
           this.prevHeroBlockedUid[k] === uid &&
@@ -1563,15 +1569,16 @@ export class HeroSystem {
     const h = this.hero;
     if (!h) return;
     if (emitNow) {
+      const len = this.prevHeroBlockedLen;
       for (let i = 0; i < this.pool.getActiveCount(); i++) {
         const e = this.pool.items[this.pool.getActiveIndex(i)];
         if (e.heroBlockers > 0) {
           e.heroBlockers = 0;
           e.heroDamageReduction = 0;
-          for (let k = 0; k < this.prevHeroBlockedIdx.length; k++) {
+          for (let k = 0; k < len; k++) {
             if (this.prevHeroBlockedIdx[k] === e.poolIndex) this.prevTotalBlocked[k] = 0;
           }
-          if (!this.soldierSystem.isHoldingEnemy(e.poolIndex, e.uid)) {
+          if (!this.soldierSystem.isHoldingEnemy(e.poolIndex, e.uid) && this.events.hasListeners('enemyUnblocked')) {
             this.events.emit('enemyUnblocked', {
               enemyId: e.uid,
               enemyType: e.type,
@@ -1583,7 +1590,7 @@ export class HeroSystem {
         }
       }
       if (this.inUpdate) {
-        for (let k = 0; k < this.prevHeroBlockedIdx.length; k++) {
+        for (let k = 0; k < len; k++) {
           if (this.prevTotalBlocked[k] <= 0) continue;
           this.prevTotalBlocked[k] = 0;
           const idx = this.prevHeroBlockedIdx[k];
@@ -1591,7 +1598,12 @@ export class HeroSystem {
           const e = this.pool.items[idx];
           e.heroBlockers = 0;
           e.heroDamageReduction = 0;
-          if (e.active && e.uid === uid && !this.soldierSystem.isHoldingEnemy(idx, uid)) {
+          if (
+            e.active &&
+            e.uid === uid &&
+            !this.soldierSystem.isHoldingEnemy(idx, uid) &&
+            this.events.hasListeners('enemyUnblocked')
+          ) {
             this.events.emit('enemyUnblocked', {
               enemyId: e.uid,
               enemyType: e.type,
@@ -1656,7 +1668,7 @@ export class HeroSystem {
       pv.remainingSec -= dt;
       if (pv.remainingSec <= 0) {
         this.pendingVolleys.splice(i, 1);
-        this.applyVolleyStrike(h, pv.x, pv.z, pv.radius, pv.damage, pv.slow, periodicCandidates);
+        this.applyVolleyStrike(h, pv.x, pv.z, pv.radius, pv.damage, pv.slow, this.skillCandidates0);
         if (this.abortedStep) return;
       }
     }
@@ -1671,9 +1683,13 @@ export class HeroSystem {
       if (ring.remainingSec <= 0) {
         this.fireRings.splice(i, 1);
       } else if (ring.slowRatio > 0) {
-        this.spatialHash.query(ring.x, ring.z, ring.radius, periodicCandidates);
+        const qb = this.spatialHash.queryBuf;
+        qb[0] = ring.x;
+        qb[1] = ring.z;
+        qb[2] = ring.radius;
+        const candCount = this.spatialHash.queryIntoFromBuf(periodicCandidates);
         const rSq = ring.radius * ring.radius;
-        for (let k = 0; k < periodicCandidates.length; k++) {
+        for (let k = 0; k < candCount; k++) {
           if (this.abortedStep) return;
           const e = this.pool.items[periodicCandidates[k]];
           if (e.active && e.hp > 0 && !e.burrowed && (e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 <= rSq) {
@@ -1683,18 +1699,25 @@ export class HeroSystem {
       }
     }
 
-    const activeCount = this.pool.getActiveCount();
-    for (let i = 0; i < activeCount; i++) {
-      const idx = this.pool.getActiveIndex(i);
-      const e = this.pool.items[idx];
-      if (this.burnLeft[idx] > 0) {
-        if (this.burnUid[idx] !== e.uid || !e.active || e.hp <= 0) {
-          this.burnLeft[idx] = 0;
-        } else {
-          this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
-          if (this.burnLeft[idx] > 0) anyFire = true;
+    if (this.hasActiveBurns) {
+      let anyBurnLive = false;
+      const activeCount = this.pool.getActiveCount();
+      for (let i = 0; i < activeCount; i++) {
+        const idx = this.pool.getActiveIndex(i);
+        const e = this.pool.items[idx];
+        if (this.burnLeft[idx] > 0) {
+          if (this.burnUid[idx] !== e.uid || !e.active || e.hp <= 0) {
+            this.burnLeft[idx] = 0;
+          } else {
+            this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
+            if (this.burnLeft[idx] > 0) {
+              anyFire = true;
+              anyBurnLive = true;
+            }
+          }
         }
       }
+      this.hasActiveBurns = anyBurnLive;
     }
 
     if (!anyFire && this.fireRings.length === 0) {
@@ -1707,29 +1730,35 @@ export class HeroSystem {
         for (let r = 0; r < ringCount && r < this.fireRings.length; r++) {
           if (this.abortedStep) return;
           const ring = this.fireRings[r];
-          this.spatialHash.query(ring.x, ring.z, ring.radius, fireRingTickCandidates);
+          const qb = this.spatialHash.queryBuf;
+          qb[0] = ring.x;
+          qb[1] = ring.z;
+          qb[2] = ring.radius;
+          const candCount = this.spatialHash.queryIntoFromBuf(fireRingTickCandidates);
           const rSq = ring.radius * ring.radius;
           const tickDmg = Math.max(1, Math.round(ring.dps * BURN_TICK_INTERVAL));
-          for (let k = 0; k < fireRingTickCandidates.length; k++) {
+          for (let k = 0; k < candCount; k++) {
             if (this.abortedStep) return;
             const e = this.pool.items[fireRingTickCandidates[k]];
             if (!e.active || e.hp <= 0 || e.burrowed) continue;
             if ((e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 > rSq) continue;
-            const res = this.enemySystem.applyDamage(e, tickDmg, true);
+            const res = this.enemySystem.applyDamageFast(e, tickDmg, true);
             h.totalDamageDealt += res.actualDamage;
             if (res.killed) h.kills++;
           }
         }
-        for (let i = 0; i < this.pool.getActiveCount(); i++) {
-          if (this.abortedStep) return;
-          const idx = this.pool.getActiveIndex(i);
-          if (this.burnLeft[idx] <= 0) continue;
-          const e = this.pool.items[idx];
-          if (!e.active || e.hp <= 0 || e.burrowed || this.burnUid[idx] !== e.uid) continue;
-          const tickDmg = Math.max(1, Math.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
-          const res = this.enemySystem.applyDamage(e, tickDmg, true);
-          h.totalDamageDealt += res.actualDamage;
-          if (res.killed) h.kills++;
+        if (this.hasActiveBurns) {
+          for (let i = 0; i < this.pool.getActiveCount(); i++) {
+            if (this.abortedStep) return;
+            const idx = this.pool.getActiveIndex(i);
+            if (this.burnLeft[idx] <= 0) continue;
+            const e = this.pool.items[idx];
+            if (!e.active || e.hp <= 0 || e.burrowed || this.burnUid[idx] !== e.uid) continue;
+            const tickDmg = Math.max(1, Math.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
+            const res = this.enemySystem.applyDamage(e, tickDmg, true);
+            h.totalDamageDealt += res.actualDamage;
+            if (res.killed) h.kills++;
+          }
         }
       }
     }
@@ -1784,16 +1813,24 @@ export class HeroSystem {
     hitsFlyers: boolean,
   ): EnemyEntity | null {
     const queryCandidates = this.queryCandidates;
-    this.spatialHash.query(cx, cz, range, queryCandidates);
+    const qb = this.spatialHash.queryBuf;
+    qb[0] = cx;
+    qb[1] = cz;
+    qb[2] = range;
+    const candCount = this.spatialHash.queryIntoFromBuf(queryCandidates);
     const maxRSq = range * range;
+    const posX = this.spatialHash.posX;
+    const posZ = this.spatialHash.posZ;
     let best: EnemyEntity | null = null;
     let bestScore = -Infinity;
-    for (let i = 0; i < queryCandidates.length; i++) {
-      const e = this.pool.items[queryCandidates[i]];
+    for (let i = 0; i < candCount; i++) {
+      const idx = queryCandidates[i];
+      const dx = posX[idx] - cx;
+      const dz = posZ[idx] - cz;
+      if (dx * dx + dz * dz > maxRSq) continue;
+      const e = this.pool.items[idx];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !hitsFlyers) continue;
-      const dSq = (e.x - cx) ** 2 + (e.z - cz) ** 2;
-      if (dSq > maxRSq) continue;
       const score = (e.dist + e.laneProgressOffset) / (e.totalDist + e.laneProgressOffset);
       if (score > bestScore || (score === bestScore && best !== null && e.uid < best.uid)) {
         bestScore = score;
@@ -1827,12 +1864,11 @@ export class HeroSystem {
   }
 
   private stepTowardPoint(h: HeroEntity, tx: number, tz: number, dt: number): boolean {
-    const clampedTarget = this.groundGraph.clampToGroundOut(
-      tx,
-      tz,
-      HERO_RULES.maxOffRoadDist,
-      _clampTarget,
-    );
+    const qb = this.groundGraph.queryBuf;
+    qb[0] = tx;
+    qb[1] = tz;
+    qb[2] = HERO_RULES.maxOffRoadDist;
+    const clampedTarget = this.groundGraph.clampFromBuf(_clampTarget);
     const goalX = clampedTarget.x;
     const goalZ = clampedTarget.z;
     const dx = goalX - h.x;
@@ -1844,14 +1880,10 @@ export class HeroSystem {
       h.z = goalZ;
       return true;
     }
-    const nx = h.x + (dx / d) * step;
-    const nz = h.z + (dz / d) * step;
-    const clampedStep = this.groundGraph.clampToGroundOut(
-      nx,
-      nz,
-      HERO_RULES.maxOffRoadDist,
-      _clampStep,
-    );
+    qb[0] = h.x + (dx / d) * step;
+    qb[1] = h.z + (dz / d) * step;
+    qb[2] = HERO_RULES.maxOffRoadDist;
+    const clampedStep = this.groundGraph.clampFromBuf(_clampStep);
     const movedDx = clampedStep.x - h.x;
     const movedDz = clampedStep.z - h.z;
     h.x = clampedStep.x;
@@ -1880,19 +1912,26 @@ export class HeroSystem {
     const prevHeroBlockedIdx = this.prevHeroBlockedIdx;
     const prevHeroBlockedUid = this.prevHeroBlockedUid;
     const prevTotalBlocked = this.prevTotalBlocked;
-    prevHeroBlockedIdx.length = 0;
-    prevHeroBlockedUid.length = 0;
-    prevTotalBlocked.length = 0;
-    for (let i = 0; i < this.pool.getActiveCount(); i++) {
-      const e = this.pool.items[this.pool.getActiveIndex(i)];
-      if (e.heroBlockers > 0) {
-        prevHeroBlockedIdx.push(e.poolIndex);
-        prevHeroBlockedUid.push(e.uid);
-        prevTotalBlocked.push(e.blockers + e.heroBlockers);
+    let prevLen = 0;
+    if (this.hasActiveHeroHolds) {
+      let anyHeld = false;
+      const items = this.pool.items;
+      const activeCount = this.pool.getActiveCount();
+      for (let i = 0; i < activeCount; i++) {
+        const e = items[this.pool.getActiveIndex(i)];
+        if (e.heroBlockers > 0) {
+          prevHeroBlockedIdx[prevLen] = e.poolIndex;
+          prevHeroBlockedUid[prevLen] = e.uid;
+          prevTotalBlocked[prevLen] = e.blockers + e.heroBlockers;
+          prevLen++;
+          anyHeld = true;
+        }
+        e.heroBlockers = 0;
+        e.heroDamageReduction = 0;
       }
-      e.heroBlockers = 0;
-      e.heroDamageReduction = 0;
+      this.hasActiveHeroHolds = anyHeld;
     }
+    this.prevHeroBlockedLen = prevLen;
 
     const soldiers = this.soldierSystem.soldiers;
     for (let i = 0; i < soldiers.length; i++) {
@@ -2031,10 +2070,16 @@ export class HeroSystem {
     const barracks = this.soldierSystem.barracks;
     let spare = 0;
     let fighting = 0;
+    const qb = this.groundGraph.queryBuf;
     for (let bi = 0; bi < barracks.length; bi++) {
       const b = barracks[bi];
       if ((b.rallyX - h.postX) ** 2 + (b.rallyZ - h.postZ) ** 2 > rSq) continue;
-      if (!this.groundGraph.isLocallyConnected(h.postX, h.postZ, b.rallyX, b.rallyZ, 7.2)) continue;
+      qb[0] = h.postX;
+      qb[1] = h.postZ;
+      qb[2] = b.rallyX;
+      qb[3] = b.rallyZ;
+      qb[4] = 7.2;
+      if (!this.groundGraph.isLocallyConnectedFromBuf()) continue;
       for (let si = 0; si < b.squad.length; si++) {
         const sol = b.squad[si];
         if (sol.state === 'fighting') {
@@ -2050,10 +2095,20 @@ export class HeroSystem {
   }
 
   private canEngageMeleeTarget(h: HeroEntity, e: EnemyEntity, maxGraphDist = 7.2): boolean {
-    return (
-      this.groundGraph.isLocallyConnected(h.postX, h.postZ, e.x, e.z, maxGraphDist) &&
-      this.groundGraph.isLocallyConnected(h.x, h.z, e.x, e.z, maxGraphDist)
-    );
+    const qb = this.groundGraph.queryBuf;
+    qb[0] = h.postX;
+    qb[1] = h.postZ;
+    qb[2] = e.x;
+    qb[3] = e.z;
+    qb[4] = maxGraphDist;
+    if (!this.groundGraph.isLocallyConnectedFromBuf()) return false;
+    if (h.x === h.postX && h.z === h.postZ) return true;
+    qb[0] = h.x;
+    qb[1] = h.z;
+    qb[2] = e.x;
+    qb[3] = e.z;
+    qb[4] = maxGraphDist;
+    return this.groundGraph.isLocallyConnectedFromBuf();
   }
 
   private updateMeleeCombat(h: HeroEntity, dt: number, rateMul: number): void {
@@ -2079,7 +2134,7 @@ export class HeroSystem {
     const postSoldiers =
       target !== null &&
       h.state === 'fighting' &&
-      ENEMY_MELEE[target.type].holdCost === 1 &&
+      target.holdCost === 1 &&
       target.blockers === 1 &&
       target.hp > target.maxHp - h.stats.damage
         ? this.countPostSoldiers(h)
@@ -2088,47 +2143,54 @@ export class HeroSystem {
     if (target === null || targetHeldBySoldiers) {
       const holdCandidates = this.holdCandidates;
       const soldierEngageSq = SOLDIER_RULES.engageRadius * SOLDIER_RULES.engageRadius;
-      this.spatialHash.query(h.postX, h.postZ, HERO_RULES.meleeEngageRadius, holdCandidates);
+      const shQb = this.spatialHash.queryBuf;
+      shQb[0] = h.postX;
+      shQb[1] = h.postZ;
+      shQb[2] = HERO_RULES.meleeEngageRadius;
+      const holdCandCount = this.spatialHash.queryIntoFromBuf(holdCandidates);
       const rSq = HERO_RULES.meleeEngageRadius * HERO_RULES.meleeEngageRadius;
       let best: EnemyEntity | null = null;
       let bestNeeds = false;
+      let bestProg = -Infinity;
       let excessSoldierBlockers = 0;
       let unmetSingleSlotInReach = 0;
-      for (let i = 0; i < holdCandidates.length; i++) {
-        const e = this.pool.items[holdCandidates[i]];
+      const items = this.pool.items;
+      for (let i = 0; i < holdCandCount; i++) {
+        const e = items[holdCandidates[i]];
         if (!this.isHoldable(e)) continue;
         const dPostSq = (e.x - h.postX) ** 2 + (e.z - h.postZ) ** 2;
         if (dPostSq > rSq) continue;
-        if (!this.canEngageMeleeTarget(h, e)) continue;
-        const holdCost = ENEMY_MELEE[e.type].holdCost;
+        const holdCost = e.holdCost;
         const unmet = holdCost - e.blockers;
-        if (unmet < 0) excessSoldierBlockers += -unmet;
         const needs = unmet > 0;
-        if (target !== null) {
-          if (!needs || holdCost !== 1 || e.lane !== target.lane) continue;
-          if (dPostSq <= soldierEngageSq && (e.x - h.x) ** 2 + (e.z - h.z) ** 2 <= rSq) {
-            unmetSingleSlotInReach += unmet;
-          } else {
-            continue;
+        if (target === null) {
+          // Cheap dominance check before calling GroundGraph connectivity.
+          const pa = e.dist + e.laneProgressOffset;
+          if (best !== null) {
+            if (bestNeeds && !needs) continue;
+            if (needs === bestNeeds && (pa < bestProg || (pa === bestProg && e.uid >= best.uid))) {
+              continue;
+            }
           }
-        }
-        if (!best) {
+          if (!this.canEngageMeleeTarget(h, e)) continue;
           best = e;
           bestNeeds = needs;
+          bestProg = pa;
           continue;
         }
-        if (needs !== bestNeeds) {
-          if (needs) {
-            best = e;
-            bestNeeds = needs;
-          }
+        if (!this.canEngageMeleeTarget(h, e)) continue;
+        if (unmet < 0) excessSoldierBlockers += -unmet;
+        if (!needs || holdCost !== 1 || e.lane !== target.lane) continue;
+        if (dPostSq <= soldierEngageSq && (e.x - h.x) ** 2 + (e.z - h.z) ** 2 <= rSq) {
+          unmetSingleSlotInReach += unmet;
+        } else {
           continue;
         }
         const pa = e.dist + e.laneProgressOffset;
-        const pb = best.dist + best.laneProgressOffset;
-        if (pa > pb || (pa === pb && e.uid < best.uid)) {
+        if (!best || (needs && !bestNeeds) || (needs === bestNeeds && (pa > bestProg || (pa === bestProg && e.uid < best.uid)))) {
           best = e;
           bestNeeds = needs;
+          bestProg = pa;
         }
       }
       const shouldPeelOff =
@@ -2161,7 +2223,7 @@ export class HeroSystem {
       const holdGroundAgainstPush =
         h.state === 'fighting' &&
         this.holdFightGroundUid === target.uid &&
-        target.blockers >= ENEMY_MELEE[target.type].holdCost &&
+        target.blockers >= target.holdCost &&
         d < contact;
       if (!holdGroundAgainstPush) {
         if (d < 1e-6) {
@@ -2185,7 +2247,7 @@ export class HeroSystem {
         h.state = 'fighting';
         if (h.attackTimer < 0.15) h.attackTimer = 0.15;
         if (
-          target.blockers >= ENEMY_MELEE[target.type].holdCost &&
+          target.blockers >= target.holdCost &&
           this.soldierSystem.blockedCount >= 2 &&
           nowDist < contact - 0.25 &&
           (target.x - target.prevX) ** 2 + (target.z - target.prevZ) ** 2 > 1e-6
@@ -2208,46 +2270,52 @@ export class HeroSystem {
           const rallyBonus = h.rallyBannerTimer > 0 ? 1 + h.stats.actives[1].effect * 0.55 : 1;
           const baseDmg = Math.round(h.stats.damage * rallyBonus);
           const pierce = Math.min(target.armor, h.stats.armorPierce);
-          const res = this.enemySystem.applyDamage(target, baseDmg + pierce);
-          h.totalDamageDealt += res.actualDamage;
+          const res = this.enemySystem.applyDamageFast(target, baseDmg + pierce);
+          const actualDamage = res.actualDamage;
+          h.totalDamageDealt += actualDamage;
           if (res.killed) h.kills++;
           if (this.abortedStep) return;
-          this.events.emit('heroAttack', {
-            heroId: h.heroId,
-            mode: 'melee',
-            x: h.x,
-            z: h.z,
-            targetX: target.x,
-            targetZ: target.z,
-            targetEnemyId: target.uid,
-            yaw: h.yaw,
-            damage: res.actualDamage,
-            crit: false,
-            cleave: false,
-          });
+          if (this.events.hasListeners('heroAttack')) {
+            this.events.emit('heroAttack', {
+              heroId: h.heroId,
+              mode: 'melee',
+              x: h.x,
+              z: h.z,
+              targetX: target.x,
+              targetZ: target.z,
+              targetEnemyId: target.uid,
+              yaw: h.yaw,
+              damage: actualDamage,
+              crit: false,
+              cleave: false,
+            });
+          }
           if (this.abortedStep || h.state !== 'fighting') return;
 
           if (h.stats.cleave > 0) {
             const other = this.findCleaveTarget(target);
             if (other) {
               const cleaveDmg = Math.max(1, Math.round(baseDmg * h.stats.cleave));
-              const cRes = this.enemySystem.applyDamage(other, cleaveDmg + Math.min(other.armor, h.stats.armorPierce));
-              h.totalDamageDealt += cRes.actualDamage;
+              const cRes = this.enemySystem.applyDamageFast(other, cleaveDmg + Math.min(other.armor, h.stats.armorPierce));
+              const cActual = cRes.actualDamage;
+              h.totalDamageDealt += cActual;
               if (cRes.killed) h.kills++;
               if (this.abortedStep) return;
-              this.events.emit('heroAttack', {
-                heroId: h.heroId,
-                mode: 'melee',
-                x: h.x,
-                z: h.z,
-                targetX: other.x,
-                targetZ: other.z,
-                targetEnemyId: other.uid,
-                yaw: h.yaw,
-                damage: cRes.actualDamage,
-                crit: false,
-                cleave: true,
-              });
+              if (this.events.hasListeners('heroAttack')) {
+                this.events.emit('heroAttack', {
+                  heroId: h.heroId,
+                  mode: 'melee',
+                  x: h.x,
+                  z: h.z,
+                  targetX: other.x,
+                  targetZ: other.z,
+                  targetEnemyId: other.uid,
+                  yaw: h.yaw,
+                  damage: cActual,
+                  crit: false,
+                  cleave: true,
+                });
+              }
             }
           }
         }
@@ -2260,11 +2328,17 @@ export class HeroSystem {
     // Idle / returning to guard post along the walkable road graph.
     h.attackTimer = Math.max(0, h.attackTimer - dt * rateMul);
     const postDist = Math.hypot(h.postX - h.x, h.postZ - h.z);
-    if (
-      postDist > 1.4 ||
-      h.waypoints.length > 0 ||
-      (postDist > 1e-5 && !this.groundGraph.isLocallyConnected(h.x, h.z, h.postX, h.postZ, 7.2))
-    ) {
+    let postDisconnected = false;
+    if (postDist <= 1.4 && h.waypoints.length === 0 && postDist > 1e-5) {
+      const qb = this.groundGraph.queryBuf;
+      qb[0] = h.x;
+      qb[1] = h.z;
+      qb[2] = h.postX;
+      qb[3] = h.postZ;
+      qb[4] = 7.2;
+      postDisconnected = !this.groundGraph.isLocallyConnectedFromBuf();
+    }
+    if (postDist > 1.4 || h.waypoints.length > 0 || postDisconnected) {
       if (h.waypoints.length === 0) {
         this.groundGraph.findPathInto(h.x, h.z, h.postX, h.postZ, HERO_RULES.maxOffRoadDist, h.waypoints);
       }
@@ -2290,7 +2364,7 @@ export class HeroSystem {
     budget: number,
     isPrimary: boolean,
   ): number {
-    const unmet = ENEMY_MELEE[e.type].holdCost - e.blockers - e.heroBlockers;
+    const unmet = e.holdCost - e.blockers - e.heroBlockers;
     const needed = isPrimary ? Math.max(1, unmet) : Math.max(0, unmet);
     const give = Math.min(budget, needed);
     if (give <= 0) {
@@ -2299,14 +2373,25 @@ export class HeroSystem {
     }
     const wasFree = e.blockers + e.heroBlockers === 0;
     e.heroBlockers += give;
+    this.hasActiveHeroHolds = true;
     if (red > e.heroDamageReduction) e.heroDamageReduction = red;
-    if (!this.prevHeroBlockedIdx.includes(e.poolIndex)) {
+    let tracked = false;
+    const len = this.prevHeroBlockedLen;
+    const prevIdx = this.prevHeroBlockedIdx;
+    for (let k = 0; k < len; k++) {
+      if (prevIdx[k] === e.poolIndex) {
+        tracked = true;
+        break;
+      }
+    }
+    if (!tracked) {
       // Track in prevHeroBlockedIdx (even when co-held alongside soldiers) so same-tick hero death
       // or mid-tick barracks sell/rally always reconciles enemyUnblocked 1-to-1.
-      this.prevHeroBlockedIdx.push(e.poolIndex);
-      this.prevHeroBlockedUid.push(e.uid);
-      this.prevTotalBlocked.push(e.blockers + e.heroBlockers);
-      if (wasFree) {
+      prevIdx[len] = e.poolIndex;
+      this.prevHeroBlockedUid[len] = e.uid;
+      this.prevTotalBlocked[len] = e.blockers + e.heroBlockers;
+      this.prevHeroBlockedLen = len + 1;
+      if (wasFree && this.events.hasListeners('enemyBlocked')) {
         this.events.emit('enemyBlocked', {
           enemyId: e.uid,
           enemyType: e.type,
@@ -2331,30 +2416,55 @@ export class HeroSystem {
     const extraHoldIndices = this.extraHoldIndices;
     const holdCandidates = this.holdCandidates;
     const queryRadius = HERO_RULES.meleeEngageRadius;
-    this.spatialHash.query(h.x, h.z, queryRadius, holdCandidates);
+    const shQb = this.spatialHash.queryBuf;
+    shQb[0] = h.x;
+    shQb[1] = h.z;
+    shQb[2] = queryRadius;
+    const holdCandCount = this.spatialHash.queryIntoFromBuf(holdCandidates);
     const engageSq = queryRadius * queryRadius;
-    extraHoldIndices.length = 0;
-    for (let i = 0; i < holdCandidates.length; i++) {
+    const items = this.pool.items;
+    let extraCount = 0;
+    for (let i = 0; i < holdCandCount; i++) {
       const idx = holdCandidates[i];
-      const cand = this.pool.items[idx];
+      const cand = items[idx];
       if (cand === primary || !this.isHoldable(cand)) continue;
-      if (cand.blockers + cand.heroBlockers >= ENEMY_MELEE[cand.type].holdCost) continue;
+      if (cand.blockers + cand.heroBlockers >= cand.holdCost) continue;
       const dHeroSq = (cand.x - h.x) ** 2 + (cand.z - h.z) ** 2;
       if (dHeroSq > engageSq) continue;
-      if (!this.groundGraph.isLocallyConnected(h.x, h.z, cand.x, cand.z, 7.2)) {
+      extraHoldIndices[extraCount++] = idx;
+    }
+    if (extraCount === 0) return;
+
+    // Select highest-progress remaining candidate lazily and only verify GroundGraph connectivity
+    // until `budget` is exhausted (typically 1-2 checks instead of checking all 30+ candidates).
+    const qb = this.groundGraph.queryBuf;
+    let remaining = extraCount;
+    while (remaining > 0 && budget > 0) {
+      let bestPos = 0;
+      let bestE = items[extraHoldIndices[0]];
+      let bestProg = bestE.dist + bestE.laneProgressOffset;
+      for (let i = 1; i < remaining; i++) {
+        const e = items[extraHoldIndices[i]];
+        const prog = e.dist + e.laneProgressOffset;
+        if (prog > bestProg || (prog === bestProg && e.uid < bestE.uid)) {
+          bestPos = i;
+          bestE = e;
+          bestProg = prog;
+        }
+      }
+      remaining--;
+      extraHoldIndices[bestPos] = extraHoldIndices[remaining];
+
+      if (!this.isHoldable(bestE) || bestE.blockers + bestE.heroBlockers >= bestE.holdCost) {
         continue;
       }
-      extraHoldIndices.push(idx);
-    }
-    if (extraHoldIndices.length > 1) {
-      extraHoldIndices.sort(this.byProgressDesc);
-    }
-    for (let i = 0; i < extraHoldIndices.length && budget > 0; i++) {
-      const cand = this.pool.items[extraHoldIndices[i]];
-      if (!this.isHoldable(cand) || cand.blockers + cand.heroBlockers >= ENEMY_MELEE[cand.type].holdCost) {
-        continue;
-      }
-      budget = this.assignSingleHeroHold(h, cand, red, budget, false);
+      qb[0] = h.x;
+      qb[1] = h.z;
+      qb[2] = bestE.x;
+      qb[3] = bestE.z;
+      qb[4] = 7.2;
+      if (!this.groundGraph.isLocallyConnectedFromBuf()) continue;
+      budget = this.assignSingleHeroHold(h, bestE, red, budget, false);
       if (this.abortedStep || h.state !== 'fighting') return;
     }
   }
@@ -2362,11 +2472,11 @@ export class HeroSystem {
   private findCleaveTarget(primary: EnemyEntity): EnemyEntity | null {
     const r = HERO_RULES.cleaveRadius;
     const cleaveCandidates = this.cleaveCandidates;
-    this.spatialHash.query(primary.x, primary.z, r, cleaveCandidates);
+    const candCount = this.spatialHash.queryInto(primary.x, primary.z, r, cleaveCandidates);
     const rSq = r * r;
     let best: EnemyEntity | null = null;
     let bestSq = rSq;
-    for (let i = 0; i < cleaveCandidates.length; i++) {
+    for (let i = 0; i < candCount; i++) {
       const e = this.pool.items[cleaveCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
       const dSq = (e.x - primary.x) ** 2 + (e.z - primary.z) ** 2;
@@ -2460,11 +2570,11 @@ export class HeroSystem {
 
   private findSecondRangedTarget(h: HeroEntity, primary: EnemyEntity): EnemyEntity | null {
     const queryCandidates = this.queryCandidates;
-    this.spatialHash.query(primary.x, primary.z, 3.2, queryCandidates);
+    const candCount = this.spatialHash.queryInto(primary.x, primary.z, 3.2, queryCandidates);
     const maxRSq = h.stats.range * h.stats.range;
     let best: EnemyEntity | null = null;
     let bestSq = Infinity;
-    for (let i = 0; i < queryCandidates.length; i++) {
+    for (let i = 0; i < candCount; i++) {
       const e = this.pool.items[queryCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !h.stats.hitsFlyers) continue;
@@ -2486,24 +2596,52 @@ export class HeroSystem {
   ): void {
     if (invulnerable) return;
     const strikeCandidates = this.strikeCandidates;
-    this.spatialHash.query(h.x, h.z, 2.2, strikeCandidates);
-    // Sort by uid so enemy swing order is strictly deterministic (zero closure alloc).
-    if (strikeCandidates.length > 1) {
-      strikeCandidates.sort(this.byUidAsc);
+    const shQb = this.spatialHash.queryBuf;
+    shQb[0] = h.x;
+    shQb[1] = h.z;
+    shQb[2] = 2.2;
+    const rawCount = this.spatialHash.queryIntoFromBuf(strikeCandidates);
+    if (rawCount === 0) return;
+
+    const items = this.pool.items;
+    const hx = h.x;
+    const hz = h.z;
+    const heroPad = HERO_RULES.radius + 0.18;
+    // Filter to enemies actually able to swing at the hero before sorting by uid.
+    let strikeCount = 0;
+    for (let i = 0; i < rawCount; i++) {
+      const idx = strikeCandidates[i];
+      const e = items[idx];
+      if (!this.isHoldable(e) || e.stunTimer > 0) continue;
+      if (e.heroBlockers === 0) {
+        if (e.blockers !== 0) continue;
+        const reach = e.radius + heroPad;
+        const dx = e.x - hx;
+        const dz = e.z - hz;
+        if (dx * dx + dz * dz > reach * reach) continue;
+      }
+      const m = ENEMY_MELEE[e.type];
+      if (m.rate <= 0 || m.damage <= 0) continue;
+      strikeCandidates[strikeCount++] = idx;
+    }
+    if (strikeCount === 0) return;
+
+    // Insertion sort by uid so enemy swing order is strictly deterministic (zero closure/alloc).
+    for (let i = 1; i < strikeCount; i++) {
+      const curIdx = strikeCandidates[i];
+      const curUid = items[curIdx].uid;
+      let j = i - 1;
+      while (j >= 0 && items[strikeCandidates[j]].uid > curUid) {
+        strikeCandidates[j + 1] = strikeCandidates[j];
+        j--;
+      }
+      strikeCandidates[j + 1] = curIdx;
     }
 
-    for (let i = 0; i < strikeCandidates.length; i++) {
+    for (let i = 0; i < strikeCount; i++) {
       if (h.state === 'dead' || h.hp <= 0) return;
-      const e = this.pool.items[strikeCandidates[i]];
-      if (!this.isHoldable(e)) continue;
+      const e = items[strikeCandidates[i]];
       const m = ENEMY_MELEE[e.type];
-      if (m.rate <= 0 || m.damage <= 0 || e.stunTimer > 0) continue;
-
-      const heldByHero = e.heroBlockers > 0;
-      const touchingFree =
-        e.blockers === 0 &&
-        Math.hypot(e.x - h.x, e.z - h.z) <= e.radius + HERO_RULES.radius + 0.18;
-      if (!heldByHero && !touchingFree) continue;
 
       if (e.heroMeleeTimer <= 0) {
         e.heroMeleeTimer = 0.45 / Math.max(0.01, m.rate);
@@ -2540,15 +2678,17 @@ export class HeroSystem {
         this.releaseCurrentMeleeHolds(false);
       }
 
-      this.events.emit('heroHit', {
-        heroId: h.heroId,
-        enemyId: e.uid,
-        damage,
-        hp: Math.ceil(h.hp),
-        maxHp: h.maxHp,
-        x: h.x,
-        z: h.z,
-      });
+      if (this.events.hasListeners('heroHit')) {
+        this.events.emit('heroHit', {
+          heroId: h.heroId,
+          enemyId: e.uid,
+          damage,
+          hp: Math.ceil(h.hp),
+          maxHp: h.maxHp,
+          x: h.x,
+          z: h.z,
+        });
+      }
       if (this.abortedStep) return;
 
       if (killedHero) {
@@ -2564,18 +2704,21 @@ export class HeroSystem {
   }
 
   private reconcileHeroUnblocks(): void {
+    const len = this.prevHeroBlockedLen;
+    if (len === 0) return;
     const prevHeroBlockedIdx = this.prevHeroBlockedIdx;
     const prevHeroBlockedUid = this.prevHeroBlockedUid;
     const prevTotalBlocked = this.prevTotalBlocked;
-    for (let i = 0; i < prevHeroBlockedIdx.length; i++) {
+    const emitUnblocked = this.events.hasListeners('enemyUnblocked');
+    for (let i = 0; i < len; i++) {
       if (this.abortedStep) return;
       const prevTotal = prevTotalBlocked[i];
       prevTotalBlocked[i] = 0;
+      if (!emitUnblocked || prevTotal <= 0) continue;
       const e = this.pool.items[prevHeroBlockedIdx[i]];
       if (
         e.active &&
         e.uid === prevHeroBlockedUid[i] &&
-        prevTotal > 0 &&
         e.blockers + e.heroBlockers === 0
       ) {
         this.events.emit('enemyUnblocked', {

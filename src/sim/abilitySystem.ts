@@ -2,6 +2,7 @@ import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { AbilityId } from '../core/types.ts';
 import { ABILITY_DEFS, ABILITY_IDS, computeMeteorDamage } from '../data/abilities.ts';
+import { BALANCE } from '../data/balance.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
@@ -24,7 +25,7 @@ const EMPTY_TOWER_IDS: readonly number[] = [];
 
 export class AbilitySystem {
   private readonly events: EventBus;
-  private readonly meteorCandidates: number[] = [];
+  private meteorCandidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
   private readonly cooldowns: Record<AbilityId, number> = {
     meteor: 0,
     overcharge: 0,
@@ -172,10 +173,17 @@ export class AbilitySystem {
 
       this.pendingMeteors.splice(i, 1);
 
+      if (this.meteorCandidates.length < spatialHash.capacity) {
+        this.meteorCandidates = new Int32Array(spatialHash.capacity);
+      }
       const candidates = this.meteorCandidates;
-      spatialHash.query(meteor.x, meteor.z, meteor.radius, candidates);
+      const qb = spatialHash.queryBuf;
+      qb[0] = meteor.x;
+      qb[1] = meteor.z;
+      qb[2] = meteor.radius;
+      const candCount = spatialHash.queryIntoFromBuf(candidates);
       const rSq = meteor.radius * meteor.radius;
-      for (let k = 0; k < candidates.length; k++) {
+      for (let k = 0; k < candCount; k++) {
         if (this.resetGen !== gen) return;
         const enemy = enemyPool.items[candidates[k]];
         if (!enemy.active || enemy.hp <= 0 || enemy.burrowed) continue;
@@ -183,7 +191,7 @@ export class AbilitySystem {
         const dz = enemy.z - meteor.z;
         if (dx * dx + dz * dz > rSq) continue;
 
-        enemySystem.applyDamage(enemy, meteor.damage, true);
+        enemySystem.applyDamageFast(enemy, meteor.damage, true);
         if (this.resetGen !== gen) return;
         if (enemy.hp > 0 && meteor.slowRatio > 0) {
           enemySystem.applySlow(enemy, meteor.slowRatio, meteor.slowDuration);
