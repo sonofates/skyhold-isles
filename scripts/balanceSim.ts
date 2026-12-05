@@ -626,15 +626,15 @@ function islandLossWindow(index: number, id: string): readonly [number, number] 
   if (id === 'i44') return [18, 20];
   if (id === 'i45') return [19, 20];
   // Sunspire opens softer than the throne (i45 loses 19-20) with the new Sun Lens in the kit and climbs
-  // to the Dune Wyrm: 10-12 → 17-19 lost (docs/sky6/sky6-ch6bal.md). The first four islands keep two
-  // stars (≤ 14 lost); the finale keeps room at the top, like i45.
-  if (id === 'i46') return [10, 12];
-  if (id === 'i47') return [11, 13];
+  // to the Dune Wyrm: 11-13 → 17-19 lost (docs/sky6/sky6-ch6bal.md), three pairs sharing a step. The
+  // first four islands keep two stars (≤ 14 lost); the finale keeps room at the top, like i45.
+  if (id === 'i46') return [11, 13];
+  if (id === 'i47') return [12, 14];
   if (id === 'i48') return [12, 14];
   if (id === 'i49') return [12, 14];
   if (id === 'i50') return [13, 15];
   if (id === 'i51') return [14, 16];
-  if (id === 'i52') return [15, 17];
+  if (id === 'i52') return [16, 18];
   if (id === 'i53') return [16, 18];
   if (id === 'i54') return [17, 19];
   if (index <= 1) return [1, 3];

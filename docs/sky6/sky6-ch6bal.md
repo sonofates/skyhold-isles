@@ -15,13 +15,13 @@ Mira, Tobb, Sela, base towers) — all of them clear.
 
 | Island | Waves (authored + beats) | Featured foe | Rhythm | New foes on the island | Window | Greedy (variants) | Weak |
 |---|---|---|---|---|---|---|---|
-| i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 10–12 | 12 lost 2★ (9–12) | lost, wave 17/18 |
-| i47 Windscar Steps | 18 (15 + 3) | **mirage** | S S S V R S C R S B S A A S E R E F | **Mirage Dancer intro, wave 4**: 2 dancers (2.6 s apart) behind 8 grunts; then 2–3 per wave | 11–13 | 13 lost 2★ (13–15) | lost, wave 18/18 |
+| i46 Sailwake Landing | 18 (15 + 3) | golem | V V A V R B V R V C V A E V R R E F | none (Sun Lens island; older foes only) | 11–13 | 12 lost 2★ (9–12) | lost, wave 17/18 |
+| i47 Windscar Steps | 18 (15 + 3) | **mirage** | S S S V R S C R S B S A A S E R E F | **Mirage Dancer intro, wave 4**: 2 dancers (2.6 s apart) behind 8 grunts; then 2–3 per wave | 12–14 | 13 lost 2★ (13–15) | lost, wave 18/18 |
 | i48 Three Wells Oasis | 19 (16 + 3) | carrier | S S R S A R R R S S B S R E S R C E F | dancers in pairs/trios on three roads | 12–14 | 13 lost 2★ (6–15) | lost, wave 19/19 |
 | i49 Mirror Crossing | 19 (16 + 3) | veilcaster | V V V A V R B R V C V V A A E V R E F | dancers with Veilcasters | 12–14 | 13 lost 2★ (6–16) | lost, wave 18/19 |
 | i50 Caravan Crown | 20 (16 + 4) | **glasswing** | S S S R A S C R A S B A R R E A A E S F | **Glasswing intro, wave 5**: flight of 4 (0.8 s); later flights of 4–6 with hound packs / draftwings; dancers | 13–15 | 14 lost 2★ (9–14) | lost, wave 16/20 |
 | i51 The Hanging Cistern | 20 (16 + 4) | burrower | V V V A V R B R V C V A E A A V R R E F | both new foes (smaller glass flights: short flight line) | 14–16 | 15 lost 1★ (6–16) | lost, wave 20/20 |
-| i52 Needlewind Ridge | 21 (17 + 4) | draftwing | V V A V V C V R A A V E R B A V E V R A F | glass kites and sails; dancers | 15–17 | 17 lost 1★ (12–18) | lost, wave 12/21 |
+| i52 Needlewind Ridge | 21 (17 + 4) | draftwing | V V A V V C V R A A V E R B A V E V R A F | glass kites and sails; dancers | 16–18 | 17 lost 1★ (12–18) | lost, wave 12/21 |
 | i53 Dawnglass Works | 21 (17 + 4) | kilnback | S S S S A R B R S S S C A A E S R R S E F | glass kites, dancers in trios | 16–18 | 17 lost 1★ (12–17) | lost, wave 18/21 |
 | i54 Sunspire Sanctum | 22 (18 + 4) | **dune_wyrm** | S S S A R C R S S B A A E S R R S S S E S F | **Dune Wyrm, last wave only**: main road (lane 0), 4-kite glass escort taking off behind it, side gates send hounds / sledges / dancers; `defeatOnStoryLeak: ['dune_wyrm']` | 17–19 | 18 lost 1★ (12–19) | lost, wave 13/22 |
 
@@ -72,8 +72,8 @@ i54 "Break the Dune Wyrm’s coils, then its head. If the wyrm reaches the keep,
 islands keep their map subtitles. Every authored wave has an EN and a TR title (unique per island).
 
 **Balance tooling**
-- `scripts/balanceSim.ts`: ch6 windows (temporary 9–14 … 11–18 → 10–12, 11–13, 12–14, 12–14, 13–15,
-  14–16, 15–17, 16–18, 17–19); new i54 set-piece check (the wyrm molts once, ≥ 3 coils broken, the
+- `scripts/balanceSim.ts`: ch6 windows (temporary 9–14 … 11–18 → 11–13, 12–14, 12–14, 12–14, 13–15,
+  14–16, 16–18, 16–18, 17–19; every greedy result sits in the middle of its window); new i54 set-piece check (the wyrm molts once, ≥ 3 coils broken, the
   wyrm never leaks), like i36 / i45.
 - `scripts/balanceSim.ts` **bug fix**: a tower built on its own default targeting is no longer counted
   as a "targeting change". The Sun Lens kit builds the lens on `strongest` (its default), so every
@@ -104,9 +104,11 @@ featured foes, rising 18–22 rhythm with distinct neighbours, EN/TR titles, lan
 
 ## 3. Why these numbers
 
-- **Windows.** 22 lives; the chapter opens at 10–12 lost (a new chapter after i45's 19–20 and a new
-  tower) and climbs one step per island to 17–19 at the finale, two islands sharing a step twice
-  (like Eclipse). The first four keep 2★ (≤ 14 lost): `sim:difficulty` needs more than half of all
+- **Windows.** 22 lives; the chapter opens at 11–13 lost (a new chapter after i45's 19–20 and a new
+  tower) and climbs to 17–19 at the finale, three pairs of islands sharing a step (i47–i49 at 12–14,
+  i52/i53 at 16–18; Eclipse shares two). Round 2 shifted i46, i47 and i52 up by one so every greedy
+  result sits in the middle of its window instead of on its top edge (no data change; a small future
+  sim change no longer flips the gate). The first four keep 2★ (≤ 14 lost): `sim:difficulty` needs more than half of all
   Normal first clears at 2★ (29 two-star now, one more than needed).
 - **Capped walls.** The greedy sim is bimodal; HP alone is a lottery. Small elite formations at high
   `hpScale` leak (almost) fully for every hero, so the loss is set by head count and the HP ×0.97–1.03
