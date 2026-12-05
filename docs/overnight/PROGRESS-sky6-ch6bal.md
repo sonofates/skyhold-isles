@@ -28,6 +28,12 @@ Branch `hermes/sky6-ch6bal` (base `sky6/integration` 8c37ad9e). Deadline 09:00 T
 - [x] 7. docs/sky6/sky6-ch6bal.md + full gate GREEN (19:30 UTC; ch1–ch5 sim:balance lines byte-identical to base)
 - [x] 8. HUD wave preview/chips check for new foes + rhythm labels in browser (qa/ch6waves + qa/ch6beats)
 
+## Next round
+All task items are done and the full gate is green on the final data (see docs/sky6/sky6-ch6bal.md §6).
+Nothing required is left. Only optional ideas, each risky for the item-belt pick / robustness margins:
+i53 loss spread (tried, rejected), Codex portrait fallback for pending-art foes (codex/art owner).
+If a later round changes ANY island data: rerun `.tune/items.ts` + full sim:items, sim:balance, sim:difficulty.
+
 ## Decisions
 - Windows (lives LOST, 22 lives): i46 10-12, i47 11-13, i48/i49 12-14, i50 13-15, i51 14-16, i52 15-17,
   i53 16-18, i54 17-19. First four ≤14 keep 2★ (sim:difficulty needs > half of Normal clears at 2★).
