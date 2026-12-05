@@ -7,7 +7,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { campaignFinaleId, CHAPTERS, chapterOf, nextChapter, orderByChapters } from '../../src/data/chapters.ts';
+import { campaignFinaleId, CHAPTERS, chapterOf, ENDING_CHAPTER_ID, isPastEnding, nextChapter, orderByChapters } from '../../src/data/chapters.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import type { LevelDef } from '../../src/data/levels/types.ts';
 import type { ProgressData } from '../../src/core/types.ts';
@@ -48,6 +48,8 @@ const ROSTER: LevelDef[] = (() => {
   return orderByChapters([...LEVELS_2D, ...extra]);
 })();
 const at = (id: string): number => ROSTER.findIndex((l) => l.id === id);
+/** The story campaign the ending closes (the Prologue through Chapter 5; Chapter 6 comes after it). */
+const STORY = ROSTER.filter((l) => !isPastEnding(chapterOf(l.id)!));
 
 function memStorage(): Storage {
   const m = new Map<string, string>();
@@ -74,12 +76,16 @@ const run = (p: ProgressData, levelId: string, won = true, cfg: Partial<RunConfi
   applyRunResult2D(p, { levelId, won, stars: 3, livesRemaining: 12, waveReached: 17, runConfig: { ...PLAIN_RUN, ...cfg } }, ROSTER);
 
 describe('campaign finale (data)', () => {
-  it('is the last chapter’s finale, derived from chapters.ts (i45 today)', () => {
+  it('is the ending chapter’s finale (i45); Chapter 6 after it does not move the ending', () => {
     const last = CHAPTERS[CHAPTERS.length - 1];
-    expect(campaignFinaleId()).toBe(last.finale);
+    expect(ENDING_CHAPTER_ID).toBe('ch5');
     expect(campaignFinaleId()).toBe('i45');
     expect(chapterOf('i45')?.id).toBe('ch5');
+    expect(last).toMatchObject({ id: 'ch6', finale: 'i54' });
+    expect(campaignFinaleId()).not.toBe(last.finale);
+    expect(nextChapter(chapterOf('i45')!)?.id).toBe('ch6');
     expect(nextChapter(last)).toBeNull();
+    expect(CHAPTERS.filter(isPastEnding).map((c) => c.id)).toEqual(['ch6']);
   });
 });
 
@@ -214,9 +220,11 @@ describe('"Campaign complete" card (cardsDue)', () => {
   it('tallies the campaign and nudges to what is left', () => {
     const p = finished();
     const s = campaignSummary(islandStates(p, ROSTER));
-    expect(s.islands).toBe(ROSTER.length);
-    expect(s.maxStars).toBe(ROSTER.length * 3);
-    expect(s.stars).toBe((ROSTER.length - 1) * 2 + 3);
+    // Chapter 6's islands (open now, unplayed) are not part of the campaign the ending closes.
+    expect(STORY.length).toBe(ROSTER.length - 9);
+    expect(s.islands).toBe(STORY.length);
+    expect(s.maxStars).toBe(STORY.length * 3);
+    expect(s.stars).toBe((STORY.length - 1) * 2 + 3);
     expect(s.threeStar).toBe(1);
     expect(s.hardWon).toBe(0);
     expect(campaignNudges(s).map((n) => n.id)).toEqual(['hard', 'stars', 'endless', 'daily']);
@@ -309,15 +317,16 @@ describe.skipIf(!WindowCtor)('ending UI (DOM)', () => {
   const q = (id: string): HTMLElement | null => document.querySelector(`[data-testid="${id}"]`);
   const key = (k: string): void => void window.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
 
-  it('Chapter 5’s "Chapter complete" card promises no next chapter', async () => {
+  it('the last chapter’s (Chapter 6’s) "Chapter complete" card promises no next chapter', async () => {
     const { showChapterDone } = await import('../../src/render2d/ui/chapterCards.ts');
-    const ch5 = CHAPTERS[CHAPTERS.length - 1];
+    const ch6 = CHAPTERS[CHAPTERS.length - 1];
+    expect(ch6.id).toBe('ch6');
     const onNext = vi.fn();
-    showChapterDone({ chapter: ch5, art: null, stars: 20, maxStars: 27, cleared: 9, total: 9, next: nextChapter(ch5), onNext, onDone: () => undefined });
+    showChapterDone({ chapter: ch6, art: null, stars: 20, maxStars: 27, cleared: 9, total: 9, next: nextChapter(ch6), onNext, onDone: () => undefined });
     expect(q('chapter2d-next')).toBeNull();
     expect(q('chapter2d-map')).not.toBeNull();
     expect(q('chapter2d-final')?.textContent).toBe(t('chapter.doneFinal'));
-    expect(q('chapter2d-done')?.textContent).not.toMatch(/Chapter 6|coming soon/i);
+    expect(q('chapter2d-done')?.textContent).not.toMatch(/Chapter 7|coming soon/i);
     q('chapter2d-map')!.click();
     expect(onNext).not.toHaveBeenCalled();
   });

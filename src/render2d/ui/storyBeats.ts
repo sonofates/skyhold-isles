@@ -135,6 +135,44 @@ const PLACEHOLDER_STORY: Readonly<Record<string, Partial<Record<StoryPart, reado
     intro: [{ ...PELL, key: 'story.i45.intro', art: '/art2d/ui/story-i45-intro-1.webp' }],
     outro: [{ ...PELL, key: 'story.i45.outro', art: '/art2d/ui/story-i45-outro-1.webp' }],
   },
+  // [sky6-foes] Chapter 6 (Sunspire Dunes). No paintings yet: the panels frame the island's map until
+  // `story-<id>-intro-1` / `-outro-1` are painted (add `art:` here then; docs/sky6/sky6-foes.md).
+  i46: {
+    intro: [{ ...PELL, key: 'story.i46.intro' }],
+    outro: [{ ...PELL, key: 'story.i46.outro' }],
+  },
+  i47: {
+    intro: [{ ...PELL, key: 'story.i47.intro' }],
+    outro: [{ ...PELL, key: 'story.i47.outro' }],
+  },
+  i48: {
+    intro: [{ ...PELL, key: 'story.i48.intro' }],
+    outro: [{ ...PELL, key: 'story.i48.outro' }],
+  },
+  i49: {
+    intro: [{ ...PELL, key: 'story.i49.intro' }],
+    outro: [{ ...PELL, key: 'story.i49.outro' }],
+  },
+  i50: {
+    intro: [{ ...PELL, key: 'story.i50.intro' }],
+    outro: [{ ...PELL, key: 'story.i50.outro' }],
+  },
+  i51: {
+    intro: [{ ...PELL, key: 'story.i51.intro' }],
+    outro: [{ ...PELL, key: 'story.i51.outro' }],
+  },
+  i52: {
+    intro: [{ ...PELL, key: 'story.i52.intro' }],
+    outro: [{ ...PELL, key: 'story.i52.outro' }],
+  },
+  i53: {
+    intro: [{ ...PELL, key: 'story.i53.intro' }],
+    outro: [{ ...PELL, key: 'story.i53.outro' }],
+  },
+  i54: {
+    intro: [{ ...PELL, key: 'story.i54.intro' }],
+    outro: [{ ...PELL, key: 'story.i54.outro' }],
+  },
   l1c: {
     intro: [
       { ...PELL, key: 'story.l1c.intro.1', art: '/art2d/ui/story-l1c-intro-1.webp', focus: [0.12, 0.25] },

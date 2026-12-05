@@ -12,7 +12,8 @@ import { enemyArtFor, type ArtManifest } from './manifest.ts';
  */
 
 /**
- * Foes that spawn other foes in the sim (src/sim/enemySystem.ts `initEnemyAt('<type>', ...)`).
+ * Foes that spawn other foes in the sim (src/sim/enemySystem.ts `initEnemyAt('<type>', ...)`,
+ * src/sim/sunspireFoes.ts `spawn('<type>', ...)`).
  * tests/render/enemyArtSet.test.ts fails when the sim spawns a literal type not listed here.
  */
 export const ENEMY_SPAWNS: Readonly<Partial<Record<EnemyType, readonly EnemyType[]>>> = {
@@ -28,6 +29,10 @@ export const ENEMY_SPAWNS: Readonly<Partial<Record<EnemyType, readonly EnemyType
   glacier_warden: ['rimebeetle'],
   /** Splits into Shadow Halves and summons Dusk Hounds (`updateSovereign`). */
   eclipse_sovereign: ['eclipse_shade', 'duskhound'],
+  /** Casts Mirages ahead of itself (`SunspireFoes.updateMirage`). */
+  mirage: ['mirage_double'],
+  /** Arrives with Wyrm Coils, regrows one and calls Mirage Dancers at its molt (`SunspireFoes`). */
+  dune_wyrm: ['wyrm_coil', 'mirage'],
 };
 
 /** Every foe type a story run of `level` can put on the map: its waves, closed over `ENEMY_SPAWNS`. */

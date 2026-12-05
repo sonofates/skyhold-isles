@@ -10,18 +10,23 @@ import { enemyArtFor, parseManifest } from '../../src/render2d/manifest.ts';
 const ROOT = join(__dirname, '../..');
 const manifest = parseManifest(JSON.parse(readFileSync(join(ROOT, 'public/art2d/manifest.json'), 'utf8')));
 
-/** `initEnemyAt('<type>', ...)` call sites in the sim, by enclosing method. */
+/**
+ * `initEnemyAt('<type>', ...)` call sites in the sim, by enclosing method (and the chapter-six
+ * module's `host.spawn('<type>', ...)`, which goes through `initEnemyAt`).
+ */
 function simSpawnSites(): { fn: string; type: string }[] {
-  const lines = readFileSync(join(ROOT, 'src/sim/enemySystem.ts'), 'utf8').split('\n');
   const out: { fn: string; type: string }[] = [];
-  let fn = '';
-  for (let i = 0; i < lines.length; i++) {
-    const head = /^ {2}(?:private |public |protected )?(\w+)\s*\(/.exec(lines[i]);
-    if (head) fn = head[1];
-    if (!lines[i].includes('initEnemyAt(') || head) continue;
-    const call = lines.slice(i, i + 3).join(' ');
-    const lit = /initEnemyAt\(\s*'(\w+)'/.exec(call);
-    if (lit) out.push({ fn, type: lit[1] });
+  for (const file of ['src/sim/enemySystem.ts', 'src/sim/sunspireFoes.ts']) {
+    const lines = readFileSync(join(ROOT, file), 'utf8').split('\n');
+    let fn = '';
+    for (let i = 0; i < lines.length; i++) {
+      const head = /^ {2}(?:private |public |protected )?(\w+)\s*\(/.exec(lines[i]);
+      if (head) fn = head[1];
+      if (!(lines[i].includes('initEnemyAt(') || lines[i].includes('host.spawn(')) || head) continue;
+      const call = lines.slice(i, i + 3).join(' ');
+      const lit = /(?:initEnemyAt|host\.spawn)\(\s*'(\w+)'/.exec(call);
+      if (lit) out.push({ fn, type: lit[1] });
+    }
   }
   return out;
 }
@@ -34,6 +39,9 @@ const SPAWNER_OF: Readonly<Record<string, EnemyType>> = {
   updateBossAbilities: 'boss',
   updateGlacierWarden: 'glacier_warden',
   updateSovereign: 'eclipse_sovereign',
+  updateMirage: 'mirage',
+  growCoil: 'dune_wyrm',
+  updateMolt: 'dune_wyrm',
 };
 
 describe('enemy art subset (enemyArtSet.ts)', () => {

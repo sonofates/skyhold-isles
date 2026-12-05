@@ -251,6 +251,48 @@ export interface GameEventMap {
     z: number;
     count: number;
   };
+  /** A Mirage Dancer cast a Mirage (`mirageId`) ahead of itself on the road. */
+  mirageCast: {
+    enemyId: number;
+    mirageId: number;
+    x: number;
+    y: number;
+    z: number;
+    toX: number;
+    toY: number;
+    toZ: number;
+  };
+  /** A Mirage vanished: `struck` (its HP ran out), `faded` (time / the goal) or `dancer` (its dancer fell). */
+  mirageFade: {
+    enemyId: number;
+    x: number;
+    y: number;
+    z: number;
+    reason: 'struck' | 'faded' | 'dancer';
+  };
+  /** A hit on a Glasswing was capped: `blocked` damage glanced off its glass wings. */
+  glassGlance: {
+    enemyId: number;
+    x: number;
+    y: number;
+    z: number;
+    blocked: number;
+  };
+  /** The Dune Wyrm molted at half health: `regrown` coils grew back. */
+  wyrmMolt: {
+    enemyId: number;
+    x: number;
+    y: number;
+    z: number;
+    regrown: number;
+  };
+  /** A Wyrm Coil crumbled to sand because its Dune Wyrm is gone (no reward, no lives). */
+  wyrmCoilCrumble: {
+    enemyId: number;
+    x: number;
+    y: number;
+    z: number;
+  };
   abilityTargeted: {
     abilityId: AbilityId;
     x: number;

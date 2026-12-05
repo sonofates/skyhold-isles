@@ -12,6 +12,7 @@ import {
 } from '../data/endlessMutators.ts';
 import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER_ENEMY_TYPES, ENEMY_DEFS } from '../data/enemies.ts';
 import { groundLaneCount, type LevelDef, type WaveDef, type WaveGroupDef } from '../data/levels/index.ts';
+import { CHAPTER6_ENDLESS_LEAD, CHAPTER6_SPOTLIGHT_TUNING, ENDLESS_CHAPTER6_SPOTLIGHTS, hasChapterSixEnemies } from './sunspireFoes.ts';
 
 export type WaveState =
   | 'preFirstWave'
@@ -228,9 +229,12 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
 
   // Rotating "spotlight" pair of newer archetypes so every endless wave plays differently.
   const spotlightStart = groups.length;
-  const chapterFive = hasChapterFiveEnemies(level);
-  const chapterFour = !chapterFive && hasChapterFourEnemies(level);
-  const spotlights = chapterFive
+  const chapterSix = hasChapterSixEnemies(level);
+  const chapterFive = !chapterSix && hasChapterFiveEnemies(level);
+  const chapterFour = !chapterSix && !chapterFive && hasChapterFourEnemies(level);
+  const spotlights = chapterSix
+    ? ENDLESS_CHAPTER6_SPOTLIGHTS
+    : chapterFive
     ? ENDLESS_CHAPTER5_SPOTLIGHTS
     : chapterFour
     ? ENDLESS_CHAPTER4_SPOTLIGHTS
@@ -240,7 +244,7 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
   const spotlight = spotlights[offset % spotlights.length];
   for (let k = 0; k < spotlight.length; k++) {
     const type = spotlight[k];
-    const tuning = ENDLESS_SPOTLIGHT_TUNING[type];
+    const tuning = ENDLESS_SPOTLIGHT_TUNING[type] ?? CHAPTER6_SPOTLIGHT_TUNING[type];
     if (!tuning) continue;
     groups.push({
       enemyType: type,
@@ -260,7 +264,7 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
     // Every second boss wave brings a Tempest Colossus (the Glacier Warden on chapter-four
     // islands, the Eclipse Sovereign on chapter-five ones) to lead the Dreadnoughts.
     if ((offset + 1) % 10 === 0) {
-      const lead: EnemyType = chapterFive ? 'eclipse_sovereign' : chapterFour ? 'glacier_warden' : 'tempest';
+      const lead: EnemyType = chapterSix ? CHAPTER6_ENDLESS_LEAD : chapterFive ? 'eclipse_sovereign' : chapterFour ? 'glacier_warden' : 'tempest';
       groups.push({ enemyType: lead, count: 1, spawnInterval: 1, startDelay: 2.6 });
     }
     groups.push({

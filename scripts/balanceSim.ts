@@ -17,6 +17,7 @@ import { endlessMutatorsAt } from '../src/data/endlessMutators.ts';
 import { challengesForLevel, runModifiersFor } from '../src/data/challenges.ts';
 import { computeStarRating, SimWorld } from '../src/sim/world.ts';
 import { hasChapterFiveEnemies } from '../src/sim/waveSystem.ts';
+import { hasChapterSixEnemies } from '../src/sim/sunspireFoes.ts';
 
 type ScriptKind = 'greedy' | 'weak';
 
@@ -73,6 +74,22 @@ export interface ShadowTally {
   halvesDownAt: number;
 }
 
+/**
+ * Chapter six over a run (islands with chapter-six foes only, informational): Mirage casts and the
+ * damage towers / the hero spent on Mirages, Glasswing damage landed vs turned aside by the glass cap,
+ * the Dune Wyrm's molt, coils broken and coils that crumbled with their wyrm.
+ */
+export interface DuneTally {
+  casts: number;
+  mirageDamage: number;
+  glassDamage: number;
+  glassBlocked: number;
+  glances: number;
+  molts: number;
+  coilsBroken: number;
+  crumbles: number;
+}
+
 /** Tower-seconds of fire cycle (reloading): total, lost to frost patches (Σ frostSlow·dt), and spent inside a patch. */
 export interface FrostTally {
   towerSec: number;
@@ -103,6 +120,8 @@ export interface SimRunResult {
   waves: WaveStatRow[];
   guardShield: GuardShieldTally;
   shadow: ShadowTally;
+  /** Chapter six (only on islands with chapter-six foes). */
+  dunes?: DuneTally;
   unspentScriptActions: number;
   invalidActions: number;
   /** Endless continuation (only when requested): furthest wave reached and peak live enemies. */
@@ -324,6 +343,23 @@ export function runLevelBalanceSim(
     });
   }
 
+  const dunes: DuneTally = { casts: 0, mirageDamage: 0, glassDamage: 0, glassBlocked: 0, glances: 0, molts: 0, coilsBroken: 0, crumbles: 0 };
+  const chapterSix = hasChapterSixEnemies(level);
+  if (chapterSix) {
+    events.on('mirageCast', () => dunes.casts++);
+    events.on('enemyHit', ev => {
+      if (ev.enemyType === 'mirage_double') dunes.mirageDamage += ev.damage;
+      else if (ev.enemyType === 'glasswing') dunes.glassDamage += ev.damage;
+    });
+    events.on('glassGlance', ev => {
+      dunes.glances++;
+      dunes.glassBlocked += ev.blocked;
+    });
+    events.on('wyrmMolt', () => dunes.molts++);
+    events.on('enemyKilled', ev => { if (ev.enemyType === 'wyrm_coil') dunes.coilsBroken++; });
+    events.on('wyrmCoilCrumble', () => dunes.crumbles++);
+  }
+
   events.on('waveStarted', (ev) => {
     goldEarned += ev.earlyBonus;
     if (ev.waveIndex === level.waves.length - 1) earnedBeforeLastWave = goldEarned;
@@ -473,6 +509,7 @@ export function runLevelBalanceSim(
     waves: [...waveRows],
     guardShield: { ...guardShield },
     shadow: { ...shadow },
+    ...(chapterSix ? { dunes: { ...dunes } } : {}),
     unspentScriptActions: queue.length,
     invalidActions,
   };
@@ -750,6 +787,15 @@ export function evaluateBalance(
       summary[summary.length - 1] += ` | dusk: greedy ${sd.veils} veils (${veilUp.toFixed(1)}% veiled uptime on veil waves), ${sd.packHowls} pack howls ` +
         `(${sd.houndsEnraged} mates enraged, ${houndLeaks} hounds leaked), ` +
         `eclipse ${sd.eclipses}, split ${sd.splits}, ${lost.toFixed(1)}% of tower reach lost`;
+    }
+    // Chapter six (informational): mirages, the glass cap and the Dune Wyrm's coils.
+    if (greedyRes.dunes) {
+      const du = greedyRes.dunes;
+      const glassTotal = du.glassDamage + du.glassBlocked;
+      const capped = glassTotal > 0 ? (du.glassBlocked / glassTotal) * 100 : 0;
+      summary[summary.length - 1] += ` | dunes: greedy ${du.casts} mirages (${Math.round(du.mirageDamage)} dmg spent on them), ` +
+        `glass cap turned aside ${capped.toFixed(1)}% of glasswing damage (${du.glances} glances), ` +
+        `wyrm molt ${du.molts}, coils broken ${du.coilsBroken} / crumbled ${du.crumbles}`;
     }
     // Sledge Warden shields: how much they soak and how much of it tesla/mortar breaks (informational).
     if (level.waves.some(w => w.groups.some(g => g.enemyType === 'sledguard'))) {

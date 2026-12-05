@@ -7,13 +7,14 @@
  * never change, so saves, stars, the Daily and challenges keep working; a chapter is only an
  * ordering and grouping layer on top of the ids.
  *
- * Unregistered chapter slots are skipped. Eclipse Skies opens after Frostveil Citadel.
+ * Unregistered chapter slots are skipped. Eclipse Skies opens after Frostveil Citadel; Sunspire
+ * Dunes opens after the Eclipse Throne (and its ending).
  *
  * Pure data, no DOM and no i18n runtime (only the message key names).
  */
 import type { MsgKey } from '../i18n/en.ts';
 
-export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5';
+export type ChapterId = 'prologue' | 'ch1' | 'ch2' | 'ch3' | 'ch4' | 'ch5' | 'ch6';
 
 /**
  * Colour grade of the chapter's sea (the world map's water): per-channel multipliers and a
@@ -112,6 +113,18 @@ export const CHAPTERS: readonly ChapterDef[] = [
     accent: '#8a6cc8',
     sea: [0.78, 0.68, 1.0, 0.7],
   },
+  {
+    id: 'ch6',
+    n: 6,
+    nameKey: 'chapter.ch6.name',
+    blurbKey: 'chapter.ch6.blurb',
+    islands: ['i46', 'i47', 'i48', 'i49', 'i50', 'i51', 'i52', 'i53', 'i54'],
+    finale: 'i54',
+    playableThrough: 'i54',
+    status: 'playable',
+    accent: '#d9a441',
+    sea: [1.08, 1.0, 0.84, 0.55],
+  },
 ];
 
 /** Every island slot in campaign order: the Prologue, then each chapter's islands. */
@@ -153,11 +166,28 @@ export function nextChapter(c: ChapterDef): ChapterDef | null {
 }
 
 /**
- * The island whose first win completes the whole campaign: the last chapter's finale (Chapter 5's
- * `i45` today). Derived from the chapter list, so adding a chapter moves it. Null when no chapter
- * names a finale.
+ * The chapter whose finale plays the game's ending (the eclipse story, docs/handoff-ending.md).
+ * Chapter 6 (Sunspire Dunes) is a frontier past the ending: winning `i45` still plays the ending,
+ * the credits and the "Campaign complete" card, and only then does the new horizon open
+ * (docs/sky6/sky6-foes.md).
+ */
+export const ENDING_CHAPTER_ID: ChapterId = 'ch5';
+
+/** Is `c` a chapter past the ending (Chapter 6: a "new horizon" after the campaign is complete)? */
+export function isPastEnding(c: Pick<ChapterDef, 'n'>): boolean {
+  const ending = CHAPTERS.find((x) => x.id === ENDING_CHAPTER_ID);
+  return !!ending && c.n > ending.n;
+}
+
+/**
+ * The island whose first win completes the campaign's story and plays the ending: the ending
+ * chapter's finale (`i45`). Chapters after it (Chapter 6) do not move it, so saves that already
+ * saw the ending keep `campaignComplete`. Falls back to the last chapter's finale; null when no
+ * chapter names one.
  */
 export function campaignFinaleId(): string | null {
+  const ending = CHAPTERS.find((c) => c.id === ENDING_CHAPTER_ID)?.finale;
+  if (ending) return ending;
   for (let k = CHAPTERS.length - 1; k >= 0; k--) {
     const f = CHAPTERS[k].finale;
     if (f) return f;

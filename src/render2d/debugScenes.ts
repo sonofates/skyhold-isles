@@ -136,6 +136,23 @@ function force(world: SimWorld, e: EnemyEntity, slot: ZooSlot, age: number): voi
         e.enrageTimer = 4;
       }
       break;
+    case 'glasswing':
+      // Two heavy hits that glance off the glass wings (capped at a tenth of its health).
+      if (step(1, 4) || step(2, 6)) sys.applyDamage(e, Math.round(e.maxHp * 0.6), true);
+      break;
+    case 'dune_wyrm': {
+      // Chapter six: break the coil next to the head (the head's sand sheen weakens), then the molt
+      // (a coil grows back, two Mirage Dancers join). Late: the wyrm is slow and L1c's road starts
+      // along the top edge.
+      const pool = world.enemyPool;
+      if (step(1, 36)) {
+        for (let i = 0; i < pool.getActiveCount(); i++) {
+          const c = pool.items[pool.getActiveIndex(i)];
+          if (c.type === 'wyrm_coil' && c.linkUid === e.uid && c.linkIndex === 1) c.hp = 0;
+        }
+      } else if (step(2, 42)) e.hp = Math.min(e.hp, e.maxHp * 0.48);
+      break;
+    }
     case 'rimebeetle':
       // Dies mid-road: frost patch decal + snowflakes on the towers it covers.
       if (step(1, 8)) e.hp = Math.min(e.hp, 1);

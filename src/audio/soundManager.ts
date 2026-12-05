@@ -16,6 +16,7 @@ const DEATH_PITCH: Record<EnemyType, number> = {
   bellrunner: 440, kilnback: 115, reedpiper: 520, draftwing: 680,
   rimebeetle: 600, sledguard: 140, glacier_warden: 76,
   duskhound: 380, veilcaster: 300, eclipse_sovereign: 62, eclipse_shade: 88,
+  mirage: 470, glasswing: 760, dune_wyrm: 58, mirage_double: 940, wyrm_coil: 105,
 };
 
 const FIRE_INTERVAL_MS: Partial<Record<TowerType, number>> = {
@@ -543,6 +544,13 @@ export class SoundManager {
     this.noiseBurst(1500, 0.2, 0.08);
   }
 
+  /** A heavy hit glances off a Glasswing's wings: short, high glass ting. */
+  playGlassGlance(): void {
+    if (!this.canPlay('glass_glance', 140)) return;
+    this.tone('sine', 2600, 1900, 0.06, 0.05, 0);
+    this.tone('triangle', 3900, 3100, 0.04, 0.025, 0.01);
+  }
+
   /** Basalt Golem armor cracked by chill: stony crunch (lower than the frost brittle tick). */
   playArmorCracked(): void {
     if (!this.canPlay('armor_cracked', 120)) return;
@@ -613,6 +621,11 @@ export class SoundManager {
       events.on('packEnrage', () => this.playBlink()),
       events.on('towerVeiled', () => this.playHexCharge()),
       events.on('sovereignSplit', () => this.playEnemySplit()),
+      // Chapter six: mirage cast = blink shimmer, glancing hit = glass ting, crumbling coil = stony crunch
+      // (the molt plays the boss-phase and summon cues).
+      events.on('mirageCast', () => this.playBlink()),
+      events.on('glassGlance', () => this.playGlassGlance()),
+      events.on('wyrmCoilCrumble', () => this.playArmorCracked()),
       events.on('abilityTargeted', () => this.playAbilityTarget()),
       events.on('meteorImpact', () => this.playMeteorImpact()),
       events.on('overchargeActivated', () => this.playOvercharge()),

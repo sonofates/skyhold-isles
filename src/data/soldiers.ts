@@ -1,5 +1,5 @@
 import type { EnemyType } from '../core/types.ts';
-import { CHAPTER4_ENEMY_MELEE, CHAPTER5_ENEMY_MELEE, CHAPTER_ENEMY_MELEE } from './enemies.ts';
+import { CHAPTER4_ENEMY_MELEE, CHAPTER5_ENEMY_MELEE, CHAPTER6_ENEMY_MELEE, CHAPTER_ENEMY_MELEE } from './enemies.ts';
 
 /**
  * Barracks soldiers vs enemies: how each archetype reacts to being blocked and how hard it hits
@@ -53,6 +53,9 @@ export const ENEMY_MELEE: Readonly<Record<EnemyType, MeleeProfile>> = {
   ...CHAPTER4_ENEMY_MELEE,
   // Chapter five (i37–i45): hound / caster single-block, Sovereign and its halves three-block sweep.
   ...CHAPTER5_ENEMY_MELEE,
+  // Chapter six (i46–i54): dancer / mirage single-block (a mirage strikes for nothing), the glider
+  // flies over, Wyrm Coils two-block, the Dune Wyrm three-block sweep.
+  ...CHAPTER6_ENEMY_MELEE,
 };
 
 /** Shared soldier tuning (not per tier). Distances in world units, times in seconds. */

@@ -51,7 +51,7 @@ import { heroArtFiles } from './heroBits.ts';
 import { heroChip, heroesButton, openHeroSelect, openSkillTree } from './heroScreens.ts';
 import { needsFullAdventure, openStore, storeEnabled } from './store2d.ts';
 import { mountSea } from './seaLife.ts';
-import { chapterPages, nextChapter, pageOfIsland, PROLOGUE, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
+import { chapterPages, isPastEnding, nextChapter, pageOfIsland, PROLOGUE, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
 import { cardsDue, chapterStates, firstIsland, type ChapterState } from './chapterState.ts';
 import { readCardsSeen, writeCardsSeen } from './chapterSeen.ts';
 import { showChapterDone, showChapterTitle } from './chapterCards.ts';
@@ -921,7 +921,9 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   /** "Campaign complete" (ending2d.ts): the whole campaign's tally, the third ending painting. */
   const campaignCard = (then: () => void): void => {
     void import('./ending2d.ts').then((m) => {
-      m.showCampaignCard({ summary: m.campaignSummary(states), art: m.endingArt(manifest)[2] ?? null, onDone: then });
+      // [sky6-foes] the chapter past the ending (Chapter 6) once it is open: the card points to it.
+      const horizon = chapters.find((c) => c.opened && c.total > 0 && isPastEnding(c.chapter))?.chapter ?? null;
+      m.showCampaignCard({ summary: m.campaignSummary(states), art: m.endingArt(manifest)[2] ?? null, horizon, onDone: then });
     });
   };
 

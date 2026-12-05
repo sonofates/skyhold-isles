@@ -50,6 +50,15 @@ export type EnemyType =
   | 'veilcaster'
   | 'eclipse_sovereign'
   | 'eclipse_shade'
+  /**
+   * Chapter six (i46–i54): see CHAPTER6_ENEMY_DEFS in src/data/enemies.ts. `mirage_double` (cast by
+   * the Mirage Dancer) and `wyrm_coil` (the Dune Wyrm's coils) are parts, no codex entries of their own.
+   */
+  | 'mirage'
+  | 'glasswing'
+  | 'dune_wyrm'
+  | 'mirage_double'
+  | 'wyrm_coil'
   | 'tempest'
   | 'boss';
 

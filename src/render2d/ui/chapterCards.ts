@@ -7,7 +7,7 @@
  *   chapter's card says the voyage ends and offers only the map).
  * Which card is due is decided in chapterState.ts (`cardsDue`).
  */
-import type { ChapterDef } from '../../data/chapters.ts';
+import { isPastEnding, type ChapterDef } from '../../data/chapters.ts';
 import { t } from '../../i18n/index.ts';
 import { el, img, KIT, openSheet, plank, starsRow } from './dom.ts';
 import './chapterCards.css';
@@ -25,11 +25,15 @@ export function spread(art: string | null, accent: string, ...words: (HTMLElemen
   return el('div', 'pu-story-strip', {}, panel);
 }
 
-/** The title card of a chapter that just opened. `art` = its first island's story painting. */
+/**
+ * The title card of a chapter that just opened. `art` = its first island's story painting. A chapter
+ * past the ending (Chapter 6) opens as a "new horizon" (it follows the ending and the campaign card).
+ */
 export function showChapterTitle(chapter: ChapterDef, art: string | null, onDone: () => void): ChapterCard {
   const label = t('chapter.label', { n: chapter.n });
   const sheet = openSheet(label, { cls: 'pu-story pu-chapter-card', testid: 'chapter2d-title', onClose: onDone, modal: true, closeButton: false });
-  const kicker = el('div', 'pu-story-kicker pu-ink-soft', {}, t('chapter.cardKicker'));
+  const horizon = isPastEnding(chapter);
+  const kicker = el('div', 'pu-story-kicker pu-ink-soft', horizon ? { 'data-horizon': '' } : {}, t(horizon ? 'chapter.cardKickerHorizon' : 'chapter.cardKicker'));
   const name = el('div', 'pu-chapter-name pu-letter', { 'data-testid': 'chapter2d-name' }, t(chapter.nameKey));
   const blurb = el('div', 'pu-chapter-blurb', {}, t(chapter.blurbKey));
   const go = plank(t('chapter.cardGo'), { kind: 'primary', icon: 'play', testid: 'chapter2d-go' });

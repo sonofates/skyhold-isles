@@ -8,6 +8,7 @@ import { TOWER_DEFS } from '../data/towers.ts';
 import type { EnemyEntity, TowerEntity } from './entities.ts';
 import type { CompiledPath } from './path.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
+import { SunspireFoes } from './sunspireFoes.ts';
 
 const _sampleVec = { x: 0, y: 0, z: 0 };
 const _healCandidates: number[] = [];
@@ -92,6 +93,8 @@ export class EnemySystem {
   eclipseTimer = 0;
   eclipseDuration = 0;
   eclipseCut = 0;
+  /** Chapter six foes: Mirage Dancer casts, Glasswing cap, Dune Wyrm coils (sunspireFoes.ts). */
+  readonly sunspire: SunspireFoes;
 
   constructor(
     pool: ObjectPool<EnemyEntity>,
@@ -109,6 +112,14 @@ export class EnemySystem {
     this.hexRadius = hexRadius;
     this.spatialHash = spatialHash;
     this.events = events;
+    this.sunspire = new SunspireFoes({
+      pool,
+      events,
+      spawn: (type, lane, dist, maxHp, speed, reward, livesCost, scale, rawSpeed) =>
+        this.initEnemyAt(type, lane, dist, maxHp, speed, reward, livesCost, scale, false, rawSpeed),
+      scaleReward: (base) => this.scaleReward(base),
+      insertHash: (e) => this.spatialHash.insert(e.poolIndex, e.x, e.z),
+    });
     for (let i = 0; i < FROST_PATCH_CAP; i++) {
       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });
     }
@@ -220,6 +231,8 @@ export class EnemySystem {
       entity.armor += ELITE_MODIFIERS.armorBonus;
       entity.baseArmor = entity.armor;
     }
+    // Dune Wyrm: its coils arrive with it.
+    if (entity && def.ability?.kind === 'wyrm') this.sunspire.onSpawn(entity, hpScale * groupHpScale * hpMul, elite);
     return entity;
   }
 
@@ -378,6 +391,11 @@ export class EnemySystem {
               : 0;
     if (def.ability?.kind === 'refrain') entity.abilityTimer = def.ability.interval * 0.5;
     if (def.ability?.kind === 'veil') entity.abilityTimer = def.ability.firstSec;
+    if (def.ability?.kind === 'mirage') entity.abilityTimer = def.ability.firstSec;
+    entity.linkUid = 0;
+    entity.linkIndex = 0;
+    entity.linkedAlive = 0;
+    entity.linkLimit = Infinity;
     entity.enrageStacks = 0;
     entity.enrageTimer = 0;
     if (def.ability?.kind === 'guard') {
@@ -429,6 +447,8 @@ export class EnemySystem {
     if (entity.markTimer > 0 && entity.markVuln > 0) {
       reduced = Math.max(1, Math.round(reduced * (1 + entity.markVuln)));
     }
+    // Glasswing cap / Dune Wyrm coil guard (chapter six).
+    if (entity.type === 'glasswing' || entity.type === 'dune_wyrm') reduced = this.sunspire.shapeDamage(entity, reduced);
     entity.hitFlashTimer = 0.12;
     const guard = ENEMY_DEFS[entity.type].ability;
     if (guard?.kind === 'guard') entity.abilityTimer = 0;
@@ -480,7 +500,8 @@ export class EnemySystem {
 
     if (entity.hp <= 0) {
       entity.hp = 0;
-      return { actualDamage, killed: true };
+      // A struck Mirage just fades (SunspireFoes): it is never a kill.
+      return { actualDamage, killed: entity.type !== 'mirage_double' };
     }
     return { actualDamage, killed: false };
   }
@@ -543,6 +564,7 @@ export class EnemySystem {
     currentHpScale = 1,
   ): void {
     this.spatialHash.clear();
+    this.sunspire.refreshLinks();
     this.tickFrostPatches(dt);
     if (this.eclipseTimer > 0) {
       this.eclipseTimer = Math.max(0, this.eclipseTimer - dt);
@@ -558,6 +580,10 @@ export class EnemySystem {
 
       // Eclipse Sovereign: eclipse / split thresholds (a split frees this slot for the halves).
       if (e.type === 'eclipse_sovereign' && this.updateSovereign(e, pos, currentHpScale)) continue;
+      // Chapter six: mirages fade / coils crumble without a kill; the Dune Wyrm's molt.
+      if (this.sunspire.linking || e.type === 'dune_wyrm') {
+        if (this.sunspire.beforeMove(e, pos, currentHpScale)) continue;
+      }
 
       if (e.hp <= 0) {
         onKill(e);
@@ -671,7 +697,12 @@ export class EnemySystem {
         // Held by barracks soldiers or a melee hero: stopped, or slowed while short of holdCost.
         effectiveSpeed *= Math.max(0, 1 - totalBlockers / ENEMY_MELEE[e.type].holdCost);
       }
+      const prevDist = e.dist;
       e.dist += effectiveSpeed * dt;
+      if (e.linkUid > 0) {
+        this.sunspire.clampMove(e, prevDist);
+        if (this.sunspire.afterMove(e, pos, dt)) continue;
+      }
       e.walkPhase += effectiveSpeed * dt * 3.4;
 
       if (e.type === 'blinker' && e.frozenTimer <= 0) {
@@ -727,6 +758,8 @@ export class EnemySystem {
         this.updateGuardShield(actor, dt, ability.shieldFrac, ability.regenSec);
       } else if (ability?.kind === 'glacier') {
         this.updateGlacierWarden(actor, towers, currentHpScale, ability);
+      } else if (ability?.kind === 'mirage') {
+        this.sunspire.updateMirage(actor, dt);
       } else if (ability?.kind === 'veil') {
         this.updateVeil(actor, dt, towers, ability);
       } else if (actor.type === 'healer') {

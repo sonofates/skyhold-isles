@@ -1,0 +1,171 @@
+diff --git a/src/sim/enemySystem.ts b/src/sim/enemySystem.ts
+index 6cf8d2b4..329cf763 100644
+--- a/src/sim/enemySystem.ts
++++ b/src/sim/enemySystem.ts
+@@ -8,6 +8,7 @@ import { TOWER_DEFS } from '../data/towers.ts';
+ import type { EnemyEntity, TowerEntity } from './entities.ts';
+ import type { CompiledPath } from './path.ts';
+ import type { SpatialHashGrid } from './spatialHash.ts';
++import { SunspireFoes } from './sunspireFoes.ts';
+ 
+ const _sampleVec = { x: 0, y: 0, z: 0 };
+ const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
+@@ -120,6 +121,8 @@ const PASS2_WARDEN = 7;
+ const PASS2_HEXER = 8;
+ const PASS2_TEMPEST = 9;
+ const PASS2_BOSS = 10;
++/** Chapter six: Mirage Dancer casts (sunspireFoes.ts). */
++const PASS2_MIRAGE = 11;
+ 
+ function computePass1Kind(type: EnemyType): number {
+   if (type === 'eclipse_sovereign') return PASS1_SOVEREIGN;
+@@ -139,6 +142,7 @@ function computePass2Kind(type: EnemyType): number {
+   if (kind === 'guard') return PASS2_GUARD;
+   if (kind === 'glacier') return PASS2_GLACIER;
+   if (kind === 'veil') return PASS2_VEIL;
++  if (kind === 'mirage') return PASS2_MIRAGE;
+   if (type === 'healer') return PASS2_HEALER;
+   if (type === 'warden') return PASS2_WARDEN;
+   if (type === 'hexer') return PASS2_HEXER;
+@@ -186,6 +190,8 @@ export class EnemySystem {
+   eclipseTimer = 0;
+   eclipseDuration = 0;
+   eclipseCut = 0;
++  /** Chapter six foes: Mirage Dancer casts, Glasswing cap, Dune Wyrm coils (sunspireFoes.ts). */
++  readonly sunspire: SunspireFoes;
+ 
+   constructor(
+     pool: ObjectPool<EnemyEntity>,
+@@ -203,6 +209,14 @@ export class EnemySystem {
+     this.hexRadius = hexRadius;
+     this.spatialHash = spatialHash;
+     this.events = events;
++    this.sunspire = new SunspireFoes({
++      pool,
++      events,
++      spawn: (type, lane, dist, maxHp, speed, reward, livesCost, scale, rawSpeed) =>
++        this.initEnemyAt(type, lane, dist, maxHp, speed, reward, livesCost, scale, false, rawSpeed),
++      scaleReward: (base) => this.scaleReward(base),
++      insertHash: (e) => this.spatialHash.insert(e.poolIndex, e.x, e.z),
++    });
+     this.pass2Actors = new Int32Array(Math.max(64, pool.items.length));
+     for (let i = 0; i < FROST_PATCH_CAP; i++) {
+       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });
+@@ -433,6 +447,8 @@ export class EnemySystem {
+       entity.armor += ELITE_MODIFIERS.armorBonus;
+       entity.baseArmor = entity.armor;
+     }
++    // Dune Wyrm: its coils arrive with it.
++    if (entity && def.ability?.kind === 'wyrm') this.sunspire.onSpawn(entity, hpScale * groupHpScale * hpMul, elite);
+     return entity;
+   }
+ 
+@@ -629,6 +645,11 @@ export class EnemySystem {
+               : 0;
+     if (def.ability?.kind === 'refrain') entity.abilityTimer = def.ability.interval * 0.5;
+     if (def.ability?.kind === 'veil') entity.abilityTimer = def.ability.firstSec;
++    if (def.ability?.kind === 'mirage') entity.abilityTimer = def.ability.firstSec;
++    entity.linkUid = 0;
++    entity.linkIndex = 0;
++    entity.linkedAlive = 0;
++    entity.linkLimit = Infinity;
+     entity.enrageStacks = 0;
+     entity.enrageTimer = 0;
+     if (def.ability?.kind === 'guard') {
+@@ -699,6 +720,8 @@ export class EnemySystem {
+     if (entity.markTimer > 0 && entity.markVuln > 0) {
+       reduced = Math.max(1, Math.round(reduced * (1 + entity.markVuln)));
+     }
++    // Glasswing cap / Dune Wyrm coil guard (chapter six).
++    if (entity.type === 'glasswing' || entity.type === 'dune_wyrm') reduced = this.sunspire.shapeDamage(entity, reduced);
+     entity.hitFlashTimer = 0.12;
+     const def = ENEMY_DEFS[entity.type];
+     const ability = def.ability;
+@@ -756,7 +779,8 @@ export class EnemySystem {
+     if (entity.hp <= 0) {
+       entity.hp = 0;
+       _dmgOut.actualDamage = actualDamage;
+-      _dmgOut.killed = true;
++      // A struck Mirage just fades (SunspireFoes): it is never a kill.
++      _dmgOut.killed = entity.type !== 'mirage_double';
+       return _dmgOut;
+     }
+     _dmgOut.actualDamage = actualDamage;
+@@ -836,6 +860,7 @@ export class EnemySystem {
+     currentHpScale = 1,
+   ): void {
+     this.spatialHash.clear();
++    this.sunspire.refreshLinks();
+     if (this.activeFrostPatchCount > 0 || this.frostPatches[0].active) this.tickFrostPatches(dt);
+     if (this.eclipseTimer > 0) {
+       this.eclipseTimer = Math.max(0, this.eclipseTimer - dt);
+@@ -967,6 +992,10 @@ export class EnemySystem {
+ 
+       // Eclipse Sovereign: eclipse / split thresholds (a split frees this slot for the halves).
+       if (p1 === PASS1_SOVEREIGN && this.updateSovereign(e, pos, currentHpScale)) continue;
++      // Chapter six: mirages fade / coils crumble without a kill; the Dune Wyrm's molt.
++      if (this.sunspire.linking || e.type === 'dune_wyrm') {
++        if (this.sunspire.beforeMove(e, pos, currentHpScale)) continue;
++      }
+ 
+       if (e.hp <= 0) {
+         this.handleEnemyDeath(e, pos, onKill);
+@@ -1046,7 +1075,12 @@ export class EnemySystem {
+         effectiveSpeed *= holdFactor > 0 ? holdFactor : 0;
+       }
+       const stepDist = effectiveSpeed * dt;
++      const prevDist = e.dist;
+       e.dist += stepDist;
++      if (e.linkUid > 0) {
++        this.sunspire.clampMove(e, prevDist);
++        if (this.sunspire.afterMove(e, pos, dt)) continue;
++      }
+       e.walkPhase += stepDist * 3.4;
+ 
+       if (p1 === PASS1_BLINKER && e.frozenTimer <= 0) {
+@@ -1138,6 +1172,9 @@ export class EnemySystem {
+         case PASS2_BOSS:
+           this.updateBossAbilities(actor, dt, towers, currentHpScale);
+           break;
++        case PASS2_MIRAGE:
++          this.sunspire.updateMirage(actor, dt);
++          break;
+       }
+     }
+   }
+diff --git a/src/sim/entities.ts b/src/sim/entities.ts
+index 693c2c89..f45648d7 100644
+--- a/src/sim/entities.ts
++++ b/src/sim/entities.ts
+@@ -90,6 +90,20 @@ export interface EnemyEntity {
+   /** Dusk Hound pack enrage: stacks (0..maxStacks, +30 % speed each) and seconds left of them. */
+   enrageStacks: number;
+   enrageTimer: number;
++  /**
++   * Chapter six links (0 = none): the uid of the foe this one belongs to — a Mirage's Mirage Dancer,
++   * a Wyrm Coil's Dune Wyrm. `linkIndex` = a coil's place in the wyrm (1 = next to the head); on a Dune
++   * Wyrm, the last coil index it has grown.
++   */
++  linkUid: number;
++  linkIndex: number;
++  /** On a Mirage Dancer / Dune Wyrm: its living Mirages / Wyrm Coils (refreshed every tick). */
++  linkedAlive: number;
++  /**
++   * Scratch (not state, not hashed): the furthest a Wyrm Coil may walk this tick (its leader's
++   * distance minus the spacing); -Infinity = its owner is gone (the coil crumbles / the mirage fades).
++   */
++  linkLimit: number;
+   /** Internal monotonic segment hint for O(1) CompiledPath sampling (not part of gameplay state). */
+   pathSeg: number;
+   /** Internal integer dispatch tags set at spawn to avoid per-tick ENEMY_DEFS lookups. */
+@@ -157,6 +171,10 @@ export function createEnemyEntity(poolIndex: number): EnemyEntity {
+     heroMeleeTimer: 0,
+     enrageStacks: 0,
+     enrageTimer: 0,
++    linkUid: 0,
++    linkIndex: 0,
++    linkedAlive: 0,
++    linkLimit: Infinity,
+     pathSeg: 0,
+     pass1Kind: 0,
+     pass2Kind: 0,

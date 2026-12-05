@@ -38,7 +38,21 @@ type ChapterAbility =
     splitAt: number;
     splitHpFrac: number;
     summonCount: number;
-  };
+  }
+  /**
+   * Mirage Dancer: every `interval` s (first after `firstSec`) it casts a Mirage (`mirage_double`)
+   * `ahead` world units ahead on its lane: `doubleHpFrac` of its HP, no armor, no reward, no lives.
+   * A Mirage fades after `doubleSec`, at the goal, or when its dancer falls; at most `maxDoubles`.
+   */
+  | { kind: 'mirage'; interval: number; firstSec: number; ahead: number; doubleSec: number; doubleHpFrac: number; maxDoubles: number }
+  /** Glasswing: no single hit takes more than `capFrac` of its max HP (after armor). */
+  | { kind: 'glass'; capFrac: number }
+  /**
+   * Dune Wyrm: arrives with `coils` Wyrm Coils (`wyrm_coil`) trailing `coilSpacing` apart; the head
+   * takes `coilGuard` less damage per living coil. At `moltAt` HP it molts once: regrows one broken
+   * coil and calls `summonCount` Mirage Dancers. When the head is gone its coils crumble.
+   */
+  | { kind: 'wyrm'; coils: number; coilSpacing: number; coilGuard: number; moltAt: number; summonCount: number };
 
 export interface EnemyDef<T extends EnemyType | ChapterEnemyType = EnemyType> {
   readonly type: T;
@@ -246,6 +260,68 @@ export const CHAPTER5_ENEMY_MELEE = {
   eclipse_sovereign: { block: 'block', holdCost: 3, damage: 46, rate: 0.75, sweep: true },
   eclipse_shade: { block: 'block', holdCost: 3, damage: 30, rate: 0.8, sweep: true },
 } as const satisfies Record<Chapter5EnemyType, MeleeProfile>;
+
+// Chapter-six roster (i46–i54, Sunspire Dunes; docs/sky6/sky6-foes.md). Spread after the chapter-five
+// roster into ENEMY_DEFS / ENEMY_TYPES and into ENEMY_MELEE. `mirage_double` (Mirage) and `wyrm_coil`
+// (Wyrm Coil) are parts of the Mirage Dancer / Dune Wyrm: only those spawn them, they have no codex
+// tile of their own (`partOf`) and story waves never list them.
+export const CHAPTER6_ENEMY_TYPES = ['mirage', 'glasswing', 'dune_wyrm', 'mirage_double', 'wyrm_coil'] as const;
+export type Chapter6EnemyType = typeof CHAPTER6_ENEMY_TYPES[number];
+
+export const CHAPTER6_ENEMY_DEFS = {
+  mirage: {
+    type: 'mirage', name: 'Mirage Dancer',
+    description: 'Dances a shimmering double onto the road ahead of itself every few seconds. Towers waste their shots on the mirage until it fades.',
+    counterHint: 'Splash and chains hit the dancer and its mirage together. When the dancer falls, its mirages fade with it.',
+    maxHp: 150, speed: 2.0, armor: 1, reward: 8, livesCost: 2,
+    flying: false, radius: 0.44, height: 1.3,
+    ability: { kind: 'mirage', interval: 6, firstSec: 2.5, ahead: 1.8, doubleSec: 4, doubleHpFrac: 0.35, maxDoubles: 2 },
+  },
+  glasswing: {
+    type: 'glasswing', name: 'Glasswing',
+    description: 'A sky kite with wings of desert glass. Heavy shots glance off: no single hit takes more than a tenth of its health.',
+    counterHint: 'Use quick, steady shots and beams. Ballista bolts and other big single hits are mostly wasted on it.',
+    maxHp: 130, speed: 2.2, armor: 0, reward: 7, livesCost: 1,
+    flying: true, radius: 0.5, height: 0.95,
+    ability: { kind: 'glass', capFrac: 0.1 },
+  },
+  dune_wyrm: {
+    type: 'dune_wyrm', name: 'Dune Wyrm',
+    description:
+      'A sand wyrm armoured by three trailing coils: each living coil turns aside a quarter of every hit on the head. At half health it molts, grows a coil back and calls Mirage Dancers.',
+    counterHint: 'Break the coils first, then burst the head. Keep some damage for the molt, when a coil grows back.',
+    maxHp: 2800, speed: 0.8, armor: 8, reward: 90, livesCost: 8,
+    flying: false, radius: 1.0, height: 1.7,
+    isBoss: true,
+    ability: { kind: 'wyrm', coils: 3, coilSpacing: 1.3, coilGuard: 0.25, moltAt: 0.5, summonCount: 2 },
+  },
+  mirage_double: {
+    type: 'mirage_double', name: 'Mirage',
+    description: 'A shimmering double of a Mirage Dancer. It is not really there: it fades in a few seconds, pays nothing and costs no lives.',
+    counterHint: 'Ignore it if you can. Strike the dancer and its mirages fade.',
+    // Nominal HP = 35 % of the dancer's (a cast copies 35 % of the dancer's scaled max HP).
+    maxHp: 52, speed: 2.0, armor: 0, reward: 0, livesCost: 0,
+    flying: false, radius: 0.44, height: 1.3,
+    partOf: 'mirage',
+  },
+  wyrm_coil: {
+    type: 'wyrm_coil', name: 'Wyrm Coil',
+    description: 'One armoured coil of the Dune Wyrm. While it lives, the head shrugs off a quarter of every hit.',
+    counterHint: 'Break the coils to expose the head.',
+    maxHp: 420, speed: 0.92, armor: 6, reward: 12, livesCost: 1,
+    flying: false, radius: 0.78, height: 1.15,
+    partOf: 'dune_wyrm',
+  },
+} as const satisfies { [T in Chapter6EnemyType]: EnemyDef<T> };
+
+export const CHAPTER6_ENEMY_MELEE = {
+  mirage: { block: 'block', holdCost: 1, damage: 7, rate: 1.0 },
+  glasswing: { block: 'ignore', holdCost: 1, damage: 0, rate: 0 },
+  dune_wyrm: { block: 'block', holdCost: 3, damage: 48, rate: 0.7, sweep: true },
+  // A mirage can be held (soldiers fall for it too) but its blows are only shimmer.
+  mirage_double: { block: 'block', holdCost: 1, damage: 0, rate: 1.0 },
+  wyrm_coil: { block: 'block', holdCost: 2, damage: 14, rate: 0.8 },
+} as const satisfies Record<Chapter6EnemyType, MeleeProfile>;
 
 /** Empowered elite variant multipliers (wave groups with `elite: true`). */
 export const ELITE_MODIFIERS = {
@@ -495,8 +571,10 @@ export const ENEMY_DEFS: Record<EnemyType, EnemyDef> = {
   ...CHAPTER_ENEMY_DEFS,
   // Chapter four, appended after chapter two for the same reason.
   ...CHAPTER4_ENEMY_DEFS,
-  // Chapter five, appended last for the same reason.
+  // Chapter five, appended after chapter four for the same reason.
   ...CHAPTER5_ENEMY_DEFS,
+  // Chapter six, appended last for the same reason.
+  ...CHAPTER6_ENEMY_DEFS,
 };
 
 export const ENEMY_TYPES: readonly EnemyType[] = [
@@ -518,9 +596,14 @@ export const ENEMY_TYPES: readonly EnemyType[] = [
   'sledguard',
   'duskhound',
   'veilcaster',
+  'mirage',
+  'mirage_double',
+  'glasswing',
   'tempest',
   'glacier_warden',
   'eclipse_sovereign',
   'eclipse_shade',
+  'dune_wyrm',
+  'wyrm_coil',
   'boss',
 ];

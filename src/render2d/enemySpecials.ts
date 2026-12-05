@@ -25,6 +25,8 @@ export interface SpecialState {
   readonly isSplitChild?: boolean;
   /** Dusk Hound pack enrage stacks (0 = calm). */
   readonly enrageStacks?: number;
+  /** Dune Wyrm: living coils (each turns aside a share of every hit on the head). */
+  readonly linkedAlive?: number;
 }
 
 export type ExtraSlot = 'glow' | 'bubble' | 'crack' | 'ring' | 'crown' | 'shieldBg' | 'shieldFill' | 'mound';
@@ -152,6 +154,13 @@ const HOUND_SMOKE = 0x3a2a5e;
 const VEIL_RING = 0x7a4fa8;
 const DUSK_RING = 0x9a7cff;
 const ECLIPSE_GOLD = 0xffcf4d;
+const MIRAGE_SAND = 0xffc870;
+const MIRAGE_PALE = 0xfff2c8;
+const GLASS_GLINT = 0xbffff4;
+const WYRM_SAND = 0xe8b860;
+const WYRM_DUST = 0xd8b27a;
+/** A Mirage starts fading this long before its clock runs out. */
+const MIRAGE_FADE_SEC = 0.6;
 /** Seconds between enraged-hound smoke puffs (visual only). */
 const RAGE_TRAIL_SEC = 0.07;
 
@@ -398,6 +407,24 @@ export class EnemySpecials {
       glowA = 0.32 + 0.22 * p;
       glowScale = 1.5;
       tint = mixTint(tint, 0xffb08a, 0.22 + 0.12 * p);
+    } else if (type === 'mirage' && (w.abilityTimer ?? 9) < 0.6) {
+      // The dance before a cast: a warm shimmer swelling around the dancer.
+      const k = 1 - Math.max(0, w.abilityTimer ?? 0) / 0.6;
+      glowColor = MIRAGE_SAND;
+      glowA = 0.25 + 0.45 * k;
+      glowScale = 1.2 + 0.4 * k;
+    } else if (type === 'glasswing') {
+      // Sunlight running along the glass wings.
+      const p = Math.max(0, Math.sin(time * 2.6 + L.px * 0.04));
+      glowColor = GLASS_GLINT;
+      glowA = 0.1 + 0.28 * p * p;
+      glowScale = 1.15;
+    } else if (type === 'dune_wyrm' && (w.linkedAlive ?? 0) > 0) {
+      // Coil guard: a sand-gold sheen that weakens with every broken coil.
+      const coils = w.linkedAlive ?? 0;
+      glowColor = WYRM_SAND;
+      glowA = 0.12 + 0.1 * coils + 0.06 * Math.sin(time * 3.2);
+      glowScale = 1.25 + 0.08 * coils;
     } else if (enrage > 0) {
       const p = 0.5 + 0.5 * Math.sin(time * 16 + L.px * 0.1);
       glowColor = HOUND_RAGE;
@@ -482,6 +509,16 @@ export class EnemySpecials {
       ringColor = VEIL_RING;
       ringA = 0.3 + 0.2 * p;
       ringR = L.shadowR * (1.6 + 0.2 * p);
+    } else if (type === 'mirage') {
+      const p = 0.5 + 0.5 * Math.sin(time * 2.2 + L.px * 0.05);
+      ringColor = MIRAGE_SAND;
+      ringA = 0.26 + 0.16 * p;
+      ringR = L.shadowR * (1.5 + 0.15 * p);
+    } else if (type === 'dune_wyrm') {
+      // Sand aura, brighter after the molt.
+      ringColor = (w.bossPhase ?? 0) >= 1 ? ECLIPSE_GOLD : WYRM_SAND;
+      ringA = 0.42 + 0.14 * Math.sin(time * 2.4);
+      ringR = L.shadowR * 1.7;
     }
     const ring = this.show(ex, 'ring', ringA > 0.02 && !w.burrowed, art);
     if (ring) {
@@ -536,6 +573,15 @@ export class EnemySpecials {
         this.fx.spawn('spark', L.px + jx, L.py - 4, 6, 0, -10, 0.5, 0xffffff);
       }
     }
+    // Dune Wyrm and its coils: a sand trail where they plough through the dune (visual only).
+    if ((type === 'dune_wyrm' || type === 'wyrm_coil') && this.fx && dt > 0 && !w.burrowed) {
+      anim.dustT -= dt;
+      if (anim.dustT <= 0) {
+        anim.dustT = ICE_TRAIL_SEC * 1.3;
+        const jx = (this.fx.random() - 0.5) * L.shadowR * 1.4;
+        this.fx.spawn('puff', L.px + jx, L.py + 2, L.shadowR * (0.45 + 0.25 * this.fx.random()), 0, -6, 0.9, WYRM_DUST);
+      }
+    }
     // Enraged Dusk Hound: a short smoke-and-ember trail (visual only; hounds never burrow).
     if (enrage > 0 && this.fx && dt > 0 && !w.burrowed) {
       anim.dustT -= dt;
@@ -545,6 +591,14 @@ export class EnemySpecials {
         this.fx.spawn('puff', L.px + jx, L.py - 2, L.shadowR * (0.45 + 0.2 * this.fx.random()), 0, -10, 0.5, HOUND_SMOKE);
         if (enrage > 1) this.fx.spawn('spark', L.px + jx, L.cy, 6, 0, -18, 0.35, HOUND_RAGE);
       }
+    }
+    // A Mirage: pale, see-through and wavering; it thins out over its last moments.
+    if (type === 'mirage_double') {
+      const life = Math.min(1, Math.max(0, w.abilityTimer ?? MIRAGE_FADE_SEC) / MIRAGE_FADE_SEC);
+      out.tint = mixTint(tint, MIRAGE_PALE, 0.45);
+      out.bodyAlpha = (0.5 + 0.12 * Math.sin(time * 9 + L.px * 0.13)) * life;
+      out.shadowAlpha = 0.35 * life;
+      return;
     }
     if (bk > 0) {
       out.bodyAlpha = 1 - Math.min(1, bk * 1.25);

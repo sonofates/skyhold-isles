@@ -22,6 +22,9 @@ const CREAM = 0xfff4dc;
 const DUSK = 0x9a7cff;
 const VEIL = 0x3a2a5e;
 const ECLIPSE_GOLD = 0xffcf4d;
+const SAND = 0xe8c17a;
+const SHIMMER = 0xfff2c8;
+const GLASS = 0xbffff4;
 
 /** Height (world units) of a tower's body centre / turret, for beams that end on a tower. */
 const TOWER_BODY_H = 1.5;
@@ -60,6 +63,12 @@ export interface SpecialFxStats {
   towerVeiled: number;
   eclipse: number;
   sovereignSplit: number;
+  mirageCast: number;
+  mirageFade: number;
+  glassGlance: number;
+  glassGlanceSkipped: number;
+  wyrmMolt: number;
+  wyrmCoilCrumble: number;
 }
 
 export function createSpecialFxStats(): SpecialFxStats {
@@ -89,6 +98,12 @@ export function createSpecialFxStats(): SpecialFxStats {
     towerVeiled: 0,
     eclipse: 0,
     sovereignSplit: 0,
+    mirageCast: 0,
+    mirageFade: 0,
+    glassGlance: 0,
+    glassGlanceSkipped: 0,
+    wyrmMolt: 0,
+    wyrmCoilCrumble: 0,
   };
 }
 
@@ -103,6 +118,8 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
   const X = (x: number): number => map.pxX(x);
   const Y = (z: number, y = 0): number => map.pxY(z) - y * HEIGHT_TO_SCREEN * ppu;
   const absorbCap = new RateCap(14, 6);
+  // Chapter six: a kite flight under heavy fire glances many times a second.
+  const glanceCap = new RateCap(12, 5);
 
   ev.on('healerPulse', (e) => {
     stats.healerPulse++;
@@ -309,6 +326,62 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
     fx.puffs(px, py, 12, 40, 0x2a1f45);
   });
 
+  ev.on('mirageCast', (e) => {
+    // A heat shimmer runs ahead from the dancer and the mirage steps out of it.
+    stats.mirageCast++;
+    const fx0 = X(e.x);
+    const fy0 = Y(e.z, e.y);
+    const tx = X(e.toX);
+    const ty = Y(e.toZ, e.toY);
+    fx.beam(fx0, fy0, tx, ty, SAND, 3.2, 0.32);
+    fx.beam(fx0, fy0, tx, ty, SHIMMER, 1.2, 0.32);
+    fx.spawn('wring', tx, Y(e.toZ), 0.9 * ppu, 0, 0, 0.45, SAND);
+    fx.burst('spark', tx, ty, 6, 9, 60, 0.45, SHIMMER);
+  });
+
+  ev.on('mirageFade', (e) => {
+    // A mirage dissolves into warm sparkles (struck: a brighter pop).
+    stats.mirageFade++;
+    const px = X(e.x);
+    const py = Y(e.z, e.y);
+    fx.burst('spark', px, py, e.reason === 'struck' ? 9 : 6, 10, 55, 0.5, SHIMMER);
+    fx.puffs(px, py, 4, 14, SAND);
+  });
+
+  ev.on('glassGlance', (e) => {
+    // A heavy hit glances off the glass wings: a short teal-white spark fan.
+    if (!glanceCap.tryTake(performance.now() / 1000)) {
+      stats.glassGlanceSkipped++;
+      return;
+    }
+    stats.glassGlance++;
+    const px = X(e.x);
+    const py = Y(e.z, e.y);
+    fx.burst('spark', px, py, 5, 8, 90, 0.3, GLASS);
+    fx.spawn('flash', px, py, 26, 0, 0, 0.14, 0xffffff);
+  });
+
+  ev.on('wyrmMolt', (e) => {
+    // The wyrm sheds its skin: sand shards, a gold ring, a regrown coil glints in.
+    stats.wyrmMolt++;
+    const px = X(e.x);
+    const py = Y(e.z, e.y);
+    fx.spawn('wring', px, Y(e.z), 3.6 * ppu, 0, 0, 1.0, SAND);
+    fx.spawn('wring', px, Y(e.z), 2.0 * ppu, 0, 0, 0.8, GOLD);
+    fx.burst('shard', px, py, 16, 20, 150, 0.85, 0xb9853f, 300);
+    fx.puffs(px, py, 12, 40, SAND);
+    if (e.regrown > 0) fx.spawn('flash', px, py, 120, 0, 0, 0.32, GOLD);
+  });
+
+  ev.on('wyrmCoilCrumble', (e) => {
+    // A coil with no wyrm left falls apart into sand.
+    stats.wyrmCoilCrumble++;
+    const px = X(e.x);
+    const py = Y(e.z, e.y);
+    fx.puffs(px, py, 8, 30, SAND);
+    fx.burst('shard', px, py, 8, 14, 90, 0.6, 0x9c6c33, 260);
+  });
+
   ev.on('bossSummon', (e) => {
     stats.bossSummon++;
     const px = X(e.x);
@@ -322,7 +395,11 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
     stats.bossPhase++;
     const px = X(e.x);
     const py = Y(e.z, e.y + 1.4);
-    if (e.enemyType === 'eclipse_sovereign') {
+    if (e.enemyType === 'dune_wyrm') {
+      // The molt (the wyrmMolt event adds the shards and the regrowth flash).
+      fx.spawn('wring', px, Y(e.z), e.radius * ppu * 1.2, 0, 0, 1.0, SAND);
+      fx.spawn('flash', px, py, 110, 0, 0, 0.28, 0xffe6a8);
+    } else if (e.enemyType === 'eclipse_sovereign') {
       // Eclipse (1) and split (2): dusk rings; the eclipse / split events add their own bursts.
       fx.spawn('wring', px, Y(e.z), e.radius * ppu * 1.3, 0, 0, 1.0, DUSK);
       fx.spawn('wring', px, Y(e.z), e.radius * ppu * 0.7, 0, 0, 0.8, ECLIPSE_GOLD);

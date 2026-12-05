@@ -114,6 +114,11 @@ const _enemyShardColors: Record<EnemyType, number> = {
   veilcaster: 0x6b4a9a,
   eclipse_sovereign: 0x2a1f45,
   eclipse_shade: 0x3d2c63,
+  mirage: 0xe0a94a,
+  glasswing: 0x9fd6d2,
+  dune_wyrm: 0xb9853f,
+  mirage_double: 0xf3d79a,
+  wyrm_coil: 0x9c6c33,
 };
 
 export class EffectsRenderer {
