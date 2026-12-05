@@ -106,6 +106,8 @@ export interface SimRunResult {
   stars: number;
   startingLives: number;
   heroXp: number;
+  /** Story time at 1×, including the normal between-wave countdown, excluding initial placement. */
+  durationSec: number;
   startingGold: number;
   goldEarned: number;
   goldSpent: number;
@@ -441,7 +443,9 @@ export function runLevelBalanceSim(
   let wasBetweenWaves = false;
 
   const maxTicks = 60 * 2600;
+  let storyTicks = 0;
   for (let tick = 0; tick < maxTicks && world.outcome === 'ongoing'; tick++) {
+    storyTicks++;
     const state = world.waveSystem.state;
     if (state === 'betweenWaves') {
       wasBetweenWaves = true;
@@ -497,6 +501,7 @@ export function runLevelBalanceSim(
     startingGold,
     startingLives: world.startingLives,
     heroXp: world.heroSystem.runXp,
+    durationSec: storyTicks * BALANCE.fixedDt,
     goldEarned,
     goldSpent,
     finalGold: world.gold,

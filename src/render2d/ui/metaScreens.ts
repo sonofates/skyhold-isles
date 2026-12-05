@@ -9,7 +9,7 @@ import { challengesForLevel, type ChallengeId } from '../../data/challenges.ts';
 import { liveStreak, utcDayNumber, type DailyChallenge } from '../../data/daily.ts';
 import { endlessTier } from '../../data/endlessMutators.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
-import type { LevelDef } from '../../data/levels/types.ts';
+import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { buyRank, maxRank, nextRankCost, rankOf, WORKSHOP_BRANCHES, WORKSHOP_UPGRADES, workshopTotalCost, type WorkshopUpgradeDef } from '../../data/workshop.ts';
 import { featStatuses, type FeatIcon } from '../../game/feats.ts';
 import { markFeatsSeen, unseenFeats } from './featSeen.ts';
@@ -25,7 +25,7 @@ import { branchName, challengeDesc, challengeName, difficultyName, featDesc, fea
 import { getLocale, LANGUAGE_NAMES, LOCALES, pct, setLocale, shortDate, t, type Locale, type MsgKey } from '../../i18n/index.ts';
 import { reapplyLocaleSetting, saveLocaleSetting } from '../../i18n/localeSetting.ts';
 import { el, glyph, img, KIT, medal, openSheet, plank, sealBadge, slider, starsRow, toggle, type Sheet } from './dom.ts';
-import { endlessRecordText, tierColour } from './modeBits.ts';
+import { displayEndlessRecordWave, endlessRecordText, tierColour } from './modeBits.ts';
 import { difficultyWinsOf } from '../../data/difficulty.ts';
 import { difficultySeal } from './difficulty2d.ts';
 import { dailyForToday, dailyHref2D } from './modes2d.ts';
@@ -156,7 +156,7 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
     const dw = difficultyWinsOf(p);
     const hardWins = dw.hard.filter((v) => v > 0).length;
     levels.forEach((lvl, i) => {
-      medals += endlessTier(p.bestEndlessWaves[i] ?? 0, lvl.waves.length);
+      medals += endlessTier(p.bestEndlessWaves[i] ?? 0, storyPressureCount(lvl));
       const offered = challengesForLevel(lvl);
       badgesMax += offered.length;
       badges += offered.filter((id) => (p.challengeClears[i] ?? []).includes(id)).length;
@@ -222,13 +222,15 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
             b.title = t(got ? 'lb.badgeTitleEarned' : 'lb.badgeTitle', { name: challengeName(id), desc: challengeDesc(id) });
             badges.append(b);
           }
-          const rec = endlessRecordText(p.bestEndlessWaves[i] ?? 0, lvl.waves.length);
+          const recordStoryWaves = storyPressureCount(lvl);
+          const rec = endlessRecordText(p.bestEndlessWaves[i] ?? 0, lvl.waves.length, recordStoryWaves);
+          const displayedBest = displayEndlessRecordWave(p.bestEndlessWaves[i] ?? 0, lvl.waves.length, recordStoryWaves);
           const endless = el(
             'span',
             `pu-rec pu-ledger-endless pu-ink${rec.tier > 0 ? '' : ' none'}`,
             { title: rec.tierName ? t('lb.endlessTitleMedal', { best: rec.best, tier: rec.tierName }) : t('lb.endlessTitle', { best: rec.best }), 'data-testid': `lb2d-endless-${lvl.id}` },
             glyph('endless'),
-            (p.bestEndlessWaves[i] ?? 0) > lvl.waves.length ? t('lb.waveShort', { n: p.bestEndlessWaves[i] }) : '–',
+            displayedBest > 0 ? t('lb.waveShort', { n: displayedBest }) : '–',
           );
           if (rec.tier > 0) endless.style.setProperty('--tier', tierColour(rec.tier));
           row.append(

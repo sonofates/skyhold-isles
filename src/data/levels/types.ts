@@ -19,6 +19,16 @@ export interface WaveDef {
   readonly name?: string;
   readonly groups: readonly WaveGroupDef[];
   readonly clearBonus: number;
+  /** Optional campaign rhythm metadata. Absent on legacy definitions and generated Endless waves. */
+  readonly rhythm?: {
+    readonly kind: 'build' | 'breather' | 'rush' | 'elite' | 'air' | 'split' | 'captain' | 'finale';
+    /** Position on the authored HP curve, independent of the displayed wave number. */
+    readonly pressureIndex: number;
+    /** Original title's index, so inserting a beat cannot shift its translation. */
+    readonly sourceIndex?: number;
+    /** Additional beats share the original wave's XP and early-call budget. */
+    readonly extra?: true;
+  };
 }
 
 export interface ScriptedBuildAction {
@@ -102,6 +112,11 @@ export interface LevelDef {
    * The grid fields stay (an all-empty layout sized to the map) so grid-based code keeps working.
    */
   readonly layout2d?: Level2DLayout;
+}
+
+/** Stable story-wave baseline for combat scaling and saved Endless records. */
+export function storyPressureCount(level: Pick<LevelDef, 'waves'>): number {
+  return (level.waves.at(-1)?.rhythm?.pressureIndex ?? level.waves.length - 1) + 1;
 }
 
 /** Number of ground spawn lanes (lane 0 = main road). */

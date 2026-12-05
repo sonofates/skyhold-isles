@@ -1,0 +1,37 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+SKIP i17 lost 8 xp 463
+i18 attempt 50 {"items hard":2,"target":47,"hard 3star":1}
+i18 attempt 100 {"items hard":2,"target":91,"hard 3star":1,"base":5,"tobb":1}
+i18 attempt 150 {"items hard":3,"target":130,"hard 3star":1,"base":12,"tobb":2,"hp1.03":1,"sela":1}
+i18 attempt 200 {"items hard":3,"target":169,"hard 3star":1,"base":18,"tobb":5,"hp1.03":2,"sela":1,"mira":1}
+i18 attempt 250 {"items hard":3,"target":206,"hard 3star":1,"base":30,"tobb":5,"hp1.03":2,"sela":1,"mira":1,"wren":1}
+i18 attempt 300 {"items hard":3,"target":244,"hard 3star":1,"base":40,"tobb":6,"hp1.03":2,"sela":1,"mira":1,"wren":2}
+i18 attempt 350 {"items hard":3,"target":283,"hard 3star":1,"base":48,"tobb":6,"hp1.03":2,"sela":1,"mira":1,"wren":2,"hard required":3}
+i18 attempt 400 {"items hard":3,"target":318,"hard 3star":1,"base":58,"tobb":9,"hp1.03":2,"sela":2,"mira":1,"wren":2,"hard required":3,"hp1.015":1}
+i18 attempt 450 {"items hard":3,"target":358,"hard 3star":2,"base":63,"tobb":11,"hp1.03":3,"sela":2,"mira":1,"wren":3,"hard required":3,"hp1.015":1}
+i18 attempt 500 {"items hard":3,"target":401,"hard 3star":2,"base":67,"tobb":11,"hp1.03":4,"sela":2,"mira":1,"wren":3,"hard required":5,"hp1.015":1}
+i18 attempt 550 {"items hard":4,"target":439,"hard 3star":3,"base":73,"tobb":12,"hp1.03":4,"sela":2,"mira":2,"wren":3,"hard required":6,"hp1.015":2}
+i18 attempt 600 {"items hard":4,"target":478,"hard 3star":3,"base":80,"tobb":14,"hp1.03":5,"sela":3,"mira":2,"wren":3,"hard required":6,"hp1.015":2}
+i18 attempt 650 {"items hard":4,"target":519,"hard 3star":3,"base":84,"tobb":16,"hp1.03":5,"sela":3,"mira":2,"wren":4,"hard required":6,"hp1.015":4}
+i18 attempt 700 {"items hard":4,"target":558,"hard 3star":3,"base":90,"tobb":17,"hp1.03":5,"sela":3,"mira":3,"wren":5,"hard required":8,"hp1.015":4}
+i18 attempt 750 {"items hard":4,"target":601,"hard 3star":3,"base":95,"tobb":18,"hp1.03":5,"sela":3,"mira":3,"wren":6,"hard required":8,"hp1.015":4}
+i18 attempt 800 {"items hard":5,"target":637,"hard 3star":3,"base":105,"tobb":19,"hp1.03":5,"sela":3,"mira":3,"wren":6,"hard required":10,"hp1.015":4}
+UNRESOLVED i18 {"items hard":5,"target":637,"hard 3star":3,"base":105,"tobb":19,"hp1.03":5,"sela":3,"mira":3,"wren":6,"hard required":10,"hp1.015":4}

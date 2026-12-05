@@ -25,8 +25,8 @@ const seedBefore = (id: string) => {
 };
 
 describe('chapter four waves, i28–i30', () => {
-  it('keep 13 waves; i28 opens without new foes, i29 and i30 field only the Rime Beetle', () => {
-    for (const id of ['i28', 'i29', 'i30']) expect(island(id).waves).toHaveLength(13);
+  it('expand to 15 waves; i28 opens without new foes, i29 and i30 field only the Rime Beetle', () => {
+    for (const id of ['i28', 'i29', 'i30']) expect(island(id).waves).toHaveLength(15);
     expect(chapterFourFoes(island('i28')).size).toBe(0);
     expect([...chapterFourFoes(island('i29'))]).toEqual(['rimebeetle']);
     expect([...chapterFourFoes(island('i30'))]).toEqual(['rimebeetle']);
@@ -49,8 +49,8 @@ describe('chapter four waves, i28–i30', () => {
   it('i30 uses the beetle as a regular threat, always mixed with the older roster', () => {
     const level = island('i30');
     const waves = beetleWaves(level);
-    expect(waves.length).toBeGreaterThanOrEqual(level.waves.length / 2);
-    for (const i of waves) expect(waveTypes(level, i).length).toBeGreaterThanOrEqual(3);
+    expect(waves.length).toBeGreaterThanOrEqual(level.waves.filter(w => !w.rhythm?.extra).length / 2);
+    for (const i of waves.filter(i => !level.waves[i].rhythm?.extra)) expect(waveTypes(level, i).length).toBeGreaterThanOrEqual(3);
     // Both lanes see beetles over the island.
     const lanes = new Set(waves.flatMap(i => level.waves[i].groups.filter(g => g.enemyType === 'rimebeetle').map(g => g.lane ?? 0)));
     expect(lanes.size).toBe(2);

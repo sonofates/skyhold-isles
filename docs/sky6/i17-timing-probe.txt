@@ -1,0 +1,8 @@
+captain 1.7 bran:22 [] | wren:22 [] | mira:22 [] | tobb:22 [] | sela:22 []
+captain 1.9 bran:22 [] | wren:22 [] | mira:22 [] | tobb:22 [] | sela:22 []
+captain 2.0128 bran:20 [[8,{"draftwing":2}]] | wren:22 [] | mira:22 [] | tobb:22 [] | sela:21 [[9,{"bellrunner":1}]]
+captain 2.1 bran:20 [[8,{"draftwing":2}]] | wren:21 [[14,{"bellrunner":1}]] | mira:22 [] | tobb:22 [] | sela:20 [[9,{"bellrunner":2}]]
+air 1.7 bran:22 [] | wren:22 [] | mira:22 [] | tobb:22 [] | sela:22 []
+air 1.9 bran:22 [] | wren:22 [] | mira:22 [] | tobb:22 [] | sela:22 []
+air 2.0128 bran:20 [[8,{"draftwing":2}]] | wren:22 [] | mira:22 [] | tobb:1 [[14,{"golem":21}]] | sela:21 [[9,{"bellrunner":1}]]
+air 2.1 bran:20 [[8,{"draftwing":2}]] | wren:0 [[12,{"brute":6}],[14,{"bellrunner":1,"draftwing":4,"boss":5,"golem":6}]] | mira:22 [] | tobb:0 [[12,{"brute":6}],[14,{"bellrunner":1,"boss":5,"golem":10}]] | sela:16 [[9,{"bellrunner":2}],[12,{"brute":4}]]

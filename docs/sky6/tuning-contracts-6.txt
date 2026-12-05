@@ -1,0 +1,76 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+SKIP i17 lost 8 xp 463
+SKIP i18 lost 8 xp 485
+SKIP i19 lost 10 xp 525
+SKIP i20 lost 10 xp 507
+SKIP i21 lost 10 xp 551
+SKIP i22 lost 11 xp 555
+SKIP i23 lost 10 xp 592
+SKIP i27 lost 10 xp 584
+SKIP i24 lost 10 xp 603
+SKIP i28 lost 9 xp 489
+SKIP i29 lost 11 xp 521
+SKIP i30 lost 12 xp 529
+SKIP i31 lost 14 xp 478
+SKIP i32 lost 15 xp 499
+SKIP i33 lost 16 xp 485
+SKIP i34 lost 17 xp 479
+SKIP i35 lost 19 xp 519
+SKIP i36 lost 20 xp 529
+SKIP i37 lost 14 xp 471
+SKIP i38 lost 15 xp 503
+i39 attempt 50 {"wren":8,"target":41,"tobb":1}
+i39 attempt 100 {"wren":12,"target":86,"tobb":2}
+i39 attempt 150 {"wren":18,"target":128,"tobb":4}
+i39 attempt 200 {"wren":24,"target":172,"tobb":4}
+i39 attempt 250 {"wren":33,"target":211,"tobb":4,"sela":1,"mira":1}
+i39 attempt 300 {"wren":36,"target":251,"tobb":7,"sela":1,"mira":5}
+i39 attempt 350 {"wren":39,"target":295,"tobb":9,"sela":2,"mira":5}
+i39 attempt 400 {"wren":46,"target":337,"tobb":10,"sela":2,"mira":5}
+i39 attempt 450 {"wren":50,"target":383,"tobb":10,"sela":2,"mira":5}
+i39 attempt 500 {"wren":59,"target":423,"tobb":11,"sela":2,"mira":5}
+i39 attempt 550 {"wren":62,"target":466,"tobb":14,"sela":2,"mira":6}
+i39 attempt 600 {"wren":65,"target":513,"tobb":14,"sela":2,"mira":6}
+i39 attempt 650 {"wren":72,"target":554,"tobb":16,"sela":2,"mira":6}
+i39 attempt 700 {"wren":74,"target":600,"tobb":18,"sela":2,"mira":6}
+i39 attempt 750 {"wren":75,"target":648,"tobb":18,"sela":2,"mira":7}
+i39 attempt 800 {"wren":83,"target":689,"tobb":19,"sela":2,"mira":7}
+i39 attempt 850 {"wren":86,"target":735,"tobb":20,"sela":2,"mira":7}
+i39 attempt 900 {"wren":90,"target":778,"tobb":23,"sela":2,"mira":7}
+i39 attempt 950 {"wren":95,"target":823,"tobb":23,"sela":2,"mira":7}
+i39 attempt 1000 {"wren":99,"target":868,"tobb":24,"sela":2,"mira":7}
+i39 attempt 1050 {"wren":101,"target":914,"tobb":26,"sela":2,"mira":7}
+i39 attempt 1100 {"wren":105,"target":958,"tobb":28,"sela":2,"mira":7}
+i39 attempt 1150 {"wren":109,"target":1003,"tobb":29,"sela":2,"mira":7}
+i39 attempt 1200 {"wren":111,"target":1049,"tobb":30,"sela":2,"mira":8}
+i39 attempt 1250 {"wren":113,"target":1096,"tobb":31,"sela":2,"mira":8}
+i39 attempt 1300 {"wren":118,"target":1139,"tobb":33,"sela":2,"mira":8}
+i39 attempt 1350 {"wren":121,"target":1185,"tobb":34,"sela":2,"mira":8}
+PASS i39 HP 2.253 -> 2.22707 anchors [8,5,6] lost 16 xp 474 rejects {"wren":121,"target":1189,"tobb":34,"sela":3,"mira":8}
+PASS i40 HP 2.65 -> 2.68975 anchors "even" lost 16 xp 486 rejects {}
+i41 attempt 50 {"target":50}
+i41 attempt 100 {"target":100}
+PASS i41 HP 1.7 -> 1.77881 anchors [2,4,12] lost 17 xp 476 rejects {"target":137}
+PASS i42 HP 2.16 -> 2.1708 anchors "even" lost 18 xp 470 rejects {}
+PASS i43 HP 3.22 -> 3.3166 anchors "even" lost 18 xp 446 rejects {}
+i44 attempt 50 {"weak win":3,"target":47}
+PASS i44 HP 1.8 -> 2.45349 anchors "even" lost 19 xp 491 rejects {"weak win":4,"target":62}
+PASS i45 HP 1.8 -> 1.81452 anchors "even" lost 20 xp 476 rejects {"wren":5,"target":14,"tobb":3}

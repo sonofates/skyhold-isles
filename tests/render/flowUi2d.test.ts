@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { LEVEL_L1C, LEVELS_2D } from '../../src/data/levels2d/index.ts';
+import { I16 } from '../../src/data/levels2d/i16.ts';
+import { I20 } from '../../src/data/levels2d/i20.ts';
 import { EN } from '../../src/i18n/en.ts';
 import { setLocale, t } from '../../src/i18n/index.ts';
 import { TR } from '../../src/i18n/tr.ts';
@@ -303,8 +305,8 @@ describe('next-wave caves', () => {
 
   it('per-entrance counts include only active entrances and split flyers when flightPath has its own entry', () => {
     const isFlying = (ty: string): boolean => Boolean(ENEMY_DEFS[ty as EnemyType]?.flying);
-    // i16 has 3 ground caves and a separate flight entry on the eastern rim.
-    const i16 = LEVELS_2D.find((l) => l.id === 'i16' || l.id === 'emberglass-sanctum')!;
+    // The authored i16 fixture has 3 ground caves and a separate flight entry on the eastern rim.
+    const i16 = I16;
     const lay16 = i16.layout2d!;
     // Wave 1: 10 grunts lane 0, 10 grunts lane 1 (lane 2 and flight entry unused -> omitted).
     const w1 = waveEntranceCounts(i16.waves[0].groups, lay16.paths, lay16.flightPath, isFlying);
@@ -489,10 +491,10 @@ describe('next-wave caves', () => {
     }
   });
 
-  it('primaryWaveEntrance agrees with waveEntranceCounts on i20 wave 10 and i16 dedicated air waves', () => {
+  it('primaryWaveEntrance agrees with waveEntranceCounts on authored i20 wave 10 and i16 dedicated air waves', () => {
     const isFlying = (ty: string): boolean => Boolean(ENEMY_DEFS[ty as EnemyType]?.flying);
     // i20 wave 10: all 19 enemies (9 ground + 10 flyers whose flightPath shares lane 1) enter via lane 1.
-    const i20 = LEVELS_2D.find((l) => l.id === 'i20')!;
+    const i20 = I20;
     const lay20 = i20.layout2d!;
     const w10 = waveEntranceCounts(i20.waves[9].groups, lay20.paths, lay20.flightPath, isFlying);
     const chosen20 = primaryWaveEntrance(w10);
@@ -503,7 +505,7 @@ describe('next-wave caves', () => {
     expect(chosen20!.path).toBe(lay20.paths[1]);
 
     // i16 Burning Freight: 13 flyers on dedicated air entry outnumber 5 on lane 0 and 5 on lane 1.
-    const i16 = LEVELS_2D.find((l) => l.id === 'i16')!;
+    const i16 = I16;
     const lay16 = i16.layout2d!;
     const burningFreight = i16.waves.find((w) => w.name === 'Burning Freight')!;
     const w7 = waveEntranceCounts(burningFreight.groups, lay16.paths, lay16.flightPath, isFlying);

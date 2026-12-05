@@ -288,7 +288,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
     if (opts.desktop) head.append(tipKey(ABILITY_KEYS[id], PAD_BADGE[id]));
     tip.append(
       head,
-      el('div', 'pu-ab-tip-desc pu-ink-soft', {}, abilityDesc(id, game.world.waveSystem.currentWaveOneBased)),
+      el('div', 'pu-ab-tip-desc pu-ink-soft', {}, abilityDesc(id, game.world.waveSystem.currentCombatWaveOneBased)),
       el('div', 'pu-ab-tip-foot pu-ink', {}, t('ab.cooldown', { n: Math.round(v.maxCooldown) }), el('b', '', {}, slotStatus(v))),
     );
     tip.hidden = false;

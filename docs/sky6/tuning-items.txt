@@ -1,0 +1,45 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+i13 attempt 50 {"items easy":2,"progression":48}
+i13 attempt 100 {"items easy":2,"progression":98}
+i13 attempt 150 {"items easy":4,"progression":146}
+i13 attempt 200 {"items easy":4,"progression":196}
+i13 attempt 250 {"items easy":5,"progression":244,"tobb":1}
+i13 attempt 300 {"items easy":5,"progression":292,"tobb":2,"hard required":1}
+i13 attempt 350 {"items easy":6,"progression":340,"tobb":3,"hard required":1}
+i13 attempt 400 {"items easy":7,"progression":388,"tobb":4,"hard required":1}
+PASS i13 HP 1.96 -> 1.94553 anchors [5,6] lost 8 xp 788 rejects {"items easy":8,"progression":401,"tobb":5,"hard required":1}
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+SKIP i17 lost 8 xp 463
+i18 attempt 50 {"items hard":5,"progression":43,"hard 3star":2}
+i18 attempt 100 {"items hard":5,"progression":91,"hard 3star":4}
+i18 attempt 150 {"items hard":6,"progression":139,"hard 3star":5}
+i18 attempt 200 {"items hard":7,"progression":183,"hard 3star":6,"tobb":1,"base":3}
+i18 attempt 250 {"items hard":11,"progression":226,"hard 3star":7,"tobb":1,"base":3,"wren":1,"mira":1}
+i18 attempt 300 {"items hard":11,"progression":273,"hard 3star":7,"tobb":1,"base":4,"wren":1,"mira":1,"hard required":2}
+i18 attempt 350 {"items hard":11,"progression":320,"hard 3star":8,"tobb":2,"base":4,"wren":1,"mira":1,"hard required":3}
+i18 attempt 400 {"items hard":11,"progression":368,"hard 3star":9,"tobb":3,"base":4,"wren":1,"mira":1,"hard required":3}
+i18 attempt 450 {"items hard":11,"progression":417,"hard 3star":9,"tobb":3,"base":5,"wren":1,"mira":1,"hard required":3}
+i18 attempt 500 {"items hard":11,"progression":463,"hard 3star":11,"tobb":4,"base":5,"wren":1,"mira":2,"hard required":3}
+i18 attempt 550 {"items hard":12,"progression":511,"hard 3star":11,"tobb":4,"base":6,"wren":1,"mira":2,"hard required":3}
+i18 attempt 600 {"items hard":12,"progression":559,"hard 3star":11,"tobb":4,"base":7,"wren":1,"mira":2,"hard required":4}
+i18 attempt 650 {"items hard":13,"progression":607,"hard 3star":11,"tobb":5,"base":7,"wren":1,"mira":2,"hard required":4}
+i18 attempt 700 {"items hard":13,"progression":656,"hard 3star":11,"tobb":5,"base":8,"wren":1,"mira":2,"hard required":4}
+i18 attempt 750 {"items hard":13,"progression":705,"hard 3star":11,"tobb":5,"base":9,"wren":1,"mira":2,"hard required":4}
+i18 attempt 800 {"items hard":13,"progression":754,"hard 3star":11,"tobb":5,"base":10,"wren":1,"mira":2,"hard required":4}
+UNRESOLVED i18 {"items hard":13,"progression":754,"hard 3star":11,"tobb":5,"base":10,"wren":1,"mira":2,"hard required":4}

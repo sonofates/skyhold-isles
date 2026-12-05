@@ -104,7 +104,7 @@ export class ItemSystem {
     onAccepted?.();
     const castPoint = target === 'road' ? { x: road.x, z: road.z } : { x, z };
     world.events.emit('itemCast', { id, remaining: charges - 1, ...(target === 'self' ? {} : castPoint) });
-    const wave = Math.max(1, world.waveSystem.currentWaveOneBased);
+    const wave = world.waveSystem.currentCombatWaveOneBased;
     switch (id) {
       case 'emberPot': {
         const def = ITEMS.emberPot;

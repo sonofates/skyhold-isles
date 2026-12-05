@@ -13,6 +13,7 @@ import {
 import { CHAPTER4_ENEMY_TYPES, CHAPTER5_ENEMY_TYPES, CHAPTER_ENEMY_TYPES, ENEMY_DEFS } from '../data/enemies.ts';
 import { groundLaneCount, type LevelDef, type WaveDef, type WaveGroupDef } from '../data/levels/index.ts';
 import { CHAPTER6_ENDLESS_LEAD, CHAPTER6_SPOTLIGHT_TUNING, ENDLESS_CHAPTER6_SPOTLIGHTS, hasChapterSixEnemies } from './sunspireFoes.ts';
+import { storyPressureCount } from '../data/levels/types.ts';
 
 export type WaveState =
   | 'preFirstWave'
@@ -32,6 +33,7 @@ export interface WavePreviewItem {
 export interface WavePreview {
   readonly waveOneBased: number;
   readonly items: readonly WavePreviewItem[];
+  readonly rhythm?: NonNullable<WaveDef['rhythm']>['kind'];
 }
 
 export interface QueuedSpawn {
@@ -186,7 +188,7 @@ const ENDLESS_SPOTLIGHT_TUNING: Partial<
 export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef {
   const rawOffset = Number.isFinite(waveIndex) ? Math.floor(waveIndex) - level.waves.length : 0;
   const offset = Math.max(0, rawOffset);
-  const scaleFactor = 1 + Math.max(0, level.waves.length - 10) * 0.05;
+  const scaleFactor = 1 + Math.max(0, storyPressureCount(level) - 10) * 0.05;
 
   const groups: WaveGroupDef[] = [
     {
@@ -385,6 +387,7 @@ const noopAwardGold = (): void => {};
 export class WaveSystem {
   private readonly level: LevelDef;
   private readonly events: EventBus;
+  private readonly storyEarlyCallScale: number;
 
   state: WaveState = 'preFirstWave';
   currentWaveIndex = -1;
@@ -413,6 +416,9 @@ export class WaveSystem {
   constructor(level: LevelDef, events: EventBus) {
     this.level = level;
     this.events = events;
+    const extra = level.waves.filter(w => w.rhythm?.extra).length;
+    this.storyEarlyCallScale = extra && level.waves.length > 1
+      ? (level.waves.length - extra - 1) / (level.waves.length - 1) : 1;
   }
 
   get isEndless(): boolean {
@@ -428,6 +434,14 @@ export class WaveSystem {
 
   get currentWaveOneBased(): number {
     return Math.max(0, this.currentWaveIndex + 1);
+  }
+
+  /** Combat rewards/scaling follow the authored pressure curve, not added build pauses. */
+  get currentCombatWaveOneBased(): number {
+    const index = this.currentWaveIndex;
+    if (index < this.level.waves.length) return Math.max(1, (this.level.waves[index]?.rhythm?.pressureIndex ?? index) + 1);
+    const last = this.level.waves.length - 1;
+    return Math.max(1, (this.level.waves[last]?.rhythm?.pressureIndex ?? last) + index - last + 1);
   }
 
   /**
@@ -568,11 +582,12 @@ export class WaveSystem {
   }
 
   getEarlyCallBonus(): number {
+    const mul = this.currentWaveIndex + 1 < this.level.waves.length ? this.storyEarlyCallScale : 1;
     if (this.state === 'betweenWaves') {
-      return computeEarlyCallBonus(this.interWaveTimer, false);
+      return Math.round(computeEarlyCallBonus(this.interWaveTimer, false) * mul);
     }
     if (this.state === 'clearing' || (this.endlessMode && this.state === 'allSpawned')) {
-      return computeEarlyCallBonus(BALANCE.interWaveCountdownSec, true);
+      return Math.round(computeEarlyCallBonus(BALANCE.interWaveCountdownSec, true) * mul);
     }
     return 0;
   }
@@ -622,6 +637,7 @@ export class WaveSystem {
     const built: WavePreview = {
       waveOneBased: nextIdx + 1,
       items,
+      ...(wave.rhythm ? { rhythm: wave.rhythm.kind } : {}),
     };
     this.previewCacheIdx = nextIdx;
     this.previewCacheEndless = this.endlessMode;
@@ -679,7 +695,7 @@ export class WaveSystem {
   private computeStoryWaveHpScale(waveIndex: number): number {
     const base = this.level.enemyHpScale ?? 1;
     const growth = this.level.waveHpGrowth ?? 0;
-    const w = Math.max(0, waveIndex);
+    const w = Math.max(0, this.level.waves[waveIndex]?.rhythm?.pressureIndex ?? waveIndex);
     const linear = base * (1 + w * growth);
     if (w <= 5) {
       return linear;
@@ -775,9 +791,9 @@ export class WaveSystem {
         this.state = 'betweenWaves';
         this.beginCountdown(BALANCE.interWaveCountdownSec, AUTO_WAVE_COUNTDOWN_SEC);
         if (bonus > 0) {
-          onAwardGold(bonus, clearedWaves);
+          onAwardGold(bonus, this.clearXpCredits(clearedWaves));
         } else {
-          onWaveCleared?.(clearedWaves);
+          onWaveCleared?.(this.clearXpCredits(clearedWaves));
         }
         if (this.skipGen !== gen) return;
         this.events.emit('waveCompleted', {
@@ -804,9 +820,9 @@ export class WaveSystem {
           this.state = 'finished';
         }
         if (bonus > 0) {
-          onAwardGold(bonus, clearedWaves);
+          onAwardGold(bonus, this.clearXpCredits(clearedWaves));
         } else {
-          onWaveCleared?.(clearedWaves);
+          onWaveCleared?.(this.clearXpCredits(clearedWaves));
         }
         if (this.skipGen !== gen) return;
         this.events.emit('waveCompleted', {
@@ -818,5 +834,14 @@ export class WaveSystem {
         }
       }
     }
+  }
+
+  /** Overlapping early calls still grant each authored wave's XP once; extra beats share it. */
+  private clearXpCredits(count: number): number {
+    let credits = 0;
+    for (let i = this.currentWaveIndex - count + 1; i <= this.currentWaveIndex; i++) {
+      if (!this.level.waves[i]?.rhythm?.extra) credits++;
+    }
+    return credits;
   }
 }

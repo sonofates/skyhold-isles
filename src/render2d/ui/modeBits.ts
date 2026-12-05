@@ -30,16 +30,23 @@ export interface EndlessRecordText {
   readonly next: string;
 }
 
+/** Saved records omit added rhythm beats; player-facing wave numbers include them. */
+export function displayEndlessRecordWave(bestWave: number, storyWaves: number, recordStoryWaves = storyWaves): number {
+  return Number.isFinite(bestWave) && bestWave > recordStoryWaves
+    ? Math.floor(bestWave) + storyWaves - recordStoryWaves : 0;
+}
+
 /**
  * Wording for an island's Endless best (`bestWave` = one-based wave the best run fell on; 0 = none).
  * Records count only past the island's story waves, like the 3D build.
  */
-export function endlessRecordText(bestWave: number, storyWaves: number): EndlessRecordText {
-  const tier = endlessTier(bestWave, storyWaves);
+export function endlessRecordText(bestWave: number, storyWaves: number, recordStoryWaves = storyWaves): EndlessRecordText {
+  const tier = endlessTier(bestWave, recordStoryWaves);
   const nextTier = ENDLESS_TIERS[tier];
-  const togo = nextTier ? nextTier.cleared - endlessWavesCleared(bestWave, storyWaves) : 0;
+  const togo = nextTier ? nextTier.cleared - endlessWavesCleared(bestWave, recordStoryWaves) : 0;
+  const displayedBest = displayEndlessRecordWave(bestWave, storyWaves, recordStoryWaves);
   return {
-    best: bestWave > storyWaves ? t('mode.wave', { n: Math.floor(bestWave) }) : t('mode.noRecord'),
+    best: displayedBest > 0 ? t('mode.wave', { n: displayedBest }) : t('mode.noRecord'),
     tier,
     tierName: tierName(tier),
     next: nextTier
@@ -71,6 +78,8 @@ export interface EndNoteInput {
   /** One-based wave the run ended on. */
   readonly wave: number;
   readonly storyWaves: number;
+  /** Stable authored baseline used by saved Endless records. */
+  readonly recordStoryWaves?: number;
   /** The island became mastered by this run. */
   readonly masteredNow?: boolean;
 }
@@ -96,12 +105,14 @@ export function endNoteFor(i: EndNoteInput): EndModeNote | null {
         caption: t('mode.recordsStart', { n: i.storyWaves }),
       };
     }
-    const tier = endlessTier(e.best, i.storyWaves);
+    const recordStoryWaves = i.recordStoryWaves ?? i.storyWaves;
+    const tier = endlessTier(e.best, recordStoryWaves);
+    const displayedBest = displayEndlessRecordWave(e.best, i.storyWaves, recordStoryWaves);
     const medal = tier > 0 ? t('mode.medalSuffix', { tier: tierName(tier) }) : '';
     return {
       title: t('mode.endlessRun'),
       line1: t('mode.wave', { n: Math.max(1, i.wave) }),
-      caption: (e.isNewBest ? t('mode.newBest', { n: e.best }) : t('mode.best', { n: e.best })) + medal,
+      caption: (e.isNewBest ? t('mode.newBest', { n: displayedBest }) : t('mode.best', { n: displayedBest })) + medal,
       victoryBoard: true,
       reward: e.isNewBest,
     };

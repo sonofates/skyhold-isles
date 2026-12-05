@@ -1,0 +1,40 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+i17 attempt 50 {"flyers":2,"target":41,"wren":4,"mira":3}
+i17 attempt 100 {"flyers":4,"target":86,"wren":6,"mira":4}
+i17 attempt 150 {"flyers":5,"target":133,"wren":7,"mira":4,"tobb":1}
+i17 attempt 200 {"flyers":6,"target":182,"wren":7,"mira":4,"tobb":1}
+i17 attempt 250 {"flyers":7,"target":230,"wren":8,"mira":4,"tobb":1}
+i17 attempt 300 {"flyers":7,"target":277,"wren":9,"mira":5,"tobb":2}
+i17 attempt 350 {"flyers":8,"target":325,"wren":10,"mira":5,"tobb":2}
+i17 attempt 400 {"flyers":9,"target":371,"wren":10,"mira":7,"tobb":3}
+i17 attempt 450 {"flyers":9,"target":417,"wren":14,"mira":7,"tobb":3}
+i17 attempt 500 {"flyers":10,"target":466,"wren":14,"mira":7,"tobb":3}
+i17 attempt 550 {"flyers":12,"target":511,"wren":17,"mira":7,"tobb":3}
+i17 attempt 600 {"flyers":12,"target":561,"wren":17,"mira":7,"tobb":3}
+i17 attempt 650 {"flyers":12,"target":610,"wren":17,"mira":7,"tobb":4}
+i17 attempt 700 {"flyers":14,"target":658,"wren":17,"mira":7,"tobb":4}
+i17 attempt 750 {"flyers":15,"target":705,"wren":18,"mira":7,"tobb":4,"sela":1}
+i17 attempt 800 {"flyers":15,"target":755,"wren":18,"mira":7,"tobb":4,"sela":1}
+i17 attempt 850 {"flyers":15,"target":805,"wren":18,"mira":7,"tobb":4,"sela":1}
+i17 attempt 900 {"flyers":16,"target":851,"wren":21,"mira":7,"tobb":4,"sela":1}
+i17 attempt 950 {"flyers":16,"target":897,"wren":24,"mira":7,"tobb":5,"sela":1}
+i17 attempt 1000 {"flyers":17,"target":945,"wren":24,"mira":7,"tobb":6,"sela":1}
+UNRESOLVED i17 {"flyers":17,"target":945,"wren":24,"mira":7,"tobb":6,"sela":1}

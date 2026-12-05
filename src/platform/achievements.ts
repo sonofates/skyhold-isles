@@ -4,6 +4,7 @@ import { CHAPTERS, PLAYABLE_ISLAND_IDS } from '../data/chapters.ts';
 import { ENDLESS_TIERS, endlessWavesCleared } from '../data/endlessMutators.ts';
 import { HERO_DEFS, HERO_IDS, HERO_MAX_LEVEL, heroLevelFromXp } from '../data/heroes.ts';
 import { LEVELS, type LevelDef } from '../data/levels/index.ts';
+import { storyPressureCount } from '../data/levels/types.ts';
 import { describeStarGoals, STAR_RULES, type Difficulty } from '../data/stars.ts';
 import { FEATS } from '../game/feats.ts';
 import { isIslandMastered } from '../game/progression.ts';
@@ -212,7 +213,7 @@ function bestEndlessCleared(progress: ProgressData, levels: readonly LevelDef[])
   for (let i = 0; i < levels.length; i++) {
     best = Math.max(
       best,
-      endlessWavesCleared(safeNonNegInt(progress.bestEndlessWaves?.[i]), levels[i].waves.length),
+      endlessWavesCleared(safeNonNegInt(progress.bestEndlessWaves?.[i]), storyPressureCount(levels[i])),
     );
   }
   return best;
@@ -225,7 +226,7 @@ function countEndlessIslandsAtLeast(
 ): number {
   let count = 0;
   for (let i = 0; i < levels.length; i++) {
-    if (endlessWavesCleared(safeNonNegInt(progress.bestEndlessWaves?.[i]), levels[i].waves.length) >= minCleared) {
+    if (endlessWavesCleared(safeNonNegInt(progress.bestEndlessWaves?.[i]), storyPressureCount(levels[i])) >= minCleared) {
       count++;
     }
   }

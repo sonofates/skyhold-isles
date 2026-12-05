@@ -372,6 +372,15 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'wave.laneCount': '×{n}',
   'wave.chip': '{n} × {name}',
   'wave.elite': '{n} güçlenmiş',
+  // [codex-waves]
+  'wave.rhythm.build': 'Öncü birlik',
+  'wave.rhythm.breather': 'İkmal · +{gold} altın',
+  'wave.rhythm.rush': 'Akıncı hücumu',
+  'wave.rhythm.elite': 'Ağır birlik',
+  'wave.rhythm.air': 'Hava akını',
+  'wave.rhythm.split': 'Çoklu giriş',
+  'wave.rhythm.captain': 'Seçkin yüzbaşı',
+  'wave.rhythm.finale': 'Son direniş',
 
   // --- build ring + tooltip ------------------------------------------------------------------
   'ring.max': 'MAKS',

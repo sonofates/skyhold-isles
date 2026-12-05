@@ -15,12 +15,14 @@
  * The full sequence never plays again on its own; Settings → General → "The ending" replays it.
  */
 import { chapterOf, CHAPTERS, ENDING_CHAPTER_ID, isPastEnding, type ChapterDef } from '../../data/chapters.ts';
+import { storyPressureCount } from '../../data/levels/types.ts';
 import { t, type MsgKey, type Params } from '../../i18n/index.ts';
 import { spread } from './chapterCards.ts';
 import { openCreditsRoll, type CreditsRoll } from './creditsRoll2d.ts';
 import { el, img, KIT, openSheet, plank, starsRow } from './dom.ts';
 import type { MapsManifest } from './islandArt.ts';
 import type { IslandState } from './progress2d.ts';
+import { displayEndlessRecordWave } from './modeBits.ts';
 import type { StoryBeat } from './storyBeats.ts';
 import { showStory, type StoryCard } from './storyPanels.ts';
 import './ending2d.css';
@@ -143,7 +145,8 @@ export function campaignSummary(allStates: readonly IslandState[]): CampaignSumm
     mastered: states.filter((s) => s.mastered).length,
     threeStar: states.filter((s) => s.stars >= 3).length,
     hardWon: states.filter((s) => s.hardWon).length,
-    bestEndless: states.reduce((a, s) => Math.max(a, s.bestEndlessWave), 0),
+    bestEndless: states.reduce((a, s) => Math.max(a,
+      displayEndlessRecordWave(s.bestEndlessWave, s.level.waves.length, storyPressureCount(s.level))), 0),
   };
 }
 

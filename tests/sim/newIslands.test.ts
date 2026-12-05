@@ -7,6 +7,7 @@ import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { CHAPTER4_ISLANDS } from '../../src/data/levels2d/chapter4.ts';
 import { CHAPTER5_ISLANDS } from '../../src/data/levels2d/chapter5.ts';
 import { NEW_ISLANDS } from '../../src/data/levels2d/newIslands.ts';
+import { withCampaignRhythm } from '../../src/data/levels2d/campaignRhythm.ts';
 import { islandName, islandSubtitle, islandWaveTitle } from '../../src/i18n/data.ts';
 import { setLocale } from '../../src/i18n/index.ts';
 import { seenFromCleared, waveTypes } from '../../src/render2d/ui/newFoes2d.ts';
@@ -16,7 +17,7 @@ afterEach(() => setLocale('en'));
 
 it.each(NEW_ISLANDS)('$id has a Master encounter using its chapter roster and both gates', level => {
   const { id, waves } = level;
-  expect(LEVELS_2D.filter(l => l.id === id)).toEqual([level]);
+  expect(LEVELS_2D.filter(l => l.id === id)).toEqual([withCampaignRhythm(level)]);
   expect(level.difficulty).toBe('Master');
   expect(waves.length).toBeGreaterThanOrEqual(id === 'i27' ? 13 : 12);
   expect(waves.length).toBeLessThanOrEqual(id === 'i27' ? 14 : 13);
@@ -34,7 +35,7 @@ it.each(CHAPTER4_ISLANDS)('$id uses its shipping chapter roster, wave count and 
   const roster = new Set<string>(LEVELS_2D.filter(l => ['ch1', 'ch2', 'ch3'].includes(chapterOf(l.id)?.id ?? ''))
     .flatMap(l => l.waves.flatMap(w => w.groups.map(g => g.enemyType))));
   if (level.id !== 'i28') roster.add('rimebeetle');
-  expect(LEVELS_2D.filter(l => l.id === level.id)).toEqual([level]);
+  expect(LEVELS_2D.filter(l => l.id === level.id)).toEqual([withCampaignRhythm(level)]);
   expect(level.difficulty).toBe('Master');
   const thirteenWaves = ['i28', 'i29', 'i30'].includes(level.id);
   if (!thirteenWaves) roster.add('sledguard');

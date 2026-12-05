@@ -1,0 +1,38 @@
+SKIP l1c lost 2 xp 395
+SKIP i01 lost 2 xp 389
+SKIP i02 lost 5 xp 450
+SKIP i03 lost 5 xp 638
+SKIP i04 lost 5 xp 572
+SKIP i05 lost 5 xp 610
+SKIP i06 lost 6 xp 575
+SKIP i07 lost 5 xp 799
+SKIP i08 lost 5 xp 700
+SKIP i09 lost 5 xp 742
+SKIP i10 lost 8 xp 638
+SKIP i11 lost 10 xp 714
+SKIP i12 lost 9 xp 639
+SKIP i13 lost 8 xp 788
+SKIP i14 lost 6 xp 724
+SKIP i15 lost 6 xp 708
+SKIP i25 lost 9 xp 550
+SKIP i26 lost 8 xp 573
+SKIP i16 lost 7 xp 746
+SKIP i17 lost 8 xp 463
+PASS i18 HP 2.38 -> 2.56511 anchors [4,5] lost 8 xp 485 rejects {}
+SKIP i19 lost 10 xp 525
+SKIP i20 lost 10 xp 507
+SKIP i21 lost 10 xp 551
+i22 attempt 50 {"hard required":9,"loss target":40,"sela":1}
+i22 attempt 100 {"hard required":16,"loss target":83,"sela":1}
+i22 attempt 150 {"hard required":24,"loss target":122,"sela":2,"tobb":1,"hp1.015":1}
+i22 attempt 200 {"hard required":31,"loss target":164,"sela":3,"tobb":1,"hp1.015":1}
+i22 attempt 250 {"hard required":34,"loss target":210,"sela":4,"tobb":1,"hp1.015":1}
+i22 attempt 300 {"hard required":41,"loss target":251,"sela":6,"tobb":1,"hp1.015":1}
+NEAR i22 hp 1.97442 anchors [7,7] items hard
+i22 attempt 350 {"hard required":53,"loss target":284,"sela":8,"tobb":2,"hp1.015":1,"wren":1,"items hard":1}
+i22 attempt 400 {"hard required":57,"loss target":327,"sela":8,"tobb":4,"hp1.015":1,"wren":2,"items hard":1}
+i22 attempt 450 {"hard required":66,"loss target":367,"sela":8,"tobb":4,"hp1.015":1,"wren":3,"items hard":1}
+i22 attempt 500 {"hard required":75,"loss target":407,"sela":8,"tobb":5,"hp1.015":1,"wren":3,"items hard":1}
+i22 attempt 550 {"hard required":80,"loss target":450,"sela":10,"tobb":5,"hp1.015":1,"wren":3,"items hard":1}
+i22 attempt 600 {"hard required":85,"loss target":493,"sela":11,"tobb":5,"hp1.015":1,"wren":4,"items hard":1}
+UNRESOLVED i22 {"hard required":85,"loss target":493,"sela":11,"tobb":5,"hp1.015":1,"wren":4,"items hard":1}
