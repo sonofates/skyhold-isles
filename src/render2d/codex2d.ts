@@ -21,6 +21,30 @@ export function codexEnemyUrl(art: LoadedArt, id: string): string | null {
   return art.baseUrl + rt.frontFile;
 }
 
+/**
+ * Stand-in portraits for an enemy, in manifest fallback order, to try when `codexEnemyUrl`'s image
+ * fails to load. A foe whose painting has not landed yet (the chapter-six foes today) and that this run
+ * did not load points `codexEnemyUrl` at its missing own file; the codex then shows the tinted stand-in's
+ * sprite (Veilcaster for the Mirage Dancer, Kite for the Glasswing) instead of a broken image.
+ */
+export function codexEnemyFallbackUrls(art: LoadedArt, id: string): string[] {
+  const def = ENEMY_DEFS[id as keyof typeof ENEMY_DEFS];
+  if (!def) return [];
+  const urls: string[] = [];
+  const visited = new Set<string>();
+  let key = enemyArtFor(art.manifest, def.type, def.flying).art;
+  while (!visited.has(key)) {
+    visited.add(key);
+    const next = art.manifest.enemies[key]?.fallback?.art;
+    if (!next || !art.manifest.enemies[next]) break;
+    const rt = art.enemies[next];
+    const file = rt && art.present.has(rt.frontFile) ? rt.frontFile : art.manifest.enemies[next].file;
+    urls.push(art.baseUrl + file);
+    key = next;
+  }
+  return urls;
+}
+
 /** Image URL of a tower's T1 sprite for the codex, or null. */
 export function codexTowerUrl(art: LoadedArt, id: string): string | null {
   const rt = art.towers[id as keyof typeof art.towers];
@@ -86,6 +110,7 @@ export function mountCodex2D(
       btn.style.display = 'none';
       openCodex2D({
         enemyUrl: (id) => codexEnemyUrl(art, id),
+        enemyFallbackUrls: (id) => codexEnemyFallbackUrls(art, id),
         towerUrl: (id) => codexTowerUrl(art, id),
         specUrl: (id) => specPortraitUrl(art, id),
         towerRateMul,

@@ -41,6 +41,8 @@ export type CodexTab2D = 'enemies' | 'towers';
 export interface CodexSheetOptions {
   /** Painted sprite URL for an enemy / tower id (null = blank medallion). */
   readonly enemyUrl: (id: string) => string | null;
+  /** Stand-in portraits tried in order when an enemy's image fails (its painting is still pending). */
+  readonly enemyFallbackUrls?: (id: string) => readonly string[];
   readonly towerUrl: (id: string) => string | null;
   /** Tier-IV branch portrait URL (null / absent = blank medallion). */
   readonly specUrl?: (id: string) => string | null;
@@ -180,6 +182,21 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
   }
   sheet.body.append(tabs, el('div', 'pu-cx', {}, el('div', 'pu-cx-side', {}, grid, count), detail));
 
+  // An enemy whose own painting is pending falls back, image by image, to its stand-in's sprite.
+  const art = (url: string, id: string): HTMLImageElement => {
+    const i = img(url, '', 'pu-cx-art');
+    const rest = [...(opts.enemyFallbackUrls?.(id) ?? [])];
+    if (rest.length > 0) {
+      const next = (): void => {
+        const u = rest.shift();
+        if (u) i.src = u;
+        else i.removeEventListener('error', next);
+      };
+      i.addEventListener('error', next);
+    }
+    return i;
+  };
+
   const tile = (id: string, label: string, url: string | null, locked: boolean, boss: boolean): HTMLButtonElement => {
     const b = el('button', `pu-cx-tile${id === selected ? ' active' : ''}${locked ? ' locked' : ''}${boss ? ' boss' : ''}`, {
       type: 'button',
@@ -188,7 +205,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       'aria-pressed': String(id === selected),
     });
     const face = el('span', 'pu-cx-medal');
-    if (url) face.append(img(url, '', 'pu-cx-art'));
+    if (url) face.append(art(url, id));
     else if (id === 'elite') face.append(img(KIT.star, '', 'pu-cx-art star'));
     b.append(face, el('span', 'pu-cx-name pu-ink', {}, locked ? '? ? ?' : label));
     b.addEventListener('click', () => {
@@ -198,9 +215,9 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
     return b;
   };
 
-  const head = (url: string | null, kicker: string, name: string, star = false): HTMLElement => {
+  const head = (url: string | null, kicker: string, name: string, star = false, id = ''): HTMLElement => {
     const face = el('span', 'pu-cx-medal big');
-    if (url) face.append(img(url, '', 'pu-cx-art'));
+    if (url) face.append(art(url, id));
     else if (star) face.append(img(KIT.star, '', 'pu-cx-art star'));
     return el('div', 'pu-cx-head', {}, face, el('div', '', {}, el('div', 'pu-cx-kicker pu-ink-soft', {}, kicker), el('div', 'pu-cx-title pu-ink', {}, name)));
   };
@@ -226,7 +243,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
     const marks = foeMarks({ flying: e.flying, armored: ENEMY_DEFS[e.id].armor >= ARMORED_MIN, boss: e.isBoss }, 'pu-cx-marks');
     if (marks) tagRow.prepend(marks);
     detail.append(
-      head(opts.enemyUrl(e.id), kicker, enemyName(e.id)),
+      head(opts.enemyUrl(e.id), kicker, enemyName(e.id), false, e.id),
       tagRow,
       el('p', 'pu-cx-desc pu-ink', {}, enemyDesc(e.id)),
       enemyStats(e),
