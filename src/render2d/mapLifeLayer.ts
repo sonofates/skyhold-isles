@@ -215,6 +215,8 @@ export interface MapLifeStats {
 
 export interface MapLifeController {
   update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec?: number, tier?: QualityTier): void;
+  /** Lightweight allocation-free check whether the wind sway surface pass is ready. */
+  readonly isSwayReady: boolean;
   /** QA: advance map life deterministically when ticker is frozen. */
   step(dtSec: number, tier?: QualityTier): void;
   /** QA: inspect runtime state. */
@@ -2102,6 +2104,10 @@ export class MapLifeLayer {
     };
   }
 
+  get isSwayReady(): boolean {
+    return this.surfacePass?.swayReady ?? false;
+  }
+
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -2213,6 +2219,9 @@ export function mapLifeLayer(
   world.once('destroyed', releaseAll);
 
   return {
+    get isSwayReady(): boolean {
+      return life ? life.isSwayReady : false;
+    },
     update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec = 1 / 60, tier: QualityTier = 'high'): void {
       if (destroyed || swayHost.destroyed) return;
       const hidden = typeof document !== 'undefined' && document.hidden;

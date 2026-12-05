@@ -188,7 +188,7 @@ class AmbientPlayer {
 }
 
 export interface MapAnimController {
-  update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec?: number, tier?: QualityTier): void;
+  update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec?: number, tier?: QualityTier, videoEnabled?: boolean): void;
   /** QA: advance procedural ambient FX deterministically when ticker is frozen. */
   stepFx(dtSec: number, tier?: QualityTier): void;
   /** QA: inspect procedural ambient FX state (null if island has no procedural config). */
@@ -245,14 +245,14 @@ export function mapAnimLayer(world: Container, island: string, base: string, onV
   });
 
   return {
-    update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec = 1 / 60, tier: QualityTier = 'high'): void {
+    update(enabled: boolean, paused: boolean, smallBake: boolean, dtSec = 1 / 60, tier: QualityTier = 'high', videoEnabled = true): void {
       if (destroyed || host.destroyed) return;
       const hidden = typeof document !== 'undefined' && document.hidden;
       const effectiveEnabled = enabled && tier !== 'low' && !isReducedMotion();
       lastPaused = paused || hidden;
 
       if (data && typeof document !== 'undefined' && typeof Image !== 'undefined') {
-        if (!effectiveEnabled) {
+        if (!effectiveEnabled || !videoEnabled) {
           if (player) releaseVideo();
         } else {
           const track = smallBake && data.compact ? data.compact : data;

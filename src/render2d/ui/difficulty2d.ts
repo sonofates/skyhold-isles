@@ -139,17 +139,32 @@ export function mountDifficultyBadge(id: DifficultyId): DifficultyBadge2D {
   root.append(difficultySeal(id), name);
   root.style.display = 'none';
   document.body.append(root);
-  let key = '';
+  let lastShown = false;
+  let lastX = NaN;
+  let lastY = NaN;
+  let lastW = NaN;
+  let lastH = NaN;
   return {
     update(banner, shown, lettering) {
-      const k = shown && banner ? `${Math.round(banner.x)},${Math.round(banner.y)},${Math.round(banner.w)},${Math.round(banner.h)}` : '';
-      if (k === key) return;
-      key = k;
-      if (!k || !banner) {
-        root.style.display = 'none';
+      const show = Boolean(shown && banner);
+      if (!show) {
+        if (lastShown) {
+          lastShown = false;
+          root.style.display = 'none';
+        }
         return;
       }
-      const spot = difficultyBadgeSpot(banner);
+      const rx = Math.round(banner!.x);
+      const ry = Math.round(banner!.y);
+      const rw = Math.round(banner!.w);
+      const rh = Math.round(banner!.h);
+      if (lastShown && rx === lastX && ry === lastY && rw === lastW && rh === lastH) return;
+      lastShown = true;
+      lastX = rx;
+      lastY = ry;
+      lastW = rw;
+      lastH = rh;
+      const spot = difficultyBadgeSpot(banner!);
       root.style.display = '';
       root.style.left = `${spot.left}px`;
       root.style.top = `${spot.top}px`;
@@ -159,7 +174,7 @@ export function mountDifficultyBadge(id: DifficultyId): DifficultyBadge2D {
       const text = lettering?.();
       if (!text) return;
       const h = root.getBoundingClientRect().height;
-      const fit = difficultyBadgeFit(banner, text.y, h);
+      const fit = difficultyBadgeFit(banner!, text.y, h);
       if (!fit) return;
       root.style.top = `${fit.top}px`;
       if (fit.scale < 1) root.style.fontSize = `${(parseFloat(getComputedStyle(root).fontSize) * fit.scale).toFixed(2)}px`;

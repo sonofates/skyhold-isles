@@ -173,17 +173,43 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
   };
 
   // --- layout (the dock's item group: row or pouch) -----------------------------------------------
-  let placedFor = '';
-  const dockKey = (): string => {
+  let placedMode = '';
+  let placedD = -1;
+  let placedGap = -1;
+  let placedTx = NaN;
+  let placedTy = NaN;
+  let placedTw = -1;
+  let placedTh = -1;
+  let placedW = -1;
+  let placedH = -1;
+  const dockChanged = (): boolean => {
     const k = game.dock;
-    return `${k.items.mode}|${k.items.d}|${k.items.gap}|${k.tray.x}|${k.tray.y}|${k.tray.w}|${k.tray.h}|${window.innerWidth}|${window.innerHeight}`;
+    return (
+      k.items.mode !== placedMode ||
+      k.items.d !== placedD ||
+      k.items.gap !== placedGap ||
+      k.tray.x !== placedTx ||
+      k.tray.y !== placedTy ||
+      k.tray.w !== placedTw ||
+      k.tray.h !== placedTh ||
+      window.innerWidth !== placedW ||
+      window.innerHeight !== placedH
+    );
   };
   const layout = (): void => {
-    placedFor = dockKey();
-    const k = game.dock.items;
-    mode = k.mode;
-    group.style.setProperty('--di', `${k.d}px`);
-    group.style.setProperty('--igap', `${k.gap}px`);
+    const k = game.dock;
+    placedMode = k.items.mode;
+    placedD = k.items.d;
+    placedGap = k.items.gap;
+    placedTx = k.tray.x;
+    placedTy = k.tray.y;
+    placedTw = k.tray.w;
+    placedTh = k.tray.h;
+    placedW = window.innerWidth;
+    placedH = window.innerHeight;
+    mode = k.items.mode;
+    group.style.setProperty('--di', `${k.items.d}px`);
+    group.style.setProperty('--igap', `${k.items.gap}px`);
     group.classList.toggle('pouch', mode === 'pouch');
     if (mode === 'pouch') {
       if (pop.firstChild !== row) pop.append(row);
@@ -494,6 +520,8 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
   };
 
   let lastDt = 0;
+  const pouchCountEl = pouch.querySelector('.pu-items-pouchn')!;
+  let lastPouchKey = '';
   bind();
   layout();
   return {
@@ -501,14 +529,33 @@ export function mountItemBelt2D(game: Game2D, opts: ItemBeltOptions): ItemBelt2D
     frame(dt: number): void {
       lastDt = dt;
       if (game.events !== bound) bind();
-      if (dockKey() !== placedFor) layout();
+      if (dockChanged()) layout();
+      if (slots.length === 0) {
+        if (aiming) setAim(null);
+        fx.frame(dt);
+        return;
+      }
       need = game.world.itemSystem.livesUntilNextUse(game.world);
       const views = currentView();
-      views.forEach((v, i) => sync(slots[i], v));
-      pouch.querySelector('.pu-items-pouchn')!.textContent = String(views.reduce((n, v) => n + v.uses, 0));
-      const locked = views.some((v) => v.state === 'reserve');
-      pouch.dataset.state = views.some((v) => v.state === 'ready') ? 'ready' : locked ? 'reserve' : 'waiting';
-      setLock(pouchLock, locked ? need : 0);
+      let totalUses = 0;
+      let anyReady = false;
+      let anyReserve = false;
+      for (let i = 0; i < views.length; i++) {
+        const v = views[i];
+        sync(slots[i], v);
+        totalUses += v.uses;
+        if (v.state === 'ready') anyReady = true;
+        else if (v.state === 'reserve') anyReserve = true;
+      }
+      const pouchState = anyReady ? 'ready' : anyReserve ? 'reserve' : 'waiting';
+      const pouchNeed = anyReserve ? need : 0;
+      const pouchKey = `${totalUses}|${pouchState}|${pouchNeed}`;
+      if (pouchKey !== lastPouchKey) {
+        lastPouchKey = pouchKey;
+        pouchCountEl.textContent = String(totalUses);
+        pouch.dataset.state = pouchState;
+        setLock(pouchLock, pouchNeed);
+      }
       if (aiming) {
         const v = views.find((q) => q.id === aiming);
         if (!v || v.state !== 'ready' || !visible) setAim(null);

@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from 'pixi.js';
 import type { Vec3 } from '../core/types.ts';
 import { HEIGHT_TO_SCREEN } from './layers.ts';
 import type { MapView } from './mapView.ts';
@@ -31,8 +31,11 @@ export interface Particle {
   simClock: boolean;
 }
 
-interface Bolt {
-  readonly g: Graphics;
+/** Pooled sprite-batched bolt or light beam (zero Graphics triangulation / zero batch breaks). */
+interface SpriteLine {
+  readonly sprites: Sprite[];
+  readonly baseAlpha: number[];
+  used: number;
   t: number;
   life: number;
   active: boolean;
@@ -78,17 +81,23 @@ export function fxPrefsNow(): { readonly density: number; readonly reduceFlashes
 export class FxLayer {
   private readonly particles: Particle[] = [];
   private readonly pool = new SlotPool(MAX_PARTICLES);
-  private readonly bolts: Bolt[] = [];
-  private readonly beams: Bolt[] = [];
+  private readonly bolts: SpriteLine[] = [];
+  private readonly beams: SpriteLine[] = [];
   private readonly beamPool = new SlotPool(MAX_BEAMS);
   private readonly zones: Zone[] = [];
   private readonly zonePool = new SlotPool(MAX_ZONES);
   private readonly textures: Record<FxKind, Texture>;
-  private readonly ground: Container;
-  private readonly top: Container;
+  private readonly beamTex: Texture;
+  private readonly groundNormal = new Container();
+  private readonly groundAdd = new Container();
   private readonly map: MapView;
   private seed = 1;
-  private additive: Container | null = null;
+  private readonly normal = new Container();
+  private readonly additive = new Container();
+  /** Additive FX sub-container so sibling layers (e.g. melee slashes) batch without extra blend switches. */
+  get additiveLayer(): Container {
+    return this.additive;
+  }
   private particleLimit = MAX_PARTICLES;
   density = 1;
   /** Quality tier last set (callers that add optional FX, e.g. death-clip FX, skip them on low). */
@@ -99,11 +108,6 @@ export class FxLayer {
     const mul = fxPrefs.density;
     this.particleLimit = Math.min(MAX_PARTICLES, Math.round((tier === 'high' ? MAX_PARTICLES : tier === 'med' ? 144 : 64) * mul));
     this.density = (tier === 'high' ? 1 : tier === 'med' ? 0.55 : 0.25) * mul;
-    // Decorative light sprites can share one additive batch on reduced tiers.
-    if (tier !== 'high' && !this.additive) {
-      this.additive = new Container();
-      this.top.addChild(this.additive);
-    }
   }
 
   /** Pre-allocates pooled particle sprites during load so wave combat allocates none. */
@@ -113,7 +117,7 @@ export class FxLayer {
       const sprite = new Sprite(Texture.EMPTY);
       sprite.anchor.set(0.5);
       sprite.visible = false;
-      this.top.addChild(sprite);
+      this.normal.addChild(sprite);
       this.particles[i] = {
         sprite,
         kind: 'puff',
@@ -137,31 +141,28 @@ export class FxLayer {
   boltsDrawn = 0;
   beamsDrawn = 0;
   zonesSpawned = 0;
-  /** Bolt zigzag offsets, shared by the glow and core strokes so both trace the same line. */
+  /** Bolt zigzag offsets, shared by the glow and core passes so both trace the same line. */
   private readonly jitter = new Float32Array(256);
 
   get particlesSpawned(): number {
     return this.pool.spawned;
   }
 
-  constructor(map: MapView, ground: Container, top: Container, textures: Record<FxKind, Texture>) {
+  constructor(map: MapView, ground: Container, top: Container, textures: Record<FxKind, Texture> & { readonly beam?: Texture }) {
     this.map = map;
-    this.ground = ground;
-    this.top = top;
     this.textures = textures;
+    this.beamTex = textures.beam ?? Texture.WHITE;
+    for (const c of [this.groundNormal, this.groundAdd, this.normal, this.additive]) {
+      c.eventMode = 'none';
+      c.interactiveChildren = false;
+    }
+    ground.addChild(this.groundNormal, this.groundAdd);
+    top.addChild(this.normal, this.additive);
     for (let i = 0; i < MAX_BOLTS; i++) {
-      const g = new Graphics();
-      g.visible = false;
-      g.blendMode = 'add';
-      top.addChild(g);
-      this.bolts.push({ g, t: 0, life: 0.18, active: false });
+      this.bolts.push({ sprites: [], baseAlpha: [], used: 0, t: 0, life: 0.18, active: false });
     }
     for (let i = 0; i < MAX_BEAMS; i++) {
-      const g = new Graphics();
-      g.visible = false;
-      g.blendMode = 'add';
-      top.addChild(g);
-      this.beams.push({ g, t: 0, life: 0.3, active: false });
+      this.beams.push({ sprites: [], baseAlpha: [], used: 0, t: 0, life: 0.3, active: false });
     }
     for (let i = 0; i < MAX_ZONES; i++) {
       const scorch = new Sprite(textures.crater);
@@ -172,7 +173,8 @@ export class FxLayer {
       flame.tint = 0xff8a2a;
       scorch.visible = false;
       flame.visible = false;
-      ground.addChild(scorch, flame);
+      this.groundNormal.addChild(scorch);
+      this.groundAdd.addChild(flame);
       this.zones.push({ scorch, flame, x: 0, y: 0, r: 1, t: 0, life: 1, ember: 0, active: false });
     }
   }
@@ -223,10 +225,9 @@ export class FxLayer {
     s.alpha = 1;
     s.rotation = 0;
     s.tint = tint;
-    s.blendMode = ADDITIVE_KINDS.has(kind) ? 'add' : 'normal';
-    let parent = this.top;
-    if (GROUND_KINDS.has(kind)) parent = this.ground;
-    else if (this.additive && ADDITIVE_KINDS.has(kind)) parent = this.additive;
+    const isAdd = ADDITIVE_KINDS.has(kind);
+    s.blendMode = isAdd ? 'add' : 'normal';
+    const parent = GROUND_KINDS.has(kind) ? this.groundNormal : isAdd ? this.additive : this.normal;
     if (s.parent !== parent) parent.addChild(s);
     this.place(p);
     return p;
@@ -275,30 +276,85 @@ export class FxLayer {
     }
   }
 
+  private acquireLineSprite(line: SpriteLine, tex: Texture, alpha: number): Sprite {
+    const idx = line.used++;
+    let s = line.sprites[idx];
+    if (!s) {
+      s = new Sprite(tex);
+      s.blendMode = 'add';
+      this.additive.addChild(s);
+      line.sprites[idx] = s;
+    } else if (s.texture !== tex) {
+      s.texture = tex;
+    }
+    line.baseAlpha[idx] = alpha;
+    s.alpha = alpha;
+    s.visible = true;
+    return s;
+  }
+
+  private hideLine(line: SpriteLine, from = 0): void {
+    for (let i = from; i < line.sprites.length; i++) line.sprites[i].visible = false;
+  }
+
+  private addBeamSegment(
+    line: SpriteLine,
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    width: number,
+    color: number,
+    alpha: number,
+    padEnds = 0,
+  ): void {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.25) return;
+    const tex = this.beamTex;
+    const s = this.acquireLineSprite(line, tex, alpha);
+    const invLen = 1 / len;
+    const ux = dx * invLen;
+    const uy = dy * invLen;
+    const drawLen = len + padEnds * 2;
+    s.anchor.set(0, 0.5);
+    s.position.set(x1 - ux * padEnds, y1 - uy * padEnds);
+    s.rotation = Math.atan2(dy, dx);
+    s.scale.set(drawLen / Math.max(1, tex.width), (width * 1.35) / Math.max(1, tex.height));
+    s.tint = color;
+  }
+
   /** A straight fading light beam in map px (blink trail, hex tether, buff link, pierce streak). */
   beam(x1: number, y1: number, x2: number, y2: number, color: number, width: number, life: number, dotted = false): void {
     const i = this.beamPool.acquire();
     if (i < 0) return;
     const b = this.beams[i];
-    const g = b.g;
-    g.clear();
+    const prevUsed = b.used;
+    b.used = 0;
     if (dotted) {
       const len = Math.hypot(x2 - x1, y2 - y1);
       const n = Math.max(2, Math.floor(len / (width * 3.2)));
+      const orbTex = this.textures.orb;
+      const orbW = Math.max(1, orbTex.width);
       for (let k = 0; k <= n; k++) {
         const t = k / n;
         const r = width * (0.55 + 0.45 * Math.sin(k * 1.7) ** 2);
-        g.circle(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r).fill({ color, alpha: 0.9 });
+        const s = this.acquireLineSprite(b, orbTex, 0.9);
+        s.anchor.set(0.5);
+        s.rotation = 0;
+        s.position.set(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+        s.scale.set((r * 2.4) / orbW);
+        s.tint = color;
       }
     } else {
-      g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: width * 2.4, color, alpha: 0.32 });
-      g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width, color: 0xffffff, alpha: 0.9 });
+      this.addBeamSegment(b, x1, y1, x2, y2, width * 2.4, color, 0.32);
+      this.addBeamSegment(b, x1, y1, x2, y2, width, 0xffffff, 0.9);
     }
+    if (prevUsed > b.used) this.hideLine(b, b.used);
     b.t = 0;
     b.life = life;
     b.active = true;
-    g.visible = true;
-    g.alpha = 1;
     this.beamsDrawn++;
   }
 
@@ -336,11 +392,13 @@ export class FxLayer {
     }
     for (const b of this.bolts) {
       b.active = false;
-      b.g.visible = false;
+      b.used = 0;
+      this.hideLine(b);
     }
     for (const b of this.beams) {
       b.active = false;
-      b.g.visible = false;
+      b.used = 0;
+      this.hideLine(b);
     }
     for (const z of this.zones) {
       z.active = false;
@@ -352,43 +410,50 @@ export class FxLayer {
     this.zonePool.releaseAll();
   }
 
-  /** Lightning between sim points (copied at event time; drawn immediately into a pooled Graphics). */
+  /** Lightning between sim points (sprite-batched into the additive layer, zero Graphics triangulation). */
   bolt(points: readonly Vec3[], overload: boolean, muzzle: number): void {
     const b = this.bolts.find((x) => !x.active);
     if (!b || points.length < 2) return;
     const ppu = this.map.layout.pxPerUnit;
-    const g = b.g;
-    g.clear();
+    const prevUsed = b.used;
+    b.used = 0;
     const segs = Math.max(2, Math.ceil(6 * this.density));
     const jn = Math.min(this.jitter.length, (points.length - 1) * segs);
     for (let k = 0; k < jn; k++) this.jitter[k] = (this.rand() - 0.5) * 18;
     const core = overload ? 0xfff6c8 : 0xeafcff;
     const glow = overload ? 0xffc94a : 0x6cc8ff;
     for (let pass = 0; pass < 2; pass++) {
+      const w = pass === 0 ? 9 : 3;
+      const col = pass === 0 ? glow : core;
+      const a = pass === 0 ? 0.45 : 1;
+      const pad = pass === 0 ? 2 : 1;
       for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i];
-        const c = points[i + 1];
-        const ah = i === 0 ? muzzle : a.y;
-        const ax = this.map.pxX(a.x);
-        const ay = this.map.pxY(a.z) - ah * HEIGHT_TO_SCREEN * ppu;
-        const cx = this.map.pxX(c.x);
-        const cy = this.map.pxY(c.z) - c.y * HEIGHT_TO_SCREEN * ppu;
-        g.moveTo(ax, ay);
+        const ptA = points[i];
+        const ptC = points[i + 1];
+        const ah = i === 0 ? muzzle : ptA.y;
+        const ax = this.map.pxX(ptA.x);
+        const ay = this.map.pxY(ptA.z) - ah * HEIGHT_TO_SCREEN * ppu;
+        const cx = this.map.pxX(ptC.x);
+        const cy = this.map.pxY(ptC.z) - ptC.y * HEIGHT_TO_SCREEN * ppu;
+        let lx = ax;
+        let ly = ay;
         for (let k = 1; k < segs; k++) {
           const t = k / segs;
           const j = this.jitter[Math.min(jn - 1, i * segs + k)] ?? 0;
-          g.lineTo(ax + (cx - ax) * t + j, ay + (cy - ay) * t + j * 0.6);
+          const nx = ax + (cx - ax) * t + j;
+          const ny = ay + (cy - ay) * t + j * 0.6;
+          this.addBeamSegment(b, lx, ly, nx, ny, w, col, a, pad);
+          lx = nx;
+          ly = ny;
         }
-        g.lineTo(cx, cy);
+        this.addBeamSegment(b, lx, ly, cx, cy, w, col, a, pad);
       }
-      g.stroke(pass === 0 ? { width: 9, color: glow, alpha: 0.45 } : { width: 3, color: core, alpha: 1 });
     }
+    if (prevUsed > b.used) this.hideLine(b, b.used);
     b.active = true;
     this.boltsDrawn++;
     b.t = 0;
     b.life = overload ? 0.26 : 0.18;
-    g.visible = true;
-    g.alpha = 1;
     // Glow at each struck point.
     for (let i = 1; i < points.length; i++) {
       const p = points[i];
@@ -477,10 +542,12 @@ export class FxLayer {
       b.t += dt;
       if (b.t >= b.life) {
         b.active = false;
-        b.g.visible = false;
+        b.used = 0;
+        this.hideLine(b);
         continue;
       }
-      b.g.alpha = 1 - b.t / b.life;
+      const fade = 1 - b.t / b.life;
+      for (let j = 0; j < b.used; j++) b.sprites[j].alpha = b.baseAlpha[j] * fade;
     }
     for (let i = 0; i < this.beams.length; i++) {
       const b = this.beams[i];
@@ -488,12 +555,14 @@ export class FxLayer {
       b.t += dt;
       if (b.t >= b.life) {
         b.active = false;
-        b.g.visible = false;
+        b.used = 0;
+        this.hideLine(b);
         this.beamPool.release(i);
         continue;
       }
       const k = b.t / b.life;
-      b.g.alpha = 1 - k * k;
+      const fade = 1 - k * k;
+      for (let j = 0; j < b.used; j++) b.sprites[j].alpha = b.baseAlpha[j] * fade;
     }
     for (let i = 0; i < this.zones.length; i++) {
       const z = this.zones[i];

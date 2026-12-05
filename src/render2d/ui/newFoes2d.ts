@@ -73,6 +73,7 @@ export interface NewFoeToast {
    * it keeps counting but is not drawn. Docked in `slot` (the HUD dock's info slot), up to `maxW` wide.
    */
   update(dt: number, hidden: boolean, slot: Rect, maxW: number): void;
+  readonly isVisible: boolean;
   debug(): { shown: boolean; visible: boolean; types: string[]; scale: number; rect: Rect | null };
 }
 
@@ -94,6 +95,9 @@ export function mountNewFoeToast(portrait: (type: EnemyType) => string | null): 
   let scale = 1;
   let dockedBox: Rect | null = null;
   return {
+    get isVisible() {
+      return visible;
+    },
     show(list) {
       if (list.length === 0) return;
       types = [...list];

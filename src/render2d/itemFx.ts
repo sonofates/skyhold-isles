@@ -240,9 +240,9 @@ export class ItemFx {
   private readonly aimFill: Sprite;
   private readonly aimReach: Sprite;
   private readonly aimBanner: Sprite;
-  private readonly heartTex: Texture;
-  private readonly coinTex: Texture;
-  private readonly bannerTex: Texture;
+  private heartTex: Texture | null = null;
+  private coinTex: Texture | null = null;
+  private bannerTex: Texture | null = null;
   private readonly flyers: Flyer[] = [];
   private readonly decals: Decal[] = [];
   private readonly streaks: Streak[] = [];
@@ -258,9 +258,6 @@ export class ItemFx {
   constructor(game: Game2D) {
     this.game = game;
     const tex = game.tex;
-    this.heartTex = heartTexture();
-    this.coinTex = coinTexture();
-    this.bannerTex = bannerTexture();
     this.aimFill = new Sprite(tex.orb);
     this.aimFill.anchor.set(0.5);
     this.aimFill.alpha = 0.28;
@@ -269,7 +266,7 @@ export class ItemFx {
     this.aimReach = new Sprite(tex.wring);
     this.aimReach.anchor.set(0.5);
     this.aimReach.alpha = 0.35;
-    this.aimBanner = new Sprite(this.bannerTex);
+    this.aimBanner = new Sprite(Texture.EMPTY);
     this.aimBanner.anchor.set(24 / 64, 94 / 96);
     this.aimBanner.alpha = 0.8;
     for (const s of [this.aimFill, this.aimRing, this.aimReach]) s.visible = false;
@@ -280,6 +277,18 @@ export class ItemFx {
     game.layers.fx.addChild(this.top);
     // Hearts and coins fly to the HUD counters: screen space, over the HUD.
     game.app.stage.addChild(this.screen);
+  }
+
+  private getHeartTex(): Texture {
+    return (this.heartTex ??= heartTexture());
+  }
+
+  private getCoinTex(): Texture {
+    return (this.coinTex ??= coinTexture());
+  }
+
+  private getBannerTex(): Texture {
+    return (this.bannerTex ??= bannerTexture());
   }
 
   private get ppu(): number {
@@ -309,6 +318,7 @@ export class ItemFx {
       this.aimReach.position.set(m.pxX(x), m.pxY(z));
       this.aimReach.scale.set((reach * this.ppu * 2) / 128, (reach * this.ppu * 2 * 0.9) / 128);
       this.aimReach.tint = found ? ITEM_AIM_TINT.cloudguard : BAD;
+      if (this.aimBanner.texture === Texture.EMPTY) this.aimBanner.texture = this.getBannerTex();
       this.aimBanner.visible = true;
       this.aimBanner.position.set(m.pxX(at.x), m.pxY(at.z));
       this.aimBanner.scale.set((1.25 * this.ppu) / 96);
@@ -494,7 +504,7 @@ export class ItemFx {
     const m = this.game.map;
     let b = this.banners.find((q) => !q.active);
     if (!b) {
-      const sprite = new Sprite(this.bannerTex);
+      const sprite = new Sprite(this.getBannerTex());
       sprite.anchor.set(24 / 64, 94 / 96);
       const ring = new Sprite(this.game.tex.wring);
       ring.anchor.set(0.5);
@@ -526,7 +536,7 @@ export class ItemFx {
     const to = this.counter('lives');
     const c = this.castlePx();
     const m = this.game.map;
-    this.fly(this.heartTex, { x: m.screenX(c.x), y: m.screenY(c.y) }, to, flyCount(ITEMS.heartstone.lives, this.density, this.reduced), HEART);
+    this.fly(this.getHeartTex(), { x: m.screenX(c.x), y: m.screenY(c.y) }, to, flyCount(ITEMS.heartstone.lives, this.density, this.reduced), HEART);
   }
 
   /** Coins spill from mid-screen into the gold counter. */
@@ -535,7 +545,7 @@ export class ItemFx {
     const to = this.counter('gold');
     const w = this.game.app.screen.width;
     const h = this.game.app.screen.height;
-    this.fly(this.coinTex, { x: w / 2, y: h * 0.55 }, to, flyCount(8, this.density, this.reduced), GOLD);
+    this.fly(this.getCoinTex(), { x: w / 2, y: h * 0.55 }, to, flyCount(8, this.density, this.reduced), GOLD);
   }
 
   private counter(which: 'lives' | 'gold'): { x: number; y: number } {

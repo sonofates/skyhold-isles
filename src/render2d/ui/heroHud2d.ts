@@ -51,7 +51,10 @@ interface SkillSlot {
   readonly icon: HTMLSpanElement;
   readonly sweep: HTMLSpanElement;
   readonly secs: HTMLSpanElement;
-  key: string;
+  lastSt: string;
+  lastCdSec: number;
+  lastCdQ: number;
+  lastPaused: boolean;
   state: HeroSkillViewState | null;
 }
 
@@ -114,7 +117,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       const pad = slot === 0 ? PAD_BADGE.heroSkill0 : PAD_BADGE.heroSkill1;
       btn.append(keyBadge(() => (slot === 0 ? HERO_KEYS.skill0 : HERO_KEYS.skill1), pad));
     }
-    return { slot, btn, frame, icon, sweep, secs, key: '', state: null };
+    return { slot, btn, frame, icon, sweep, secs, lastSt: '', lastCdSec: -1, lastCdQ: -1, lastPaused: false, state: null };
   });
   const divider = el('span', 'pu-hero-divider', { 'aria-hidden': 'true' });
   group.append(port, slots[0].btn, slots[1].btn, divider);
@@ -474,14 +477,30 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
   };
 
   // --- per frame ---------------------------------------------------------------------------------
-  let placedFor = '';
-  let portKey = '';
+  let placedTx = NaN;
+  let placedTy = NaN;
+  let placedTw = -1;
+  let placedTh = -1;
+  let placedD = -1;
+  let placedW = -1;
+  let placedH = -1;
+  let portInit = false;
+  let portAlive = false;
+  let portHpPct = -1;
+  let portLeft = -1;
+  let portLevel = -1;
+  let portPaused = false;
   const syncPortrait = (h: HeroRuntimeState, paused: boolean): void => {
     const frac = h.maxHp > 0 ? h.hp / h.maxHp : 0;
+    const hpPct = Math.round(frac * 100);
     const left = Math.ceil(h.respawnRemaining);
-    const key = `${h.alive ? 1 : 0}|${Math.round(frac * 100)}|${left}|${h.level}|${paused ? 1 : 0}`;
-    if (key === portKey) return;
-    portKey = key;
+    if (portInit && h.alive === portAlive && hpPct === portHpPct && left === portLeft && h.level === portLevel && paused === portPaused) return;
+    portInit = true;
+    portAlive = h.alive;
+    portHpPct = hpPct;
+    portLeft = left;
+    portLevel = h.level;
+    portPaused = paused;
     port.classList.toggle('dead', !h.alive);
     port.classList.toggle('paused', paused);
     hpRing.style.setProperty('--hp', (h.alive ? frac : h.respawnMax > 0 ? 1 - h.respawnRemaining / h.respawnMax : 0).toFixed(3));
@@ -498,10 +517,14 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
     const sk = h.skills[s.slot];
     const st = heroSkillState(h, sk, game.world.outcome === 'ongoing');
     const frac = sk.maxCooldown > 0 ? sk.cooldown / sk.maxCooldown : 0;
-    const key = `${st}|${Math.ceil(sk.cooldown)}|${Math.round(frac * 200)}|${paused ? 1 : 0}`;
-    if (key === s.key) return;
+    const cdSec = Math.ceil(sk.cooldown);
+    const cdQ = Math.round(frac * 200);
+    if (st === s.lastSt && cdSec === s.lastCdSec && cdQ === s.lastCdQ && paused === s.lastPaused) return;
     const was = s.state;
-    s.key = key;
+    s.lastSt = st;
+    s.lastCdSec = cdSec;
+    s.lastCdQ = cdQ;
+    s.lastPaused = paused;
     s.state = st;
     s.btn.dataset.state = st === 'down' ? 'waiting' : st === 'over' ? 'disabled' : st;
     s.btn.classList.toggle('paused', paused);
@@ -530,9 +553,17 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
       // The ability bar moves the shared tray before this frame callback. Measure only when
       // its geometry changes (resize, interface scale, item layout), not on every rendered frame.
       const tray = game.dock.tray;
-      const position = `${tray.x}|${tray.y}|${tray.w}|${tray.h}|${game.dock.d}|${window.innerWidth}|${window.innerHeight}`;
-      if (position !== placedFor) {
-        placedFor = position;
+      const d = game.dock.d;
+      const ww = window.innerWidth;
+      const wh = window.innerHeight;
+      if (tray.x !== placedTx || tray.y !== placedTy || tray.w !== placedTw || tray.h !== placedTh || d !== placedD || ww !== placedW || wh !== placedH) {
+        placedTx = tray.x;
+        placedTy = tray.y;
+        placedTw = tray.w;
+        placedTh = tray.h;
+        placedD = d;
+        placedW = ww;
+        placedH = wh;
         placeHint();
         if (tipFor !== null) showTip(tipFor);
       }

@@ -145,6 +145,8 @@ export interface Coach2D {
   /** Every frame. `target` = screen point to point at (null = no arrow); `hidden` = a sheet / end panel / story is up. */
   update(o: CoachObs, target: { x: number; y: number; dir?: 'down' | 'left' | 'right' | 'up' } | null, hidden: boolean): void;
   readonly step: CoachStep;
+  /** Zero-allocation visibility check (avoids building debug objects per frame). */
+  readonly isShown: boolean;
   debug(): { step: CoachStep; shown: boolean; arrow: { x: number; y: number } | null };
 }
 
@@ -163,6 +165,10 @@ export function mountCoach(touch: boolean, heroName: string, landmarks: () => Re
   let step: CoachStep = 'build';
   let key = '';
   let shown = false;
+  let arrowShown = false;
+  let lastArrowX = NaN;
+  let lastArrowY = NaN;
+  let lastArrowDir = '';
   let arrowAt: { x: number; y: number } | null = null;
   /** The card's home box (top centre), measured when its text or the window changes. */
   let home: Rect | null = null;
@@ -206,6 +212,9 @@ export function mountCoach(touch: boolean, heroName: string, landmarks: () => Re
     get step() {
       return step;
     },
+    get isShown() {
+      return shown;
+    },
     update(o, target, hidden) {
       if (step === 'done') return;
       step = coachStep(step, o);
@@ -214,8 +223,11 @@ export function mountCoach(touch: boolean, heroName: string, landmarks: () => Re
         return;
       }
       const msg = hidden ? null : coachText(step, o, touch);
-      shown = !!msg;
-      card.style.display = msg ? '' : 'none';
+      const wantShown = !!msg;
+      if (wantShown !== shown) {
+        shown = wantShown;
+        card.style.display = wantShown ? '' : 'none';
+      }
       if (msg) {
         const k = `${step}|${msg.text}`;
         if (k !== key) {
@@ -230,10 +242,24 @@ export function mountCoach(touch: boolean, heroName: string, landmarks: () => Re
         place();
       }
       arrowAt = msg && target ? target : null;
-      arrow.style.display = arrowAt ? '' : 'none';
+      const wantArrow = arrowAt !== null;
+      if (wantArrow !== arrowShown) {
+        arrowShown = wantArrow;
+        arrow.style.display = wantArrow ? '' : 'none';
+      }
       if (arrowAt) {
-        arrow.style.transform = `translate(${Math.round(arrowAt.x)}px, ${Math.round(arrowAt.y)}px)`; // i18n-ignore (css)
-        arrow.dataset.dir = target?.dir ?? 'down';
+        const ax = Math.round(arrowAt.x);
+        const ay = Math.round(arrowAt.y);
+        if (ax !== lastArrowX || ay !== lastArrowY) {
+          lastArrowX = ax;
+          lastArrowY = ay;
+          arrow.style.transform = `translate(${ax}px, ${ay}px)`; // i18n-ignore (css)
+        }
+        const dir = target?.dir ?? 'down';
+        if (dir !== lastArrowDir) {
+          lastArrowDir = dir;
+          arrow.dataset.dir = dir;
+        }
       }
     },
     debug: () => ({ step, shown, arrow: arrowAt }),

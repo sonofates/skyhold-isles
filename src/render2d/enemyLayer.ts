@@ -65,7 +65,8 @@ interface DeathView {
   fx: readonly DeathFx[];
   fxNext: number;
   /** Particles fired by this clip; carried with the clip while it moves (a flyer's descent). */
-  readonly carried: { p: Particle; gen: number }[];
+  readonly carriedP: Particle[];
+  readonly carriedGen: number[];
   lastX: number;
   lastY: number;
 }
@@ -111,6 +112,8 @@ export class EnemyView {
   lastPy = 0;
   fresh = true;
   seen = -1;
+  /** Index inside `EnemyLayer.activeViews` (-1 when not active). */
+  activeIdx = -1;
 
   constructor(index: number, shadowTex: Texture) {
     this.anim = createAnimState(index * 1.37);
@@ -121,6 +124,9 @@ export class EnemyView {
     this.barFill.tint = HP_GREEN;
     this.barBg.anchor.set(0, 0.5);
     this.barFill.anchor.set(0, 0.5);
+    this.barBg.width = BAR_W + 3;
+    this.barBg.height = BAR_H + 3;
+    this.barFill.height = BAR_H;
   }
 }
 
@@ -131,6 +137,8 @@ export class EnemyView {
  */
 export class EnemyLayer {
   private readonly views: (EnemyView | undefined)[] = [];
+  private readonly activeViews: EnemyView[] = [];
+  private readonly viewsByUid = new Map<number, EnemyView>();
   private frameNo = 0;
   private readonly deaths: DeathView[] = [];
   /** QA counters: painted death clips started, death-clip FX bursts fired, crossfades started, and frames drawn from the side walk sequence. */
@@ -138,7 +146,10 @@ export class EnemyLayer {
   deathFxBursts = 0;
   deathBlends = 0;
   sideFrames = 0;
+  /** QA counter: off-screen enemies culled in the last `syncPool` pass. */
+  culledCount = 0;
   private readonly layoutScratch = { px: 0, py: 0, cy: 0, heightPx: 0, shadowR: 0, uiScale: 1, pxPerUnit: 1, facing: 1 };
+  private readonly blendScratch = { death: 1, ghost: 0 };
   private readonly art: LoadedArt;
   private readonly map: MapView;
   private readonly layers: WorldLayers;
@@ -157,7 +168,7 @@ export class EnemyLayer {
     this.tex = tex;
     this.fx = fx;
     this.specials = new EnemySpecials(
-      { overlays: layers.air, ground: layers.shadows, actors: layers.actors, bars: layers.bars },
+      { overlays: layers.air, addOverlays: layers.airAdd, ground: layers.shadows, actors: layers.actors, bars: layers.bars },
       tex,
       fx,
     );
@@ -199,10 +210,16 @@ export class EnemyLayer {
   }
 
   private bind(v: EnemyView, w: Walker, artOverride: string | null): void {
+    if (v.uid >= 0 && this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
     const entry = artOverride ? { art: artOverride } : enemyArtFor(this.art.manifest, w.type, w.flying);
     if (!this.art.enemies[entry.art]) loadEnemyArtLate(this.art, entry.art);
     const art = this.art.enemies[entry.art] ?? this.art.enemies[this.art.manifest.enemyMap['*'].art];
     v.uid = w.uid;
+    this.viewsByUid.set(w.uid, v);
+    if (v.activeIdx < 0) {
+      v.activeIdx = this.activeViews.length;
+      this.activeViews.push(v);
+    }
     v.art = art;
     v.tint = mulTint((entry as { tint?: number }).tint ?? 0xffffff, art.tintMul);
     v.scale = ((entry as { scale?: number }).scale ?? 1) * art.scaleMul;
@@ -237,17 +254,23 @@ export class EnemyLayer {
 
   /** Snapshot the last painted pose before the sim recycles the enemy's pool slot. */
   playDeath(uid: number): void {
-    const v = this.views.find(view => view?.uid === uid);
+    const v = this.viewsByUid.get(uid);
     const art = v?.art ?? null;
     const clip = art?.death;
     if (!v?.body.visible || !art || !clip?.frames.length || !v.body.parent) return;
 
-    let d = this.deaths.find(view => !view.clip);
+    let d: DeathView | undefined;
+    for (let i = 0; i < this.deaths.length; i++) {
+      if (!this.deaths[i].clip) {
+        d = this.deaths[i];
+        break;
+      }
+    }
     if (!d) {
       if (this.deaths.length >= 32) return;
       d = {
         body: new Sprite(), ghost: new Sprite(), ghostAlpha: 1, clip: null, elapsed: 0, startY: 0, groundY: 0,
-        blend: 0, fx: NO_FX, fxNext: 0, carried: [], lastX: 0, lastY: 0,
+        blend: 0, fx: NO_FX, fxNext: 0, carriedP: [], carriedGen: [], lastX: 0, lastY: 0,
       };
       d.ghost.visible = false;
       this.deaths.push(d);
@@ -275,7 +298,8 @@ export class EnemyLayer {
     d.lastY = body.y;
     d.fx = art.spec.deathFx ?? NO_FX;
     d.fxNext = 0;
-    d.carried.length = 0;
+    d.carriedP.length = 0;
+    d.carriedGen.length = 0;
     // Crossfade: the walk pose (e.g. the burrower's top-down crawl) fades out while the clip's first
     // frame (its own camera) fades in, instead of a one-frame swap.
     d.blend = art.spec.deathBlend ?? DEFAULT_DEATH_BLEND;
@@ -334,7 +358,8 @@ export class EnemyLayer {
         }
         if (p) {
           p.simClock = true;
-          d.carried.push({ p, gen: p.gen });
+          d.carriedP.push(p);
+          d.carriedGen.push(p.gen);
         }
       }
     }
@@ -348,7 +373,7 @@ export class EnemyLayer {
     const descent = Math.min(1, frames / clip.frames.length);
     d.body.y = d.startY + (d.groundY - d.startY) * descent * descent;
     const fade = Math.max(0, d.elapsed - clip.frames.length / clip.fps);
-    const mix = deathBlendAlphas(d.elapsed, d.blend);
+    const mix = deathBlendAlphas(d.elapsed, d.blend, this.blendScratch);
     d.body.alpha = Math.min(mix.death, Math.max(0, 1 - fade / 0.20));
     const g = d.ghost;
     if (g.visible) {
@@ -362,10 +387,13 @@ export class EnemyLayer {
     d.lastX = d.body.x;
     d.lastY = d.body.y;
     if (mx !== 0 || my !== 0) {
-      for (const c of d.carried) {
-        if (c.p.active && c.p.gen === c.gen) {
-          c.p.x += mx;
-          c.p.y += my;
+      const cp = d.carriedP;
+      const cg = d.carriedGen;
+      for (let i = 0; i < cp.length; i++) {
+        const p = cp[i];
+        if (p.active && p.gen === cg[i]) {
+          p.x += mx;
+          p.y += my;
         }
       }
     }
@@ -374,7 +402,8 @@ export class EnemyLayer {
       d.body.visible = false;
       g.visible = false;
       d.clip = null;
-      d.carried.length = 0;
+      d.carriedP.length = 0;
+      d.carriedGen.length = 0;
     }
   }
 
@@ -388,35 +417,40 @@ export class EnemyLayer {
 
   /** Forget all bindings (new run: sim uids start over). */
   reset(): void {
+    this.viewsByUid.clear();
     for (const d of this.deaths) {
       d.body.visible = false;
       d.ghost.visible = false;
       d.clip = null;
-      d.carried.length = 0;
+      d.carriedP.length = 0;
+      d.carriedGen.length = 0;
     }
-    for (let i = 0; i < this.views.length; i++) {
-      const v = this.views[i];
-      if (v) {
-        v.uid = -1;
-        this.setVisible(v, false);
-      }
+    for (let i = 0; i < this.activeViews.length; i++) {
+      const v = this.activeViews[i];
+      v.uid = -1;
+      v.activeIdx = -1;
+      this.setVisible(v, false);
     }
+    this.activeViews.length = 0;
   }
 
   /** Draws every active enemy of a sim pool. `dt` is sim time (0 while paused). */
   syncPool(pool: ObjectPool<EnemyEntity>, alpha: number, dt: number): void {
     this.frameNo++;
+    this.culledCount = 0;
     this.specials.time += dt;
     this.advanceDeaths(dt);
+    const bounds = this.map.visibleMapBounds(180);
+    const ppu = this.map.layout.pxPerUnit;
     const n = pool.getActiveCount();
     for (let i = 0; i < n; i++) {
       const idx = pool.getActiveIndex(i);
       const enemy = pool.items[idx];
       // Tall heads and weapons can project above a low lintel. Carry them into the
       // tunnel shadow with the feet, using remaining route distance even on crossing lanes.
-      const remainingPx = (enemy.totalDist - enemy.dist) * this.map.layout.pxPerUnit;
+      const remainingPx = (enemy.totalDist - enemy.dist) * ppu;
       const passage = this.hasGoalFront && !enemy.flying ? Math.max(0, Math.min(1, (remainingPx - 3) / 21)) : 1;
-      this.drawWalker(idx, enemy, alpha, dt, null, passage * passage);
+      this.drawWalker(idx, enemy, alpha, dt, null, passage * passage, bounds);
     }
     this.hideStale();
   }
@@ -432,11 +466,19 @@ export class EnemyLayer {
   }
 
   private hideStale(): void {
-    for (let i = 0; i < this.views.length; i++) {
-      const v = this.views[i];
-      if (v && v.seen !== this.frameNo && v.shadow.visible) {
+    const active = this.activeViews;
+    for (let i = active.length - 1; i >= 0; i--) {
+      const v = active[i];
+      if (v.seen !== this.frameNo) {
+        if (v.uid !== -1 && this.viewsByUid.get(v.uid) === v) this.viewsByUid.delete(v.uid);
         this.setVisible(v, false);
         v.uid = -1;
+        v.activeIdx = -1;
+        const last = active.pop()!;
+        if (i < active.length) {
+          active[i] = last;
+          last.activeIdx = i;
+        }
       }
     }
   }
@@ -446,7 +488,15 @@ export class EnemyLayer {
     return this.views.length;
   }
 
-  drawWalker(index: number, w: Walker, alpha: number, dt: number, artOverride: string | null, passageAlpha = 1): void {
+  drawWalker(
+    index: number,
+    w: Walker,
+    alpha: number,
+    dt: number,
+    artOverride: string | null,
+    passageAlpha = 1,
+    bounds: { readonly minX: number; readonly minY: number; readonly maxX: number; readonly maxY: number } | null = null,
+  ): void {
     const v = this.viewFor(index);
     if (v.uid !== w.uid || v.art === null) this.bind(v, w, artOverride);
     else if (v.touchdownLeft > 0) v.touchdownLeft = Math.max(0, v.touchdownLeft - dt);
@@ -467,7 +517,20 @@ export class EnemyLayer {
       v.lastPy = py;
       v.fresh = false;
     }
-    let moved = Math.hypot(ix - v.lastX, iz - v.lastZ);
+    // Off-screen culling (zoomed / panned phone views): hide sprites outside the viewport margin
+    // while keeping motion tracking up to date so re-entry has zero jump.
+    if (bounds && (px < bounds.minX || px > bounds.maxX || py < bounds.minY || py > bounds.maxY)) {
+      v.lastX = ix;
+      v.lastZ = iz;
+      v.lastPx = px;
+      v.lastPy = py;
+      this.setVisible(v, false);
+      this.culledCount++;
+      return;
+    }
+    const dwx = ix - v.lastX;
+    const dwz = iz - v.lastZ;
+    let moved = Math.sqrt(dwx * dwx + dwz * dwz);
     let dxImg = px - v.lastPx;
     let dyImg = py - v.lastPy;
     if (moved > TELEPORT_UNITS) {
@@ -553,16 +616,15 @@ export class EnemyLayer {
     }
     if (v.body.texture !== tex) {
       v.body.texture = tex;
+      let a: readonly [number, number];
       if (attackFrame >= 0) {
-        const a = atk!.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
-        v.body.anchor.set(a[0], a[1]);
+        a = atk!.anchor ?? art.sheet?.anchor ?? art.spec.anchor;
       } else if (art.mode !== 'sheet') {
-        const a = backView ? art.backAnchor : (art.frameAnchors[pose.frame] ?? art.spec.anchor);
-        v.body.anchor.set(a[0], a[1]);
+        a = backView ? art.backAnchor : (art.frameAnchors[pose.frame] ?? art.spec.anchor);
       } else {
-        const a = art.sheet?.anchor ?? art.spec.anchor;
-        v.body.anchor.set(a[0], a[1]);
+        a = art.sheet?.anchor ?? art.spec.anchor;
       }
+      if (v.body.anchor.x !== a[0] || v.body.anchor.y !== a[1]) v.body.anchor.set(a[0], a[1]);
     }
 
     const touchdown = v.touchdownLeft / RAIDER_TOUCHDOWN_SEC;
@@ -670,11 +732,8 @@ export class EnemyLayer {
       v.barBg.alpha = v.barFill.alpha = passageAlpha;
       const top = by - liftPx - heightPx * landingScaleY - 6;
       v.barBg.position.set(bx - BAR_W / 2 - 1.5, top);
-      v.barBg.width = BAR_W + 3;
-      v.barBg.height = BAR_H + 3;
       v.barFill.position.set(bx - BAR_W / 2, top);
       v.barFill.width = Math.max(0.5, (BAR_W * w.hp) / w.maxHp);
-      v.barFill.height = BAR_H;
     }
   }
 }

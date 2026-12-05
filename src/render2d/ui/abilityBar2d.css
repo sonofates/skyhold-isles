@@ -57,6 +57,7 @@
 
 .pu-ab {
   position: relative;
+  isolation: isolate;
   width: var(--d, 60px);
   height: var(--d, 60px);
   border-radius: 50%;
@@ -176,13 +177,30 @@
 
 /* --- states ---------------------------------------------------------------------------------- */
 
-.pu-ab[data-state='ready']:not(.paused) {
+/* Ready pulse: compositor-only opacity halo on ::before (avoids main-thread style recalc & filter rasterization). */
+.pu-ab::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--d, 60px) * -0.14);
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 210, 100, 0.92) 55%, rgba(255, 210, 100, 0.35) 78%, rgba(255, 210, 100, 0) 100%);
+}
+
+.pu-ab[data-state='ready']:not(.paused):not(.is-aiming)::before {
   animation: pu-ab-ready 1.8s ease-in-out infinite;
+  will-change: opacity;
 }
 
 @keyframes pu-ab-ready {
+  0%,
+  100% {
+    opacity: 0;
+  }
   50% {
-    filter: drop-shadow(0 0 calc(var(--d, 60px) * 0.12) rgba(255, 210, 100, 0.95)) drop-shadow(0 3px 2px rgba(30, 16, 4, 0.5));
+    opacity: 1;
   }
 }
 
@@ -195,7 +213,11 @@
 }
 
 .pu-ab.ready-pop {
-  animation: pu-ab-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5), pu-ab-ready 1.8s ease-in-out 0.45s infinite;
+  animation: pu-ab-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.pu-ab.ready-pop::before {
+  animation-delay: 0.45s;
 }
 
 @keyframes pu-ab-pop {
@@ -364,6 +386,7 @@
 
 /* Reduced motion (Settings → Graphics): no pulsing, popping or shaking. */
 .pu-reduce-motion .pu-ab,
+.pu-reduce-motion .pu-ab::before,
 .pu-reduce-motion .pu-ab-hint {
   animation: none !important;
 }

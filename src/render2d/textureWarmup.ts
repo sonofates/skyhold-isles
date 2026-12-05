@@ -75,17 +75,34 @@ class SheetUpload {
   }
 }
 
+export interface TextureWarmupStats {
+  readonly total: number;
+  readonly pending: number;
+  readonly uploaded: number;
+  readonly allResidentAt: number | null;
+  readonly gpuConfirmed: boolean;
+  readonly worstSliceMs: number;
+}
+
+export type TextureWarmupHandle = (() => TextureWarmupStats) & {
+  /** Adds textures loaded after boot to the strip-upload queue without blocking a frame. */
+  enqueue(extra: Iterable<TextureSource>, onDone?: () => void): void;
+};
+
 /** Warm the ordered boot catalog after input is enabled, and confirm completion without a GPU wait. */
-export function warmTextureSources(app: Application, sources: TextureSource[], onResident: () => void) {
+export function warmTextureSources(app: Application, sources: TextureSource[], onResident: () => void): TextureWarmupHandle {
   const { renderer, ticker } = app;
   const webgl2 = 'gl' in renderer && 'fenceSync' in renderer.gl ? renderer : null;
   const gl = webgl2?.gl;
   const input = (navigator as Navigator & { scheduling?: { isInputPending(): boolean } }).scheduling;
   const missing = (src: TextureSource): boolean =>
     renderer.type !== RendererType.CANVAS && !src.destroyed && !src._gpuData[renderer.uid];
-  let queue = sources.filter(missing);
+  const allSources = [...sources];
+  const sourceSet = new Set<TextureSource>(allSources);
+  const lazySources = new WeakSet<TextureSource>();
+  let queue = allSources.filter(missing);
   // A slow or backgrounded pass can outlast Pixi's idle GC interval. Explicit unloads still work.
-  const evictable = sources.filter(src => src.autoGarbageCollect);
+  const evictable = allSources.filter(src => src.autoGarbageCollect);
   for (const src of evictable) src.autoGarbageCollect = false;
   let cursor = 0;
   let sheet: SheetUpload | null = null;
@@ -94,6 +111,25 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
   let allResidentAt: number | null = null;
   let gpuConfirmed = false;
   let fence: WebGLSync | null = null;
+  let tickerActive = true;
+  const waiters: { sources: TextureSource[]; onDone: () => void }[] = [];
+
+  const flushWaiters = (): void => {
+    for (let i = waiters.length - 1; i >= 0; i--) {
+      const w = waiters[i];
+      let ready = true;
+      for (let j = 0; j < w.sources.length; j++) {
+        if (missing(w.sources[j])) {
+          ready = false;
+          break;
+        }
+      }
+      if (ready) {
+        waiters.splice(i, 1);
+        w.onDone();
+      }
+    }
+  };
 
   const tick = (): void => {
     if (document.hidden || input?.isInputPending() || gl?.isContextLost()) return;
@@ -104,6 +140,11 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       fence = null;
       gpuConfirmed = status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED;
     }
+    const curSrc = cursor < queue.length ? queue[cursor] : null;
+    const isLazy = curSrc !== null && (allResidentAt !== null || lazySources.has(curSrc));
+    // Lazily loaded upgrades & wave-ahead prefetches step down to a single 64K-pixel strip when
+    // frames are busy (>40 ms) so they never starve active combat, while finishing quickly when calm.
+    const maxPixels = isLazy && ticker.deltaMS > 40 ? STRIP_PIXELS : SLICE_PIXELS;
     const start = performance.now();
     let pixels = 0;
     while (cursor < queue.length) {
@@ -112,9 +153,9 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         const size = src.pixelWidth * src.pixelHeight;
         if (webgl2 && size > STRIP_PIXELS && canUploadInStrips(src)) {
           sheet ??= new SheetUpload(src);
-          pixels += sheet.advance(webgl2, src, Math.min(STRIP_PIXELS, SLICE_PIXELS - pixels));
+          pixels += sheet.advance(webgl2, src, Math.min(STRIP_PIXELS, maxPixels - pixels));
         } else {
-          if (pixels && pixels + size > SLICE_PIXELS) break;
+          if (pixels && pixels + size > maxPixels) break;
           renderer.texture.initSource(src);
           pixels += size;
         }
@@ -125,18 +166,20 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         sheet?.scratch.destroy();
         sheet = null;
         cursor++;
+        if (waiters.length > 0) flushWaiters();
       }
-      if (performance.now() - start >= SLICE_MS || pixels >= SLICE_PIXELS || input?.isInputPending()) break;
+      if (performance.now() - start >= SLICE_MS || pixels >= maxPixels || input?.isInputPending()) break;
     }
     worstSliceMs = Math.max(worstSliceMs, performance.now() - start);
     if (cursor < queue.length) return;
-    queue = sources.filter(missing);
+    queue = allSources.filter(missing);
     cursor = 0;
     if (queue.length) {
       gpuConfirmed = false;
       return;
     }
-    if (gl && !gpuConfirmed) {
+    if (waiters.length > 0) flushWaiters();
+    if (allResidentAt === null && gl && !gpuConfirmed) {
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (fence) {
         gl.flush();
@@ -144,15 +187,51 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
       }
     }
     ticker.remove(tick);
+    tickerActive = false;
     for (const src of evictable) src.autoGarbageCollect = true;
-    allResidentAt = performance.now();
-    onResident();
+    evictable.length = 0;
+    if (allResidentAt === null) {
+      allResidentAt = performance.now();
+      onResident();
+    }
+  };
+
+  const enqueue = (extra: Iterable<TextureSource>, onDone?: () => void): void => {
+    let added = false;
+    let waitFor: TextureSource[] | null = null;
+    for (const src of extra) {
+      if (!src || src.destroyed) continue;
+      if (!sourceSet.has(src)) {
+        sourceSet.add(src);
+        lazySources.add(src);
+        allSources.push(src);
+      }
+      if (missing(src)) {
+        queue.push(src);
+        if (src.autoGarbageCollect) {
+          src.autoGarbageCollect = false;
+          evictable.push(src);
+        }
+        added = true;
+        if (onDone) (waitFor ??= []).push(src);
+      }
+    }
+    if (onDone) {
+      if (waitFor && waitFor.length > 0) waiters.push({ sources: waitFor, onDone });
+      else onDone();
+    }
+    if (added && !tickerActive) {
+      tickerActive = true;
+      ticker.add(tick, null, UPDATE_PRIORITY.HIGH);
+    }
   };
 
   ticker.add(tick, null, UPDATE_PRIORITY.HIGH);
-  return () => ({
-    total: sources.filter(src => !src.destroyed).length,
-    pending: sources.filter(missing).length,
+  const handle = (() => ({
+    total: allSources.filter(src => !src.destroyed).length,
+    pending: allSources.filter(missing).length,
     uploaded, allResidentAt, gpuConfirmed, worstSliceMs,
-  });
+  })) as TextureWarmupHandle;
+  handle.enqueue = enqueue;
+  return handle;
 }

@@ -3,7 +3,7 @@
  * ring and the codex. Loaded lazily (a family's two when one of its towers reaches tier III), cached;
  * a failed request is retried on the next ask.
  */
-import { Assets, type Texture } from 'pixi.js';
+import { Assets, type Texture, type TextureSource } from 'pixi.js';
 import type { TowerType } from '../core/types.ts';
 import { specializationsFor } from '../data/towers.ts';
 import type { LoadedArt } from './assets2d.ts';
@@ -22,8 +22,12 @@ export function specPortrait(id: string): Texture | null {
   return ready.get(id) ?? null;
 }
 
-/** Loads a branch portrait (shared promise per id). */
-export function loadSpecPortrait(art: LoadedArt, id: string): Promise<Texture | null> {
+/** Loads a branch portrait (shared promise per id), optionally warming its GPU texture before publishing. */
+export function loadSpecPortrait(
+  art: LoadedArt,
+  id: string,
+  onReady?: (sources: TextureSource[], onDone: () => void) => void,
+): Promise<Texture | null> {
   const have = ready.get(id);
   if (have) return Promise.resolve(have);
   const p0 = pending.get(id);
@@ -32,6 +36,14 @@ export function loadSpecPortrait(art: LoadedArt, id: string): Promise<Texture | 
   if (!url) return Promise.resolve(null);
   const p = Assets.load<Texture>({ src: url, data: { autoGenerateMipmaps: true } })
     .then((tex) => {
+      if (onReady && tex.source) {
+        return new Promise<Texture>((resolve) => {
+          onReady([tex.source], () => {
+            ready.set(id, tex);
+            resolve(tex);
+          });
+        });
+      }
       ready.set(id, tex);
       return tex;
     })
@@ -45,6 +57,10 @@ export function loadSpecPortrait(art: LoadedArt, id: string): Promise<Texture | 
 }
 
 /** Starts loading both branch portraits of a family (a tower of it reached tier III). */
-export function prefetchSpecPortraits(art: LoadedArt, type: TowerType): void {
-  for (const b of specializationsFor(type)) void loadSpecPortrait(art, b.id);
+export function prefetchSpecPortraits(
+  art: LoadedArt,
+  type: TowerType,
+  onReady?: (sources: TextureSource[], onDone: () => void) => void,
+): void {
+  for (const b of specializationsFor(type)) void loadSpecPortrait(art, b.id, onReady);
 }

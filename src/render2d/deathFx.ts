@@ -23,8 +23,19 @@ export function deathFxCount(f: Pick<DeathFx, 'kind' | 'n'>, tier: QualityTier, 
  * Crossfade alphas `blend` seconds long: the death clip eases in (fast at first, so the pair never
  * thins out much mid-fade) while the last walk frame fades out linearly.
  */
-export function deathBlendAlphas(elapsed: number, blend: number): { death: number; ghost: number } {
-  if (!(blend > 0)) return { death: 1, ghost: 0 };
+export function deathBlendAlphas(
+  elapsed: number,
+  blend: number,
+  out?: { death: number; ghost: number },
+): { death: number; ghost: number } {
+  const dst = out ?? { death: 1, ghost: 0 };
+  if (!(blend > 0)) {
+    dst.death = 1;
+    dst.ghost = 0;
+    return dst;
+  }
   const k = Math.max(0, Math.min(1, elapsed / blend));
-  return { death: k * (2 - k), ghost: 1 - k };
+  dst.death = k * (2 - k);
+  dst.ghost = 1 - k;
+  return dst;
 }

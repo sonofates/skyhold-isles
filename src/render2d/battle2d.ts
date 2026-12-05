@@ -18,7 +18,7 @@ import { AimOverlay, aimHooks, meleeHooks, towersHooks, zooHooks, ZooLabels, typ
 import { ENEMY_DEFS, ENEMY_TYPES } from '../data/enemies.ts';
 import { getTowerTierStats } from '../data/towers.ts';
 import type { EnemyType } from '../core/types.ts';
-import { enemyArtKeys, runEnemyTypes } from './enemyArtSet.ts';
+import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
 import { FrameStats } from './frameStats.ts';
 import { gpuTextureStats } from './gpuStats.ts';
 import { releaseOnPageCache } from './pageCache.ts';
@@ -318,9 +318,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const maxScale = maxMapScale(isDesktopClient(q), textureLimit, layout2d.imageSize);
   const fronts = ab ? [] : layout2d.gates?.flatMap((gate) => gate.front ? [gate.front.art] : []) ?? [];
   const mapMips = q.get('mapmips') === '1';
-  // A story run loads only the foes its waves can put on the map (enemyArtSet.ts); Endless and
-  // the showcase / QA scenes that walk any foe keep every enemy sheet.
-  const allEnemyArt = run.runConfig.endless || ab || bench > 0 || q.get('zoo') === '1' || q.get('melee') === '1' || q.has('towers') || q.get('artcheck') === '1';
+  // Plain story & endless runs boot with the opening wave window (waves 0..2) and prefetch ahead
+  // as waves march; tower T2/T3 sheets and ground melee attack sheets load on demand. Showcase /
+  // QA scenes that walk arbitrary foes or inspect every sprite keep loading everything eagerly.
+  const eagerAllArt = ab || bench > 0 || q.get('zoo') === '1' || q.get('melee') === '1' || q.has('towers') || q.get('artcheck') === '1';
+  const bootEnemyTypes = eagerAllArt ? null : waveWindowEnemyTypes(level, 0, 3, run.runConfig.endless);
+  const wave0EnemyTypes = eagerAllArt ? null : waveWindowEnemyTypes(level, 0, 1, run.runConfig.endless);
   const [art, hud] = await Promise.all([
     loadArt(
       '/art2d/manifest.json',
@@ -335,7 +338,20 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       heroSelection?.heroId ?? null,
       manifest => setBootArtwork(islandMapUrl(manifest, level)),
       fraction => setBootProgress(0.1 + 0.7 * fraction),
-      allEnemyArt ? null : (manifest) => enemyArtKeys(manifest, runEnemyTypes(level)),
+      bootEnemyTypes ? (manifest) => enemyArtKeys(manifest, bootEnemyTypes) : null,
+      eagerAllArt
+        ? {}
+        : {
+            skipUnusedEnemyFronts: true,
+            lazyTowerUpgrades: true,
+            flyingOnlyEnemyKeys: flyingOnlyEnemyArtKeys,
+            eagerEnemyAttackKeys: (manifest) => {
+              const keys = enemyArtKeys(manifest, wave0EnemyTypes ?? []);
+              keys.add('soldier');
+              keys.add('reedpiper');
+              return keys;
+            },
+          },
     ),
     !ab && bench === 0 ? import('./ui/battleHud.ts') : null,
     fontsReady,
@@ -869,13 +885,17 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       app.canvas.addEventListener('pointerleave', () => {
         over = null;
       });
+      let tipWasShown = false;
       hudTipsFrame = () => {
         const show = over && !game.end.visible && !anySheetOpen() && !storyOpen ? over : null;
-        const s = game.debugHud();
         if (!show) {
-          tips.update(null, { paused: s.paused, speed: s.speed, canCall: s.canCall, earlyBonus: s.earlyBonus, first: false }, null);
+          if (!tipWasShown) return;
+          tipWasShown = false;
+          tips.update(null, { paused: false, speed: 1, canCall: false, earlyBonus: 0, first: false }, null);
           return;
         }
+        tipWasShown = true;
+        const s = game.debugHud();
         const b = game.hud.buttonPositions;
         const hr = game.hud.rects();
         const pl = hr.plaque;
@@ -950,38 +970,54 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     waveTypesOf = (i) => nf.waveTypes(game.world.level, i);
     // In the dock's info slot (top-left, hudDock.ts), like the foe card.
     waveCard = hud.mountWaveCard((type) => codexEnemyUrl(art, type), (type) => !seenRef.has(type));
+    const waveTextRect = () => game.hud.rects().waveText;
+    const waveCardScratch = {
+      visible: false,
+      preview: null as ReturnType<typeof game.world.waveSystem.getNextWavePreview>,
+      title: undefined as string | undefined,
+      countdown: 0,
+      earlyBonus: 0,
+      first: false,
+      slot: game.dock.info,
+      maxW: 0,
+    };
+    const laneGateScratch = {
+      waveState: '',
+      canStartNextWave: false,
+      ongoing: false,
+      overlayOpen: false,
+    };
     syncHudDom = (): void => {
       const overlay = storyOpen || anySheetOpen() || game.end.visible;
-      diffBadge?.update(game.dock.banner, !overlay, () => game.hud.rects().waveText);
+      diffBadge?.update(game.dock.banner, !overlay, waveTextRect);
       if (!waveCard) return;
       const w = game.world;
       const ws = w.waveSystem;
       const calm = ws.state === 'preFirstWave' || ws.state === 'betweenWaves' || game.stepper.paused;
       const hudState = game.debugHud();
-      const visible = calm && !overlay && !game.ringOpen && w.outcome === 'ongoing' && ws.canStartNextWave() && !foeCard?.debug().shown && !newFoeToast?.debug().visible;
+      const canNext = ws.canStartNextWave();
+      const visible = calm && !overlay && !game.ringOpen && w.outcome === 'ongoing' && canNext && !foeCard?.isShown && !newFoeToast?.isVisible;
       const pv = visible ? ws.getNextWavePreview() : null;
       // Update the wave card first so lane marks always avoid its current-frame box (including on resize).
-      waveCard.update({
-        visible,
-        preview: pv,
-        title: pv ? islandWaveTitle(w.level, pv.waveOneBased - 1) : undefined,
-        countdown: hudState.countdown,
-        earlyBonus: hudState.earlyBonus,
-        first: ws.state === 'preFirstWave',
-        slot: game.dock.info,
-        maxW: uiUnit(app.screen.width, app.screen.height) * 30,
-      });
+      waveCardScratch.visible = visible;
+      waveCardScratch.preview = pv;
+      waveCardScratch.title = pv ? islandWaveTitle(w.level, pv.waveOneBased - 1) : undefined;
+      waveCardScratch.countdown = hudState.countdown;
+      waveCardScratch.earlyBonus = hudState.earlyBonus;
+      waveCardScratch.first = ws.state === 'preFirstWave';
+      waveCardScratch.slot = game.dock.info;
+      waveCardScratch.maxW = uiUnit(app.screen.width, app.screen.height) * 30;
+      waveCard.update(waveCardScratch);
       // Cave / flyer entrance markers: show before every wave while callable (independent of the
       // top-left info slot, so new-foe toasts, foe inspection and tower building never hide them).
       const lay = w.level.layout2d;
       if (laneMarks && laneMod) {
         let marks: import('./ui/laneMarks2d.ts').LaneMark[] | null = null;
-        const showMarks = laneMod.shouldShowEntranceMarks({
-          waveState: ws.state,
-          canStartNextWave: ws.canStartNextWave(),
-          ongoing: w.outcome === 'ongoing',
-          overlayOpen: overlay,
-        });
+        laneGateScratch.waveState = ws.state;
+        laneGateScratch.canStartNextWave = canNext;
+        laneGateScratch.ongoing = w.outcome === 'ongoing';
+        laneGateScratch.overlayOpen = overlay;
+        const showMarks = laneMod.shouldShowEntranceMarks(laneGateScratch);
         const nextPv = showMarks ? ws.getNextWavePreview() : null;
         if (nextPv && lay && (lay.paths.length > 0 || lay.flightPath.length > 0)) {
           const idx = nextPv.waveOneBased - 1;
@@ -1015,8 +1051,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             banner: dk.banner,
             tray: dk.tray,
             hasDiffBadge: !!diffBadge,
-            coachKey: coach?.debug().shown ? coach.step : '',
-            specHintShown: !!specHint?.debug().shown,
+            coachKey: coach?.isShown ? coach.step : '',
+            specHintShown: !!specHint?.isShown,
             keepOutsVersion: hudKeepOutsVersion(),
             layoutGen: hudLayoutGen,
           });
@@ -1099,12 +1135,15 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     if (!manual) game.frame(t.deltaMS / 1000);
     const smallBake = game.map.texelScale <= 1;
     const lifeOn = game.qualityTier !== 'low' && !gfx.reducedMotion;
-    ambient?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier);
+    // Software WebGL (SwiftShader/llvmpipe) stalls 100–350 ms per HTMLVideoElement texSubImage2D;
+    // skip the video track in Auto mode on software renderers while honoring explicit quality locks.
+    const videoOn = !softwareWebGL || explicitQuality !== null || engine.prefs.lock !== null;
+    ambient?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier, videoOn);
     life?.update(lifeOn, game.stepper.paused, smallBake, t.deltaMS / 1000, game.qualityTier);
     if (life) {
       if (!lifeOn) {
         lifeSwayReady = false;
-      } else if (!lifeSwayReady && life.debug().swayReady) {
+      } else if (!lifeSwayReady && life.isSwayReady) {
         lifeSwayReady = true;
         onUploadGrace();
       }
@@ -1116,14 +1155,15 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       fpsShownAt = t0;
       fpsChip.show(stats.snapshot(t0).fps);
     }
-    pauseMenu?.setPlate(storyOpen || anySheetOpen() || game.replaying ? null : game.hud.pausePlate);
+    const sheetOpen = anySheetOpen();
+    pauseMenu?.setPlate(storyOpen || sheetOpen || game.replaying ? null : game.hud.pausePlate);
     if (foeCard) {
       const foe = game.inspectedEnemy;
-      const showFoe = game.inspecting && !game.end.visible && !anySheetOpen();
+      const showFoe = game.inspecting && !game.end.visible && !sheetOpen;
       // Docked in the info slot (it takes it over from the next-wave card while it is open).
       const dk = game.dock;
       foeCard.update(showFoe ? foe : null, showFoe, dk.info, dk.info.w, false);
-      if (game.inspecting && !foe && !foeCard.debug().shown) game.clearInspect();
+      if (game.inspecting && !foe && !foeCard.isShown) game.clearInspect();
     }
     if (coach && coach.step !== 'done') {
       const w = game.world;
@@ -1178,7 +1218,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // (While the meteor is being aimed the arrow goes: the button is pressed and the aim hint sits
       // right there — audit #12.)
       // Hidden under the pause menu too (the card and its arrow cluttered it on phones).
-      coach.update(obs, target, game.end.visible || storyOpen || anySheetOpen() || game.replaying || game.stepper.paused);
+      coach.update(obs, target, game.end.visible || storyOpen || sheetOpen || game.replaying || game.stepper.paused);
     }
     if (specGate?.isOpen) {
       // The card only makes sense for this run's tier-III tower without a branch, live play.
@@ -1186,7 +1226,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       specGate.frame(!!tw && tw.tier === 3 && !tw.specialization && !game.end.visible && !game.replaying);
     }
     if (specHint && !specHint.done) {
-      const busy = game.end.visible || storyOpen || anySheetOpen() || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.debug().shown;
+      const busy = game.end.visible || storyOpen || sheetOpen || game.ringOpen || game.replaying || game.stepper.paused || !!coach?.isShown;
       specHint.update(game.world.towers, (id) => game.towerTopScreen(id), busy);
     }
     if (towerHint && !towerHint.done) {
@@ -1203,7 +1243,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         for (let w = lastWaveSeen; w < n; w++) {
           if (game.replaying) continue;
           const fresh = foesSeen.mark(waveTypesOf(w));
-          if (fresh.length > 0 && !coach?.debug().shown) newFoeToast.show(fresh);
+          if (fresh.length > 0 && !coach?.isShown) newFoeToast.show(fresh);
         }
         // The newest wave that marched: a boss or the final wave gets the big call-out.
         if (calloutFor && !game.end.visible) waveBanner?.show(calloutFor(n - 1));
@@ -1212,7 +1252,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // In the dock's info slot: a tapped foe's card has it first, the next-wave card waits for it.
       const dk = game.dock;
       const unit = uiUnit(app.screen.width, app.screen.height);
-      newFoeToast.update(t.deltaMS / 1000, game.end.visible || anySheetOpen() || storyOpen || !!foeCard?.debug().shown, dk.info, Math.min(dk.info.w, unit * 30));
+      newFoeToast.update(t.deltaMS / 1000, game.end.visible || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();
@@ -1234,7 +1274,10 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     state: () => game.debugState(),
     plotScreen: (i) => game.plotScreen(i),
     forceEnd: (o) => game.forceEnd(o),
-    skipToWave: (n) => game.world.debugSkipToWave(n),
+    skipToWave: (n) => {
+      game.prefetchForWave(n);
+      return game.world.debugSkipToWave(n);
+    },
     hudWave: () => game.hud.waveLabel,
     gpu: (topN) => gpuTextureStats(app, topN),
     menu: () => hooks.onMenu?.(),
@@ -1397,10 +1440,12 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   // Leaving through the game's own navigation may park this page in the back/forward cache:
   // let go of the GPU context and decoded sheets then (pageCache.ts).
   releaseOnPageCache(app, () => game.textureSources());
-  window.__p0.textureWarmup = warmTextureSources(app, game.textureSources(), () => {
+  const warmup = warmTextureSources(app, game.textureSources(), () => {
     bootPhase('all-textures-resident');
     reportBoot();
     game.setQualityWarmupPending(false);
   });
-  if (window.__p0.textureWarmup().pending > 0) game.setQualityWarmupPending(true);
+  window.__p0.textureWarmup = warmup;
+  game.setTextureEnqueuer((sources, onDone) => warmup.enqueue(sources, onDone));
+  if (warmup().pending > 0) game.setQualityWarmupPending(true);
 }

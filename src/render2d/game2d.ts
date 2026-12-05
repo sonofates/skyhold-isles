@@ -23,7 +23,15 @@ import { enemyArtFor } from './manifest.ts';
 import type { HeroInitConfig, HeroRuntimeState } from '../sim/heroSystem.ts';
 import { attackReach } from '../sim/targeting.ts';
 import { computeSellRefund, SimWorld, type AbilityRuntimeState } from '../sim/world.ts';
-import { collectArtTextureSources, type LoadedArt } from './assets2d.ts';
+import {
+  collectArtTextureSources,
+  ensureEnemyAttackArt,
+  ensureTowerTierArt,
+  ensureTowerTierStatic,
+  prefetchEnemyArt,
+  type LoadedArt,
+} from './assets2d.ts';
+import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
 import { Audio2D, bindAudio2D, bindBackgroundLifecycle2D, screenPan, type BackgroundLifecycleHandle2D } from './audio2d.ts';
 import {
   AdaptiveQuality,
@@ -290,6 +298,15 @@ export class Game2D {
   private readonly quality: AdaptiveQuality;
   private readonly dprOverride: number | undefined;
   private readonly benchWave: number;
+  private readonly flyingOnlyEnemyKeys: ReadonlySet<string>;
+  private enqueueTextures: ((sources: TextureSource[], onDone?: () => void) => void) | null = null;
+  private readonly enqueueForWarmup = (sources: TextureSource[], onDone?: () => void): void => {
+    if (this.enqueueTextures) this.enqueueTextures(sources, onDone);
+    else onDone?.();
+  };
+  private barracksBuilt = false;
+  /** Coalesces rapid build→upgrade bursts until the next frame so superseded T1/T2 sheets are skipped. */
+  private towerArtDirty = false;
   private unbindHaptics: (() => void) | null = null;
   private lifecycle: BackgroundLifecycleHandle2D | null = null;
   private hudGoldTimer = 0;
@@ -355,6 +372,10 @@ export class Game2D {
     if (!level.layout2d) throw new Error(`${level.id} has no 2D layout`);
     art = withBarracksArt(art);
     this.app = app;
+    // All 2D canvas pointer input is routed through Game2D DOM listeners (attachInput), so skip
+    // Pixi's per-pointermove recursive hit-test traversal across hundreds of world sprites.
+    app.stage.eventMode = 'none';
+    app.stage.interactiveChildren = false;
     const query = new URLSearchParams(location.search);
     const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
     this.quality = new AdaptiveQuality(
@@ -366,6 +387,7 @@ export class Game2D {
     this.dprOverride = Number(query.get('dpr')) || undefined;
     this.benchWave = hooks.endless && Number(query.get('bench')) > 0 ? Number(query.get('wave')) : 0;
     this.art = art;
+    this.flyingOnlyEnemyKeys = flyingOnlyEnemyArtKeys(art.manifest);
     this.level = level;
     this.hooks = hooks;
     this.tex = createProcTextures();
@@ -394,6 +416,7 @@ export class Game2D {
       crater: this.tex.crater,
       shard: this.tex.shard,
       orb: this.tex.orb,
+      beam: this.tex.beam,
     });
     this.fx.setQuality(this.quality.tier);
     this.map.setQuality(this.quality.tier);
@@ -404,7 +427,16 @@ export class Game2D {
     this.enemies = new EnemyLayer(art, this.map, this.layers, this.tex, this.fx);
     this.plots = new PlotLayer(level.layout2d, art.plot, this.tex);
     this.layers.plots.addChild(this.plots.root);
-    this.towers = new TowerLayer(art, this.map, this.layers, this.tex, this.fx, this.plots.geometry, (t) => this.towerHasTarget(t));
+    this.towers = new TowerLayer(
+      art,
+      this.map,
+      this.layers,
+      this.tex,
+      this.fx,
+      this.plots.geometry,
+      (t) => this.towerHasTarget(t),
+      this.enqueueForWarmup,
+    );
     this.projectiles = new ProjectileLayer(
       this.map,
       this.layers.projectiles,
@@ -447,6 +479,9 @@ export class Game2D {
     this.newRun();
   }
 
+  /** Per-tower O(1) cache of the last in-range enemy pool slot + uid (avoids O(T*N) scans). */
+  private readonly towerTargetCache = new Map<number, { idx: number; uid: number }>();
+
   /**
    * Render-side estimate of "this tower has something to shoot" (drives the attack-sheet pre-roll):
    * a live enemy inside its (beacon-buffed) range ring that it can hit (flyers / mortar blind spot).
@@ -458,11 +493,29 @@ export class Game2D {
     const maxSq = towerReach(t) ** 2;
     const minSq = st.minRange * st.minRange;
     const pool = this.world.enemyPool;
-    for (let i = 0; i < pool.getActiveCount(); i++) {
-      const e = pool.items[pool.getActiveIndex(i)];
+    const cached = this.towerTargetCache.get(t.id);
+    if (cached && cached.idx >= 0 && cached.idx < pool.items.length) {
+      const e = pool.items[cached.idx];
+      if (e.active && e.uid === cached.uid && e.hp > 0 && !e.burrowed && (!e.flying || def.hitsFlyers)) {
+        const d = (e.x - t.x) ** 2 + (e.z - t.z) ** 2;
+        if (d <= maxSq && d >= minSq) return true;
+      }
+    }
+    const count = pool.getActiveCount();
+    for (let i = 0; i < count; i++) {
+      const idx = pool.getActiveIndex(i);
+      const e = pool.items[idx];
       if (!e.active || e.hp <= 0 || e.burrowed || (e.flying && !def.hitsFlyers)) continue;
       const d = (e.x - t.x) ** 2 + (e.z - t.z) ** 2;
-      if (d <= maxSq && d >= minSq) return true;
+      if (d <= maxSq && d >= minSq) {
+        if (cached) {
+          cached.idx = idx;
+          cached.uid = e.uid;
+        } else {
+          this.towerTargetCache.set(t.id, { idx, uid: e.uid });
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -648,6 +701,8 @@ export class Game2D {
     this.inspected = null;
     this.inspectRing.visible = false;
     this.enemies.reset();
+    this.towers.reset();
+    this.towerTargetCache.clear();
     this.fx.clear();
     this.sunBeams.clear();
     this.damageNumbers.clear();
@@ -672,8 +727,30 @@ export class Game2D {
         id => this.world.soldierSystem.soldiers.find(s => s.id === id)?.x);
     }
     this.wireEvents();
-    if (Number.isSafeInteger(this.benchWave) && this.benchWave > 0) this.world.debugSkipToWave(this.benchWave);
+    if (Number.isSafeInteger(this.benchWave) && this.benchWave > 0) {
+      this.prefetchForWave(this.benchWave);
+      this.world.debugSkipToWave(this.benchWave);
+    }
     if (wasReplay !== !!replay) this.hooks.onReplay?.(!!replay);
+  }
+
+  /** Connects the strip-upload texture warmer so lazily loaded tower/enemy sheets upload without hitches. */
+  setTextureEnqueuer(fn: ((sources: TextureSource[], onDone?: () => void) => void) | null): void {
+    this.enqueueTextures = fn;
+  }
+
+  /** Prefetches enemy art for `waveIdx` and the next 3 waves (story or endless). */
+  prefetchForWave(waveIdx: number): void {
+    const endless = this.world?.waveSystem.isEndless || Boolean(this.hooks.startEndless);
+    const types = waveWindowEnemyTypes(this.level, Math.max(0, waveIdx), 4, endless);
+    if (types.size === 0) return;
+    const keys = enemyArtKeys(this.art.manifest, types);
+    void prefetchEnemyArt(
+      this.art,
+      keys,
+      { skipUnusedFronts: true, loadAttack: this.barracksBuilt, flyingOnlyKeys: this.flyingOnlyEnemyKeys },
+      this.enqueueForWarmup,
+    );
   }
 
   private wireEvents(): void {
@@ -776,6 +853,11 @@ export class Game2D {
     ev.on('wyrmCoilCrumble', (e) => this.enemies.playDeath(e.enemyId));
     ev.on('towerBuilt', (e) => {
       this.hudGoldDirty = true;
+      this.towerArtDirty = true;
+      if (e.type === 'barracks' && !this.barracksBuilt) {
+        this.barracksBuilt = true;
+        void ensureEnemyAttackArt(this.art, undefined, this.enqueueForWarmup, this.flyingOnlyEnemyKeys);
+      }
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       this.fx.puffs(px, py, 10, 30, 0xe9d8b4);
@@ -784,9 +866,10 @@ export class Game2D {
     });
     ev.on('towerUpgraded', (e) => {
       this.hudGoldDirty = true;
+      this.towerArtDirty = true;
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
-      if (e.tier === 3) prefetchSpecPortraits(this.art, e.type);
+      if (e.tier === 3) prefetchSpecPortraits(this.art, e.type, this.enqueueForWarmup);
       // Tier IV with no ability yet = the specialization itself (an ability buy is a plain upgrade puff).
       if (e.tier === 4 && this.world.getTowerById(e.towerId)?.specialization?.abilities.length === 0) {
         this.specFlourish(px, py);
@@ -805,8 +888,9 @@ export class Game2D {
       // The refund rises as a gold "+N", like a kill's bounty.
       if (e.refund > 0) this.goldPops.spawn(e.refund, m.pxX(e.x) + 12, m.pxY(e.z) - 70);
     });
-    ev.on('waveStarted', () => {
+    ev.on('waveStarted', (e) => {
       this.hudGoldDirty = true;
+      this.prefetchForWave(e.waveIndex + 1);
       // A soft camera breath as the wave marches out (off with shake off or Reduced motion).
       const reduce = typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
       if (!this.replayCursor && shouldShake2D(this.currentSettings()) && !reduce) this.waveEaseT = 0;
@@ -876,9 +960,12 @@ export class Game2D {
       }
     }
     const { arrow, bolt, ball, shard, glow } = this.tex;
-    return collectArtTextureSources(this.art, enemies, [
-      arrow, bolt, ball, shard, glow, ...Object.values(this.tex), this.soldiers.flagTexture,
-    ]);
+    const combatTextures = [arrow, bolt, ball, shard, glow, ...Object.values(this.tex)];
+    if (this.soldiers.hasFlagTexture) combatTextures.push(this.soldiers.flagTexture);
+    const sources = collectArtTextureSources(this.art, enemies, combatTextures);
+    const digitSrc = this.damageNumbers.textureSource;
+    if (digitSrc !== Texture.WHITE.source && !sources.includes(digitSrc)) sources.push(digitSrc);
+    return sources;
   }
 
   /**
@@ -924,6 +1011,9 @@ export class Game2D {
     }
 
     bootPhase('prepare-hud-and-text');
+    // Sync the initial scene once before the shader-warmup pass so shader compilation and stage
+    // warmup complete in a single flushed render instead of two back-to-back GPU stalls.
+    if (benchSteps === 0) this.frame(0);
     const warm = new Container();
     warm.alpha = 0.001;
     const sNorm = new Sprite(this.tex.puff);
@@ -949,9 +1039,6 @@ export class Game2D {
     const software = isSoftwareRenderer(gl);
     const activeWorkload = benchSteps > 0 || this.world.waveSystem.state !== 'preFirstWave';
     if (!this.quality.isLocked) {
-      this.frame(0);
-      this.app.render();
-      flushGpu(gl);
       let resized = false;
       for (let iter = 0; iter < 3; iter++) {
         const t0 = performance.now();
@@ -976,8 +1063,8 @@ export class Game2D {
       this.quality.beginGrace(MOBILE_BOOT_GRACE_MS);
       this.quality.observe(0, false);
     } else {
+      // Shaders and textures are already GPU-flushed above; submit the clean frame without a second stall.
       this.app.render();
-      flushGpu(gl);
     }
   }
 
@@ -1198,8 +1285,30 @@ export class Game2D {
     this.quality.setWarmupPending(pending);
   }
 
+  /** Loads deferred sheets/statics only for tower tiers still live on the board (skips superseded rapid upgrades). */
+  private flushPendingTowerArt(): void {
+    this.towerArtDirty = false;
+    const towers = this.world.towers;
+    for (let i = 0; i < towers.length; i++) {
+      const tw = towers[i];
+      if (tw.tier >= 1) {
+        const ty = tw.type;
+        const tr = Math.min(3, tw.tier);
+        void ensureTowerTierArt(
+          this.art,
+          ty,
+          tr,
+          this.enqueueForWarmup,
+          () => this.world.towers.some((t) => t.type === ty && Math.min(3, t.tier) === tr),
+        );
+      }
+      if (tw.tier < 3) void ensureTowerTierStatic(this.art, tw.type, tw.tier + 1, this.enqueueForWarmup);
+    }
+  }
+
   /** One rendered frame. */
   frame(dtSec: number): void {
+    if (this.towerArtDirty) this.flushPendingTowerArt();
     const activeForQuality = !document.hidden && (this.quality.isDesktop || this.quality.isSoftware || !this.stepper.paused);
     if (this.quality.observe(this.app.ticker.elapsedMS, activeForQuality)) {
       this.fx.setQuality(this.quality.tier);
@@ -1418,7 +1527,7 @@ export class Game2D {
   /** World height (units) of a foe's figure (from its art), for hit tests and anchoring. */
   private enemyFigureHeight(e: EnemyEntity): number {
     const entry = enemyArtFor(this.art.manifest, e.type, e.flying);
-    const h = this.art.enemies[entry.art]?.spec.height ?? 1.3;
+    const h = this.art.enemies[entry.art]?.spec.height ?? this.art.manifest.enemies[entry.art]?.height ?? 1.3;
     return h * (entry.scale ?? 1);
   }
 

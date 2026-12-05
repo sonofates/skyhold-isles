@@ -96,6 +96,12 @@ export class HeroLayer {
   private readonly ground = new Graphics();
   private readonly top = new Graphics();
   private readonly bars = new Graphics();
+  /** Sprite-batched living HP bar (zero Graphics triangulation on HP ticks; batches with enemy/soldier bars). */
+  private readonly hpBarBg = new Sprite(Texture.WHITE);
+  private readonly hpBarFill = new Sprite(Texture.WHITE);
+  private readonly hpBarSheen = new Sprite(Texture.WHITE);
+  private readonly hpBarGem = new Graphics();
+  private hpBarGemHero: HeroId | null = null;
   private readonly respawnText: Text;
   private readonly wisp: Sprite;
   private readonly iconPop = new Sprite();
@@ -110,6 +116,26 @@ export class HeroLayer {
   // --- animation state ---
   private readonly anim = createHeroAnimState();
   private readonly poseOut = createHeroPoseOut();
+  private readonly animIn = {
+    heroState: 'idle' as HeroEntity['state'],
+    x: 0,
+    z: 0,
+    prevX: 0,
+    prevZ: 0,
+    yaw: 0,
+    moveSpeed: 0,
+    attackTimer: 0,
+    expectsAttack: false,
+    targetX: null as number | null,
+    nextWaypointX: null as number | null,
+    nextWaypointZ: null as number | null,
+    simDt: 0,
+    dt: 0,
+  };
+  private lastPoseKind = '';
+  private lastPoseFrame = -1;
+  private groundHasContent = false;
+  private topHasContent = false;
   private deathX = 0;
   private deathZ = 0;
   private respawnT = 99;
@@ -122,6 +148,9 @@ export class HeroLayer {
   private wispDash: { t: number; x0: number; z0: number; x1: number; z1: number } | null = null;
   private lastHp = -1;
   private lastMax = -1;
+  private lastRespawnQ = -1;
+  private lastRespawnX = NaN;
+  private lastRespawnY = NaN;
   /** Hero is selected (move mode): ring + reachable road. */
   selected = false;
   /** QA counters. */
@@ -146,20 +175,51 @@ export class HeroLayer {
     this.wisp.blendMode = 'add';
     this.iconPop.anchor.set(0.5);
     this.respawnText = paintedText(30, 'center');
+    this.hpBarBg.tint = 0x2a1a0c;
+    this.hpBarBg.alpha = 0.85;
+    this.hpBarBg.width = BAR_W + 4;
+    this.hpBarBg.height = BAR_H + 4;
+    this.hpBarFill.height = BAR_H;
+    this.hpBarSheen.tint = 0xffffff;
+    this.hpBarSheen.alpha = 0.25;
+    this.hpBarSheen.height = BAR_H * 0.4;
     layers.groundFx.addChild(this.road, this.ground);
     layers.shadows.addChild(this.shadow, this.baseRing, this.selRing);
     layers.actors.addChild(this.body);
     layers.fx.addChild(this.top, this.wisp);
-    layers.bars.addChild(this.bars, this.iconPop, this.respawnText);
+    layers.bars.addChild(this.hpBarBg, this.hpBarFill, this.hpBarSheen, this.hpBarGem, this.bars, this.iconPop, this.respawnText);
     this.hideAll();
   }
 
   private hideAll(): void {
-    for (const d of [this.body, this.shadow, this.baseRing, this.selRing, this.wisp, this.iconPop, this.respawnText]) d.visible = false;
+    for (const d of [
+      this.body,
+      this.shadow,
+      this.baseRing,
+      this.selRing,
+      this.wisp,
+      this.iconPop,
+      this.respawnText,
+      this.hpBarBg,
+      this.hpBarFill,
+      this.hpBarSheen,
+      this.hpBarGem,
+    ]) d.visible = false;
     this.road.clear();
-    this.ground.clear();
-    this.top.clear();
-    this.bars.clear();
+    if (this.groundHasContent) {
+      this.ground.clear();
+      this.groundHasContent = false;
+    }
+    this.ground.visible = false;
+    if (this.topHasContent) {
+      this.top.clear();
+      this.topHasContent = false;
+    }
+    this.top.visible = false;
+    if (this.bars.visible) {
+      this.bars.clear();
+      this.bars.visible = false;
+    }
   }
 
   /** Map px per world unit. */
@@ -179,6 +239,9 @@ export class HeroLayer {
     this.wispDash = null;
     this.selected = false;
     this.lastHp = -1;
+    this.lastRespawnQ = -1;
+    this.lastRespawnX = NaN;
+    this.lastRespawnY = NaN;
     this.roadFor = null;
     for (const v of this.gizmoViews.values()) v.destroy({ children: true });
     this.gizmoViews.clear();
@@ -427,27 +490,22 @@ export class HeroLayer {
 
       const wp = h.waypoints.length > 0 ? h.waypoints[0] : null;
       const pose = this.poseOut;
-      stepHeroAnim(
-        this.anim,
-        art,
-        {
-          heroState: h.state,
-          x: h.x,
-          z: h.z,
-          prevX: h.prevX,
-          prevZ: h.prevZ,
-          yaw: h.yaw,
-          moveSpeed: h.stats.moveSpeed,
-          attackTimer: h.attackTimer,
-          expectsAttack,
-          targetX,
-          nextWaypointX: wp ? wp.x : null,
-          nextWaypointZ: wp ? wp.z : null,
-          simDt,
-          dt,
-        },
-        pose,
-      );
+      const inp = this.animIn;
+      inp.heroState = h.state;
+      inp.x = h.x;
+      inp.z = h.z;
+      inp.prevX = h.prevX;
+      inp.prevZ = h.prevZ;
+      inp.yaw = h.yaw;
+      inp.moveSpeed = h.stats.moveSpeed;
+      inp.attackTimer = h.attackTimer;
+      inp.expectsAttack = expectsAttack;
+      inp.targetX = targetX;
+      inp.nextWaypointX = wp ? wp.x : null;
+      inp.nextWaypointZ = wp ? wp.z : null;
+      inp.simDt = simDt;
+      inp.dt = dt;
+      stepHeroAnim(this.anim, art, inp, pose);
       if (pose.prerolled) this.stats.prerolled++;
       alphaBody = pose.alphaBody;
       const seq: HeroSeqRuntime =
@@ -471,7 +529,11 @@ export class HeroLayer {
       }
       const pop = this.respawnT < RESPAWN_FADE ? 0.85 + 0.15 * (this.respawnT / RESPAWN_FADE) : 1;
       this.body.scale.set(sc * (flip ? -1 : 1) * pop, sc * pop);
-      this.stats.frame = `${pose.kind}:${frame}`;
+      if (pose.kind !== this.lastPoseKind || frame !== this.lastPoseFrame) {
+        this.lastPoseKind = pose.kind;
+        this.lastPoseFrame = frame;
+        this.stats.frame = `${pose.kind}:${frame}`;
+      }
     } else {
       this.body.texture = this.tex.ball;
       this.body.width = this.body.height = 0.6 * ppu;
@@ -574,52 +636,81 @@ export class HeroLayer {
 
   private drawBars(h: HeroEntity, px: number, py: number, heightPx: number, a: number, dead: boolean, world: SimWorld): void {
     const g = this.bars;
-    const hp = Math.ceil(h.hp);
-    const needs = hp !== this.lastHp || h.maxHp !== this.lastMax || dead || this.respawnT < RESPAWN_FADE;
     const t = this.respawnText;
     if (dead) {
+      this.hpBarBg.visible = false;
+      this.hpBarFill.visible = false;
+      this.hpBarSheen.visible = false;
+      this.hpBarGem.visible = false;
       // Respawn countdown over the castle (spawn point), with a ring that fills up.
       const sx = this.map.pxX(h.spawnX);
       const sy = this.map.pxY(h.spawnZ) - 1.7 * this.ppu;
       const left = Math.max(0, h.respawnTimer);
       const frac = h.stats.respawnSec > 0 ? 1 - left / h.stats.respawnSec : 1;
-      g.clear();
-      g.position.set(0, 0);
-      g.alpha = 1;
-      g.visible = true;
-      g.circle(sx, sy, 24).fill({ color: 0x2a1a0c, alpha: 0.72 });
-      g.circle(sx, sy, 24).stroke({ width: 3, color: 0x3a2412, alpha: 0.9 });
-      g.moveTo(sx, sy - 21).arc(sx, sy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac).stroke({ width: 5, color: this.colors().main, alpha: 0.95, cap: 'round' });
+      const rq = Math.round(frac * 60);
+      if (rq !== this.lastRespawnQ || sx !== this.lastRespawnX || sy !== this.lastRespawnY) {
+        this.lastRespawnQ = rq;
+        this.lastRespawnX = sx;
+        this.lastRespawnY = sy;
+        const rf = rq / 60;
+        g.clear();
+        g.position.set(0, 0);
+        g.alpha = 1;
+        g.visible = true;
+        g.circle(sx, sy, 24).fill({ color: 0x2a1a0c, alpha: 0.72 });
+        g.circle(sx, sy, 24).stroke({ width: 3, color: 0x3a2412, alpha: 0.9 });
+        g.moveTo(sx, sy - 21).arc(sx, sy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rf).stroke({ width: 5, color: this.colors().main, alpha: 0.95, cap: 'round' });
+      }
       t.visible = true;
       setText(t, String(Math.ceil(left)));
       t.position.set(sx, sy + 1);
       this.lastHp = -1;
       return;
     }
+    this.lastRespawnQ = -1;
     t.visible = false;
-    if (!needs && g.visible) {
-      g.position.set(0, 0);
-      this.barAt(px, py, heightPx);
-      return;
+    if (g.visible) {
+      g.clear();
+      g.visible = false;
     }
-    this.lastHp = hp;
-    this.lastMax = h.maxHp;
-    g.clear();
-    const frac = Math.max(0, Math.min(1, h.hp / Math.max(1, h.maxHp)));
-    const col = frac > 0.55 ? 0x7bd04a : frac > 0.28 ? 0xf2c23a : 0xe0503a;
-    g.roundRect(-BAR_W / 2 - 2, -2, BAR_W + 4, BAR_H + 4, 3).fill({ color: 0x2a1a0c, alpha: 0.85 });
-    g.roundRect(-BAR_W / 2, 0, BAR_W * frac, BAR_H, 2).fill({ color: col });
-    g.roundRect(-BAR_W / 2, 0, BAR_W * frac, BAR_H * 0.4, 1).fill({ color: 0xffffff, alpha: 0.25 });
-    // Hero tag: a small diamond in the hero's colour at the bar's left end.
-    g.poly([-BAR_W / 2 - 8, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 - 5, -BAR_W / 2 + 2, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 + 5]).fill({ color: this.colors().main }).stroke({ width: 1.5, color: 0x3a2412 });
-    g.alpha = a;
-    g.visible = true;
+    const hid = this.heroId ?? 'bran';
+    if (this.hpBarGemHero !== hid) {
+      this.hpBarGemHero = hid;
+      this.hpBarGem
+        .clear()
+        .poly([-BAR_W / 2 - 8, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 - 5, -BAR_W / 2 + 2, BAR_H / 2, -BAR_W / 2 - 3, BAR_H / 2 + 5])
+        .fill({ color: this.colors().main })
+        .stroke({ width: 1.5, color: 0x3a2412 });
+    }
+    const hp = Math.ceil(h.hp);
+    if (hp !== this.lastHp || h.maxHp !== this.lastMax) {
+      this.lastHp = hp;
+      this.lastMax = h.maxHp;
+      const frac = Math.max(0, Math.min(1, h.hp / Math.max(1, h.maxHp)));
+      const fillW = BAR_W * frac;
+      this.hpBarFill.tint = frac > 0.55 ? 0x7bd04a : frac > 0.28 ? 0xf2c23a : 0xe0503a;
+      this.hpBarFill.width = fillW;
+      this.hpBarSheen.width = fillW;
+    }
+    this.hpBarBg.visible = true;
+    this.hpBarFill.visible = this.hpBarFill.width > 0;
+    this.hpBarSheen.visible = this.hpBarSheen.width > 0;
+    this.hpBarGem.visible = true;
+    this.hpBarBg.alpha = 0.85 * a;
+    this.hpBarFill.alpha = a;
+    this.hpBarSheen.alpha = 0.25 * a;
+    this.hpBarGem.alpha = a;
     void world;
     this.barAt(px, py, heightPx);
   }
 
   private barAt(px: number, py: number, heightPx: number): void {
-    this.bars.position.set(px, py - heightPx - 10);
+    const top = py - heightPx - 10;
+    const left = px - BAR_W / 2;
+    this.hpBarBg.position.set(left - 2, top - 2);
+    this.hpBarFill.position.set(left, top);
+    this.hpBarSheen.position.set(left, top);
+    this.hpBarGem.position.set(px, top);
   }
 
   private syncIconPop(px: number, py: number, heightPx: number, simDt: number, dt: number): void {
@@ -665,17 +756,45 @@ export class HeroLayer {
   /** Ground-level shapes: aim previews, move marker, path, skill rings, passive auras. */
   private drawGround(world: SimWorld, h: HeroEntity, ix: number, iz: number, simDt: number, dt: number): void {
     const g = this.ground;
+    const dead = h.state === 'dead';
+    const pas = h.stats.passive;
+    let hasOverhaul = false;
+    const towers = world.towers as readonly TowerEntity[];
+    for (let i = 0; i < towers.length; i++) {
+      if ((towers[i].overhaulTimer ?? 0) > 0) {
+        hasOverhaul = true;
+        break;
+      }
+    }
+    const needDraw =
+      (this.selected && !dead && pas.radius > 0) ||
+      (this.moveMarker !== null && !dead) ||
+      (this.hover !== null && this.selected && !dead && !this.aim) ||
+      this.invalid !== null ||
+      (this.aim !== null && !dead) ||
+      (h.rallyBannerTimer > 0 && !dead) ||
+      hasOverhaul ||
+      world.heroSystem.fireRings.length > 0 ||
+      this.effects.length > 0;
+    if (!needDraw) {
+      if (this.groundHasContent) {
+        g.clear();
+        this.groundHasContent = false;
+      }
+      g.visible = false;
+      return;
+    }
     g.clear();
+    g.visible = true;
+    this.groundHasContent = true;
     const m = this.map;
     const ppu = this.ppu;
     const c = this.colors();
     const hx = m.pxX(ix);
     const hy = m.pxY(iz);
     const step = simDt > 0 ? simDt : dt * 0.25;
-    const dead = h.state === 'dead';
 
     // Passive aura reach while selected (Tinker / Calm Waters).
-    const pas = h.stats.passive;
     if (this.selected && !dead && pas.radius > 0) {
       g.circle(hx, hy, pas.radius * ppu).fill({ color: c.main, alpha: 0.07 }).stroke({ width: 2, color: c.main, alpha: 0.45 });
     }
@@ -874,11 +993,20 @@ export class HeroLayer {
   /** Above the actors: rally banner, lightning crown for Thunder Call. */
   private drawTop(world: SimWorld, h: HeroEntity, simDt: number, dt: number): void {
     const g = this.top;
-    g.clear();
     void world;
     void simDt;
     void dt;
-    if (h.state === 'dead' || !this.body.visible) return;
+    if (h.state === 'dead' || !this.body.visible || h.rallyBannerTimer <= 0) {
+      if (this.topHasContent) {
+        g.clear();
+        this.topHasContent = false;
+      }
+      g.visible = false;
+      return;
+    }
+    g.clear();
+    g.visible = true;
+    this.topHasContent = true;
     const m = this.map;
     const ppu = this.ppu;
     if (h.rallyBannerTimer > 0) {

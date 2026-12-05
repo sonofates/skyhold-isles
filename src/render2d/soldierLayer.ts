@@ -328,23 +328,25 @@ function drawSlash(): HTMLCanvasElement {
   return c;
 }
 
-let _placeholders: {
-  soldier: Texture[];
-  flag: Texture;
-  barracks: Texture[];
-  slash: Texture;
-} | null = null;
+let _flagTex: Texture | null = null;
+let _slashTex: Texture | null = null;
+let _soldierTex: Texture[] | null = null;
+let _barracksTex: Texture[] | null = null;
 
-function placeholders(): NonNullable<typeof _placeholders> {
-  if (!_placeholders) {
-    _placeholders = {
-      soldier: [drawSoldier(0), drawSoldier(1), drawSoldier(-1)].map((cv) => Texture.from(cv)),
-      flag: Texture.from(drawFlag()),
-      barracks: [1, 2, 3].map((t) => Texture.from(drawBarracks(t))),
-      slash: Texture.from(drawSlash()),
-    };
-  }
-  return _placeholders;
+function placeholderFlag(): Texture {
+  return (_flagTex ??= Texture.from(drawFlag()));
+}
+
+function placeholderSlash(): Texture {
+  return (_slashTex ??= Texture.from(drawSlash()));
+}
+
+function placeholderSoldiers(): Texture[] {
+  return (_soldierTex ??= [drawSoldier(0), drawSoldier(1), drawSoldier(-1)].map((cv) => Texture.from(cv)));
+}
+
+function placeholderBarracks(): Texture[] {
+  return (_barracksTex ??= [1, 2, 3].map((t) => Texture.from(drawBarracks(t))));
 }
 
 const PLACEHOLDER_BARRACKS_SPEC: TowerArt = {
@@ -372,7 +374,7 @@ export function withBarracksArt(art: LoadedArt): LoadedArt {
   const loaded = art.towers.barracks;
   const ok = loaded && loaded.tiers.length > 0 && loaded.tiers[0] !== Texture.WHITE;
   // Placeholder textures always go with the placeholder spec (a manifest anchor/height is for its own PNGs).
-  const barracks: TowerArtRuntime = ok ? loaded : { spec: PLACEHOLDER_BARRACKS_SPEC, tiers: placeholders().barracks, tierFiles: [null, null, null], tint: 0xffffff, fallbackOf: null, rings: [null, null, null], attack: [null, null, null], idle: [null, null, null], turrets: [null, null, null] };
+  const barracks: TowerArtRuntime = ok ? loaded : { spec: PLACEHOLDER_BARRACKS_SPEC, tiers: placeholderBarracks(), tierFiles: [null, null, null], tint: 0xffffff, fallbackOf: null, rings: [null, null, null], attack: [null, null, null], idle: [null, null, null], turrets: [null, null, null] };
   const ring = art.manifest.buildRing.includes('barracks') ? art.manifest.buildRing : [...art.manifest.buildRing, 'barracks' as const];
   return {
     ...art,
@@ -418,12 +420,12 @@ function soldierArt(art: LoadedArt): SoldierArt {
       attack: m.attack,
     };
   }
-  const p = placeholders();
-  const frames = [p.soldier[0], p.soldier[1], p.soldier[0], p.soldier[2]];
+  const soldier = placeholderSoldiers();
+  const frames = [soldier[0], soldier[1], soldier[0], soldier[2]];
   return {
     mode: 'cheap',
     frames,
-    base: p.soldier[0],
+    base: soldier[0],
     anchors: frames.map(() => [0.5, 150 / 160] as const),
     sheet: null,
     cheap: SOLDIER_CHEAP,
@@ -491,8 +493,15 @@ export class SoldierLayer {
   private clock = 0;
   private unsubscribe: (() => void)[] = [];
   private melee: MeleeDirector | null = null;
-  /** Rally flag texture (also the build-ring "Rally" token icon). */
-  readonly flagTexture: Texture;
+  private _flagTexCache: Texture | null = null;
+  /** Rally flag texture (also the build-ring "Rally" token icon), painted lazily on first use. */
+  get flagTexture(): Texture {
+    return (this._flagTexCache ??= placeholderFlag());
+  }
+  /** True once the procedural rally flag canvas has been created. */
+  get hasFlagTexture(): boolean {
+    return this._flagTexCache !== null;
+  }
   /** QA counters. */
   swings = 0;
   falls = 0;
@@ -504,21 +513,6 @@ export class SoldierLayer {
     this.tex = tex;
     this.fx = fx;
     this.look = soldierArt(art);
-    this.flagTexture = placeholders().flag;
-    for (let i = 0; i < MAX_FALLEN; i++) {
-      const sprite = new Sprite(Texture.EMPTY);
-      sprite.visible = false;
-      layers.actors.addChild(sprite);
-      this.fallen.push({ sprite, t: 0, dir: 1, active: false });
-    }
-    for (let i = 0; i < MAX_SLASHES; i++) {
-      const sprite = new Sprite(placeholders().slash);
-      sprite.anchor.set(0.5);
-      sprite.visible = false;
-      sprite.blendMode = 'add';
-      layers.fx.addChild(sprite);
-      this.slashes.push({ sprite, t: 0, life: 0.16, face: 1, size: 1, active: false });
-    }
   }
 
   /** Fight state (swings, facing, spacing, hit flash) and the melee FX anchor points. */
@@ -678,8 +672,23 @@ export class SoldierLayer {
 
   /** A slash swoosh at (px, py) sweeping toward `face` (+1 right / −1 left). */
   private slash(px: number, py: number, face: number, size: number, tint: number, life: number): void {
-    const s = this.slashes.find((x) => !x.active);
-    if (!s) return;
+    let s: Slash | undefined;
+    for (let i = 0; i < this.slashes.length; i++) {
+      if (!this.slashes[i].active) {
+        s = this.slashes[i];
+        break;
+      }
+    }
+    if (!s) {
+      if (this.slashes.length >= MAX_SLASHES) return;
+      const sprite = new Sprite(placeholderSlash());
+      sprite.anchor.set(0.5);
+      sprite.visible = false;
+      sprite.blendMode = 'add';
+      this.fx.additiveLayer.addChild(sprite);
+      s = { sprite, t: 0, life: 0.16, face: 1, size: 1, active: false };
+      this.slashes.push(s);
+    }
     s.active = true;
     s.t = 0;
     s.life = life;
@@ -703,8 +712,21 @@ export class SoldierLayer {
 
   /** A fallen soldier topples (away from its foe when `side` is known: +1 right, −1 left) and fades. */
   private fall(x: number, z: number, v: SoldierView | undefined, side: number): void {
-    const f = this.fallen.find((k) => !k.active);
-    if (!f) return;
+    let f: Fallen | undefined;
+    for (let i = 0; i < this.fallen.length; i++) {
+      if (!this.fallen[i].active) {
+        f = this.fallen[i];
+        break;
+      }
+    }
+    if (!f) {
+      if (this.fallen.length >= MAX_FALLEN) return;
+      const sprite = new Sprite(Texture.EMPTY);
+      sprite.visible = false;
+      this.layers.actors.addChild(sprite);
+      f = { sprite, t: 0, dir: 1, active: false };
+      this.fallen.push(f);
+    }
     f.active = true;
     f.t = 0;
     f.dir = side !== 0 ? side : v ? (v.pose.flip ? 1 : -1) * (this.look.facesRight ? 1 : -1) : 1;

@@ -16,7 +16,8 @@ export function codexEnemyUrl(art: LoadedArt, id: string): string | null {
   const rt = art.enemies[key];
   // A foe this run does not load (enemyArtSet.ts): the codex still shows its front sprite file.
   if (!rt) return art.manifest.enemies[key] ? art.baseUrl + art.manifest.enemies[key].file : null;
-  if (!art.present.has(rt.frontFile)) return null;
+  // Sheet enemies skip uploading the static front sprite into WebGL; their front file is still valid for DOM.
+  if (!art.present.has(rt.frontFile) && !(rt.mode === 'sheet' && rt.sheet)) return null;
   return art.baseUrl + rt.frontFile;
 }
 

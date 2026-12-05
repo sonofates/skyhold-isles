@@ -149,9 +149,20 @@ export function parseTurretJson(raw: unknown, defaultImage = ''): TurretSpec {
   };
 }
 
+const ZERO_PT: { readonly x: number; readonly y: number } = { x: 0, y: 0 };
+
 /** The body's platform centre in map px, through the body's ring fit (+ its build / upgrade pop). */
-export function mountPoint(fit: SpriteFit, ring: RingSpec, bodyMount: readonly [number, number], scaleX = fit.scale, scaleY = fit.scale): { x: number; y: number } {
-  return { x: fit.x + (bodyMount[0] - ring.ringCenterXPx) * scaleX, y: fit.y + (bodyMount[1] - ring.ringBottomPx) * scaleY };
+export function mountPoint(
+  fit: SpriteFit,
+  ring: RingSpec,
+  bodyMount: readonly [number, number],
+  scaleX = fit.scale,
+  scaleY = fit.scale,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+): { x: number; y: number } {
+  out.x = fit.x + (bodyMount[0] - ring.ringCenterXPx) * scaleX;
+  out.y = fit.y + (bodyMount[1] - ring.ringBottomPx) * scaleY;
+  return out;
 }
 
 /** Turret sprite scale (map px per turret px) for a body drawn at `bodyScale`. */
@@ -160,10 +171,19 @@ export function turretScale(bodyScale: number, spec: Pick<TurretSpec, 'scale'>):
 }
 
 /** Muzzle of the piece facing `sector`, in map px, for a turret whose foot is at `mount`. */
-export function turretMuzzle(spec: Pick<TurretSpec, 'muzzle'>, sector: number, mount: { x: number; y: number }, scale: number, offset: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
+export function turretMuzzle(
+  spec: Pick<TurretSpec, 'muzzle'>,
+  sector: number,
+  mount: { x: number; y: number },
+  scale: number,
+  offset: { readonly x: number; readonly y: number } = ZERO_PT,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+): { x: number; y: number } {
   const { frame, mirror } = frameFor(sector);
   const m = spec.muzzle[frame];
-  return { x: mount.x + (mirror ? -m[0] : m[0]) * scale + offset.x, y: mount.y + m[1] * scale + offset.y };
+  out.x = mount.x + (mirror ? -m[0] : m[0]) * scale + offset.x;
+  out.y = mount.y + m[1] * scale + offset.y;
+  return out;
 }
 
 /** Recoil kick 0..1 (`t` s after the shot): a fast push back (first 20 %), eased return to rest. */
@@ -180,9 +200,11 @@ export function recoilCurve(t: number, dur: number): number {
 }
 
 /** Recoil offset (map px): along the aim reversed, foreshortened a little on screen y. */
-export function recoilOffset(sector: number, amount: number): { x: number; y: number } {
+export function recoilOffset(sector: number, amount: number, out: { x: number; y: number } = { x: 0, y: 0 }): { x: number; y: number } {
   const v = sectorVector(sector);
-  return { x: -v.x * amount, y: -v.y * amount * 0.7 };
+  out.x = -v.x * amount;
+  out.y = -v.y * amount * 0.7;
+  return out;
 }
 
 /**
@@ -203,8 +225,15 @@ export function cannonArcPx(duration: number, t: number): number {
 }
 
 /** A sprite-relative muzzle point (tier sprite px) → map px through the sprite's ring fit. */
-export function spriteMuzzle(fit: SpriteFit, ring: RingSpec, p: readonly [number, number]): { x: number; y: number } {
-  return { x: fit.x + (p[0] - ring.ringCenterXPx) * fit.scale, y: fit.y + (p[1] - ring.ringBottomPx) * fit.scale };
+export function spriteMuzzle(
+  fit: SpriteFit,
+  ring: RingSpec,
+  p: readonly [number, number],
+  out: { x: number; y: number } = { x: 0, y: 0 },
+): { x: number; y: number } {
+  out.x = fit.x + (p[0] - ring.ringCenterXPx) * fit.scale;
+  out.y = fit.y + (p[1] - ring.ringBottomPx) * fit.scale;
+  return out;
 }
 
 /**
@@ -266,13 +295,13 @@ export function aimedSpriteMuzzle(
   p: readonly [number, number],
   mirror: boolean,
   rotation: number,
+  out: { x: number; y: number } = { x: 0, y: 0 },
 ): { x: number; y: number } {
   const lx = (p[0] - ring.ringCenterXPx) * fit.scale * (mirror ? -1 : 1);
   const ly = (p[1] - ring.ringBottomPx) * fit.scale;
   const cos = Math.cos(rotation);
   const sin = Math.sin(rotation);
-  return {
-    x: fit.x + lx * cos - ly * sin,
-    y: fit.y + lx * sin + ly * cos,
-  };
+  out.x = fit.x + lx * cos - ly * sin;
+  out.y = fit.y + lx * sin + ly * cos;
+  return out;
 }

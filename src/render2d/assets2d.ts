@@ -468,29 +468,79 @@ function feetAnchor(tex: Texture, fallback: readonly [number, number]): readonly
   }
 }
 
+/** Optional lazy-loading controls for `loadArt` (defaults keep eager behaviour for debug/QA scenes). */
+export interface ArtLoadOptions {
+  /** Skip loading static front/back textures and alpha probes for `mode: "sheet"` enemies when walk sheets load. */
+  readonly skipUnusedEnemyFronts?: boolean;
+  /** Defer tower T2/T3 attack, idle, and turret sheets until built/upgraded (loaded via `ensureTowerTierArt`). */
+  readonly lazyTowerUpgrades?: boolean;
+  /**
+   * When set, only load enemy `attack` sheets eagerly for these manifest keys (e.g. soldier, reedpiper,
+   * wave-0 ground foes). Other ground foes load attacks on demand via `ensureEnemyAttackArt` when a barracks is built.
+   */
+  readonly eagerEnemyAttackKeys?: ((manifest: ArtManifest) => ReadonlySet<string>) | null;
+  /** Manifest enemy keys used exclusively by flying foes (attack sheets are never drawn and skipped). */
+  readonly flyingOnlyEnemyKeys?: ((manifest: ArtManifest) => ReadonlySet<string>) | null;
+}
+
+interface EnemyLoadOpts {
+  readonly skipUnusedFronts?: boolean;
+  readonly loadAttack?: boolean;
+}
+
+function collectSourcesFromTextures(textures: readonly (Texture | null | undefined)[]): TextureSource[] {
+  const seen = new Set<TextureSource>();
+  for (let i = 0; i < textures.length; i++) {
+    const t = textures[i];
+    if (t && t !== Texture.EMPTY && t !== Texture.WHITE) seen.add(t.source);
+  }
+  return [...seen];
+}
+
+function collectEnemySources(en: EnemyArtRuntime): TextureSource[] {
+  const out: (Texture | null | undefined)[] = [en.base, en.back, en.mound];
+  if (en.sheet) for (const seq of en.sheet.seqs) out.push(...seq);
+  out.push(...en.frames);
+  if (en.attack) out.push(...en.attack.frames);
+  if (en.death) out.push(...en.death.frames);
+  return collectSourcesFromTextures(out);
+}
+
 async function loadEnemy(
   base: string,
   key: string,
   spec: EnemyArt,
   notes: string[],
   present: Set<string>,
+  opts: EnemyLoadOpts = {},
 ): Promise<EnemyArtRuntime> {
   const tex = async (path: string): Promise<Texture | null> => {
     const t = await tryTexture(base + path);
     if (t) present.add(path);
     return t;
   };
-  const [frontTex, backTex, moundTex, attackSeq, deathSeq, down, up, side] = await Promise.all([
-    tex(spec.file),
-    spec.back ? tex(spec.back) : null,
+  const deferFront = Boolean(opts.skipUnusedFronts && spec.mode === 'sheet' && spec.sheet);
+  const wantAttack = Boolean(spec.attack) && opts.loadAttack !== false;
+  const [initialFront, initialBack, moundTex, attackSeq, deathSeq, down, up, side] = await Promise.all([
+    deferFront ? Promise.resolve(null) : tex(spec.file),
+    deferFront || !spec.back ? Promise.resolve(null) : tex(spec.back),
     spec.mound ? tex(spec.mound) : null,
-    spec.attack ? loadSheetSeq(base, spec.attack) : null,
+    wantAttack && spec.attack ? loadSheetSeq(base, spec.attack) : null,
     spec.death ? loadSheetSeq(base, spec.death) : null,
     spec.sheet ? loadSheetSeq(base, spec.sheet.down) : null,
     spec.sheet ? loadSheetSeq(base, spec.sheet.up) : null,
     spec.sheet?.side ? loadSheetSeq(base, spec.sheet.side) : null,
   ]);
-  if (spec.attack) {
+  let frontTex = initialFront;
+  let backTex = initialBack;
+  // If walk sheets failed to load, fall back to fetching the static front/back textures.
+  if (deferFront && !(down && up)) {
+    [frontTex, backTex] = await Promise.all([
+      tex(spec.file),
+      spec.back ? tex(spec.back) : Promise.resolve(null),
+    ]);
+  }
+  if (wantAttack && spec.attack) {
     if (attackSeq) present.add(spec.attack);
     else notes.push(`enemy ${key}: attack sheet pending (${spec.attack}) → procedural swing`);
   }
@@ -526,6 +576,7 @@ async function loadEnemy(
     if (a && w && walk0) figScale = w / a;
     attack = { frames: attackSeq.frames, fps: attackSeq.fps, anchor: attackSeq.anchor, impact: attackSeq.impact, figScale };
   }
+  const mode: AnimMode = spec.mode === 'sheet' && sheet ? 'sheet' : 'cheap';
   // A sheet-only enemy (no front file yet) still needs a base sprite: its first walk frame.
   const baseTex = frontTex ?? sheet?.seqs[0]?.[0] ?? Texture.WHITE;
   const frames: Texture[] = [];
@@ -537,17 +588,26 @@ async function loadEnemy(
   } else {
     frames.push(baseTex);
   }
-  const anchorCache = new Map<Texture, readonly [number, number]>();
-  const anchorOf = (t: Texture): readonly [number, number] => {
-    let a = anchorCache.get(t);
-    if (!a) {
-      a = t === Texture.WHITE ? spec.anchor : feetAnchor(t, spec.anchor);
-      anchorCache.set(t, a);
-    }
-    return a;
-  };
-  const frameAnchors = frames.map(anchorOf);
-  const mode: AnimMode = spec.mode === 'sheet' && sheet ? 'sheet' : 'cheap';
+  // Sheet enemies draw from `sheet.anchor ?? spec.anchor`; skip synchronous getImageData probes on them.
+  let frameAnchors: readonly (readonly [number, number])[];
+  let backAnchor: readonly [number, number];
+  if (mode === 'sheet') {
+    const a = sheet?.anchor ?? spec.anchor;
+    frameAnchors = frames.map(() => a);
+    backAnchor = spec.anchor;
+  } else {
+    const anchorCache = new Map<Texture, readonly [number, number]>();
+    const anchorOf = (t: Texture): readonly [number, number] => {
+      let a = anchorCache.get(t);
+      if (!a) {
+        a = t === Texture.WHITE ? spec.anchor : feetAnchor(t, spec.anchor);
+        anchorCache.set(t, a);
+      }
+      return a;
+    };
+    frameAnchors = frames.map(anchorOf);
+    backAnchor = backTex ? anchorOf(backTex) : spec.anchor;
+  }
   return {
     key,
     spec,
@@ -557,7 +617,7 @@ async function loadEnemy(
     frameAnchors,
     sheet,
     back: backTex,
-    backAnchor: backTex ? anchorOf(backTex) : spec.anchor,
+    backAnchor,
     mound: moundTex,
     attack,
     death,
@@ -568,19 +628,82 @@ async function loadEnemy(
   };
 }
 
+async function loadTowerSheetTier(
+  base: string,
+  path: string | null | undefined,
+  tierRing: RingSpec | null,
+  tierTex: Texture | null,
+  present: Set<string>,
+): Promise<TowerSheetRuntime | null> {
+  if (!path) return null;
+  const seq = await loadSheetSeq(base, path, true);
+  if (!seq) return null;
+  present.add(path);
+  const ring = sheetRing(seq, tierRing, tierTex === Texture.WHITE ? null : tierTex);
+  return { frames: seq.frames, fps: seq.fps, release: seq.release, ring, frameW: seq.frameW, frameH: seq.frameH };
+}
+
+async function loadTurretTier(
+  base: string,
+  spec: TowerArt,
+  tierIdx: number,
+  present: Set<string>,
+): Promise<TurretRuntime | null> {
+  const jsonPath = spec.turret[tierIdx];
+  if (!jsonPath) return null;
+  const raw = await tryJson(base + jsonPath);
+  if (!raw) return null;
+  let ts: TurretSpec;
+  try {
+    ts = parseTurretJson(raw, jsonPath.slice(jsonPath.lastIndexOf('/') + 1).replace(/\.json$/, '.webp'));
+  } catch (err) {
+    console.warn(`[art2d] bad turret ${jsonPath}:`, err);
+    return null;
+  }
+  const dir = dirOf(jsonPath);
+  const bodyFile = spec.body[tierIdx] ?? (ts.body ? dir + ts.body : null);
+  if (!bodyFile) return null;
+  const [strip, body] = await Promise.all([tryTexture(base + dir + ts.image, true), tryTexture(base + bodyFile, true)]);
+  if (!strip || !body) return null;
+  const ring = ts.bodyRing ?? resolveRing('auto', body);
+  if (!ring) return null;
+  present.add(jsonPath);
+  present.add(dir + ts.image);
+  present.add(bodyFile);
+  const frames = TURRET_DIRS.map(
+    (_, f) => new Texture({ source: strip.source, frame: new Rectangle(f * ts.frameW, 0, ts.frameW, ts.frameH) }),
+  );
+  return { spec: ts, frames, body, bodyFile, ring };
+}
+
 async function loadTower(
   base: string,
   spec: TowerArt,
   present: Set<string>,
+  lazyUpgrades = false,
 ): Promise<TowerArtRuntime & { hasArt: boolean }> {
-  const loaded = await Promise.all(
-    spec.tiers.map(async (f, i) => {
-      // Ring-convention art is drawn much smaller than its file: mipmapped.
-      const t = await tryTexture(base + f, spec.ring[i] !== null);
-      if (t) present.add(f);
-      return t;
-    }),
-  );
+  // When lazyUpgrades is enabled, fetch only T1 static art at boot; T2/T3 static sprites and all
+  // attack, idle, and turret sheets load on demand via `ensureTowerTierStatic` / `ensureTowerTierArt`.
+  const loaded = lazyUpgrades
+    ? [
+        spec.tiers[0]
+          ? await (async () => {
+              const t = await tryTexture(base + spec.tiers[0], spec.ring[0] !== null);
+              if (t) present.add(spec.tiers[0]);
+              return t;
+            })()
+          : null,
+        null,
+        null,
+      ]
+    : await Promise.all(
+        spec.tiers.map(async (f, i) => {
+          // Ring-convention art is drawn much smaller than its file: mipmapped.
+          const t = await tryTexture(base + f, spec.ring[i] !== null);
+          if (t) present.add(f);
+          return t;
+        }),
+      );
   const has = loaded.map((t) => t !== null);
   const tiers: Texture[] = [];
   const tierFiles: (string | null)[] = [];
@@ -592,20 +715,22 @@ async function loadTower(
     tierFiles.push(idx >= 0 ? spec.tiers[idx] : null);
     rings.push(idx >= 0 ? resolveRing(spec.ring[idx] ?? null, tex) : null);
   }
-  // Painted attack / idle sheets per tier (optional; absent → static sprite + procedural kick).
-  const sheets = async (paths: readonly (string | null)[]): Promise<(TowerSheetRuntime | null)[]> =>
-    Promise.all(
-      [0, 1, 2].map(async (i) => {
-        const p = paths[i];
-        if (!p) return null;
-        const seq = await loadSheetSeq(base, p, true);
-        if (!seq) return null;
-        present.add(p);
-        const ring = sheetRing(seq, rings[i], tiers[i] === Texture.WHITE ? null : tiers[i]);
-        return { frames: seq.frames, fps: seq.fps, release: seq.release, ring, frameW: seq.frameW, frameH: seq.frameH };
-      }),
-    );
-  const [attack, idle, turrets] = await Promise.all([sheets(spec.attack), sheets(spec.idle), loadTurrets(base, spec, present)]);
+  const tierIdxs = lazyUpgrades ? [] : [0, 1, 2];
+  const attack: (TowerSheetRuntime | null)[] = [null, null, null];
+  const idle: (TowerSheetRuntime | null)[] = [null, null, null];
+  const turrets: (TurretRuntime | null)[] = [null, null, null];
+  await Promise.all(
+    tierIdxs.map(async (i) => {
+      const [a, idl, tur] = await Promise.all([
+        loadTowerSheetTier(base, spec.attack[i], rings[i], tiers[i], present),
+        loadTowerSheetTier(base, spec.idle[i], rings[i], tiers[i], present),
+        loadTurretTier(base, spec, i, present),
+      ]);
+      attack[i] = a;
+      idle[i] = idl;
+      turrets[i] = tur;
+    }),
+  );
   return {
     spec,
     tiers,
@@ -618,46 +743,6 @@ async function loadTower(
     turrets,
     hasArt: has.some(Boolean),
   };
-}
-
-/**
- * Per tier: the turret JSON, its 5-frame strip and its body sprite. Any part missing / unreadable
- * → null for that tier (the tower then draws its full `tiers` sprite as before).
- */
-async function loadTurrets(
-  base: string,
-  spec: TowerArt,
-  present: Set<string>,
-): Promise<(TurretRuntime | null)[]> {
-  return Promise.all(
-    [0, 1, 2].map(async (i) => {
-      const jsonPath = spec.turret[i];
-      if (!jsonPath) return null;
-      const raw = await tryJson(base + jsonPath);
-      if (!raw) return null;
-      let ts: TurretSpec;
-      try {
-        ts = parseTurretJson(raw, jsonPath.slice(jsonPath.lastIndexOf('/') + 1).replace(/\.json$/, '.webp'));
-      } catch (err) {
-        console.warn(`[art2d] bad turret ${jsonPath}:`, err);
-        return null;
-      }
-      const dir = dirOf(jsonPath);
-      const bodyFile = spec.body[i] ?? (ts.body ? dir + ts.body : null);
-      if (!bodyFile) return null;
-      const [strip, body] = await Promise.all([tryTexture(base + dir + ts.image, true), tryTexture(base + bodyFile, true)]);
-      if (!strip || !body) return null;
-      const ring = ts.bodyRing ?? resolveRing('auto', body);
-      if (!ring) return null;
-      present.add(jsonPath);
-      present.add(dir + ts.image);
-      present.add(bodyFile);
-      const frames = TURRET_DIRS.map(
-        (_, f) => new Texture({ source: strip.source, frame: new Rectangle(f * ts.frameW, 0, ts.frameW, ts.frameH) }),
-      );
-      return { spec: ts, frames, body, bodyFile, ring };
-    }),
-  );
 }
 
 function heroSeq(seq: LoadedSeq): HeroSeqRuntime {
@@ -675,17 +760,20 @@ export async function loadHeroArt(manifest: ArtManifest, base: string, heroId: s
     else notes?.push(`hero ${heroId}: sheet ${p} missing`);
     return r;
   };
-  const [idle, down, up, side, attack, death, standing] = await Promise.all([
+  const [idle, down, up, side, attack, death] = await Promise.all([
     seq(spec.idle),
     seq(spec.walk?.down ?? null),
     seq(spec.walk?.up ?? null),
     seq(spec.walk?.side ?? null),
     seq(spec.attack),
     seq(spec.death),
-    spec.file ? tryTexture(base + spec.file, true) : Promise.resolve(null),
   ]);
   let idleRt: HeroSeqRuntime | null = idle ? heroSeq(idle) : null;
-  if (!idleRt && standing) idleRt = { frames: [standing], fps: 1, anchor: [0.5, 0.977], impact: null };
+  // Only fetch the static standing fallback if the idle sheet is absent or failed to load.
+  if (!idleRt && spec.file) {
+    const standing = await tryTexture(base + spec.file, true);
+    if (standing) idleRt = { frames: [standing], fps: 1, anchor: [0.5, 0.977], impact: null };
+  }
   if (!idleRt) {
     notes?.push(`hero ${heroId}: no idle art`);
     return null;
@@ -706,6 +794,210 @@ export async function loadHeroArt(manifest: ArtManifest, base: string, heroId: s
 }
 
 const lateEnemyLoads = new WeakMap<object, Set<string>>();
+const lazyTowerTierLoads = new WeakMap<object, Set<string>>();
+const lazyTowerStaticLoads = new WeakMap<object, Set<string>>();
+const lazyEnemyAttackLoads = new WeakMap<object, Set<string>>();
+
+/**
+ * Prefetches a tower tier's static sprite (T2/T3) on demand (e.g. when a T1 tower is built so the
+ * upgrade ring preview is crisp). Deduplicated per `(art, type, tier)` and updates in place once
+ * GPU-ready via `onReady`.
+ */
+export async function ensureTowerTierStatic(
+  art: LoadedArt,
+  type: TowerType,
+  tier: number,
+  onReady?: (sources: TextureSource[], onDone: () => void) => void,
+): Promise<TextureSource[]> {
+  const idx = tier - 1;
+  if (idx < 1 || idx > 2) return [];
+  const tw = art.towers[type];
+  if (!tw || tw.fallbackOf) return [];
+  const file = tw.spec.tiers[idx];
+  if (!file || tw.tierFiles[idx] === file) return [];
+  let started = lazyTowerStaticLoads.get(art.towers);
+  if (!started) lazyTowerStaticLoads.set(art.towers, (started = new Set()));
+  const token = `${type}:${idx}`;
+  if (started.has(token)) return [];
+  started.add(token);
+  const tex = await tryTexture(art.baseUrl + file, tw.spec.ring[idx] !== null);
+  if (!tex) return [];
+  const ring = resolveRing(tw.spec.ring[idx] ?? null, tex);
+  const commit = (): void => {
+    (art.present as Set<string>).add(file);
+    (tw.tiers as Texture[])[idx] = tex;
+    (tw.tierFiles as (string | null)[])[idx] = file;
+    (tw.rings as (RingSpec | null)[])[idx] = ring;
+  };
+  const sources = collectSourcesFromTextures([tex]);
+  if (onReady && sources.length > 0) onReady(sources, commit);
+  else commit();
+  return sources;
+}
+
+/**
+ * Loads a tower tier's deferred static sprite (T2/T3) plus attack, idle, and turret sheets on
+ * demand (when built or upgraded). Deduplicated per `(art, type, tier)` and publishes the loaded
+ * runtime entries only after `onReady`'s strip-upload callback fires, preventing mid-wave stalls.
+ */
+export async function ensureTowerTierArt(
+  art: LoadedArt,
+  type: TowerType,
+  tier: number,
+  onReady?: (sources: TextureSource[], onDone: () => void) => void,
+  stillWanted?: () => boolean,
+): Promise<TextureSource[]> {
+  const idx = tier - 1;
+  if (idx < 0 || idx > 2) return [];
+  const tw = art.towers[type];
+  if (!tw || tw.fallbackOf) return [];
+  const tierFile = tw.spec.tiers[idx];
+  const needStatic = idx > 0 && Boolean(tierFile) && tw.tierFiles[idx] !== tierFile;
+  const needAttack = Boolean(tw.spec.attack[idx]) && !tw.attack[idx];
+  const needIdle = Boolean(tw.spec.idle[idx]) && !tw.idle[idx];
+  const needTurret = Boolean(tw.spec.turret[idx]) && !tw.turrets?.[idx];
+  if (!needStatic && !needAttack && !needIdle && !needTurret) return [];
+  let started = lazyTowerTierLoads.get(art.towers);
+  if (!started) lazyTowerTierLoads.set(art.towers, (started = new Set()));
+  const token = `${type}:${idx}`;
+  if (started.has(token)) return [];
+  started.add(token);
+  const present = art.present as Set<string>;
+  let staticTex: Texture | null = needStatic && tierFile ? await tryTexture(art.baseUrl + tierFile, tw.spec.ring[idx] !== null) : null;
+  if (stillWanted && !stillWanted()) {
+    started.delete(token);
+    return [];
+  }
+  const tierTex = staticTex ?? tw.tiers[idx];
+  const tierRing = staticTex ? resolveRing(tw.spec.ring[idx] ?? null, staticTex) : tw.rings[idx];
+  const [atk, idl, tur] = await Promise.all([
+    needAttack ? loadTowerSheetTier(art.baseUrl, tw.spec.attack[idx], tierRing, tierTex, present) : null,
+    needIdle ? loadTowerSheetTier(art.baseUrl, tw.spec.idle[idx], tierRing, tierTex, present) : null,
+    needTurret ? loadTurretTier(art.baseUrl, tw.spec, idx, present) : null,
+  ]);
+  if (stillWanted && !stillWanted()) {
+    started.delete(token);
+    return [];
+  }
+  const added: (Texture | null | undefined)[] = [];
+  if (staticTex) added.push(staticTex);
+  if (atk) added.push(...atk.frames);
+  if (idl) added.push(...idl.frames);
+  if (tur) added.push(tur.body, ...tur.frames);
+  const commit = (): void => {
+    if (staticTex && tierFile) {
+      present.add(tierFile);
+      (tw.tiers as Texture[])[idx] = staticTex;
+      (tw.tierFiles as (string | null)[])[idx] = tierFile;
+      (tw.rings as (RingSpec | null)[])[idx] = tierRing;
+      staticTex = null;
+    }
+    if (atk) (tw.attack as (TowerSheetRuntime | null)[])[idx] = atk;
+    if (idl) (tw.idle as (TowerSheetRuntime | null)[])[idx] = idl;
+    if (tur && tw.turrets) (tw.turrets as (TurretRuntime | null)[])[idx] = tur;
+  };
+  const sources = collectSourcesFromTextures(added);
+  if (onReady && sources.length > 0) onReady(sources, commit);
+  else commit();
+  return sources;
+}
+
+/**
+ * Loads deferred melee `attack` sheets for loaded ground enemies (triggered when the first
+ * barracks is built). Skips flying-only keys and already-loaded or in-flight keys, and publishes
+ * each sheet after strip-upload finishes (`onReady`) so melee engagements never stall a frame.
+ */
+export async function ensureEnemyAttackArt(
+  art: LoadedArt,
+  keys?: Iterable<string>,
+  onReady?: (sources: TextureSource[], onDone: () => void) => void,
+  flyingOnlyKeys?: ReadonlySet<string> | null,
+): Promise<TextureSource[]> {
+  let started = lazyEnemyAttackLoads.get(art.enemies);
+  if (!started) lazyEnemyAttackLoads.set(art.enemies, (started = new Set()));
+  const targets = keys ? [...keys] : Object.keys(art.enemies);
+  const present = art.present as Set<string>;
+  const added: (Texture | null | undefined)[] = [];
+  const pendingCommits: Array<() => void> = [];
+  await Promise.all(
+    targets.map(async (key) => {
+      if (flyingOnlyKeys?.has(key) || started.has(key)) return;
+      const rt = art.enemies[key];
+      if (!rt || rt.attack || !rt.spec.attack) return;
+      started.add(key);
+      const seq = await loadSheetSeq(art.baseUrl, rt.spec.attack);
+      if (!seq) return;
+      present.add(rt.spec.attack);
+      let figScale = 1;
+      const walk0 = rt.sheet?.seqs[0]?.[0];
+      const a = figureHeight(seq.frames[0]);
+      const w = walk0 ? figureHeight(walk0) : null;
+      if (a && w && walk0) figScale = w / a;
+      const runtime: AttackSheetRuntime = {
+        frames: seq.frames,
+        fps: seq.fps,
+        anchor: seq.anchor,
+        impact: seq.impact,
+        figScale,
+      };
+      pendingCommits.push(() => {
+        (rt as { attack: AttackSheetRuntime | null }).attack = runtime;
+      });
+      added.push(...seq.frames);
+    }),
+  );
+  const commit = (): void => {
+    for (let i = 0; i < pendingCommits.length; i++) pendingCommits[i]();
+  };
+  const sources = collectSourcesFromTextures(added);
+  if (onReady && sources.length > 0) onReady(sources, commit);
+  else commit();
+  return sources;
+}
+
+/**
+ * Silently prefetches enemy art for upcoming waves (sliding window for story & endless runs).
+ * Deduplicated against both already-loaded keys and in-flight loads, and calls `onReady` with
+ * the newly loaded `TextureSource`s so they can be strip-uploaded without frame hitches.
+ */
+export async function prefetchEnemyArt(
+  art: LoadedArt,
+  keys: Iterable<string>,
+  opts: {
+    readonly skipUnusedFronts?: boolean;
+    readonly loadAttack?: boolean;
+    readonly flyingOnlyKeys?: ReadonlySet<string> | null;
+  } = {},
+  onReady?: (sources: TextureSource[]) => void,
+): Promise<TextureSource[]> {
+  let started = lateEnemyLoads.get(art.enemies);
+  if (!started) lateEnemyLoads.set(art.enemies, (started = new Set()));
+  const toLoad: string[] = [];
+  for (const key of keys) {
+    if (!art.manifest.enemies[key] || art.enemies[key] || started.has(key)) continue;
+    started.add(key);
+    toLoad.push(key);
+  }
+  if (toLoad.length === 0) return [];
+  const present = art.present as Set<string>;
+  const sources: TextureSource[] = [];
+  await Promise.all(
+    toLoad.map(async (key) => {
+      const spec = art.manifest.enemies[key];
+      if (!spec) return;
+      const flyingOnly = Boolean(opts.flyingOnlyKeys?.has(key));
+      const wantAttack = !flyingOnly && (key === 'soldier' || key === 'reedpiper' || opts.loadAttack === true);
+      const rt = await loadEnemy(art.baseUrl, key, spec, [], present, {
+        skipUnusedFronts: opts.skipUnusedFronts ?? true,
+        loadAttack: wantAttack,
+      });
+      (art.enemies as Record<string, EnemyArtRuntime>)[key] = rt;
+      for (const s of collectEnemySources(rt)) sources.push(s);
+    }),
+  );
+  if (sources.length > 0) onReady?.(sources);
+  return sources;
+}
 
 /**
  * Safety net for a story run's enemy subset (enemyArtSet.ts): a foe whose art this run did not
@@ -720,7 +1012,7 @@ export function loadEnemyArtLate(art: LoadedArt, key: string): void {
   if (started.has(key)) return;
   started.add(key);
   console.warn(`[art2d] enemy art "${key}" was not in this run's set (enemyArtSet.ts); loading it late`);
-  void loadEnemy(art.baseUrl, key, spec, [], art.present as Set<string>).then((rt) => {
+  void loadEnemy(art.baseUrl, key, spec, [], art.present as Set<string>, { skipUnusedFronts: true }).then((rt) => {
     (art.enemies as Record<string, EnemyArtRuntime>)[key] = rt;
   });
 }
@@ -743,6 +1035,7 @@ export async function loadArt(
    * uploaded; `LoadedArt.enemies` lists the loaded ones only.
    */
   enemyKeys: ((manifest: ArtManifest) => ReadonlySet<string>) | null = null,
+  loadOpts: ArtLoadOptions = {},
 ): Promise<LoadedArt> {
   const raw = await tryJson(manifestUrl);
   if (!raw) throw new Error(`art manifest not found: ${manifestUrl}`);
@@ -751,6 +1044,10 @@ export async function loadArt(
   bootPhase('manifest');
   onManifest?.(manifest);
   const wantEnemies = enemyKeys?.(manifest) ?? null;
+  const eagerAttacks = loadOpts.eagerEnemyAttackKeys?.(manifest) ?? null;
+  const flyingOnly = loadOpts.flyingOnlyEnemyKeys?.(manifest) ?? null;
+  const skipUnusedFronts = Boolean(loadOpts.skipUnusedEnemyFronts);
+  const lazyTowerUpgrades = Boolean(loadOpts.lazyTowerUpgrades);
   const base = dirOf(manifestUrl);
   const notes: string[] = [];
   const present = new Set<string>();
@@ -770,6 +1067,10 @@ export async function loadArt(
     onProgress?.(++done / total);
     return result;
   };
+  const enemyOptsFor = (key: string): EnemyLoadOpts => ({
+    skipUnusedFronts,
+    loadAttack: flyingOnly?.has(key) ? false : (eagerAttacks ? eagerAttacks.has(key) : true),
+  });
   const [mapRes, plotTex, uiTex, kitTex, towerList, enemyList, overlayTex, hero] = await Promise.all([
     track(loadMapVariant(manifest, base, mapKey, mapOpts)),
     track(plotSpec ? tryTexture(base + plotSpec.file, true) : Promise.resolve(null)),
@@ -777,12 +1078,12 @@ export async function loadArt(
     Promise.all(kitEntries.map(([, f]) => track(tryTexture(base + f, true)))),
     Promise.all(
       Object.entries(manifest.towers).map(
-        async ([type, spec]) => [type, await track(loadTower(base, spec as TowerArt, present))] as const,
+        async ([type, spec]) => [type, await track(loadTower(base, spec as TowerArt, present, lazyTowerUpgrades))] as const,
       ),
     ),
     Promise.all(
       Object.entries(manifest.enemies).filter(([key]) => !wantEnemies || wantEnemies.has(key)).map(
-        async ([key, spec]) => [key, await track(loadEnemy(base, key, spec, notes, present))] as const,
+        async ([key, spec]) => [key, await track(loadEnemy(base, key, spec, notes, present, enemyOptsFor(key)))] as const,
       ),
     ),
     // Gate front layers are drawn smaller than their file on phones: mipmapped.
@@ -877,7 +1178,7 @@ export async function loadArt(
       } else {
         notes.push(`tower ${type}: art missing`);
       }
-    } else {
+    } else if (!lazyTowerUpgrades) {
       rt.tierFiles.forEach((f, i) => {
         if (i > 0 && f !== rt.spec.tiers[i]) notes.push(`tower ${type}: T${i + 1} art pending → ${f ?? 'none'}`);
       });
@@ -908,16 +1209,20 @@ export function collectArtTextureSources(
     if (!list) return;
     for (let i = 0; i < list.length; i++) add(list[i]);
   };
-  const addEnemy = (en: EnemyArtRuntime): void => {
+  const addEnemyCore = (en: EnemyArtRuntime): void => {
     if (en.sheet) for (const seq of en.sheet.seqs) addList(seq);
     add(en.base);
     addList(en.frames);
     add(en.back);
     add(en.mound);
-    addList(en.attack?.frames);
     addList(en.death?.frames);
   };
-  for (const key of enemyKeys) if (art.enemies[key]) addEnemy(art.enemies[key]);
+  const addEnemyAttack = (en: EnemyArtRuntime): void => {
+    addList(en.attack?.frames);
+  };
+  // Upload walk + death sheets of early-wave enemies first (every wave draws them right away);
+  // melee attack sheets warm right after T1 towers so they never delay early death clips.
+  for (const key of enemyKeys) if (art.enemies[key]) addEnemyCore(art.enemies[key]);
   // Cover every build choice at tier I before warming upgrades.
   for (let tier = 0; tier < 3; tier++) {
     for (const tw of Object.values(art.towers)) {
@@ -931,7 +1236,11 @@ export function collectArtTextureSources(
     }
   }
   addList(combatTextures);
-  for (const en of Object.values(art.enemies)) addEnemy(en);
+  for (const key of enemyKeys) if (art.enemies[key]) addEnemyAttack(art.enemies[key]);
+  for (const en of Object.values(art.enemies)) {
+    addEnemyCore(en);
+    addEnemyAttack(en);
+  }
   add(art.map.texture);
   add(art.plot?.texture);
   for (const t of Object.values(art.map.overlays)) add(t);

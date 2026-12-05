@@ -79,6 +79,8 @@ export interface FighterState {
   idle: number;
   type: EnemyType | null;
   seen: number;
+  /** Enemy pool index (for O(1) liveness/position lookup without rebuilding an enemy map every frame). */
+  poolIndex: number;
 }
 
 export const HIT_FLASH = 0.075;
@@ -117,6 +119,7 @@ function createFighter(): FighterState {
     idle: 0,
     type: null,
     seen: -1,
+    poolIndex: -1,
   };
 }
 
@@ -126,7 +129,6 @@ export class MeleeDirector {
   private readonly look: MeleeLook;
   private readonly soldierStates = new Map<number, FighterState>();
   private readonly enemyStates = new Map<number, FighterState>();
-  private readonly enemyByUid = new Map<number, EnemyEntity>();
   private readonly soldierById = new Map<number, SoldierEntity>();
   private pool: ObjectPool<EnemyEntity> | null = null;
   private frameNo = 0;
@@ -140,6 +142,8 @@ export class MeleeDirector {
   private readonly slotX: number[] = [];
   private readonly slotZ: number[] = [];
   private readonly targets: number[] = [];
+  private readonly targetEntities: EnemyEntity[] = [];
+  private readonly targetPoolIndices: number[] = [];
   /** QA: swings announced, blows landed, and how far (sheet s) the clip was from its impact frame when the blow came. */
   readonly stats = { swings: 0, hits: 0, synced: 0, late: 0, unplayed: 0, maxErr: 0 };
 
@@ -148,11 +152,11 @@ export class MeleeDirector {
   }
 
   soldier(id: number): FighterState | undefined {
-    return this.soldierStates.get(id);
+    return this.soldierStates.size > 0 ? this.soldierStates.get(id) : undefined;
   }
 
   enemy(uid: number): FighterState | undefined {
-    return this.enemyStates.get(uid);
+    return this.enemyStates.size > 0 ? this.enemyStates.get(uid) : undefined;
   }
 
   /** Subscribe to a run's events (call once per run, before the layers wire theirs). */
@@ -219,8 +223,10 @@ export class MeleeDirector {
   reset(): void {
     this.soldierStates.clear();
     this.enemyStates.clear();
-    this.enemyByUid.clear();
     this.soldierById.clear();
+    this.targetEntities.length = 0;
+    this.targetPoolIndices.length = 0;
+    this.targets.length = 0;
     this.pool = null;
     for (const k of Object.keys(this.stats) as (keyof typeof this.stats)[]) this.stats[k] = 0;
   }
@@ -270,31 +276,38 @@ export class MeleeDirector {
     return st;
   }
 
-  private findEnemy(uid: number): EnemyEntity | null {
-    const known = this.enemyByUid.get(uid);
-    if (known) return known;
+  private findEnemyIndex(uid: number): number {
     const pool = this.pool;
-    if (!pool) return null;
-    for (let i = 0; i < pool.getActiveCount(); i++) {
-      const e = pool.items[pool.getActiveIndex(i)];
-      if (e.uid === uid) return e;
+    if (!pool) return -1;
+    const n = pool.getActiveCount();
+    for (let i = 0; i < n; i++) {
+      const idx = pool.getActiveIndex(i);
+      if (pool.items[idx].uid === uid) return idx;
     }
-    return null;
+    return -1;
   }
 
-  private enemyState(uid: number): FighterState | null {
+  private enemyState(uid: number, known?: EnemyEntity, poolIndex = -1): FighterState | null {
     let st = this.enemyStates.get(uid);
-    if (!st) {
-      const e = this.findEnemy(uid);
-      if (!e) return null;
-      st = createFighter();
-      st.type = e.type;
-      st.height = this.look.enemyHeight(e.type);
-      st.idle = (uid * 0.61) % 1;
-      st.x = e.x;
-      st.z = e.z;
-      this.enemyStates.set(uid, st);
+    if (st) {
+      if (poolIndex >= 0) st.poolIndex = poolIndex;
+      return st;
     }
+    let e = known ?? null;
+    let idx = poolIndex;
+    if (!e) {
+      idx = this.findEnemyIndex(uid);
+      if (idx < 0 || !this.pool) return null;
+      e = this.pool.items[idx];
+    }
+    st = createFighter();
+    st.type = e.type;
+    st.height = this.look.enemyHeight(e.type);
+    st.idle = (uid * 0.61) % 1;
+    st.x = e.x;
+    st.z = e.z;
+    st.poolIndex = idx;
+    this.enemyStates.set(uid, st);
     return st;
   }
 
@@ -302,25 +315,37 @@ export class MeleeDirector {
   update(system: SoldierSystem, pool: ObjectPool<EnemyEntity>, alpha: number, dt: number): void {
     this.frameNo++;
     this.pool = pool;
-    const frame = this.frameNo;
-    this.enemyByUid.clear();
-    for (let i = 0; i < pool.getActiveCount(); i++) {
-      const e = pool.items[pool.getActiveIndex(i)];
-      this.enemyByUid.set(e.uid, e);
+    const soldiers = system.soldiers;
+    if (soldiers.length === 0 && this.enemyStates.size === 0 && this.soldierStates.size === 0) {
+      if (this.soldierById.size > 0) this.soldierById.clear();
+      return;
     }
-    this.soldierById.clear();
-    for (const s of system.soldiers) this.soldierById.set(s.id, s);
+    const frame = this.frameNo;
+    if (this.soldierById.size > 0 || soldiers.length > 0) {
+      this.soldierById.clear();
+      for (let i = 0; i < soldiers.length; i++) this.soldierById.set(soldiers[i].id, soldiers[i]);
+    }
 
     // Distinct enemies with soldiers on them (engaging or fighting).
     const targets = this.targets;
+    const targetEntities = this.targetEntities;
+    const targetPoolIndices = this.targetPoolIndices;
     targets.length = 0;
-    for (const s of system.soldiers) {
+    targetEntities.length = 0;
+    targetPoolIndices.length = 0;
+    for (let i = 0; i < soldiers.length; i++) {
+      const s = soldiers[i];
       const e = this.targetOf(s, pool);
-      if (e && !targets.includes(e.uid)) targets.push(e.uid);
+      if (e && !targets.includes(e.uid)) {
+        targets.push(e.uid);
+        targetEntities.push(e);
+        targetPoolIndices.push(s.targetPoolIndex);
+      }
     }
 
     // Soldiers: reset per-frame intent, then lay out each gang.
-    for (const s of system.soldiers) {
+    for (let i = 0; i < soldiers.length; i++) {
+      const s = soldiers[i];
       const st = this.soldierState(s.id);
       st.seen = frame;
       st.engaged = s.state === 'fighting';
@@ -328,17 +353,19 @@ export class MeleeDirector {
       st.aimX = 0;
       st.aimZ = 0;
     }
-    for (const uid of targets) {
-      const e = this.enemyByUid.get(uid)!;
+    for (let ti = 0; ti < targets.length; ti++) {
+      const uid = targets[ti];
+      const e = targetEntities[ti];
       const ex = e.prevX + (e.x - e.prevX) * alpha;
       const ez = e.prevZ + (e.z - e.prevZ) * alpha;
-      const est = this.enemyState(uid)!;
+      const est = this.enemyState(uid, e, targetPoolIndices[ti])!;
       est.seen = frame;
       const gap = fightGap(e.radius + SOLDIER_RULES.radius, est.height, this.look.soldierHeight);
       const gang = this.gang;
       gang.length = 0;
-      for (const s of system.soldiers) {
+      for (let i = 0; i < soldiers.length; i++) {
         if (gang.length >= MAX_GANG) break;
+        const s = soldiers[i];
         if (this.targetOf(s, pool) === e) gang.push(s);
       }
       const n = gang.length;
@@ -380,10 +407,12 @@ export class MeleeDirector {
       est.engaged = e.blockers > 0;
       est.facing = est.engaged && primary ? primary.side : 0;
     }
+    targetEntities.length = 0;
 
     // Soldiers: ease offsets, knockback, swings.
     const k = smoothK(dt, SLOT_TAU);
-    for (const s of system.soldiers) {
+    for (let i = 0; i < soldiers.length; i++) {
+      const s = soldiers[i];
       const st = this.soldierState(s.id);
       const tx = st.aimX;
       const tz = st.aimZ;
@@ -402,7 +431,17 @@ export class MeleeDirector {
 
     // Enemies: only those in (or just out of) a fight have state.
     for (const [uid, st] of this.enemyStates) {
-      const e = this.enemyByUid.get(uid);
+      let e: EnemyEntity | null = null;
+      if (st.poolIndex >= 0 && st.poolIndex < pool.items.length) {
+        const cand = pool.items[st.poolIndex];
+        if (cand.active && cand.uid === uid) e = cand;
+      } else {
+        const idx = this.findEnemyIndex(uid);
+        if (idx >= 0) {
+          st.poolIndex = idx;
+          e = pool.items[idx];
+        }
+      }
       if (!e) {
         this.enemyStates.delete(uid);
         continue;

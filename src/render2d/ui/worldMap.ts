@@ -593,11 +593,14 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     const insets = readSafeInsets();
     fitTopbar(right, banner, bannerText, w, insets.right);
     const bar = topbar.getBoundingClientRect();
+    const bannerRect = banner.getBoundingClientRect();
     // The chapter bar keeps the bottom of the sea: the route lies above it.
-    const chTop = chBar.getBoundingClientRect().top;
+    const chRect = chBar.getBoundingClientRect();
+    const chTop = chRect.top;
+    const topBottom = Math.max(bar.bottom, bannerRect.bottom);
     const bottomInset = Math.max(insets.bottom, chTop > 0 && chTop < h ? h - chTop - Math.max(10, h * 0.03) + 4 : 0);
     // The free band starts under the title banner (the round buttons' captions may overhang a bit).
-    const L = worldMapLayout(shown.length, w, h, { ...insets, top: 0, bottom: bottomInset }, Math.max(bar.bottom, banner.getBoundingClientRect().bottom) + 6);
+    const L = worldMapLayout(shown.length, w, h, { ...insets, top: 0, bottom: bottomInset }, topBottom + 6);
     layout = L;
     world.style.width = `${L.worldW}px`;
     route.setAttribute('width', String(L.worldW));
@@ -616,8 +619,11 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     const at = typeof target === 'number' ? shown.indexOf(target) : -1;
     scroll.scrollLeft = target === 'end' ? L.worldW : at >= 0 ? scrollToCentre(L.nodes[at]?.x ?? 0, w, L.worldW) : 0;
     scrollTarget = null;
+    panChromeLo = topBottom + 4;
+    panChromeHiEdge = chTop || h;
+    panGeometryDirty = true;
     updatePan();
-    sea.layout(L, h, Math.max(bar.bottom, banner.getBoundingClientRect().bottom), chBar);
+    sea.layout(L, h, topBottom, chBar, chRect);
   };
 
   /** The chapter bar: the page's tally, its tabs, the arrows. */
@@ -685,6 +691,7 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     relayout(true);
   };
 
+  let pageTurnRaf = 0;
   /** Turns to chapter page `p` (`at`: an island to centre, else the start, or the end going back). */
   const showPage = (p: number, at?: number | 'start' | 'end'): void => {
     const to = Math.max(0, Math.min(pages.length - 1, p));
@@ -700,54 +707,128 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     refresh();
     if (!document.documentElement.classList.contains('pu-reduce-motion')) {
       world.classList.remove('pu-page-turn', 'back');
-      void world.offsetWidth;
-      world.classList.add('pu-page-turn');
-      world.classList.toggle('back', dir < 0);
+      if (pageTurnRaf) cancelAnimationFrame(pageTurnRaf);
+      pageTurnRaf = requestAnimationFrame(() => {
+        pageTurnRaf = 0;
+        world.classList.add('pu-page-turn');
+        world.classList.toggle('back', dir < 0);
+      });
     }
   };
   chPrev.addEventListener('click', () => showPage(page - 1));
   chNext.addEventListener('click', () => showPage(page + 1));
+
+  // Cached pan-arrow & island obstacle geometry (world-x coordinates) so scroll events never call
+  // getBoundingClientRect() or querySelector() or trigger interleaved style-write/read layout thrash.
+  let panChromeLo = 0;
+  let panChromeHiEdge = 0;
+  let panGeometryDirty = true;
+  interface PanBox { left: number; right: number; top: number; bottom: number; }
+  interface PanArrowMetric { left: number; right: number; top: number; height: number; lastTop: string; }
+  const panMetricL: PanArrowMetric = { left: 0, right: 0, top: 0, height: 0, lastTop: '' };
+  const panMetricR: PanArrowMetric = { left: 0, right: 0, top: 0, height: 0, lastTop: '' };
+  let panObstacles: PanBox[] = [];
+  let panScrollMax = 0;
+
+  const measurePanGeometry = (sl: number): void => {
+    // Reset both inline tops BEFORE reading either rect so all reads share a single layout pass.
+    if (panMetricL.lastTop !== '') { panL.style.top = ''; panMetricL.lastTop = ''; }
+    if (panMetricR.lastTop !== '') { panR.style.top = ''; panMetricR.lastTop = ''; }
+    panScrollMax = scroll.scrollWidth - scroll.clientWidth;
+    panL.hidden = panScrollMax <= 2 || sl <= 2;
+    panR.hidden = panScrollMax <= 2 || sl >= panScrollMax - 2;
+    const rl = panL.hidden ? null : panL.getBoundingClientRect();
+    const rr = panR.hidden ? null : panR.getBoundingClientRect();
+    if (rl && rl.height > 0) {
+      panMetricL.left = rl.left;
+      panMetricL.right = rl.right;
+      panMetricL.top = rl.top;
+      panMetricL.height = rl.height;
+    }
+    if (rr && rr.height > 0) {
+      panMetricR.left = rr.left;
+      panMetricR.right = rr.right;
+      panMetricR.top = rr.top;
+      panMetricR.height = rr.height;
+    }
+    const obs: PanBox[] = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const nr = n.getBoundingClientRect();
+      if (nr.width > 0) obs.push({ left: nr.left + sl, right: nr.right + sl, top: nr.top, bottom: nr.bottom });
+      const plank = n.querySelector('.pu-node-name');
+      if (plank) {
+        const pr = plank.getBoundingClientRect();
+        if (pr.width > 0) obs.push({ left: pr.left + sl, right: pr.right + sl, top: pr.top, bottom: pr.bottom });
+      }
+    }
+    panObstacles = obs;
+    panGeometryDirty = false;
+  };
 
   /**
    * An edge arrow keeps off the islands' medals and name planks at that edge: from its home height
    * (54 %) it steps up or down, within the band between the top bar and the chapter bar, to the
    * nearest free spot (none free: it stays home).
    */
-  const placePanArrow = (btn: HTMLElement): void => {
-    btn.style.top = '';
+  const placePanArrow = (btn: HTMLElement, m: PanArrowMetric, sl: number): void => {
     if (btn.hidden) return;
-    const a = btn.getBoundingClientRect();
-    if (a.height <= 0) return;
-    const busy: DOMRect[] = [];
-    for (const n of nodes) {
-      const nr = n.getBoundingClientRect();
-      if (nr.right < a.left - 4 || nr.left > a.right + 4) {
-        const pr = n.querySelector('.pu-node-name')?.getBoundingClientRect();
-        if (!pr || pr.right < a.left - 4 || pr.left > a.right + 4) continue;
-      }
-      busy.push(nr);
-      const plank = n.querySelector('.pu-node-name');
-      if (plank) busy.push(plank.getBoundingClientRect());
+    if (m.height <= 0) {
+      // Arrow was hidden when geometry was cached; measure its home box once now.
+      if (m.lastTop !== '') { btn.style.top = ''; m.lastTop = ''; }
+      const r = btn.getBoundingClientRect();
+      if (r.height <= 0) return;
+      m.left = r.left;
+      m.right = r.right;
+      m.top = r.top;
+      m.height = r.height;
     }
-    const free = (top: number): boolean => busy.every((b) => b.width <= 0 || b.bottom + 3 <= top || b.top - 3 >= top + a.height || b.right <= a.left || b.left >= a.right);
-    if (free(a.top)) return;
-    const lo = Math.max(topbar.getBoundingClientRect().bottom, banner.getBoundingClientRect().bottom) + 4;
-    const hi = (chBar.getBoundingClientRect().top || window.innerHeight) - a.height - 4;
-    for (let d = 6; d < window.innerHeight; d += 6) {
-      for (const top of [a.top + d, a.top - d]) {
-        if (top < lo || top > hi || !free(top)) continue;
-        btn.style.top = `${(top + a.height / 2).toFixed(1)}px`;
-        return;
+    const aLeft = m.left + sl;
+    const aRight = m.right + sl;
+    const aTop = m.top;
+    const aH = m.height;
+    const free = (top: number): boolean => {
+      for (let i = 0; i < panObstacles.length; i++) {
+        const b = panObstacles[i];
+        if (b.right <= aLeft || b.left >= aRight) continue;
+        if (b.bottom + 3 > top && b.top - 3 < top + aH) return false;
       }
-      if (a.top + d > hi && a.top - d < lo) return;
+      return true;
+    };
+    let nextTop = '';
+    if (!free(aTop)) {
+      const lo = panChromeLo;
+      const hi = panChromeHiEdge - aH - 4;
+      const maxD = window.innerHeight;
+      for (let d = 6; d < maxD; d += 6) {
+        const down = aTop + d;
+        if (down >= lo && down <= hi && free(down)) {
+          nextTop = `${(down + aH / 2).toFixed(1)}px`;
+          break;
+        }
+        const up = aTop - d;
+        if (up >= lo && up <= hi && free(up)) {
+          nextTop = `${(up + aH / 2).toFixed(1)}px`;
+          break;
+        }
+        if (down > hi && up < lo) break;
+      }
+    }
+    if (nextTop !== m.lastTop) {
+      btn.style.top = nextTop;
+      m.lastTop = nextTop;
     }
   };
   const updatePan = (): void => {
-    const max = scroll.scrollWidth - scroll.clientWidth;
-    panL.hidden = max <= 2 || scroll.scrollLeft <= 2;
-    panR.hidden = max <= 2 || scroll.scrollLeft >= max - 2;
-    placePanArrow(panL);
-    placePanArrow(panR);
+    const sl = scroll.scrollLeft;
+    if (panGeometryDirty) {
+      measurePanGeometry(sl);
+    } else {
+      panL.hidden = panScrollMax <= 2 || sl <= 2;
+      panR.hidden = panScrollMax <= 2 || sl >= panScrollMax - 2;
+    }
+    placePanArrow(panL, panMetricL, sl);
+    placePanArrow(panR, panMetricR, sl);
   };
   const panBy = (dir: -1 | 1): void => {
     const step = Math.max(layout ? layout.nodeD * 1.62 : 200, scroll.clientWidth * 0.6);
