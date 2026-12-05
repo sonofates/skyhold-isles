@@ -70,7 +70,10 @@ try {
         await page.evaluate(() => { window.__p0.setGold(Math.max(window.__p0.state().gold, 30000)); window.__p0.setLives(200); });
         await page.waitForTimeout(250);
       }
-      // 1) The next-wave card for the target wave.
+      // 1) The next-wave card for the target wave. In play the wave's art is prefetched one wave
+      // ahead; do the same (skip to the wave before, let the loads land) so the chips show portraits.
+      await page.evaluate((wave) => window.__p0.skipToWave(wave - 1), c.wave);
+      await page.waitForTimeout(2500);
       await page.evaluate((wave) => {
         window.__p0.replay.probe((world) => {
           world.waveSystem.currentWaveIndex = wave - 2;

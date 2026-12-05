@@ -3,7 +3,7 @@
     {
       "tag": "i47-1920x1080-card",
       "file": "docs/sky6/shots/sky6-ch6bal/i47-1920x1080-card.jpg",
-      "bytes": 283647,
+      "bytes": 254668,
       "card": {
         "text": "Next: wave 4 · Heat Shimmer\n×8\n×2\nNew\nMarches in 20s\nCall early: +25",
         "news": 1,
@@ -25,7 +25,7 @@
     {
       "tag": "i47-1920x1080-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i47-1920x1080-battle.jpg",
-      "bytes": 255013,
+      "bytes": 253874,
       "battle": {
         "step": 76,
         "n": 2,
@@ -48,7 +48,7 @@
     {
       "tag": "i47-932x430-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i47-932x430-battle.jpg",
-      "bytes": 80357,
+      "bytes": 80642,
       "battle": {
         "step": 76,
         "n": 2,
@@ -71,9 +71,9 @@
     {
       "tag": "i50-1920x1080-card",
       "file": "docs/sky6/shots/sky6-ch6bal/i50-1920x1080-card.jpg",
-      "bytes": 258572,
+      "bytes": 258641,
       "card": {
-        "text": "Sıradaki: 5. dalga · Cam Uçurtmalar\n×4\nYeni\n×6\n13 sn sonra yola çıkar\nErken çağır: +24",
+        "text": "Sıradaki: 5. dalga · Cam Uçurtmalar\n×4\nYeni\n×6\n16 sn sonra yola çıkar\nErken çağır: +24",
         "news": 1,
         "rect": {
           "x": 19,
@@ -93,7 +93,7 @@
     {
       "tag": "i50-1920x1080-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i50-1920x1080-battle.jpg",
-      "bytes": 267782,
+      "bytes": 266965,
       "battle": {
         "step": 41,
         "n": 4,
@@ -116,7 +116,7 @@
     {
       "tag": "i50-932x430-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i50-932x430-battle.jpg",
-      "bytes": 82603,
+      "bytes": 79874,
       "battle": {
         "step": 41,
         "n": 4,
@@ -139,9 +139,9 @@
     {
       "tag": "i54-1920x1080-card",
       "file": "docs/sky6/shots/sky6-ch6bal/i54-1920x1080-card.jpg",
-      "bytes": 248741,
+      "bytes": 249188,
       "card": {
-        "text": "Next: wave 22 · The Dune Wyrm\n×1\nNew\n×5\n×4\n×2\n×4\nMarches in 13s\nCall early: +24",
+        "text": "Next: wave 22 · The Dune Wyrm\n×1\nNew\n×5\n×4\n×2\n×4\nMarches in 15s\nCall early: +24",
         "news": 1,
         "rect": {
           "x": 19,
@@ -161,7 +161,7 @@
     {
       "tag": "i54-1920x1080-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i54-1920x1080-battle.jpg",
-      "bytes": 250769,
+      "bytes": 251738,
       "battle": {
         "step": 330,
         "n": 1,
@@ -175,7 +175,7 @@
         "outcome": "ongoing",
         "boss": {
           "shown": true,
-          "frac": 0.978,
+          "frac": 0.974,
           "tracked": 1
         }
       },
@@ -184,7 +184,7 @@
     {
       "tag": "i54-932x430-card",
       "file": "docs/sky6/shots/sky6-ch6bal/i54-932x430-card.jpg",
-      "bytes": 79254,
+      "bytes": 78809,
       "card": {
         "text": "×1\nNew\n×5\n×4\n×2\n×4",
         "news": 1,
@@ -206,7 +206,7 @@
     {
       "tag": "i54-932x430-battle",
       "file": "docs/sky6/shots/sky6-ch6bal/i54-932x430-battle.jpg",
-      "bytes": 76385,
+      "bytes": 76452,
       "battle": {
         "step": 330,
         "n": 1,
@@ -220,7 +220,7 @@
         "outcome": "ongoing",
         "boss": {
           "shown": true,
-          "frac": 0.978,
+          "frac": 0.979,
           "tracked": 1
         }
       },
@@ -228,5 +228,5 @@
     }
   ],
   "failures": [],
-  "bytes": 1883123
+  "bytes": 1850851
 }

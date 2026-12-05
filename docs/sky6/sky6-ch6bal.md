@@ -126,7 +126,7 @@ the road; the foes-seen save holds every ch1–ch5 foe, so only the new foe carr
 builds the scripted defence with a topped-up purse (render QA, not balance); a QA-only health floor
 keeps a dancer alive long enough to cast and a kite long enough to cross. Checks: the card shows the
 foe with exactly one "New" badge, no raw i18n keys, card inside the viewport, HUD on the right wave,
-boss bar for the wyrm, no page / console errors. Result: **10 shots, 0 failures, 1.88 MB**
+boss bar for the wyrm, no page / console errors. Result: **10 shots, 0 failures, 1.85 MB**
 (`docs/sky6/shots/sky6-ch6bal/qa.json`).
 
 | Shot | 1920×1080 | 932×430 |
@@ -145,16 +145,18 @@ Kilnback with the gold star, chips only as on every phone card
 ([932×430](shots/sky6-ch6bal/beat-i54-captain-tr-932x430.jpg)). Chips of foes whose art is not loaded yet
 draw a plain disc until the wave's prefetch lands (in play that happens one wave ahead).
 
-Seen in the shots: the wave card reads "Next: wave 4 · Heat Shimmer — grunt ×8, M ×2 New" (EN) and
+Seen in the shots: the wave card reads "Next: wave 4 · Heat Shimmer — grunt ×8, dancer ×2 New" (EN,
+the dancer chip shows its tinted stand-in portrait) and
 "Sıradaki: 5. dalga · Cam Uçurtmalar — ×4 Yeni, ×6" (TR); the new-foe toast teaches the counterplay;
 "Final wave! Dune Wyrm leads the charge" and the "Dune Wyrm" boss bar on i54; the wyrm (tinted
 Kilnback stand-in) walks the main road with three coils behind it.
 
 ## 5. Open / for the owner
 
-1. **Foe art is still placeholder** (sky6-foes `foe-art-needs.md`). The Mirage Dancer's wave-card
-   chip is a letter glyph ("M") and the stand-ins are tinted older foes. The prefetch fix above keeps
-   them visible until the paintings land.
+1. **Foe art is still placeholder** (sky6-foes `foe-art-needs.md`): the stand-ins are tinted older
+   foes. The prefetch fix above keeps them visible until the paintings land. The Codex portrait
+   (`codexEnemyUrl`) of a pending-art foe whose art this run has not loaded yet points at the missing
+   file (no fallback there); not touched here (codex / art owner).
 2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.141 vs Gale Bell 0.133 vs
    Heartstone 0.129). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
    island. Not a ch6 problem as such; consider pinning the policy belt or ranking it on the story
