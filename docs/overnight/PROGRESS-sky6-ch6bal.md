@@ -39,8 +39,8 @@ i53 loss spread (tried, rejected). Codex portrait fallback: DONE in R2.
 If a later round changes ANY island data: rerun `.tune/items.ts` + full sim:items, sim:balance, sim:difficulty.
 
 ## Decisions
-- Windows (lives LOST, 22 lives): i46 10-12, i47 11-13, i48/i49 12-14, i50 13-15, i51 14-16, i52 15-17,
-  i53 16-18, i54 17-19. First four ≤14 keep 2★ (sim:difficulty needs > half of Normal clears at 2★).
+- Windows (lives LOST, 22 lives): i46 11-13, i47/i48/i49 12-14, i50 13-15, i51 14-16, i52/i53 16-18,
+  i54 17-19 (R2: i46/i47/i52 shifted +1 so every greedy result is centred; sim:balance PASSED). First four ≤14 keep 2★ (sim:difficulty needs > half of Normal clears at 2★).
 - Featured foes: i46 golem, i47 mirage, i48 carrier, i49 veilcaster, i50 glasswing, i51 burrower,
   i52 draftwing, i53 kilnback, i54 dune_wyrm.
 - Dune Wyrm hpScale 0.68 (island HP 3.283): higher made every alternate hero lose (the wyrm leaks → defeat).
