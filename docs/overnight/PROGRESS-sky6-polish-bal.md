@@ -19,9 +19,13 @@ sim:items --workers=2 (+ each belt forced), sim:heroes, build. Heavy commands vi
 - [x] ch6 spread: i53, i46, i47, i50, i51, i52, i48 retuned (each commit lists old → new). New chain
   (lost / per-wave): i46 11 [2 3 6] · i47 13 [6 4 3] · i48 13 [2 4 2 5] · i49 13 [6 7] · i50 13 [4 2 7] ·
   i51 15 [6 1 1 6 1] · i52 16 [6 2 2 6] · i53 17 [4 6 7] · i54 18 [6 1 8 3]
-- [ ] full sim:balance (running) → then sim:difficulty, sim:items (free / --belt=emberPot / --belt=galeBell),
-  sim:heroes, vitest, lint, build
-- [ ] report docs/sky6/polish-bal.md
+- [x] gate GREEN on final data (18:05–18:30 UTC): tsc, lint, vitest 235 files / 2840 passed + 2 expected fail
+  (happy-dom --no-save), sim:balance PASSED 71 levels (non-ch6 lines identical to main), sim:difficulty 14/14
+  (ch1–ch5 rows identical to main), sim:items free 11/11 (incl. runner-up Gale Bell belt), --belt=emberPot 7/7,
+  --belt=galeBell 7/7, sim:heroes identical to main, build ok
+- [x] report docs/sky6/polish-bal.md
+
+## Status: BOTH PROBLEMS DONE, gate green. Nothing left on the task list (task says: stop, no extra work).
 
 ## Decisions / notes
 - Probe tooling lives in `.tune/` (gitignored): chain.ts (Normal chain cache), probe.ts (random knob search

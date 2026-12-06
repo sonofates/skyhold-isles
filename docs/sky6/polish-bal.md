@@ -48,7 +48,7 @@ also stays the biggest single loss.
 Largest single wave 7 / 17 = 41 % (was 100 %). The finale is still the biggest loss, three waves leak,
 and the window 16–18 is kept. Robustness variants (main → now): HP ×0.97 14 → 17, ×0.985 17 → 14,
 ×1.015 13 → 18, ×1.03 17 → 18, seeds 17 → 17, Wren 12 → 11, Mira 13 → 10, Tobb 16 → 17, Sela 14 → 18,
-base towers 12 → 11. All clear. Weak still loses (wave 18 → 13–18 depending on chain).
+base towers 12 → 11. All clear. Weak still loses (on wave 13 of 21, was 18).
 
 **All ch6 islands after** (greedy per-wave losses, only the waves that leak):
 
@@ -56,18 +56,19 @@ base towers 12 → 11. All clear. Weak still loses (wave 18 → 13–18 dependin
 |---|---|---|---|---|---|
 | i46 | 11–13 | 12 → **11** | 2★ | 3 Sails on the Horizon 2 · 13 Stone Procession 3 · 18 Sun on the Sails 6 | 55 % |
 | i47 | 12–14 | 13 → 13 | 2★ | 15 Stone Procession 6 · 17 Cargo in the Sky 4 · 18 The Last Wind 3 | 46 % |
-| i48 | 12–14 | 13 → 13 | 2★ | 5 Cloud Haulers 2 · 12 Cargo in the Sky 4 · 15 The Second Bell 2 · 19 Last Water 5 | 38 % |
+| i48 | 12–14 | 13 → 13 | 2★ | 5 Cloud Haulers 2 (dropped grunts) · 12 Cargo in the Sky 4 (haulers) · 15 The Second Bell 2 (dropped grunts) · 19 Last Water 5 | 38 % |
 | i49 | 12–14 | 13 (unchanged) | 2★ | 15 · 19 = 6 · 7 | 54 % |
 | i50 | 13–15 | 14 → **13** | 2★ | 18 Mirage Market 4 · 19 Long Shadows 2 · 20 The Wind Wagon 7 | 54 % |
 | i51 | 14–16 | 15 → 15 | 1★ | 14 Stone Procession 6 · 15 Glass Flight 1 · 16 Sky Raid 1 · 19 Long Shadows 6 · 20 The Cistern Gate 1 | 40 % |
 | i52 | 16–18 | 17 → **16** | 1★ | 16 Glass and Sail 6 · 18 Long Shadows 2 · 20 High Wind 2 · 21 The Last Needle 6 | 38 % |
 | i53 | 16–18 | 17 → 17 | 1★ | 13 Glass and Ash 4 · 14 Stone Procession 6 · 21 The Last Lens 7 | 41 % |
-| i54 | 17–19 | 18 (unchanged) | 1★ | 14 · 18 · 21 · 22 = 6 · 1 · 8 · 3 | 44 % |
+| i54 | 17–19 | 18 (unchanged) | 1★ | 13 · 17 · 20 · 22 = 6 · 1 · 8 · 3 | 44 % |
 
 Every island keeps its stars, so `sim:difficulty`'s two-star count (29) is unchanged. Normal lives left
 across the chapter: **11 ≥ 9 ≥ 9 ≥ 9 ≥ 9 ≥ 7 ≥ 6 ≥ 5 ≥ 4** (was 10 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4). It is still
-non-increasing, with i54 as the minimum. i54 was not touched; its line is identical except for
-alternate-hero XP drift (the hero-XP chain moved by ≤ 25 XP; no compensating knob was needed).
+non-increasing, with i54 as the minimum. i54 was not touched. The hero-XP chain into it moved by 24 XP, and its
+`sim:balance` lines, every robustness variant included, are identical to `main`, so no compensating knob was needed. Weak runs (main → now, wave reached):
+i46 17 → 16, i51 20 → 19, i52 12 → 16, i53 18 → 13; the rest unchanged. All still lose.
 
 **Data changes (old → new)**
 
@@ -83,8 +84,8 @@ alternate-hero XP drift (the hero-XP chain moved by ≤ 25 XP; no compensating k
 
 A note on i48 (three roads): a tough mid golem leaks far more for the alternate heroes than for Bran, who holds
 the merge. Every golem-based spread made Wren, Mira, Tobb and Sela lose. Its mid losses therefore come
-from tougher Cloud Haulers (flyers, so they leak the same whatever hero holds the road; flyer share stays
-under the 55 % / 70 % limits).
+from tougher Cloud Haulers and the grunts they drop. With them every alternate hero clears i48 (0–8 lost),
+and the flyer share stays under the 55 % / 70 % limits.
 
 ### Guard
 
@@ -218,7 +219,28 @@ PASS  Economy affords ~2–4 items/island without grinding: first-clears = 2.93/
 
 ## 3. Gate
 
-GATE_LINES
+All on the final data, 2026-12-06 18:05–18:30 UTC on hermes, each step through `sky-heavy`, one at a time
+(`/tmp/polishbal_gate.py`; happy-dom installed `--no-save` for the DOM suites):
+
+| Step | Result |
+|---|---|
+| `npx tsc --noEmit` | ✔ exit 0 |
+| `npm run lint` | ✔ exit 0 |
+| `npx vitest run --maxWorkers=2` | ✔ **235 files passed; 2840 tests passed, 2 expected fail** (2842) |
+| `npm run sim:balance` | ✔ **Balance check PASSED: Greedy & Weak targets met across 71 level(s)!** (101 s); every non-ch6 line byte-identical to `main` |
+| `npm run sim:difficulty` | ✔ all 14 verdicts PASS (42 s); vs `main` only ch6 rows and the ch6 line change |
+| `npm run sim:items -- --workers=2` | ✔ 11/11 PASS incl. the 4 runner-up (Gale Bell) belt checks (198 s) |
+| `… --belt=emberPot` | ✔ 7/7 PASS (178 s) |
+| `… --belt=galeBell` | ✔ 7/7 PASS (185 s); `main` data failed "Hard stays non-trivial" (i23 3★) |
+| `npm run sim:heroes` | ✔ exit 0 (13 s); output identical to `main` |
+| `npm run build` | ✔ built (chunk-size warning as on `main`) |
+
+`sim:difficulty` vs `main` (diff of the full output): Sunspire Normal lives `10 ≥ 9 ≥ 9 ≥ 9 ≥ 8 ≥ 7 ≥ 5 ≥ 5 ≥ 4`
+→ `11 ≥ 9 ≥ 9 ≥ 9 ≥ 9 ≥ 7 ≥ 6 ≥ 5 ≥ 4`; Hard campaign wins 22 → 23/55 (i51 Hard now clears, W 3/22 1★;
+"Hard campaign loses lives and earns 1–2★ on every win" 22/22 → 23/23); the other ch6 rows (Easy / Hard / weak)
+moved inside their bands. **Every ch1–ch5 row (the Normal line included) and every other verdict line is
+unchanged.** That includes i23: the sim:difficulty Hard run has no items, and it falls on wave 7 as before.
+
 
 ## 4. Files
 
