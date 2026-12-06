@@ -159,7 +159,7 @@ hikâye anlatsın.
 
 - **Metin:** 55 ada × ~7 sahne ≈ 380 sahne, + 6 bölüm arası + sonsöz ≈ **420 satır, iki dilde.**
 - **Resim:** Sahnelerin çoğu adanın kendi haritasından bir kesit kullanır (bugünkü gibi, ek iş yok). Ekstra:
-  5 kahraman + 3-4 yan karakter için yuvarlak portre (şu an yalnızca Pell'in portresi var; kahramanların oyun içi çizimleri `public/art2d/heroes/` altında, portreler onlardan türetilir), bölüm arası başına
+  3-4 yan karakter portresi (Pell ve 5 kahramanın portresi zaten var: `public/art2d/ui/portrait-pell.webp`, `public/art2d/heroes/<id>/portrait.webp`), bölüm arası başına
   2-3 boyalı sahne (~15 resim). Codex ImageGen ile, mevcut stil referanslarıyla.
 - **Kod:** bölüm arası ve sonsözün tam/kısa ayrımı (küçük iş, altyapının devamı).
 - **Sıra:** (1) bu kurgunun onayı → (2) giriş + ch1'in tam metni, sen okuyup tonu onaylarsın → (3) kalan
