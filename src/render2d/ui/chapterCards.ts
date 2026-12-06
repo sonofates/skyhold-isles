@@ -5,11 +5,16 @@
  * - "Chapter complete" after its finale is won (the finale's outro painting, the chapter's stars,
  *   and the next chapter button, or the "coming soon" line before chapters 4-5 exist; the last
  *   chapter's card says the voyage ends and offers only the map).
- * Which card is due is decided in chapterState.ts (`cardsDue`).
+ * Which card is due is decided in chapterState.ts (`cardsDue`). On the full story tier (desktop) a
+ * chapter's title card is followed by its interlude (`playChapterInterlude`).
  */
 import { isPastEnding, type ChapterDef } from '../../data/chapters.ts';
 import { t } from '../../i18n/index.ts';
+import { spreadArt } from '../../story/fullStory.ts';
+import { resolveInterludeBeats } from '../../story/resolveStory.ts';
+import { storyTier } from '../../story/storyTier.ts';
 import { el, img, KIT, openSheet, plank, starsRow } from './dom.ts';
+import { showStory } from './storyPanels.ts';
 import './chapterCards.css';
 
 export interface ChapterCard {
@@ -105,4 +110,22 @@ export function showChapterDone(o: ChapterDoneOptions): ChapterCard {
     el('div', 'pu-story-actions pu-chapter-actions', {}, main),
   );
   return { close: () => sheet.close() };
+}
+
+/**
+ * The chapter's interlude (full story tier only, src/story/): a short paged scene after its title
+ * card. `art` = paintings of the chapter's islands, spread over the beats. Calls `onDone` at once
+ * when the tier is short or no interlude is written.
+ */
+export function playChapterInterlude(chapter: ChapterDef, art: readonly string[], onDone: () => void): void {
+  if (storyTier() !== 'full') return onDone();
+  void resolveInterludeBeats(chapter.id).then((beats) => {
+    if (beats.length === 0) return onDone();
+    showStory(null, 'intro', spreadArt(beats, art), null, onDone, {
+      title: t(chapter.nameKey),
+      kicker: t('chapter.label', { n: chapter.n }),
+      lastLabel: t('chapter.cardGo'),
+      testid: 'interlude2d',
+    });
+  });
 }

@@ -30,7 +30,7 @@ and the islands, waves and balance are identical in both. Only the story cards b
 
 ## Writing the full story
 
-The registry ships **empty**. The storyline (cast, chapter arcs, tone) is the owner's call. Add islands
+The registry started empty; the prologue, chapters 1-6, the interludes and the epilogue are written. The storyline (cast, chapter arcs, tone) is the owner's call. Add islands
 to `FULL_STORY.islands` (see the comment in `src/story/full/index.ts`) and cast members to
 `FULL_STORY.cast`. Put paintings under `public/art2d/story-full/`. `tests/story/storyTiers.test.ts`
 checks every entry: campaign island, both languages, known speaker, art path, beat cap.
@@ -42,7 +42,11 @@ checks every entry: campaign island, both languages, known speaker, art path, be
   `--mode desktop` or change the define.
 - **Already-seen islands**: "seen" is stored per island and part, not per tier. An island seen in
   short does not replay automatically in full after a switch.
-- **The ending** (`ending2d.ts`) and chapter interludes are not tiered yet. Add them when the full
-  story is written.
+- **The ending and chapter interludes** are tiered (2026-12-07). `FULL_STORY.ending` (8 beats) replaces
+  the short ending beats in `ending2d.ts` (`resolveEndingBeats`). `FULL_STORY.interludes[chapterId]`
+  plays after the chapter title card (`chapterCards.ts playChapterInterlude`), so it inherits the
+  title card's seen-once rule; short tier shows no interlude. Beats without art get the chapter's /
+  ending's paintings spread across them (`spreadArt`). QA: `?chapter=N&screen=chaptertitle` → click
+  `chapter2d-go` (testid `interlude2d`), `?screen=ending` (testid `ending2d`).
 - The mobile build is the same `npm run build` as web. If mobile should ever differ from web, give it
   its own mode the same way.

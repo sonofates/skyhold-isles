@@ -25,6 +25,9 @@ import type { IslandState } from './progress2d.ts';
 import { displayEndlessRecordWave } from './modeBits.ts';
 import type { StoryBeat } from './storyBeats.ts';
 import { showStory, type StoryCard } from './storyPanels.ts';
+import { spreadArt } from '../../story/fullStory.ts';
+import { resolveEndingBeats } from '../../story/resolveStory.ts';
+import { storyTier } from '../../story/storyTier.ts';
 import './ending2d.css';
 
 /** Manifest slots (`paintedUi`) of the three ending paintings, in beat order. */
@@ -94,8 +97,10 @@ export function playEnding(
     phase = 'credits';
     roll = openCreditsRoll(finish);
   };
+  let closed = false;
   const handle: EndingHandle = {
     close: () => {
+      closed = true;
       if (phase === 'story') story?.close();
       else if (phase === 'credits') roll?.close();
     },
@@ -105,12 +110,22 @@ export function playEnding(
   if (typeof window !== 'undefined') window.__ending = handle;
   if (opts.startAt === 'credits') toCredits();
   else {
-    story = showStory(null, 'outro', endingBeats(manifest, opts.baseUrl), null, toCredits, {
-      title: t('ending.title'),
-      kicker: t('ending.kicker'),
-      lastLabel: t('ending.toCredits'),
-      testid: 'ending2d',
-    });
+    const open = (beats: readonly StoryBeat[]): void => {
+      story = showStory(null, 'outro', beats, null, toCredits, {
+        title: t('ending.title'),
+        kicker: t('ending.kicker'),
+        lastLabel: t('ending.toCredits'),
+        testid: 'ending2d',
+      });
+    };
+    const short = endingBeats(manifest, opts.baseUrl);
+    // The full epilogue (desktop build, src/story/) loads lazily; its beats share the three ending
+    // paintings. Everywhere else the short beats open at once, as before.
+    if (storyTier() === 'full') {
+      void resolveEndingBeats(short).then((beats) => {
+        if (phase === 'story' && !closed) open(spreadArt(beats, endingArt(manifest, opts.baseUrl)));
+      });
+    } else open(short);
   }
   return handle;
 }

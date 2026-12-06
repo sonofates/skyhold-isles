@@ -3,7 +3,8 @@
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
  * the Prologue (l1c), Chapter 1 (i01–i09), Chapter 2 (i10–i15, i25, i26, i16)
- * Chapter 3 (i17–i23, i27, i24), Chapter 4 (i28–i36), Chapter 5 (i37–i45) and Chapter 6 (i46–i54). Islands without an entry show their short beats.
+ * Chapter 3 (i17–i23, i27, i24), Chapter 4 (i28–i36), Chapter 5 (i37–i45) and Chapter 6 (i46–i54),
+ * plus the six chapter interludes and the epilogue. Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -2195,4 +2196,157 @@ export const FULL_STORY: FullStoryData = {
       ],
     },
   },
+  // ---- Chapter interludes (after each chapter's title card) and the epilogue ----
+  interludes: {
+    ch1: [
+      { text: {
+        en: 'Dawn over the mill. The sails are turning, and Odo has packed enough bread for a week.',
+        tr: 'Değirmenin üstünde şafak. Kanatlar dönüyor, Odo bir haftalık ekmek hazırlamış.',
+      } },
+      { speaker: 'odo', text: {
+        en: 'Two loaves each, and honey for the road. Bring me back news, Warden. Good news, if you can find any.',
+        tr: 'Herkese iki somun, yol için de bal. Bana haber getir, Muhafız. Bulabilirsen iyi haber.',
+      } },
+      { speaker: 'bran', text: {
+        en: 'The raiders’ trail runs out over the sunlit isles. It is still fresh.',
+        tr: 'Akıncıların izi güneşli adalara doğru uzanıyor. Hâlâ taze.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'Then we follow it, island by island, and we hold every road we cross. Whoever sent them will notice.',
+        tr: 'O zaman ada ada izleriz, geçtiğimiz her yolu da tutarız. Onları yollayan her kimse fark edecektir.',
+      } },
+      { text: {
+        en: 'Pell unrolls the old map on the cart and draws the first mark of the voyage.',
+        tr: 'Pell eski haritayı arabanın üstüne seriyor ve yolculuğun ilk işaretini çiziyor.',
+      } },
+    ],
+    ch2: [
+      { text: {
+        en: 'The road north climbs into the weather. Snow at noon, thunder at supper, and a wind that changes its mind every hour.',
+        tr: 'Kuzey yolu havanın içine tırmanıyor. Öğlen kar, akşam yemeğinde gök gürültüsü, her saat fikir değiştiren bir rüzgâr.',
+      } },
+      { speaker: 'mira', text: {
+        en: '“The sun was only lent to you,” the Herald said. Lent by whom? And who wants it back?',
+        tr: 'Haberci “Güneş size yalnızca ödünç verildi” demişti. Kim verdi? Kim geri istiyor?',
+      } },
+      { speaker: 'tobb', text: {
+        en: 'Whoever it is, they send iron giants with crowns on their chests. I would like a word with their smith.',
+        tr: 'Her kimse, göğsünde taç olan demir devler yolluyor. Demircisiyle iki çift laf etmek isterdim.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'The storm towers of the north have gone quiet one by one. If the weather is broken, someone broke it. We find out who.',
+        tr: 'Kuzeyin fırtına kuleleri birer birer sustu. Hava bozulduysa onu biri bozdu. Kim olduğunu bulacağız.',
+      } },
+    ],
+    ch3: [
+      { text: {
+        en: 'A ferry carries the party through the fog. Somewhere ahead a bell should be ringing. None is.',
+        tr: 'Bir feribot ekibi sisin içinden taşıyor. İleride bir yerde bir çan çalıyor olmalıydı. Hiçbiri çalmıyor.',
+      } },
+      { speaker: 'ilse', text: {
+        en: 'On my charts the ferry routes are a necklace: a bell for every fog bank, a lantern for every night.',
+        tr: 'Haritalarımda feribot yolları bir kolye gibidir: her sis için bir çan, her gece için bir fener.',
+      } },
+      { speaker: 'mira', text: {
+        en: '“Ask the lanterns while they still burn.” I keep hearing it. As if he wanted us to ask.',
+        tr: '“Fenerlere sorun, hâlâ yanarken.” Kulağımdan gitmiyor. Sanki sormamızı istiyormuş gibi.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'Then we ask them. And we keep every one of them burning while we do.',
+        tr: 'O zaman soracağız. Sorarken de her birini yanık tutacağız.',
+      } },
+    ],
+    ch4: [
+      { text: {
+        en: 'The ferry noses north until the water thickens to slush, then to ice. Dunn throws a rope ladder over the side.',
+        tr: 'Feribot kuzeye ilerliyor, su önce bulamaca, sonra buza dönüyor. Dunn bordadan bir ip merdiven sarkıtıyor.',
+      } },
+      { speaker: 'dunn', text: {
+        en: 'This is where I leave you. Bring that ship home, then come and tell me about it.',
+        tr: 'Sizi burada bırakıyorum. O gemiyi kurtarın, sonra gelip bana anlatın.',
+      } },
+      { speaker: 'sela', text: {
+        en: 'It is midsummer, Pell, and the sea is frozen. It is the same sickness as the storms, only colder.',
+        tr: 'Yaz ortası, Pell, deniz donmuş. Fırtınalarla aynı hastalık, yalnızca daha soğuk.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'Somebody up there is swinging a lamp. That is reason enough.',
+        tr: 'Yukarıda biri fener sallıyor. Bu kadarı yeter.',
+      } },
+    ],
+    ch5: [
+      { text: {
+        en: 'Every day the shadow eats a little more of the sun. By the time the Windlass reaches the broken isles, noon looks like dusk.',
+        tr: 'Gölge her gün güneşten biraz daha yiyor. Windlass kırık adalara vardığında öğlen alacakaranlık gibi.',
+      } },
+      { speaker: 'ivar', text: {
+        en: 'Nobody sails this way. Nobody has for a hundred years. The charts only say: here the sky is broken.',
+        tr: 'Buraya kimse gelmez. Yüz yıldır kimse gelmedi. Haritalarda yalnızca şu yazar: burada gök kırık.',
+      } },
+      { speaker: 'bran', text: {
+        en: 'My order speaks an old oath about this place. We swear it every year, and none of us knows what it means.',
+        tr: 'Tarikatımın burayla ilgili eski bir yemini var. Her yıl ederiz, ne anlama geldiğini hiçbirimiz bilmeyiz.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'Then this is where we learn. Skyhold began here. Whatever is wrong with the sun began here too.',
+        tr: 'O zaman burada öğreneceğiz. Skyhold burada başladı. Güneşteki bozukluk da burada başladı.',
+      } },
+    ],
+    ch6: [
+      { text: {
+        en: 'The mill turns in full sunlight. A season passes, and isle by isle the sky knits itself back together.',
+        tr: 'Değirmen tam güneşte dönüyor. Bir mevsim geçiyor, gök ada ada yeniden örülüyor.',
+      } },
+      { speaker: 'odo', text: {
+        en: 'A letter from the Warden! She says she cannot sit still. She says the sand-sea in the south is calling.',
+        tr: 'Muhafız’dan mektup var! Yerinde duramıyormuş. Güneydeki kum denizi onu çağırıyormuş.',
+      } },
+      { speaker: 'ilse', text: {
+        en: 'I found one more chart in the archive. Mirror spires far to the south, and a note in the margin: “Where the light can go.”',
+        tr: 'Arşivde bir harita daha buldum. Çok güneyde aynalı kuleler, kenarında da bir not: “Işığın gidebildiği yer.”',
+      } },
+      { speaker: 'mira', text: {
+        en: 'They say the lens makers there can bend sunlight into a single beam. I have to see that.',
+        tr: 'Oradaki mercekçilerin güneşi tek bir ışına bükebildiği söyleniyor. Bunu görmem lazım.',
+      } },
+      { speaker: 'pell', text: {
+        en: 'The sun is home. Now let us see how far it can take us.',
+        tr: 'Güneş evinde. Şimdi bizi ne kadar uzağa götürebileceğine bakalım.',
+      } },
+    ],
+  },
+  ending: [
+    { text: {
+      en: 'The Sovereign falls, and the dark disc over the throne cracks like old glass. A thin gold edge of sun slips through.',
+      tr: 'Hükümdar düşüyor. Tahtın üstündeki kara disk eski bir cam gibi çatlıyor, aradan güneşin ince, altın kenarı sızıyor.',
+    } },
+    { text: {
+      en: 'Far behind us, the first light reaches Skyhold. The windmill turns again, and the lanterns on the hill can finally rest.',
+      tr: 'Çok gerimizde ilk ışık Skyhold’a varıyor. Yel değirmeni yeniden dönüyor, tepedeki fenerler sonunda dinlenebilir.',
+    } },
+    { speaker: 'bran', text: {
+      en: 'My order has a new oath now. “To guard the isles.” Nothing more.',
+      tr: 'Tarikatımın artık yeni bir yemini var. “Adaları korumak için.” O kadar.',
+    } },
+    { speaker: 'tobb', text: {
+      en: 'I am going back to Coldforge. Gerd says the forge needs a Gearwright, and for once I agree with somebody.',
+      tr: 'Soğukocak’a dönüyorum. Gerd ocağın bir Gearwright’a ihtiyacı olduğunu söylüyor, ilk defa birine hak veriyorum.',
+    } },
+    { speaker: 'wren', text: {
+      en: 'Corra wants the weather kites flying again. I said I would help. With a map.',
+      tr: 'Corra hava uçurtmalarını yeniden uçurmak istiyor. Yardım edeceğimi söyledim. Haritayla.',
+    } },
+    { speaker: 'sela', text: {
+      en: 'The wind blows wherever it likes again. I have never been so glad to be rained on.',
+      tr: 'Rüzgâr yine dilediği yere esiyor. Yağmurda ıslanmaktan hiç bu kadar mutlu olmamıştım.',
+    } },
+    { speaker: 'mira', text: {
+      en: 'And I am staying in the archive with Ilse. There are a thousand charts of light in there, and I have read four.',
+      tr: 'Ben de Ilse’yle arşivde kalıyorum. Orada ışığa dair bin harita var, ben dördünü okudum.',
+    } },
+    { speaker: 'pell', text: {
+      en: 'Chains mended, bridges rehung, forges lit. And the old hammer hangs on the mill wall, where the sun finds it first every morning. That is enough for an old warden.',
+      tr: 'Zincirler onarıldı, köprüler yeniden gerildi, ocaklar yandı. Eski çekiç de değirmenin duvarında asılı, her sabah güneş önce onu buluyor. Yaşlı bir muhafıza bu yeter.',
+    } },
+  ],
 };

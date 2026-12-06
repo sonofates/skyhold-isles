@@ -1,10 +1,10 @@
 /** Story tiers (src/story/): short everywhere, the full story only where the desktop build carries it. */
 import { describe, expect, it } from 'vitest';
-import { CAMPAIGN_ORDER } from '../../src/data/chapters.ts';
+import { CAMPAIGN_ORDER, CHAPTERS } from '../../src/data/chapters.ts';
 import { storyBeats } from '../../src/render2d/ui/storyBeats.ts';
 import { FULL_STORY } from '../../src/story/full/index.ts';
-import { fullStoryBeats, type FullStoryData } from '../../src/story/fullStory.ts';
-import { loadFullStory, resolveStoryBeats, type ResolveStoryDeps } from '../../src/story/resolveStory.ts';
+import { fullStoryBeats, spreadArt, type FullStoryBeat, type FullStoryData } from '../../src/story/fullStory.ts';
+import { loadFullStory, resolveEndingBeats, resolveInterludeBeats, resolveStoryBeats, type ResolveStoryDeps } from '../../src/story/resolveStory.ts';
 import { FULL_MAX_BEATS, FULL_STORY_BUILD, parseStoryPref, resolveStoryTier } from '../../src/story/storyTier.ts';
 
 const FIXTURE: FullStoryData = {
@@ -25,6 +25,10 @@ const FIXTURE: FullStoryData = {
       intro: Array.from({ length: 12 }, (_, i) => ({ text: { en: `Beat ${i + 1}`, tr: `Sahne ${i + 1}` } })),
     },
   },
+  interludes: {
+    ch2: [{ speaker: 'pell', text: { en: 'North we go.', tr: 'Kuzeye gidiyoruz.' } }, { text: { en: 'Snow at noon.', tr: 'Öğlen kar.' } }],
+  },
+  ending: [{ text: { en: 'The sun returns.', tr: 'Güneş dönüyor.' } }],
 };
 
 const deps = (tier: 'short' | 'full', data: FullStoryData | null = FIXTURE, locale: 'en' | 'tr' = 'en'): ResolveStoryDeps => ({
@@ -90,7 +94,55 @@ describe('full story beats', () => {
   });
 });
 
+describe('interludes and the epilogue', () => {
+  const short = [{ text: 'Short ending', speaker: 'Warden Pell' }];
+
+  it('interludes play on the full tier only, when written', async () => {
+    expect(await resolveInterludeBeats('ch2', deps('full', FIXTURE, 'tr'))).toMatchObject([
+      { text: 'Kuzeye gidiyoruz.', speaker: 'Muhafız Pell' },
+      { text: 'Öğlen kar.' },
+    ]);
+    expect(await resolveInterludeBeats('ch2', deps('short'))).toEqual([]);
+    expect(await resolveInterludeBeats('ch3', deps('full'))).toEqual([]);
+    expect(await resolveInterludeBeats('ch2', deps('full', null))).toEqual([]);
+  });
+
+  it('the epilogue is the full one on the full tier, the short one otherwise', async () => {
+    expect(await resolveEndingBeats(short, deps('full'))).toEqual([{ text: 'The sun returns.' }]);
+    expect(await resolveEndingBeats(short, deps('short'))).toEqual(short);
+    expect(await resolveEndingBeats(short, deps('full', { ...FIXTURE, ending: [] }))).toEqual(short);
+    expect(await resolveEndingBeats(short, deps('full', null))).toEqual(short);
+  });
+
+  it('spreads paintings over beats that have none, in order', () => {
+    const beats = Array.from({ length: 8 }, (_, i) => ({ text: `b${i}`, ...(i === 1 ? { art: 'own' } : {}) }));
+    expect(spreadArt(beats, ['a', 'b', 'c']).map((b) => b.art)).toEqual(['a', 'own', 'a', 'b', 'b', 'b', 'c', 'c']);
+    expect(spreadArt(beats, [])).toEqual(beats);
+  });
+});
+
+const checkBeats = (where: string, beats: readonly FullStoryBeat[]): void => {
+  expect(beats.length, `${where} length`).toBeLessThanOrEqual(FULL_MAX_BEATS);
+  for (const b of beats) {
+    expect(b.text.en.trim(), `${where} en`).not.toBe('');
+    expect(b.text.tr.trim(), `${where} tr`).not.toBe('');
+    if (b.speaker) expect(FULL_STORY.cast, `${where} speaker`).toHaveProperty(b.speaker);
+    if (b.art) expect(b.art.startsWith('/art2d/story-full/'), `${where} art`).toBe(true);
+  }
+};
+
 describe('the shipped full-story registry', () => {
+  it('interludes name real chapters; the epilogue is written', () => {
+    const ids = CHAPTERS.map((c) => c.id);
+    for (const [id, beats] of Object.entries(FULL_STORY.interludes ?? {})) {
+      expect(ids).toContain(id);
+      expect(beats.length).toBeGreaterThan(0);
+      checkBeats(`interlude ${id}`, beats);
+    }
+    expect(FULL_STORY.ending?.length ?? 0).toBeGreaterThan(0);
+    checkBeats('ending', FULL_STORY.ending ?? []);
+  });
+
   it('names only campaign islands, known speakers and both languages', () => {
     for (const [id, parts] of Object.entries(FULL_STORY.islands)) {
       expect(CAMPAIGN_ORDER).toContain(id);

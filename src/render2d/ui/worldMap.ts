@@ -54,7 +54,7 @@ import { mountSea } from './seaLife.ts';
 import { chapterPages, isPastEnding, nextChapter, pageOfIsland, PROLOGUE, type ChapterDef, type ChapterPage } from '../../data/chapters.ts';
 import { cardsDue, chapterStates, firstIsland, type ChapterState } from './chapterState.ts';
 import { readCardsSeen, writeCardsSeen } from './chapterSeen.ts';
-import { showChapterDone, showChapterTitle } from './chapterCards.ts';
+import { playChapterInterlude, showChapterDone, showChapterTitle } from './chapterCards.ts';
 import { storyBeats } from './storyBeats.ts';
 import './worldChapters.css';
 import { windowGrowth } from '../uiGrowth.ts';
@@ -976,7 +976,10 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
     const p = pages.findIndex((pg) => pg.chapter.id === c.id);
     if (p >= 0 && p !== page) showPage(p);
     const cs = chapters[p];
-    showChapterTitle(c, storyArt(cs ? firstIsland(cs, states)?.index : undefined, 'intro'), () => then?.());
+    const art = storyArt(cs ? firstIsland(cs, states)?.index : undefined, 'intro');
+    // Full story tier: the chapter's interlude follows its title card, over its first islands' paintings.
+    const interludeArt = (cs?.page.own ?? []).slice(0, 4).map((i) => storyArt(i, 'intro')).filter((a): a is string => !!a);
+    showChapterTitle(c, art, () => playChapterInterlude(c, interludeArt, () => then?.()));
   };
   const doneCard = (c: ChapterDef, then: () => void): void => {
     const cs = chapters.find((x) => x.chapter.id === c.id);

@@ -36,11 +36,42 @@ export interface FullStoryData {
   readonly cast: Readonly<Record<string, CastMember>>;
   /** Island id → its scenes. A missing island or part falls back to the short story. */
   readonly islands: Readonly<Record<string, Partial<Record<StoryPart, readonly FullStoryBeat[]>>>>;
+  /**
+   * Chapter id → the scene that plays once after the chapter's title card (chapterCards.ts
+   * `playChapterInterlude`). The short tier has no interludes.
+   */
+  readonly interludes?: Readonly<Record<string, readonly FullStoryBeat[]>>;
+  /** The epilogue (ending2d.ts). Missing = the short ending's beats. */
+  readonly ending?: readonly FullStoryBeat[];
 }
 
 /** The island part's full beats in `locale` (at most `FULL_MAX_BEATS`); empty when none are written. */
 export function fullStoryBeats(data: FullStoryData, levelId: string, part: StoryPart, locale: Locale): StoryBeat[] {
-  const raw = data.islands[levelId]?.[part] ?? [];
+  return fullSceneBeats(data, data.islands[levelId]?.[part] ?? [], locale);
+}
+
+/** A chapter's interlude in `locale`; empty when none is written. */
+export function fullInterludeBeats(data: FullStoryData, chapterId: string, locale: Locale): StoryBeat[] {
+  return fullSceneBeats(data, data.interludes?.[chapterId] ?? [], locale);
+}
+
+/** The full epilogue in `locale`; empty when none is written. */
+export function fullEndingBeats(data: FullStoryData, locale: Locale): StoryBeat[] {
+  return fullSceneBeats(data, data.ending ?? [], locale);
+}
+
+/**
+ * Gives every beat without a painting one of `art`, spread in order over the scene (beat k of n
+ * gets `art[floor(k * art.length / n)]`). Scenes with no island map behind them (the epilogue, the
+ * chapter interludes) would otherwise show an empty panel.
+ */
+export function spreadArt(beats: readonly StoryBeat[], art: readonly string[]): StoryBeat[] {
+  if (art.length === 0) return [...beats];
+  return beats.map((b, k) => (b.art ? b : { ...b, art: art[Math.min(art.length - 1, Math.floor((k * art.length) / beats.length))] }));
+}
+
+/** Raw full beats → storybook beats in `locale` (cast names and portraits, empty lines skipped, capped). */
+export function fullSceneBeats(data: FullStoryData, raw: readonly FullStoryBeat[], locale: Locale): StoryBeat[] {
   const out: StoryBeat[] = [];
   for (const b of raw) {
     const text = (b.text[locale] || b.text.en || '').trim();

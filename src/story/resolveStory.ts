@@ -1,13 +1,15 @@
 /**
  * The beats a storybook card shows for this build's story tier (storyTier.ts): the island's full
  * scene when the full story is compiled in, chosen, and written for it; otherwise its short beats.
+ * The same for the epilogue (ending2d.ts) and the chapter interludes (chapterCards.ts), which the
+ * short tier does not have.
  *
- * Only the card itself (inGame.ts `playStoryOnce`) goes through here. Thumbnails and chapter title
- * art keep calling the synchronous short `storyBeats()`.
+ * Only the cards themselves go through here. Thumbnails and chapter title art keep calling the
+ * synchronous short `storyBeats()`.
  */
 import { getLocale, type Locale } from '../i18n/index.ts';
 import { storyBeats, type StoryBeat, type StoryLevel, type StoryPart } from '../render2d/ui/storyBeats.ts';
-import { fullStoryBeats, type FullStoryData } from './fullStory.ts';
+import { fullEndingBeats, fullInterludeBeats, fullStoryBeats, type FullStoryData } from './fullStory.ts';
 import { storyTier, type StoryTier } from './storyTier.ts';
 
 declare const __STORY_FULL__: boolean;
@@ -43,4 +45,21 @@ export async function resolveStoryBeats(level: StoryLevel, part: StoryPart, deps
     }
   }
   return storyBeats(level, part);
+}
+
+/** A chapter's interlude on the full tier; empty on the short tier or when none is written. */
+export async function resolveInterludeBeats(chapterId: string, deps: ResolveStoryDeps = DEFAULT_DEPS): Promise<StoryBeat[]> {
+  if (deps.tier() !== 'full') return [];
+  const data = await deps.load();
+  return data ? fullInterludeBeats(data, chapterId, deps.locale()) : [];
+}
+
+/** The epilogue's beats: the full one on the full tier when written, otherwise `short`. */
+export async function resolveEndingBeats(short: readonly StoryBeat[], deps: ResolveStoryDeps = DEFAULT_DEPS): Promise<StoryBeat[]> {
+  if (deps.tier() === 'full') {
+    const data = await deps.load();
+    const full = data ? fullEndingBeats(data, deps.locale()) : [];
+    if (full.length > 0) return full;
+  }
+  return [...short];
 }
