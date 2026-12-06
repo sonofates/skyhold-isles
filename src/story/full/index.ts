@@ -3,7 +3,7 @@
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
  * the Prologue (l1c), Chapter 1 (i01–i09), Chapter 2 (i10–i15, i25, i26, i16)
- * Chapter 3 (i17–i23, i27, i24) and Chapter 4 (i28–i36). Islands without an entry show their short beats.
+ * Chapter 3 (i17–i23, i27, i24), Chapter 4 (i28–i36) and Chapter 5 (i37–i45). Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -58,6 +58,12 @@ export const FULL_STORY: FullStoryData = {
     tam: { name: { en: 'Tam the Sluice-Tender', tr: 'Bent Bekçisi Tam' } },
     oskar: { name: { en: 'Oskar the Bath-Keeper', tr: 'Kaplıca Bekçisi Oskar' } },
     gerd: { name: { en: 'Gerd the Bell-Founder', tr: 'Çan Dökümcüsü Gerd' } },
+    arlo: { name: { en: 'Arlo the Bridge-Tender', tr: 'Köprücü Arlo' } },
+    nessa: { name: { en: 'Nessa the Grove-Keeper', tr: 'Koru Bekçisi Nessa' } },
+    petra: { name: { en: 'Petra the Assayer', tr: 'Ayarcı Petra' } },
+    ambrose: { name: { en: 'Ambrose the Astronomer', tr: 'Gökbilimci Ambrose' } },
+    hollis: { name: { en: 'Hollis the Chain-Warden', tr: 'Zincir Bekçisi Hollis' } },
+    sovereign: { name: { en: 'The Eclipse Sovereign', tr: 'Tutulma Hükümdarı' } },
     herald: { name: { en: 'The Ashen Herald', tr: 'Kül Habercisi' } },
   },
   islands: {
@@ -1491,6 +1497,357 @@ export const FULL_STORY: FullStoryData = {
         { speaker: 'ilse', text: {
           en: 'In the broken isles. Right under that shadow.',
           tr: 'Kırık adalarda. Tam o gölgenin altında.',
+        } },
+      ],
+    },
+    // ---- Chapter 5: Eclipse Skies ----
+    i37: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'The broken isles. The bell is still ringing behind us, but out here even the quay is drifting.',
+          tr: 'Kırık adalar. Arkamızda çan hâlâ çalıyor, ama burada rıhtım bile sürükleniyor.',
+        } },
+        { speaker: 'ivar', text: {
+          en: 'The Windlass can take you no closer. That loose chain is the only thing holding the two decks together.',
+          tr: 'Windlass sizi daha fazla yaklaştıramaz. İki iskeleyi bir arada tutan tek şey şu gevşek zincir.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Then I get a line across before they part. Nobody touches the capstan but me.',
+          tr: 'O zaman ayrılmadan karşıya bir halat geçiririm. Irgata benden başka kimse dokunmasın.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'It is noon, and I can see the stars.',
+          tr: 'Öğlen olmuş, yıldızları görebiliyorum.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'One road, curling in from the quay postern. Line the curl and hold it until the last ferry catches a line.',
+          tr: 'Rıhtım kapısından kıvrılarak gelen tek bir yol. Kıvrımı kulelerle diz, son feribot halatı yakalayana kadar tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'tobb', text: {
+          en: 'The capstan holds. Both decks, one quay again.',
+          tr: 'Irgat tuttu. İki iskele yeniden tek rıhtım.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Across the dark, a lamp is answering from a broken rock. And another, a bridge length farther on.',
+          tr: 'Karanlığın ötesinde kırık bir kayadan bir fener cevap veriyor. Bir köprü boyu ötede bir tane daha.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Someone still lives out here. On every chart I own, these isles are marked empty.',
+          tr: 'Burada hâlâ yaşayan biri var. Bütün haritalarımda bu adalar boş diye işaretli.',
+        } },
+      ],
+    },
+    i38: {
+      intro: [
+        { speaker: 'arlo', text: {
+          en: 'Step where I step. The rocks move under their own weight now. Three shards, one cable, and every span has to reach the next lantern.',
+          tr: 'Benim bastığım yere bas. Kayalar artık kendi ağırlıklarıyla kayıyor. Üç parça, tek halat, her köprü bir sonraki fenere ulaşmak zorunda.',
+        } },
+        { speaker: 'arlo', text: {
+          en: 'I am Arlo. I tend the bridges, like my mother, and hers. We were told to keep the lamps lit until someone came.',
+          tr: 'Ben Arlo, köprülere bakarım. Annem de bakardı, onun annesi de. Biri gelene kadar fenerleri yanık tutmamız söylendi.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Who told you?',
+          tr: 'Kim söyledi?',
+        } },
+        { speaker: 'arlo', text: {
+          en: 'Nobody remembers. Look out, the hounds are coming.',
+          tr: 'Kimse hatırlamıyor. Dikkat, tazılar geliyor.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Dusk hounds hunt in packs. When one falls, the rest howl and run faster.',
+          tr: 'Alacakaranlık tazıları sürüyle avlanır. Biri düşünce kalanlar uluyup daha hızlı koşar.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then hit the whole pack at once, with mortar splash, tesla chains or frost. Picking them off one by one only speeds the rest. Guard the bridgeheads while Arlo takes up the slack.',
+          tr: 'O zaman bütün sürüyü birden vur: havan, Tesla zinciri ya da ayaz. Tek tek avlamak kalanları hızlandırır. Arlo halatı gererken köprü başlarını koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'arlo', text: {
+          en: 'The last pin is home. Look, a basket is coming across the wire.',
+          tr: 'Son pim yerine oturdu. Bak, telden bir sepet geliyor.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Mushrooms! A dozen little lights. Someone is growing light in that black grove.',
+          tr: 'Mantar! Bir düzine küçük ışık. Biri o kara koruda ışık yetiştiriyor.',
+        } },
+      ],
+    },
+    i39: {
+      intro: [
+        { speaker: 'nessa', text: {
+          en: 'Mind the beds. Under these leaves I grow my own dawn, one bed of honeycaps at a time.',
+          tr: 'Yataklara dikkat. Bu yaprakların altında kendi şafağımı yetiştiriyorum, yatak yatak bal mantarı.',
+        } },
+        { speaker: 'nessa', text: {
+          en: 'There has been no real morning here since before my grandmother was born. The honeycaps are all the sun we have.',
+          tr: 'Büyükannem doğmadan önceden beri burada gerçek bir sabah olmadı. Bal mantarları elimizdeki tek güneş.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Pell, these isles have been dark for generations. The eclipse is not new out here. It is old.',
+          tr: 'Pell, bu adalar kuşaklardır karanlık. Tutulma burada yeni değil. Çok eski.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Rime beetles again, Pell. And sledge wardens behind them.',
+          tr: 'Yine kırağı böcekleri, Pell. Arkalarında da kalkanlı kızakçılar.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two root cellars open on opposite sides of the grove. Watch both mouths, and keep the southern nursery lit until dawn.',
+          tr: 'İki kök mahzeni korunun karşı uçlarında açılıyor. İki ağzı da izle, güney fidanlığını şafağa kadar ışıkta tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'nessa', text: {
+          en: 'A breeze! There has not been a breeze in the grove for years.',
+          tr: 'Bir esinti! Koruda yıllardır esinti olmamıştı.',
+        } },
+        { text: {
+          en: 'Nessa cups her last ember, but the light on her face comes from farther off.',
+          tr: 'Nessa son korunu avuçlarının arasına alıyor, ama yüzündeki ışık daha uzaktan geliyor.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'A star has fallen beyond the grove. I saw it come down.',
+          tr: 'Korunun ötesine bir yıldız düştü. Düşerken gördüm.',
+        } },
+      ],
+    },
+    i40: {
+      intro: [
+        { speaker: 'petra', text: {
+          en: 'A star, fallen into my crater! Petra, assayer. Every scrap of star-metal here is still warm.',
+          tr: 'Kraterime bir yıldız düştü! Ben Petra, ayarcıyım. Buradaki yıldız metalinin her kırıntısı hâlâ sıcak.',
+        } },
+        { speaker: 'petra', text: {
+          en: 'I need light to sort the filings, and that lamp was bright enough to read by a moment ago.',
+          tr: 'Talaşları ayırmak için ışık lazım, o fener az önce kitap okunacak kadar parlaktı.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Veilcasters. That figure with the dark gauze throws a veil over the nearest tower, and the tower cannot see as far.',
+          tr: 'Örtü büyücüleri. Koyu tüllü şu figür en yakın kulenin üstüne örtü atar, kule o kadar uzağı göremez.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Make them your first target. Ballistas, mortars and the hero can strike them from outside their reach. Hold the ash switchback while Petra sorts the star.',
+          tr: 'Onları ilk hedefin yap. Balistalar, havanlar ve kahraman onları erişimlerinin dışından vurabilir. Petra yıldızı ayırırken kül virajını tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'petra', text: {
+          en: 'There. Watch when I tip the pan.',
+          tr: 'İşte. Tavayı eğdiğimde izle.',
+        } },
+        { text: {
+          en: 'All the bright filings swing one way, toward the broken dial on the next isle.',
+          tr: 'Bütün parlak talaşlar tek bir yöne dönüyor, sonraki adadaki kırık güneş saatine doğru.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Star-metal. The old smiths made sky-nails from it. That is what holds an island in the sky.',
+          tr: 'Yıldız metali. Eski demirciler gök çivilerini bundan yapardı. Bir adayı gökte tutan şey bu.',
+        } },
+      ],
+    },
+    i41: {
+      intro: [
+        { speaker: 'ambrose', text: {
+          en: 'Two hour roads, and neither tells the right time. This dial has stood at the same hour for a hundred years.',
+          tr: 'İki saat yolu var, ikisi de doğru saati göstermiyor. Bu kadran yüz yıldır aynı saatte duruyor.',
+        } },
+        { speaker: 'ambrose', text: {
+          en: 'Ambrose, the last of the astronomers. Give me Petra’s star splinter. Set in the sight, it will make the dial read true.',
+          tr: 'Ben Ambrose, gökbilimcilerin sonuncusu. Petra’nın yıldız kıymığını ver. Nişangaha oturursa kadran yeniden doğruyu gösterir.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Hounds and veilcasters on both roads, Pell.',
+          tr: 'İki yolda da tazılar ve örtü büyücüleri var, Pell.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The twin processions circle the broken dial and meet at the west arcade. Hold the arcade while Ambrose sets the splinter.',
+          tr: 'İki kafile kırık kadranın çevresini dolanıp batı kemeraltında buluşuyor. Ambrose kıymığı yerleştirirken kemeraltını tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'ambrose', text: {
+          en: 'It moves! The shadow moves for the first time in a hundred years.',
+          tr: 'Kıpırdıyor! Gölge yüz yıldır ilk kez kıpırdıyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'And its tip rests on the mark of a chain link. The anchor chains. Chainward.',
+          tr: 'Ucu da bir zincir halkası işaretinin üstünde duruyor. Çapa zincirleri. Zincirkale.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'The chains that hold the isles together. If they are slipping, that is why the rocks drift.',
+          tr: 'Adaları bir arada tutan zincirler. Kayıyorlarsa kayaların sürüklenmesinin sebebi bu.',
+        } },
+      ],
+    },
+    i42: {
+      intro: [
+        { speaker: 'hollis', text: {
+          en: 'Listen between the hammer blows. That click is the last tooth holding the anchor wheel.',
+          tr: 'Çekiç sesleri arasında dinle. O tık sesi çapa çarkını tutan son diş.',
+        } },
+        { speaker: 'hollis', text: {
+          en: 'Hollis, chain-warden. When that tooth slips, this whole isle goes drifting, and every chain tied to it.',
+          tr: 'Ben Hollis, zincir bekçisi. O diş kayarsa bütün ada sürüklenir, ona bağlı her zincirle birlikte.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'A pin of Petra’s star-metal will take any load. My family made pins like that, once.',
+          tr: 'Petra’nın yıldız metalinden bir pim her yükü kaldırır. Ailem bir zamanlar böyle pimler yapardı.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two posterns feed the anchor yard. Guard the turn uphill to the wheel until the pin is in.',
+          tr: 'İki arka kapı çapa avlusuna açılıyor. Pim yerine oturana kadar çarka çıkan yokuşun dönemecini koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'hollis', text: {
+          en: 'The star-metal pin takes the load! The wheel holds.',
+          tr: 'Yıldız metali pim yükü aldı! Çark tutuyor.',
+        } },
+        { text: {
+          en: 'Far along the taut chain, a furnace door opens and the first forge breathes again.',
+          tr: 'Gerilen zincirin çok ötesinde bir ocak kapısı açılıyor, ilk demirhane yeniden nefes alıyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'So that is it. Chains held these isles together long before anyone took the sun. Somebody stopped trusting them.',
+          tr: 'Demek mesele bu. Kimse güneşi almadan çok önce de bu adaları zincirler bir arada tutuyordu. Biri onlara güvenmeyi bırakmış.',
+        } },
+      ],
+    },
+    i43: {
+      intro: [
+        { speaker: 'tobb', text: {
+          en: 'The First Forge. The old smiths cooled the first sky-nail here. I never thought I would stand in it.',
+          tr: 'İlk Demirhane. Eski demirciler ilk gök çivisini burada soğuttu. Bir gün burada duracağım aklıma gelmezdi.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'We cast a new nail for the chain. Listen to the hammer. On the third stroke, the ladle goes down the lower channel.',
+          tr: 'Zincir için yeni bir çivi dökeceğiz. Çekici dinleyin. Üçüncü vuruşta kepçe alt kanaldan iner.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The hounds are thick tonight, Pell.',
+          tr: 'Bu gece tazılar çok kalabalık, Pell.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The road follows the cooling channels round the first anvil. Hold the casting floor until the nail takes its shape.',
+          tr: 'Yol soğutma kanallarını izleyerek ilk örsün çevresini dolanıyor. Çivi şeklini alana kadar döküm zeminini tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'tobb', text: {
+          en: 'Hold it to the light. See the holes? The old smiths punched them into every nail.',
+          tr: 'Işığa tut. Delikleri görüyor musun? Eski demirciler her çiviye bunları delermiş.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'They make a little constellation! It is a map.',
+          tr: 'Küçük bir takımyıldız oluşturuyorlar! Bu bir harita.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'And I know the lamp that reads it: the index lamp of the Lumen Archive. I have searched for that archive all my life.',
+          tr: 'Onu okuyan feneri de biliyorum: Işık Arşivi’nin dizin feneri. Bütün hayatım boyunca o arşivi aradım.',
+        } },
+      ],
+    },
+    i44: {
+      intro: [
+        { speaker: 'ilse', text: {
+          en: 'The Lumen Archive. Every chart of the first Skyhold, and I am standing among them.',
+          tr: 'Işık Arşivi. İlk Skyhold’un bütün haritaları burada, ben de aralarında duruyorum.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Slip the nail under the index lamp. If both book lifts stay clear and the rings turn together, one page will come back to its shelf.',
+          tr: 'Çiviyi dizin fenerinin altına koy. İki kitap asansörü de açık kalır ve halkalar birlikte dönerse bir sayfa rafına geri gelir.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The lifts open at opposite ends of the stacks. Guard the west vault while the index finds the lost chart.',
+          tr: 'Asansörler rafların karşı uçlarında açılıyor. Dizin kayıp haritayı bulurken batı mahzenini koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'ilse', text: {
+          en: 'Here it is, still warm from the lamp. In the Sovereign’s own hand.',
+          tr: 'İşte, fenerden hâlâ sıcak. Hükümdar’ın kendi el yazısıyla.',
+        } },
+        { speaker: 'ilse', text: {
+          en: '“The isles drift apart. The chains will not hold forever. I will take the sun into my crown. The wind will die, and we will stay together.”',
+          tr: '“Adalar birbirinden uzaklaşıyor. Zincirler sonsuza kadar tutmaz. Güneşi tacıma alacağım. Rüzgâr ölecek, biz de bir arada kalacağız.”',
+        } },
+        { speaker: 'mira', text: {
+          en: 'He did not take the sun to hurt anyone. He was afraid. And all this dark is what his fear has cost.',
+          tr: 'Güneşi kimseye zarar vermek için almamış. Korkmuş. Bütün bu karanlık da korkusunun bedeli.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The old knights swore their oath to the Sovereign. My order still speaks it, word for word: “To guard the isles and their crown.”',
+          tr: 'Eski şövalyeler yeminlerini Hükümdar’a etti. Benim tarikatım hâlâ kelimesi kelimesine aynı yemini eder: “Adaları ve taçlarını korumak için.”',
+        } },
+        { speaker: 'bran', text: {
+          en: 'I have thought about it all night. The isles come first. My oath was always to the isles.',
+          tr: 'Bütün gece düşündüm. Önce adalar gelir. Yeminim hep adalaraydı.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Three ways lead onto the throne terrace. Only one bears the mark of the crown.',
+          tr: 'Taht terasına üç yol çıkıyor. Yalnızca birinde taç işareti var.',
+        } },
+      ],
+    },
+    i45: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'The Eclipse Throne. The sun is inside that crown, and the Sovereign has not let go of it in centuries.',
+          tr: 'Tutulma Tahtı. Güneş o tacın içinde, Hükümdar onu yüzyıllardır bırakmadı.',
+        } },
+        { speaker: 'sovereign', text: {
+          en: 'You mended my chains. You cast my nails. And still you want the light. Give it back, and the isles drift apart.',
+          tr: 'Zincirlerimi onardınız. Çivilerimi döktünüz. Yine de ışığı istiyorsunuz. Geri verirseniz adalar dağılır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Not anymore. The chains are new and the nails are true. Let go.',
+          tr: 'Artık dağılmaz. Zincirler yeni, çiviler sağlam. Bırak onu.',
+        } },
+        { speaker: 'sovereign', text: {
+          en: 'I let go of nothing.',
+          tr: 'Hiçbir şeyi bırakmam.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'At two-thirds it eclipses the sun and every tower sees less far. At two-fifths it splits into two shadow halves and calls the hounds.',
+          tr: 'Canı üçte ikiye inince güneşi örter, bütün kuleler daha kısa görür. Beşte ikide iki gölge yarısına bölünür ve tazıları çağırır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Spread the towers along the road. Keep Overcharge for the eclipse and your burst for the split.',
+          tr: 'Kuleleri yol boyunca dağıt. Aşırı Şarj’ı tutulmaya, en güçlü vuruşlarını bölünmeye sakla.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'It comes through the tall arch, but the other two gates must hold as well. When the crown divides, both halves must fall.',
+          tr: 'Yüksek kemerden geliyor, ama öbür iki kapı da tutmalı. Taç bölününce iki yarısı da düşmeli.',
+        } },
+      ],
+      outro: [
+        { text: {
+          en: 'The two halves of the crown strike the lowest step and lie still: two pieces of black iron.',
+          tr: 'Tacın iki yarısı en alt basamağa çarpıp kıpırtısız kalıyor: iki parça kara demir.',
+        } },
+        { text: {
+          en: 'Light pours out of them and climbs back into the sky.',
+          tr: 'İçlerinden ışık taşıyor ve göğe geri tırmanıyor.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Pell. I can see my hand in the sunlight.',
+          tr: 'Pell. Elimi güneş ışığında görebiliyorum.',
+        } },
+        { text: {
+          en: 'On the terrace wall a grey cloak hangs empty. The Ashen Herald is gone, and this time he is not coming back.',
+          tr: 'Teras duvarında boş bir gri pelerin asılı. Kül Habercisi gitti, bu sefer geri dönmeyecek.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The isles are not drifting. The chains are holding.',
+          tr: 'Adalar sürüklenmiyor. Zincirler tutuyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'My family kept the last watch for this day. Help me carry this hammer home.',
+          tr: 'Ailem son nöbeti bu gün için tuttu. Bu çekici eve taşımama yardım et.',
         } },
       ],
     },
