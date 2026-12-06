@@ -10,16 +10,13 @@
  * vignette looks on the island's painted map, as fractions of the map image; default: spread across
  * the map; `portrait` = URL of the speaker's round portrait, shown left of the caption).
  *
- * Until the data carries stories, two placeholder tables below fill in, and level data always wins:
- * - `PLACEHOLDER_STORY`: hand-written beats for the P0 island (l1c), 3 intro + 2 outro paintings.
- * - `GENERIC_STORY_ISLANDS`: every campaign island with a painted intro / outro (`story-<id>-intro-1`,
- *   `story-<id>-outro-1` in `public/art2d/ui/`). One beat per part, a neutral caption built from
- *   the island's own name and subtitle (`story.generic.*` in the i18n dictionaries).
- *   REAL COPY GOES HERE: give the island a `story` in its level data (or an entry in
- *   `PLACEHOLDER_STORY`) and the generic caption is no longer used for it.
+ * Until the data carries stories, the placeholder table below fills in, and level data always wins:
+ * `PLACEHOLDER_STORY`: hand-written beats (story.<island>.* in the i18n dictionaries) narrated by
+ * Pell. The P0 island (l1c) has 3 intro + 2 outro paintings; chapters 1-3 (i01–i24, the
+ * `PAINTED_SHORT` islands) and the later islands have one beat per part over the island's painting.
+ * This is the short story (web / mobile); the full Steam story lives in src/story/full/.
  */
 import type { LevelDef } from '../../data/levels/types.ts';
-import { islandName, islandSubtitle } from '../../i18n/data.ts';
 import { t, type MsgKey, type Params } from '../../i18n/index.ts';
 
 export type StoryPart = 'intro' | 'outro';
@@ -50,7 +47,22 @@ interface PlaceholderBeat {
 
 /** The recurring narrator of the placeholder beats. */
 const PELL = { speaker: 'story.pell', portrait: '/art2d/ui/portrait-pell.webp' } as const;
+/** Campaign islands of chapters 1-3 with a painted intro and outro (`story-<id>-intro-1` / `-outro-1`). */
+export const GENERIC_STORY_ISLANDS: readonly string[] = Array.from({ length: 24 }, (_, i) => `i${String(i + 1).padStart(2, '0')}`);
+
+/** One written beat per part (story.<id>.intro / .outro) over the island's own painting. */
+const PAINTED_SHORT = Object.fromEntries(
+  GENERIC_STORY_ISLANDS.map((id) => [
+    id,
+    {
+      intro: [{ ...PELL, key: `story.${id}.intro` as MsgKey, art: `/art2d/ui/story-${id}-intro-1.webp` }], // i18n-ignore: dictionary key
+      outro: [{ ...PELL, key: `story.${id}.outro` as MsgKey, art: `/art2d/ui/story-${id}-outro-1.webp` }], // i18n-ignore: dictionary key
+    },
+  ]),
+) as Readonly<Record<string, Partial<Record<StoryPart, readonly PlaceholderBeat[]>>>>;
+
 const PLACEHOLDER_STORY: Readonly<Record<string, Partial<Record<StoryPart, readonly PlaceholderBeat[]>>>> = {
+  ...PAINTED_SHORT,
   i25: {
     intro: [{ ...PELL, key: 'story.i25.intro', art: '/art2d/ui/story-i25-intro-1.webp' }],
     outro: [{ ...PELL, key: 'story.i25.outro', art: '/art2d/ui/story-i25-outro-1.webp' }],
@@ -186,19 +198,6 @@ const PLACEHOLDER_STORY: Readonly<Record<string, Partial<Record<StoryPart, reado
   },
 };
 
-/** Campaign islands that have a painted intro and outro but no written story yet. */
-export const GENERIC_STORY_ISLANDS: readonly string[] = Array.from({ length: 24 }, (_, i) => `i${String(i + 1).padStart(2, '0')}`);
-
-/** One beat per part: the island's painting and a neutral caption from its name and subtitle. */
-function genericBeats(level: StoryLevel, part: StoryPart): PlaceholderBeat[] {
-  if (!GENERIC_STORY_ISLANDS.includes(level.id)) return [];
-  const name = level.name ? islandName({ id: level.id, name: level.name }) : '';
-  const sub = level.subtitle ? islandSubtitle({ id: level.id, subtitle: level.subtitle }).replace(/[.!…\s]+$/u, '') : '';
-  if (!name) return [];
-  const key: MsgKey = part === 'intro' ? (sub ? 'story.generic.intro' : 'story.generic.introShort') : 'story.generic.outro';
-  return [{ ...PELL, key, params: { name, subtitle: sub }, art: `/art2d/ui/story-${level.id}-${part}-1.webp` }];
-}
-
 const placeholderBeats = (beats: readonly PlaceholderBeat[]): StoryBeat[] =>
   beats.map((b) => ({
     text: t(b.key, b.params),
@@ -239,12 +238,11 @@ export function normalizeBeats(raw: unknown, max = 3): StoryBeat[] {
   return out;
 }
 
-/** What the story lookup reads from a level (name / subtitle feed the generic captions). */
+/** What the story lookup reads from a level. */
 export type StoryLevel = Pick<LevelDef, 'id'> & Partial<Pick<LevelDef, 'name' | 'subtitle'>>;
 
 /**
- * The island's beats for a part: level data first, then the hand-written placeholder table, then
- * the generic painted beat (islands in `GENERIC_STORY_ISLANDS`), else none.
+ * The island's beats for a part: level data first, then the hand-written placeholder table, else none.
  */
 export function storyBeats(level: StoryLevel, part: StoryPart): StoryBeat[] {
   const story = (level as { story?: unknown }).story;
@@ -252,8 +250,7 @@ export function storyBeats(level: StoryLevel, part: StoryPart): StoryBeat[] {
     const fromData = normalizeBeats((story as Record<string, unknown>)[part]);
     if (fromData.length > 0) return fromData;
   }
-  const written = PLACEHOLDER_STORY[level.id]?.[part];
-  return normalizeBeats(placeholderBeats(written && written.length > 0 ? written : genericBeats(level, part)));
+  return normalizeBeats(placeholderBeats(PLACEHOLDER_STORY[level.id]?.[part] ?? []));
 }
 
 /** Default vignette centres when beats carry no `focus`: left, middle, right of the map. */

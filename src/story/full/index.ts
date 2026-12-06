@@ -878,7 +878,7 @@ export const FULL_STORY: FullStoryData = {
       outro: [
         { speaker: 'pip', text: {
           en: 'Seeds for every lantern from here to Lastlight! Take a basket, Warden.',
-          tr: 'Buradan Sonışık’a kadar her fenere yetecek tohum! Bir sepet al, Muhafız.',
+          tr: 'Buradan Son Işık’a kadar her fenere yetecek tohum! Bir sepet al, Muhafız.',
         } },
         { speaker: 'mira', text: {
           en: 'Pell, look at the seeds. They glow brighter on one side. All of them, on the same side.',
@@ -1016,7 +1016,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'dunn', text: {
           en: 'Lastlight is still dark. The beacon needs a flame, and a flame needs wax. Waxlight Orchard is next.',
-          tr: 'Sonışık hâlâ karanlık. İşaret fenerine alev, aleve de balmumu lazım. Sıradaki durak Mumışığı Bahçesi.',
+          tr: 'Son Işık hâlâ karanlık. İşaret fenerine alev, aleve de balmumu lazım. Sıradaki durak Mum Işığı Bahçesi.',
         } },
       ],
     },
@@ -1050,7 +1050,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'tobb', text: {
           en: 'Wax is no good without a wick. And Lastlight’s wick is as thick as my arm.',
-          tr: 'Fitilsiz balmumu işe yaramaz. Sonışık’ın fitili de benim kolum kalınlığında.',
+          tr: 'Fitilsiz balmumu işe yaramaz. Son Işık’ın fitili de benim kolum kalınlığında.',
         } },
         { speaker: 'hob', text: {
           en: 'Then you want the weavers on the strand. Tell Sabine I sent you. She will grumble anyway.',
@@ -1084,7 +1084,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'dunn', text: {
           en: 'The tide is with us. We can make Lastlight tonight.',
-          tr: 'Gelgit bizden yana. Sonışık’a bu gece varırız.',
+          tr: 'Gelgit bizden yana. Son Işık’a bu gece varırız.',
         } },
         { speaker: 'sela', text: {
           en: 'So is the storm. I can hear it gathering over the headland, the way it gathered over the sanctum.',
@@ -1096,7 +1096,7 @@ export const FULL_STORY: FullStoryData = {
       intro: [
         { speaker: 'rook', text: {
           en: 'Warden! I came the moment I heard. I learned my trade at Lastlight. Its lens is the biggest in the isles, and it had never once gone dark.',
-          tr: 'Muhafız! Duyar duymaz geldim. Fenerciliği Sonışık’ta öğrendim. Merceği adalardaki en büyüğüdür ve bir kez bile karanlık kalmamıştı.',
+          tr: 'Muhafız! Duyar duymaz geldim. Fenerciliği Son Işık’ta öğrendim. Merceği adalardaki en büyüğüdür ve bir kez bile karanlık kalmamıştı.',
         } },
         { speaker: 'sela', text: {
           en: 'It is dark now. And there, coming out of the storm: another colossus.',
@@ -1118,7 +1118,7 @@ export const FULL_STORY: FullStoryData = {
       outro: [
         { speaker: 'rook', text: {
           en: 'Wick, wax, a seed from the fig… there! Lastlight burns!',
-          tr: 'Fitil, balmumu, incirden bir tohum… işte! Sonışık yanıyor!',
+          tr: 'Fitil, balmumu, incirden bir tohum… işte! Son Işık yanıyor!',
         } },
         { speaker: 'tobb', text: {
           en: 'And the clappers are coming home to Sister Agna. Every one of them. She will ring for a week.',

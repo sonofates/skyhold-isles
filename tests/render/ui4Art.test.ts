@@ -1,6 +1,6 @@
 /**
- * UI round 4: the painted route marks, the generic story beats for islands with paintings but no
- * written story, and the painted-asset paths the DOM builders point at (every one must exist).
+ * UI round 4: the painted route marks, the short story beats for the painted chapter 1-3 islands,
+ * and the painted-asset paths the DOM builders point at (every one must exist).
  */
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -73,32 +73,36 @@ describe('painted route marks', () => {
   });
 });
 
-describe('generic story beats', () => {
+describe('short story beats for the painted chapter 1-3 islands', () => {
   afterEach(() => setLocale('en'));
 
-  it('every campaign island with paintings gets one painted beat per part, narrated by Pell', () => {
-    for (const id of GENERIC_STORY_ISLANDS) {
-      const level = LEVELS_2D.find((l) => l.id === id);
-      expect(level, id).toBeDefined();
-      for (const part of ['intro', 'outro'] as const) {
-        const beats = storyBeats(level!, part);
-        expect(beats.length).toBe(1);
-        expect(beats[0].art).toBe(`/art2d/ui/story-${id}-${part}-1.webp`);
-        expect(exists(beats[0].art!)).toBe(true);
-        expect(beats[0].portrait).toBe('/art2d/ui/portrait-pell.webp');
-        expect(beats[0].speaker).toBe('Warden Pell');
-        expect(beats[0].text).toContain(level!.name);
+  it('every painted island gets one written beat per part over its painting, narrated by Pell', () => {
+    for (const locale of ['en', 'tr'] as const) {
+      setLocale(locale);
+      for (const id of GENERIC_STORY_ISLANDS) {
+        const level = LEVELS_2D.find((l) => l.id === id);
+        expect(level, id).toBeDefined();
+        for (const part of ['intro', 'outro'] as const) {
+          const beats = storyBeats(level!, part);
+          expect(beats.length, `${id} ${part}`).toBe(1);
+          expect(beats[0].art).toBe(`/art2d/ui/story-${id}-${part}-1.webp`);
+          expect(exists(beats[0].art!)).toBe(true);
+          expect(beats[0].portrait).toBe('/art2d/ui/portrait-pell.webp');
+          expect(beats[0].speaker).toBe(locale === 'en' ? 'Warden Pell' : 'Muhafız Pell');
+          // a real line, not the missing-key fallback
+          expect(beats[0].text, `${locale} ${id} ${part}`).not.toContain('story.');
+          expect(beats[0].text.length).toBeGreaterThan(60);
+          expect(beats[0].text.length).toBeLessThanOrEqual(200);
+        }
       }
     }
   });
 
-  it('builds the caption from the localised name and subtitle', () => {
+  it('English and Turkish lines differ', () => {
     const level = LEVELS_2D.find((l) => l.id === 'i01')!;
-    expect(storyBeats(level, 'intro')[0].text).toBe(`Next stop: ${level.name}. ${level.subtitle}.`);
+    const en = storyBeats(level, 'intro')[0].text;
     setLocale('tr');
-    const tr = storyBeats(level, 'intro')[0];
-    expect(tr.text.startsWith('Sıradaki durak: Güneşli Çayır.')).toBe(true);
-    expect(tr.speaker).toBe('Muhafız Pell');
+    expect(storyBeats(level, 'intro')[0].text).not.toBe(en);
   });
 
   it('level data and the hand-written slice story still win', () => {
@@ -110,9 +114,8 @@ describe('generic story beats', () => {
     expect(slice.every((b) => b.portrait === '/art2d/ui/portrait-pell.webp')).toBe(true);
   });
 
-  it('an island without paintings or a name gets no generic beat', () => {
+  it('an island with no written story gets no beat', () => {
     expect(storyBeats({ id: 'zz', name: 'Nowhere', subtitle: 'x' }, 'intro')).toEqual([]);
-    expect(storyBeats({ id: 'i03' }, 'intro')).toEqual([]);
   });
 });
 
