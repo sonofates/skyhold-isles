@@ -694,6 +694,8 @@ export function evaluateBalance(
   /** Greedy fire time lost to Rime Beetle frost on the waves that send beetles: noticeable, not crippling (docs/handoff-ch4-waves-2.md). */
   const MIN_FROST_LOSS = 0.05;
   const MAX_FROST_LOSS = 0.15;
+  /** Chapter six: max share of a greedy run's lives lost in a single wave. */
+  const MAX_SINGLE_WAVE_LOSS_SHARE = 0.6;
 
   function livesLostTotals(res: SimRunResult): { total: number; flyers: number; byType: Partial<Record<EnemyType, number>> } {
     const byType: Partial<Record<EnemyType, number>> = {};
@@ -921,6 +923,15 @@ export function evaluateBalance(
         if (!last || last.waveNumber !== level.waves.length || new Set(last.frozenTowers).size !== 2 ||
             last.bossSummons !== 6 || last.leaksByType.glacier_warden) {
           failures.push('i36 must defeat the Glacier Warden after it freezes two different towers and summons six beetles');
+        }
+      }
+      // Sunspire losses build up over the island: no single greedy wave may take more than 60 % of the
+      // lives lost (docs/sky6/polish-bal.md — i53 used to lose 17 of 17 on its finale).
+      if (chapterOf(level.id)?.id === 'ch6') {
+        const lost = greedyRes.startingLives - greedyRes.finalLives;
+        const worst = greedyRes.waves.reduce((best, w) => (w.livesLost > best.livesLost ? w : best), greedyRes.waves[0]);
+        if (lost > 0 && worst && worst.livesLost > MAX_SINGLE_WAVE_LOSS_SHARE * lost) {
+          failures.push(`${label} greedy loses ${worst.livesLost} of ${lost} lives on wave ${worst.waveNumber} (> ${MAX_SINGLE_WAVE_LOSS_SHARE * 100}% in one wave)`);
         }
       }
       if (level.id === 'i24' && (greedyRes.waves.at(-1)?.livesLost ?? 0) < 3) {
