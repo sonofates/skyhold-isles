@@ -426,7 +426,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'sela', text: {
           en: 'It will rain at noon, hail at one and snow by supper. None of it is the season for it. I am Sela. I read the weather, and the weather is lying.',
-          tr: 'Öğlen yağmur, birde dolu, akşam yemeğinde kar yağacak. Hiçbiri mevsimi değil. Ben Sela. Havayı okurum, ve hava yalan söylüyor.',
+          tr: 'Öğlen yağmur, saat birde dolu, akşam yemeğinde kar yağacak. Hiçbiri mevsimi değil. Ben Sela. Havayı okurum. Hava da yalan söylüyor.',
         } },
         { speaker: 'bran', text: {
           en: 'Two columns of raiders on the terraces, Pell. They will meet at the crossroads.',
@@ -452,7 +452,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'pell', text: {
           en: 'Come with us, Sela. The Galewatch spires keep the old weather charts. If this has happened before, it is written there.',
-          tr: 'Bizimle gel, Sela. Rüzgârgözü sivrileri eski hava haritalarını saklar. Bu daha önce olduysa orada yazılıdır.',
+          tr: 'Bizimle gel, Sela. Rüzgârgözü Kuleleri eski hava haritalarını saklar. Bu daha önce olduysa orada yazılıdır.',
         } },
       ],
     },
@@ -506,7 +506,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'pell', text: {
           en: 'Then do not crowd the road. Towers set back from the edge are safer, and something must strike the hexers before they choose a target.',
-          tr: 'O zaman yolu kuleyle doldurma. Kenardan geride duran kuleler daha güvende. Bir şey de lanetçileri hedef seçmeden vurmalı.',
+          tr: 'O zaman yolu kuleyle doldurma. Kenardan geride duran kuleler daha güvende. Lanetçiler de hedef seçmeden vurulmalı.',
         } },
       ],
       outro: [
@@ -536,7 +536,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'wren', text: {
           en: 'Pulled by that, I think. On the spiral. Storm cloud and iron, and there are bells ringing inside its chest.',
-          tr: 'Şunun tarafından çekiliyor sanırım. Sarmalın üstünde. Fırtına bulutu ve demir, göğsünde de çanlar çalıyor.',
+          tr: 'Sanırım onu şu çekiyor. Sarmalın üstünde. Fırtına bulutu ve demir, göğsünde de çanlar çalıyor.',
         } },
         { speaker: 'pell', text: {
           en: 'The Herald built a giant out of our weather bells. Wounded, it raises a storm wall over itself and its escort. Near the end it charges and jams our towers. Spread the guard along the spiral.',
@@ -544,7 +544,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'bran', text: {
           en: 'And the hares with bells on their harness need an open road to sprint. Block them, and they are only hares.',
-          tr: 'Koşum takımında çan olan tavşanlar da koşmak için açık yol ister. Yollarını kes, sıradan tavşandan farkları kalmaz.',
+          tr: 'Koşumlarında çan taşıyan tavşanlar da hızlanmak için açık yol ister. Önlerini kes, sıradan tavşandan farkları kalmaz.',
         } },
       ],
       outro: [
@@ -566,15 +566,15 @@ export const FULL_STORY: FullStoryData = {
       intro: [
         { speaker: 'wren', text: {
           en: 'Three gates, one road, and every raider on the mesa heading for the same plaza. At least they are tidy.',
-          tr: 'Üç kapı, tek yol, ve yayladaki bütün akıncılar aynı meydana gidiyor. En azından düzenliler.',
+          tr: 'Üç kapı, tek yol. Yayladaki bütün akıncılar aynı meydana gidiyor. En azından düzenliler.',
         } },
         { speaker: 'sela', text: {
           en: 'The stolen bells are here. Hear the pipers? They play to the bells, and the sand rises with every tune.',
-          tr: 'Çalınan çanlar burada. Kavalcıları duyuyor musunuz? Çanlara çalıyorlar, her ezgiyle kum yükseliyor.',
+          tr: 'Çalınan çanlar burada. Kavalcıları duyuyor musunuz? Çanların başında çalıyorlar, her ezgiyle kum yükseliyor.',
         } },
         { speaker: 'pell', text: {
           en: 'A piper’s last note lifts the frost off every raider near it. Stun it while it plays, or wait for the tune to end before you freeze them.',
-          tr: 'Kavalcının son notası yakınındaki bütün akıncıların ayazını kaldırır. Çalarken sersemlet, ya da dondurmadan önce ezginin bitmesini bekle.',
+          tr: 'Kavalcının son notası yakınındaki bütün akıncıların buzunu çözer. Çalarken sersemlet, ya da dondurmadan önce ezginin bitmesini bekle.',
         } },
         { speaker: 'bran', text: {
           en: 'Three roads feed the plaza. Towers there see all of them at once.',
@@ -584,7 +584,7 @@ export const FULL_STORY: FullStoryData = {
       outro: [
         { speaker: 'tobb', text: {
           en: 'Two more bells. Dented, but they will sing.',
-          tr: 'İki çan daha. Göçük, ama öterler.',
+          tr: 'İki çan daha. Ezik ama hâlâ çalıyorlar.',
         } },
         { speaker: 'ilse', text: {
           en: 'And look what is scratched into the plaza floor: a road that loops back over itself, beside a round well. That is Moonwell Crossing.',
@@ -626,7 +626,7 @@ export const FULL_STORY: FullStoryData = {
         } },
         { speaker: 'ilse', text: {
           en: 'One more thing. The great orrery at Galeglass has slipped its rings. Until it hangs true, nobody can chart a safe road through this storm.',
-          tr: 'Bir şey daha. Fırtına Küresi’ndeki büyük gözlem aleti halkalarından kurtulmuş. O düzelene kadar kimse bu fırtınadan geçen güvenli bir yol çizemez.',
+          tr: 'Bir şey daha. Rüzgârcam Gözlemevi’ndeki büyük gök küresi halkalarından kurtulmuş. O düzelene kadar kimse bu fırtınadan geçen güvenli bir yol çizemez.',
         } },
       ],
     },
@@ -634,7 +634,7 @@ export const FULL_STORY: FullStoryData = {
       intro: [
         { speaker: 'pell', text: {
           en: 'A gust has knocked the blue bob clean out of its rings. Until it hangs true, every chart we send the sanctum points into the storm.',
-          tr: 'Bir rüzgâr mavi çekülü halkalarından fırlatmış. O düzgün asılana kadar tapınağa yolladığımız her harita fırtınayı gösterir.',
+          tr: 'Bir rüzgâr mavi çekülü halkalarından fırlatmış. O düz asılana kadar tapınağa yolladığımız her harita bizi fırtınanın içine yollar.',
         } },
         { speaker: 'orla', text: {
           en: 'Ilse! You brought help. I must sight the bob on the storm’s heart while it swings. Two survey roads lead up here. Keep them both clear.',
@@ -728,7 +728,7 @@ export const FULL_STORY: FullStoryData = {
       outro: [
         { speaker: 'herald', text: {
           en: 'You mended the bells and fed the glass. Brave, and useless. Glass cannot remember a sun that is going home.',
-          tr: 'Çanları onardınız, camı beslediniz. Cesurca, ve boşuna. Cam, evine dönen bir güneşi hatırlayamaz.',
+          tr: 'Çanları onardınız, camı beslediniz. Cesurca. Ve boşuna. Cam, evine dönen bir güneşi hatırlayamaz.',
         } },
         { speaker: 'mira', text: {
           en: 'Going home? Where is home for the sun?',
