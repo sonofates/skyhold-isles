@@ -1,0 +1,15 @@
+{
+ "frameW": 384,
+ "frameH": 256,
+ "count": 13,
+ "cols": 4,
+ "fps": 14,
+ "anchor": [
+  168,
+  241
+ ],
+ "figureH": 212,
+ "image": "dune_wyrm-attack.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (dune_wyrm)",
+ "impact": 6
+}

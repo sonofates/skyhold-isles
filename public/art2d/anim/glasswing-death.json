@@ -1,0 +1,14 @@
+{
+ "frameW": 304,
+ "frameH": 256,
+ "count": 16,
+ "cols": 4,
+ "fps": 14,
+ "anchor": [
+  162,
+  240
+ ],
+ "figureH": 214,
+ "image": "glasswing-death.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (glasswing)"
+}

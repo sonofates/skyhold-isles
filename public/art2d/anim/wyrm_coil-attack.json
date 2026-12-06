@@ -1,0 +1,15 @@
+{
+ "frameW": 320,
+ "frameH": 224,
+ "count": 13,
+ "cols": 4,
+ "fps": 14,
+ "anchor": [
+  160,
+  208
+ ],
+ "figureH": 180,
+ "image": "wyrm_coil-attack.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (wyrm_coil)",
+ "impact": 6
+}
