@@ -7,6 +7,9 @@
  *   npm run sim:items -- --md                Markdown tables for docs/market-balance.md
  *   npm run sim:items -- --levels=l1c,i14    filter islands (keeps full campaign entry progression)
  *   npm run sim:items -- --loadout=a,b,c     override 3-item belt (defaults to top-3 by marginal value/crystal)
+ *   npm run sim:items -- --belt=galeBell     force one item into the belt's last slot (top-2 + it)
+ *   Without --loadout/--belt the belt checks run twice: on the picked belt and on the runner-up's belt
+ *   (4th item in the last slot), so a near-tie in the ranking cannot flip the verdict.
  *   npm run sim:items -- --workers=1         single-threaded execution
  */
 import os from 'node:os';
@@ -1045,43 +1048,59 @@ async function main(): Promise<void> {
   const rankedItems = [...marginalByItem.values()].sort(
     (a, b) => b.valuePerCrystalSpent - a.valuePerCrystalSpent || b.marginalValue - a.marginalValue,
   );
-  const chosenLoadout: readonly ItemId[] =
-    (loadoutArg as ItemId[] | undefined) ?? rankedItems.slice(0, MARKET_RULES.slots).map((r) => r.id);
+  const beltArg = arg('belt');
+  if (beltArg !== undefined && !isItemId(beltArg)) {
+    throw new Error(`Invalid --belt (expected one item ID): ${beltArg}`);
+  }
+  const picked = rankedItems.slice(0, MARKET_RULES.slots).map((r) => r.id);
+  /** The picked belt with its last slot given to `id` (unchanged when `id` already made the belt). */
+  const beltWith = (id: ItemId): ItemId[] => (picked.includes(id) ? picked : [...picked.slice(0, -1), id]);
+  const chosenLoadout: readonly ItemId[] = (loadoutArg as ItemId[] | undefined) ?? (beltArg ? beltWith(beltArg) : picked);
+  // The last slot is a near-tie by value per crystal (Ember Pot 0.141 vs Gale Bell 0.133 after sky6) that any
+  // island edit can flip (docs/sky6/polish-bal.md). Without a forced belt the belt checks also run on the
+  // runner-up's belt, so the verdict does not depend on which of the two wins.
+  const runnerUp = rankedItems[MARKET_RULES.slots]?.id;
+  const runnerUpLoadout = !loadoutArg && !beltArg && runnerUp ? beltWith(runnerUp) : null;
 
   // Step 4: Run the 3-item belt across every selected island x difficulty x profile.
-  const beltSpecs: ItemRunSpec[] = [];
-  for (const idx of selectedIndices) {
-    const level = levels[idx];
-    for (const d of DIFFICULTY_IDS) {
-      const entry = d === 'easy' ? easyEntries[idx] : normalEntries[idx];
-      const cap = MARKET_RULES.useCap[d];
-      const belt: ItemCounts = Object.fromEntries(chosenLoadout.map((id) => [id, cap]));
-      for (const p of PROFILES) {
-        const base = baselineWaveMap.get(`${level.id}:${d}:${p}`)!;
-        beltSpecs.push({
-          jobId: nextJobId++,
-          levelIndex: idx,
-          difficulty: d,
-          profile: p,
-          xp: entry.xp,
-          stars: entry.stars,
-          belt,
-          baselineOutcome: base.outcome,
-          baselineWaves: base.waves,
-        });
+  const runBelt = async (loadout: readonly ItemId[]): Promise<Map<string, ItemRunOutcome>> => {
+    const beltSpecs: ItemRunSpec[] = [];
+    for (const idx of selectedIndices) {
+      const level = levels[idx];
+      for (const d of DIFFICULTY_IDS) {
+        const entry = d === 'easy' ? easyEntries[idx] : normalEntries[idx];
+        const cap = MARKET_RULES.useCap[d];
+        const belt: ItemCounts = Object.fromEntries(loadout.map((id) => [id, cap]));
+        for (const p of PROFILES) {
+          const base = baselineWaveMap.get(`${level.id}:${d}:${p}`)!;
+          beltSpecs.push({
+            jobId: nextJobId++,
+            levelIndex: idx,
+            difficulty: d,
+            profile: p,
+            xp: entry.xp,
+            stars: entry.stars,
+            belt,
+            baselineOutcome: base.outcome,
+            baselineWaves: base.waves,
+          });
+        }
       }
     }
-  }
-  const beltOutcomes = await runSpecsParallel(beltSpecs, maxWorkers);
-  const beltMap = new Map<string, ItemRunOutcome>();
-  for (const out of beltOutcomes) {
-    beltMap.set(`${out.levelId}:${out.difficulty}:${out.profile}`, out);
-  }
+    const map = new Map<string, ItemRunOutcome>();
+    for (const out of await runSpecsParallel(beltSpecs, maxWorkers)) {
+      map.set(`${out.levelId}:${out.difficulty}:${out.profile}`, out);
+    }
+    return map;
+  };
+  const beltMap = await runBelt(chosenLoadout);
+  const runnerUpMap = runnerUpLoadout ? await runBelt(runnerUpLoadout) : null;
 
   // Step 5: Print Item Balance Report.
   console.log(`=== Skyhold Isles Market Item & Economy Simulator ===`);
   console.log(
-    `3-item belt policy loadout: [${chosenLoadout.join(', ')}] (Easy cap=${MARKET_RULES.useCap.easy}, Normal cap=${MARKET_RULES.useCap.normal}, Hard cap=${MARKET_RULES.useCap.hard})\n`,
+    `3-item belt policy loadout: [${chosenLoadout.join(', ')}] (Easy cap=${MARKET_RULES.useCap.easy}, Normal cap=${MARKET_RULES.useCap.normal}, Hard cap=${MARKET_RULES.useCap.hard})` +
+      `${runnerUpLoadout ? `; runner-up belt also checked: [${runnerUpLoadout.join(', ')}]` : ''}\n`,
   );
 
   console.log(
@@ -1247,53 +1266,60 @@ async function main(): Promise<void> {
     // Step 7: Balance & Economy Verdict Checks.
     if (selectedIndices.length === LEVELS_2D.length) {
       const chapterTwo = new Set(LEVELS_2D.filter(l => chapterOf(l.id)?.id === 'ch3').map(l => l.id));
-      const hardBeltCampaign = LEVELS_2D.map((l) => beltMap.get(`${l.id}:hard:campaign`)!);
       const hardBaseCampaign = LEVELS_2D.map((l) => baselineWaveMap.get(`${l.id}:hard:campaign`)!.out);
-      const hardBeltWins = hardBeltCampaign.filter((r) => r.outcome === 'won');
       const hardBaseWins = hardBaseCampaign.filter((r) => r.outcome === 'won');
-      const hardThreeStars = hardBeltWins.filter((r) => r.awardedStars === 3);
-      const hardCh2Wins = hardBeltCampaign.filter((r) => chapterTwo.has(r.levelId) && r.outcome === 'won');
-      const hardCh2ThreeStars = hardCh2Wins.filter((r) => r.awardedStars === 3);
-      const finaleHard = beltMap.get('i24:hard:campaign');
       const weakNormalBaseWins = LEVELS_2D.filter(
         (l) => baselineWaveMap.get(`${l.id}:normal:weak`)!.out.outcome === 'won',
       ).length;
-      const weakNormalBeltWins = LEVELS_2D.filter((l) => beltMap.get(`${l.id}:normal:weak`)!.outcome === 'won').length;
       const weakEasyBaseWins = LEVELS_2D.filter(
         (l) => baselineWaveMap.get(`${l.id}:easy:weak`)!.out.outcome === 'won',
       ).length;
-      const weakEasyBeltWins = LEVELS_2D.filter((l) => beltMap.get(`${l.id}:easy:weak`)!.outcome === 'won').length;
-      const weakHardBeltWins = LEVELS_2D.filter((l) => beltMap.get(`${l.id}:hard:weak`)!.outcome === 'won').length;
+      const baseLoss = normalEntries.reduce((total, { greedyResult: run }) => total + run.startingLives - run.finalLives, 0);
 
       const check = (ok: boolean, msg: string): void => {
         console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`);
         if (!ok) process.exitCode = 1;
       };
 
-      const normalBelt = LEVELS_2D.map(level => beltMap.get(`${level.id}:normal:campaign`)!);
-      const netLoss = normalBelt.reduce((total, run) => total + run.startingLives - run.finalLives, 0);
-      const baseLoss = normalEntries.reduce((total, { greedyResult: run }) => total + run.startingLives - run.finalLives, 0);
-      check(
-        normalBelt.every(run => run.outcome === 'won') && netLoss >= 0.6 * baseLoss && netLoss < baseLoss,
-        `Selected Normal belt clears the campaign and retains ≥60% of net lives lost: ${netLoss}/${baseLoss}`,
-      );
-      check(
-        weakNormalBeltWins >= weakNormalBaseWins + 3 && weakEasyBeltWins > weakEasyBaseWins,
-        `Items turn struggling losses into wins: weak Normal ${weakNormalBaseWins}/${levels.length} -> ${weakNormalBeltWins}/${levels.length}, weak Easy ${weakEasyBaseWins}/${levels.length} -> ${weakEasyBeltWins}/${levels.length}`,
-      );
-      check(
-        hardBeltWins.length > hardBaseWins.length && hardBeltWins.length < levels.length && hardCh2Wins.length < chapterTwo.size,
-        `Items help on Hard without clearing everything effortlessly: campaign Hard ${hardBaseWins.length}/${levels.length} -> ${hardBeltWins.length}/${levels.length} (Ch2 ${hardCh2Wins.length}/${chapterTwo.size})`,
-      );
-      check(
-        hardCh2ThreeStars.length === 0 &&
-          hardThreeStars.length <= 6 &&
-          weakHardBeltWins <= 7 &&
-          !!finaleHard &&
-          finaleHard.awardedStars <= 2 &&
-          finaleHard.effectiveLives < finaleHard.startingLives,
-        `Hard stays non-trivial: Ch2 Hard 3★ = ${hardCh2ThreeStars.length}/${hardCh2Wins.length}, total Hard 3★ = ${hardThreeStars.length}/${hardBeltWins.length}, i24 Hard = ${finaleHard ? fmtRun(finaleHard) : 'missing'}, weak Hard wins = ${weakHardBeltWins}/${levels.length}`,
-      );
+      /** The belt-dependent verdicts; `tag` names the belt when more than one is checked. */
+      const beltChecks = (map: ReadonlyMap<string, ItemRunOutcome>, tag: string): void => {
+        const hardBeltCampaign = LEVELS_2D.map((l) => map.get(`${l.id}:hard:campaign`)!);
+        const hardBeltWins = hardBeltCampaign.filter((r) => r.outcome === 'won');
+        const hardThreeStars = hardBeltWins.filter((r) => r.awardedStars === 3);
+        const hardCh2Wins = hardBeltCampaign.filter((r) => chapterTwo.has(r.levelId) && r.outcome === 'won');
+        const hardCh2ThreeStars = hardCh2Wins.filter((r) => r.awardedStars === 3);
+        const finaleHard = map.get('i24:hard:campaign');
+        const weakNormalBeltWins = LEVELS_2D.filter((l) => map.get(`${l.id}:normal:weak`)!.outcome === 'won').length;
+        const weakEasyBeltWins = LEVELS_2D.filter((l) => map.get(`${l.id}:easy:weak`)!.outcome === 'won').length;
+        const weakHardBeltWins = LEVELS_2D.filter((l) => map.get(`${l.id}:hard:weak`)!.outcome === 'won').length;
+
+        const normalBelt = LEVELS_2D.map(level => map.get(`${level.id}:normal:campaign`)!);
+        const netLoss = normalBelt.reduce((total, run) => total + run.startingLives - run.finalLives, 0);
+        check(
+          normalBelt.every(run => run.outcome === 'won') && netLoss >= 0.6 * baseLoss && netLoss < baseLoss,
+          `${tag}Selected Normal belt clears the campaign and retains ≥60% of net lives lost: ${netLoss}/${baseLoss}`,
+        );
+        check(
+          weakNormalBeltWins >= weakNormalBaseWins + 3 && weakEasyBeltWins > weakEasyBaseWins,
+          `${tag}Items turn struggling losses into wins: weak Normal ${weakNormalBaseWins}/${levels.length} -> ${weakNormalBeltWins}/${levels.length}, weak Easy ${weakEasyBaseWins}/${levels.length} -> ${weakEasyBeltWins}/${levels.length}`,
+        );
+        check(
+          hardBeltWins.length > hardBaseWins.length && hardBeltWins.length < levels.length && hardCh2Wins.length < chapterTwo.size,
+          `${tag}Items help on Hard without clearing everything effortlessly: campaign Hard ${hardBaseWins.length}/${levels.length} -> ${hardBeltWins.length}/${levels.length} (Ch2 ${hardCh2Wins.length}/${chapterTwo.size})`,
+        );
+        const ch2ThreeStarIds = hardCh2ThreeStars.map((r) => r.levelId).join(',');
+        check(
+          hardCh2ThreeStars.length === 0 &&
+            hardThreeStars.length <= 6 &&
+            weakHardBeltWins <= 7 &&
+            !!finaleHard &&
+            finaleHard.awardedStars <= 2 &&
+            finaleHard.effectiveLives < finaleHard.startingLives,
+          `${tag}Hard stays non-trivial: Ch2 Hard 3★ = ${hardCh2ThreeStars.length}/${hardCh2Wins.length}${ch2ThreeStarIds ? ` (${ch2ThreeStarIds})` : ''}, total Hard 3★ = ${hardThreeStars.length}/${hardBeltWins.length}, i24 Hard = ${finaleHard ? fmtRun(finaleHard) : 'missing'}, weak Hard wins = ${weakHardBeltWins}/${levels.length}`,
+        );
+      };
+      beltChecks(beltMap, runnerUpMap ? `[${chosenLoadout.join(', ')}] ` : '');
+      if (runnerUpMap && runnerUpLoadout) beltChecks(runnerUpMap, `[${runnerUpLoadout.join(', ')}] (runner-up belt) `);
       check(
         topSpentRatio <= 2.0 && topTotPriceRatio <= 2.0 && minMaxSpentRatio <= 2.5,
         `No single item dominates (>2x next best per crystal): Val/CrysSpent ratio = ${topSpentRatio.toFixed(2)}x, TotVal/Price ratio = ${topTotPriceRatio.toFixed(2)}x, max/min spread = ${minMaxSpentRatio.toFixed(2)}x`,

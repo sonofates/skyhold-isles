@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "tag": "melee-mirage",
+      "stats": {
+        "swings": 42,
+        "hits": 54,
+        "synced": 54,
+        "late": 0,
+        "unplayed": 0,
+        "maxErr": 0.03030303030303022,
+        "soldiers": 3,
+        "alive": 3,
+        "fighting": 3,
+        "blocked": 1,
+        "falls": 0,
+        "art": "manifest",
+        "rallies": [
+          {
+            "towerId": 1,
+            "x": 5.94859922355551,
+            "z": 4.6057638477238365
+          }
+        ]
+      }
+    },
+    {
+      "tag": "melee-dune_wyrm",
+      "stats": {
+        "swings": 42,
+        "hits": 50,
+        "synced": 50,
+        "late": 0,
+        "unplayed": 0,
+        "maxErr": 0.03030303030303022,
+        "soldiers": 3,
+        "alive": 3,
+        "fighting": 3,
+        "blocked": 1,
+        "falls": 0,
+        "art": "manifest",
+        "rallies": [
+          {
+            "towerId": 1,
+            "x": 5.94859922355551,
+            "z": 4.6057638477238365
+          }
+        ]
+      }
+    },
+    {
+      "tag": "melee-wyrm_coil",
+      "stats": {
+        "swings": 42,
+        "hits": 51,
+        "synced": 51,
+        "late": 0,
+        "unplayed": 0,
+        "maxErr": 0.03030303030303022,
+        "soldiers": 3,
+        "alive": 3,
+        "fighting": 3,
+        "blocked": 1,
+        "falls": 0,
+        "art": "manifest",
+        "rallies": [
+          {
+            "towerId": 1,
+            "x": 5.94859922355551,
+            "z": 4.6057638477238365
+          }
+        ]
+      }
+    }
+  ],
+  "failures": [],
+  "bytes": 3184356
+}

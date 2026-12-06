@@ -2191,14 +2191,14 @@
     "up": "anim/mirage-walk-up.json",
     "facing": "right",
     "facingUp": "right",
-    "stride": 2.6
+    "stride": 1.8
    },
    "attack": "anim/mirage-attack.json",
    "death": "anim/mirage-death.json",
    "height": 1.5,
    "anchor": [
-    0.5,
-    0.9565
+    0.569444,
+    0.945313
    ],
    "facing": "right",
    "shadow": 0.43,
@@ -2217,14 +2217,14 @@
     "up": "anim/mirage_double-walk-up.json",
     "facing": "right",
     "facingUp": "right",
-    "stride": 2.6
+    "stride": 1.8
    },
    "attack": "anim/mirage_double-attack.json",
    "death": "anim/mirage_double-death.json",
    "height": 1.5,
    "anchor": [
-    0.5,
-    0.9565
+    0.569444,
+    0.945313
    ],
    "facing": "right",
    "shadow": 0.3,
@@ -2249,8 +2249,8 @@
    "death": "anim/glasswing-death.json",
    "height": 1.35,
    "anchor": [
-    0.5,
-    0.9565
+    0.532895,
+    0.9375
    ],
    "facing": "right",
    "shadow": 0.4,
@@ -2269,14 +2269,14 @@
     "up": "anim/dune_wyrm-walk-up.json",
     "facing": "right",
     "facingUp": "right",
-    "stride": 1.2
+    "stride": 1.8
    },
    "attack": "anim/dune_wyrm-attack.json",
    "death": "anim/dune_wyrm-death.json",
    "height": 2.6,
    "anchor": [
-    0.5,
-    0.9565
+    0.4375,
+    0.941406
    ],
    "facing": "right",
    "shadow": 0.95,
@@ -2295,14 +2295,14 @@
     "up": "anim/wyrm_coil-walk-up.json",
     "facing": "right",
     "facingUp": "right",
-    "stride": 1.5
+    "stride": 1.8
    },
    "attack": "anim/wyrm_coil-attack.json",
    "death": "anim/wyrm_coil-death.json",
    "height": 1.6,
    "anchor": [
     0.5,
-    0.9565
+    0.928571
    ],
    "facing": "right",
    "shadow": 0.6,

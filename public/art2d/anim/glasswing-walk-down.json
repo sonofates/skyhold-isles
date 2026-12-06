@@ -1,0 +1,18 @@
+{
+ "frameW": 304,
+ "frameH": 256,
+ "count": 16,
+ "cols": 4,
+ "fps": 12,
+ "anchor": [
+  162,
+  240
+ ],
+ "figureH": 214,
+ "image": "glasswing-walk-down.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (glasswing)",
+ "loop": [
+  0,
+  16
+ ]
+}

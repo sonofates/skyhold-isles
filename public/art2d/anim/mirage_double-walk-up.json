@@ -1,0 +1,18 @@
+{
+ "frameW": 288,
+ "frameH": 256,
+ "count": 16,
+ "cols": 4,
+ "fps": 12,
+ "anchor": [
+  164,
+  242
+ ],
+ "figureH": 218,
+ "image": "mirage_double-walk-up.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (mirage_double)",
+ "loop": [
+  0,
+  16
+ ]
+}

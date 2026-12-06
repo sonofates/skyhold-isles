@@ -160,8 +160,9 @@ describe('Electron shell policy (desktop/shellCore.cjs)', () => {
   });
 });
 
-describe('Steam achievements for Chapters 4 and 5', () => {
-  const late = ['CHAPTER_FOUR_LANDING', 'CHAPTER_FOUR_CLEARED', 'CHAPTER_FOUR_THREE_STARS', 'BOSS_I36_CLEARED', 'CHAPTER_FIVE_LANDING', 'CHAPTER_FIVE_CLEARED', 'CHAPTER_FIVE_THREE_STARS'];
+describe('Steam achievements for Chapters 4, 5 and 6', () => {
+  const late = ['CHAPTER_FOUR_LANDING', 'CHAPTER_FOUR_CLEARED', 'CHAPTER_FOUR_THREE_STARS', 'BOSS_I36_CLEARED', 'CHAPTER_FIVE_LANDING', 'CHAPTER_FIVE_CLEARED', 'CHAPTER_FIVE_THREE_STARS',
+    'CHAPTER_SIX_LANDING', 'CHAPTER_SIX_CLEARED', 'CHAPTER_SIX_THREE_STARS', 'BOSS_I54_CLEARED'];
 
   it('are appended after the older 58 (no existing index moves) and listed in desktop/achievements.json', () => {
     expect(STEAM_ACHIEVEMENTS.slice(58).map((a) => a.id)).toEqual(late);
@@ -210,5 +211,28 @@ describe('Steam achievements for Chapters 4 and 5', () => {
     p.bestStars[idx('i45')] = 3;
     earned = new Set(earnedSteamAchievementIds(p, LEVELS_2D));
     expect(earned.has('CHAPTER_FIVE_THREE_STARS')).toBe(true);
+    // Chapter 6: same set by id (i46..i54) plus the Dune Wyrm finale on i54.
+    const ch6 = CHAPTERS.find((c) => c.id === 'ch6')!.islands;
+    expect(ch6.every((id) => idx(id) >= 0)).toBe(true);
+    expect(earned.has('CHAPTER_SIX_LANDING')).toBe(false);
+    p.clears[idx('i46')] = 1;
+    p.bestStars[idx('i46')] = 3;
+    earned = new Set(earnedSteamAchievementIds(p, LEVELS_2D));
+    expect(earned.has('CHAPTER_SIX_LANDING')).toBe(true);
+    expect(earned.has('CHAPTER_SIX_CLEARED')).toBe(false);
+    expect(earned.has('BOSS_I54_CLEARED')).toBe(false);
+    for (const id of ch6.filter((x) => x !== 'i54')) {
+      p.clears[idx(id)] = 1;
+      p.bestStars[idx(id)] = 3;
+    }
+    p.clears[idx('i54')] = 1;
+    p.bestStars[idx('i54')] = 2;
+    earned = new Set(earnedSteamAchievementIds(p, LEVELS_2D));
+    expect(earned.has('CHAPTER_SIX_CLEARED')).toBe(true);
+    expect(earned.has('BOSS_I54_CLEARED')).toBe(true);
+    expect(earned.has('CHAPTER_SIX_THREE_STARS')).toBe(false);
+    p.bestStars[idx('i54')] = 3;
+    earned = new Set(earnedSteamAchievementIds(p, LEVELS_2D));
+    expect(earned.has('CHAPTER_SIX_THREE_STARS')).toBe(true);
   });
 });

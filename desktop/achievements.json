@@ -323,5 +323,25 @@
     "id": "CHAPTER_FIVE_THREE_STARS",
     "name": "Light Beyond the Eclipse",
     "description": "Earn 3 stars on every Chapter 5 island"
+  },
+  {
+    "id": "CHAPTER_SIX_LANDING",
+    "name": "Sails over the Sand",
+    "description": "Clear your first Chapter 6 island"
+  },
+  {
+    "id": "CHAPTER_SIX_CLEARED",
+    "name": "Sunspire Dunes Charted",
+    "description": "Clear all 9 Chapter 6 islands"
+  },
+  {
+    "id": "CHAPTER_SIX_THREE_STARS",
+    "name": "Gold of the Sunspire",
+    "description": "Earn 3 stars on every Chapter 6 island"
+  },
+  {
+    "id": "BOSS_I54_CLEARED",
+    "name": "Wyrmbreaker",
+    "description": "Defeat the Dune Wyrm and clear the last Sunspire Dunes island"
   }
 ]
