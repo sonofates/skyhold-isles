@@ -22,6 +22,7 @@ import {
   type RunOutcome2D,
   type RunResultRecord2D,
 } from './progress2d.ts';
+import { resolveStoryBeats } from '../../story/resolveStory.ts';
 import { storyBeats, type StoryPart } from './storyBeats.ts';
 import { showStory } from './storyPanels.ts';
 import { navigateWithVeil } from './transition2d.ts';
@@ -113,9 +114,11 @@ export function playEndingAfterWin(manifest: MapsManifest | null, baseUrl: strin
  * Shows the island's story beats for `part` once (unless `force`): resolves true when the card was
  * shown (after it closes), false when there was nothing to show.
  */
-export function playStoryOnce(level: LevelDef, part: StoryPart, manifest: MapsManifest | null, baseUrl: string, force = false): Promise<boolean> {
-  const beats = storyBeats(level, part);
-  if (beats.length === 0 || (!force && storySeen(level.id, part))) return Promise.resolve(false);
+export async function playStoryOnce(level: LevelDef, part: StoryPart, manifest: MapsManifest | null, baseUrl: string, force = false): Promise<boolean> {
+  if (!force && storySeen(level.id, part)) return false;
+  // The build's story tier (src/story/storyTier.ts): the full scene on desktop, else the short beats.
+  const beats = await resolveStoryBeats(level, part);
+  if (beats.length === 0) return false;
   return new Promise((resolve) => {
     showStory(level, part, beats, islandMapUrl(manifest, level, baseUrl), () => {
       markStorySeen(level.id, part);

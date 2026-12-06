@@ -631,6 +631,11 @@ export const EN = {
   'set.shakeNote': 'Big hits rattle the view',
   'set.dmg': 'Damage numbers',
   'set.dmgNote': 'Show hit numbers over foes',
+  // [story-tiers] Settings → General story depth (desktop builds only, src/story/storyTier.ts)
+  'set.story': 'Story',
+  'set.storyNote': 'Full: scenes and dialogue around every island. Short: a line before and after.',
+  'set.storyFull': 'Full',
+  'set.storyShort': 'Short',
   'set.haptics': 'Vibration',
   'set.hapticsNote': 'Taps and hits on phones',
   'set.language': 'Language',

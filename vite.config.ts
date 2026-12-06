@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type Rollup } from 'vite';
@@ -60,29 +60,49 @@ function skyholdServiceWorker(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [skyholdServiceWorker()],
-  build: {
-    rollupOptions: {
-      // index.html = the Three.js game (unchanged); 2d.html = the Pixi 2D slice (art-2d P0).
-      input: {
-        main: resolve(ROOT, 'index.html'),
-        slice2d: resolve(ROOT, '2d.html'),
-      },
-      output: {
-        // three.js (~60% of the JS) changes far less often than game code: its own chunk downloads in
-        // parallel with the app chunk and stays cached across deploys. Pixi likewise (2D only).
-        // Vite's dynamic-import helper gets its own tiny chunk at a higher priority: Pixi's own
-        // lazy imports depend on it, and as a plain `manualChunks` name it was pulled into `pixi`
-        // with them, so the 2D title / world map downloaded all of Pixi just to lazy-load a screen.
-        codeSplitting: {
-          groups: [
-            { name: 'preload', test: /vite\/preload-helper/, priority: 3 },
-            { name: 'three', test: /\/node_modules\/three\//, priority: 2 },
-            { name: 'pixi', test: /\/node_modules\/(pixi\.js|@pixi)\//, priority: 1 },
-          ],
+/**
+ * Full-story paintings (`public/art2d/story-full/`, src/story/) ship only in the desktop build: every
+ * other build drops the folder from `dist` after Vite copied `public/`.
+ */
+function stripFullStoryArt(full: boolean): Plugin {
+  return {
+    name: 'skyhold-strip-full-story-art',
+    apply: 'build',
+    closeBundle() {
+      if (!full) rmSync(resolve(ROOT, 'dist/art2d/story-full'), { recursive: true, force: true });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  // `vite build --mode desktop` (npm run build:desktop) = the Steam / desktop build: the full story is
+  // compiled in (src/story/storyTier.ts). Web and mobile (`npm run build`) carry the short story only.
+  const fullStory = mode === 'desktop';
+  return {
+    define: { __STORY_FULL__: JSON.stringify(fullStory) },
+    plugins: [skyholdServiceWorker(), stripFullStoryArt(fullStory)],
+    build: {
+      rollupOptions: {
+        // index.html = the Three.js game (unchanged); 2d.html = the Pixi 2D slice (art-2d P0).
+        input: {
+          main: resolve(ROOT, 'index.html'),
+          slice2d: resolve(ROOT, '2d.html'),
+        },
+        output: {
+          // three.js (~60% of the JS) changes far less often than game code: its own chunk downloads in
+          // parallel with the app chunk and stays cached across deploys. Pixi likewise (2D only).
+          // Vite's dynamic-import helper gets its own tiny chunk at a higher priority: Pixi's own
+          // lazy imports depend on it, and as a plain `manualChunks` name it was pulled into `pixi`
+          // with them, so the 2D title / world map downloaded all of Pixi just to lazy-load a screen.
+          codeSplitting: {
+            groups: [
+              { name: 'preload', test: /vite\/preload-helper/, priority: 3 },
+              { name: 'three', test: /\/node_modules\/three\//, priority: 2 },
+              { name: 'pixi', test: /\/node_modules\/(pixi\.js|@pixi)\//, priority: 1 },
+            ],
+          },
         },
       },
     },
-  },
+  };
 });

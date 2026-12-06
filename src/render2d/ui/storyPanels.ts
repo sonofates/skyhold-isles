@@ -7,6 +7,7 @@ import { islandName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
 import { el, img, openSheet, plank } from './dom.ts';
 import { vignetteStyle } from './islandArt.ts';
+import { SHORT_MAX_BEATS } from '../../story/storyTier.ts';
 import { defaultFocus, type StoryBeat, type StoryPart } from './storyBeats.ts';
 
 export interface StoryCard {
@@ -45,7 +46,10 @@ export function showStory(
     },
   });
   const kicker = el('div', 'pu-story-kicker pu-ink-soft', {}, opts.kicker ?? (part === 'intro' ? t('story.before') : t('story.after')));
-  const strip = el('div', 'pu-story-strip');
+  // A full-tier scene (more beats than the short card's 2-3 panels, src/story/) turns one page at a
+  // time: only the current beat shows, laid out like a single-beat spread, with a page counter.
+  const paged = beats.length > SHORT_MAX_BEATS;
+  const strip = el('div', paged ? 'pu-story-strip pu-story-paged' : 'pu-story-strip');
   const panels: HTMLDivElement[] = [];
   const vignettes: HTMLDivElement[] = [];
   beats.forEach((b, i) => {
@@ -68,7 +72,8 @@ export function showStory(
   });
   const skip = plank(t('story.skip'), { kind: 'small', testid: `${testid}-skip` });
   const next = plank(t('story.next'), { kind: 'primary', icon: 'play', testid: `${testid}-next` });
-  const actions = el('div', 'pu-story-actions', {}, skip, next);
+  const page = paged ? el('span', 'pu-story-page pu-ink-soft', { 'data-testid': `${testid}-page` }) : null;
+  const actions = page ? el('div', 'pu-story-actions', {}, skip, page, next) : el('div', 'pu-story-actions', {}, skip, next);
   sheet.body.append(kicker, strip, actions);
 
   const imageSize = level?.layout2d?.imageSize ?? ([1846, 852] as const);
@@ -89,6 +94,7 @@ export function showStory(
       p.classList.toggle('pending', i >= shown);
       p.classList.toggle('current', i === shown - 1);
     });
+    if (page) page.textContent = `${shown} / ${panels.length}`;
     const last = shown >= panels.length;
     next.querySelector('span:last-child')!.textContent = last ? (opts.lastLabel ?? (part === 'intro' ? t('story.toBattle') : t('story.onward'))) : t('story.next');
   };

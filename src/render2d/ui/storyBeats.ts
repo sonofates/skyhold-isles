@@ -224,14 +224,17 @@ function normBeat(v: unknown): StoryBeat | null {
   return { text, ...(typeof o.art === 'string' && o.art ? { art: o.art } : {}), ...(speaker ? { speaker } : {}), ...(portrait ? { portrait } : {}), ...(focus ? { focus } : {}) };
 }
 
-/** Normalises any accepted shape to at most 3 beats (the storybook card has 2-3 panels). */
-export function normalizeBeats(raw: unknown): StoryBeat[] {
+/**
+ * Normalises any accepted shape to at most `max` beats: 3 for the short story (the storybook card's
+ * 2-3 panels); the full story (src/story/) passes more and the card turns one page at a time.
+ */
+export function normalizeBeats(raw: unknown, max = 3): StoryBeat[] {
   if (!Array.isArray(raw)) return [];
   const out: StoryBeat[] = [];
   for (const v of raw) {
     const b = normBeat(v);
     if (b) out.push(b);
-    if (out.length === 3) break;
+    if (out.length === max) break;
   }
   return out;
 }

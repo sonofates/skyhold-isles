@@ -68,4 +68,30 @@ describe.skipIf(!WindowCtor)('story panel scroll position (DOM)', () => {
     story.close();
     expect(onDone).toHaveBeenCalledOnce();
   });
+  it('turns a full-tier scene (more than 3 beats) one page at a time with a page counter', async () => {
+    const { showStory } = await import('../../src/render2d/ui/storyPanels.ts');
+    const onDone = vi.fn();
+    const beats = Array.from({ length: 6 }, (_, i) => ({ text: `Beat ${i + 1}`, speaker: 'Warden Pell' }));
+    story = showStory(null, 'intro', beats, null, onDone, { testid: 'story2d' });
+    const strip = document.querySelector<HTMLElement>('.pu-story-strip')!;
+    const page = document.querySelector<HTMLElement>('[data-testid="story2d-page"]')!;
+    const next = document.querySelector<HTMLButtonElement>('[data-testid="story2d-next"]')!;
+    expect(strip.classList.contains('pu-story-paged')).toBe(true);
+    expect(page.textContent).toBe('1 / 6');
+    for (let i = 2; i <= 6; i++) {
+      next.click();
+      expect(page.textContent).toBe(`${i} / 6`);
+      expect(strip.querySelectorAll('.pu-panel.current')).toHaveLength(1);
+    }
+    expect(onDone).not.toHaveBeenCalled();
+    next.click();
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the short card (3 beats or fewer) side by side without a page counter', async () => {
+    const { showStory } = await import('../../src/render2d/ui/storyPanels.ts');
+    story = showStory(null, 'intro', [{ text: 'One' }, { text: 'Two' }, { text: 'Three' }], null, () => undefined, { testid: 'story2d' });
+    expect(document.querySelector('.pu-story-strip')!.classList.contains('pu-story-paged')).toBe(false);
+    expect(document.querySelector('[data-testid="story2d-page"]')).toBeNull();
+  });
 });

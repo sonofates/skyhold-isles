@@ -9,6 +9,7 @@ import { challengesForLevel, type ChallengeId } from '../../data/challenges.ts';
 import { liveStreak, utcDayNumber, type DailyChallenge } from '../../data/daily.ts';
 import { endlessTier } from '../../data/endlessMutators.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
+import { FULL_STORY_BUILD, saveStoryPref, storyTier, type StoryTier } from '../../story/storyTier.ts';
 import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { buyRank, maxRank, nextRankCost, rankOf, WORKSHOP_BRANCHES, WORKSHOP_UPGRADES, workshopTotalCost, type WorkshopUpgradeDef } from '../../data/workshop.ts';
 import { featStatuses, type FeatIcon } from '../../game/feats.ts';
@@ -548,6 +549,22 @@ export function openSettings(ctx: SettingsContext): Sheet {
         }),
       ),
     ];
+    // Story depth (src/story/storyTier.ts): only builds that carry the full story (desktop / Steam)
+    // offer it; web and mobile have the short story alone.
+    if (FULL_STORY_BUILD) {
+      const tiers: readonly (readonly [StoryTier, string])[] = [
+        ['full', t('set.storyFull')],
+        ['short', t('set.storyShort')],
+      ];
+      rows.push(
+        row(
+          t('set.story'),
+          t('set.storyNote'),
+          choice(tiers, storyTier(), t('set.story'), 'set2d-story', (v) => saveStoryPref(v)),
+          'set2d-story-row',
+        ),
+      );
+    }
     // Vibration means nothing on a PC: the row only shows where a finger plays.
     if (touch) {
       rows.push(

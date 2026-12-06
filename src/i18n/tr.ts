@@ -637,6 +637,11 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.shakeNote': 'Büyük vuruşlar görüntüyü sarsar',
   'set.dmg': 'Hasar sayıları',
   'set.dmgNote': 'Düşmanların üstünde vuruş sayıları',
+  // [story-tiers] Settings → General story depth (desktop builds only, src/story/storyTier.ts)
+  'set.story': 'Hikâye',
+  'set.storyNote': 'Tam: her adanın çevresinde sahneler ve diyaloglar. Kısa: öncesinde ve sonrasında birer satır.',
+  'set.storyFull': 'Tam',
+  'set.storyShort': 'Kısa',
   'set.haptics': 'Titreşim',
   'set.hapticsNote': 'Telefonda dokunuş ve vuruşlarda',
   'set.language': 'Dil',
