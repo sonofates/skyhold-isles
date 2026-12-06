@@ -10,15 +10,25 @@ sim:items --workers=2 (+ each belt forced), sim:heroes, build. Heavy commands vi
 - [x] baseline per-wave losses (greedy Normal, campaign kit; `.tune/chain.ts`, 8 s, gitignored dir):
   i46 12 lost, max wave 9 (75 %) · i47 13 / 9 (69 %) · i48 13 / 13 (100 %) · i49 13 / 7 (54 %) ·
   i50 14 / 12 (86 %) · i51 15 / 11 (73 %) · i52 17 / 11 (65 %) · i53 17 / 17 (100 %) · i54 18 / 8 (44 %)
-  → the 60 % check fails on SEVEN islands (i46 i47 i48 i50 i51 i52 i53), all must be fixed.
-- [x] `--belt=` option in sim:items + runner-up belt checks (commit "sim: ch6 single-wave loss check…")
+  → the 60 % check failed on SEVEN islands (i46 i47 i48 i50 i51 i52 i53).
+- [x] `--belt=` option in sim:items + runner-up belt checks
 - [x] reproduced Gale Bell failure: `--belt=galeBell` → FAIL "Hard stays non-trivial: Ch2 Hard 3★ = 1/8 (i23)";
-  i23 Hard campaign: no belt L @7, Ember belt W 8/22 2★, Gale belt W 16/22 3★. Other checks pass
-  (Normal 436/620, weak Normal 5→15, Hard 22→40 (Ch2 8/9)).
-- [ ] fix the seven ch6 islands (per-wave spread)
-- [x] balanceSim single-wave share check (in, fails until islands are fixed)
-- [ ] Gale Bell fix (Hard-only knob on the ch2 island)
-- [ ] both-belt guard (sim check / test)
-- [ ] gate + report
+  i23 Hard campaign: no belt L @7, Ember belt W 8/22 2★, Gale belt W 16/22 3★ (6 lost ≤ 7 = Master 3★).
+- [x] i23 Hard fix: new `LevelDef.hardEnemyHpMul` (SimWorld, Hard only), i23 = 1.09; test
+  `tests/sim/hardIslandTuning.test.ts`
+- [x] ch6 spread: i53, i46, i47, i50, i51, i52, i48 retuned (each commit lists old → new). New chain
+  (lost / per-wave): i46 11 [2 3 6] · i47 13 [6 4 3] · i48 13 [2 4 2 5] · i49 13 [6 7] · i50 13 [4 2 7] ·
+  i51 15 [6 1 1 6 1] · i52 16 [6 2 2 6] · i53 17 [4 6 7] · i54 18 [6 1 8 3]
+- [ ] full sim:balance (running) → then sim:difficulty, sim:items (free / --belt=emberPot / --belt=galeBell),
+  sim:heroes, vitest, lint, build
+- [ ] report docs/sky6/polish-bal.md
 
 ## Decisions / notes
+- Probe tooling lives in `.tune/` (gitignored): chain.ts (Normal chain cache), probe.ts (random knob search
+  + full robustness check per island), i23hard.ts (i23 Hard per belt × hardEnemyHpMul).
+- Non-i53 islands: only the ≤ 60 % rule is required; I aimed ≤ 55 % + ≥ 3 leaking waves; finale-biggest only
+  enforced for i53.
+- i48: mid golem walls make alternate heroes lose (three roads; only Bran holds) → mid losses from tough
+  Cloud Haulers instead.
+- i23 Hard HP knob is chaotic (×1.04 → every belt 3★, ×1.08 all lose) but ×1.06–1.2 never gives 3★;
+  ×1.09 picked (both belts 14/22 2★, item-less Hard still lost at wave 7 as before).
