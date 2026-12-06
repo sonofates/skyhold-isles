@@ -159,7 +159,7 @@ hikâye anlatsın.
 
 - **Metin:** 55 ada × ~7 sahne ≈ 380 sahne, + 6 bölüm arası + sonsöz ≈ **420 satır, iki dilde.**
 - **Resim:** Sahnelerin çoğu adanın kendi haritasından bir kesit kullanır (bugünkü gibi, ek iş yok). Ekstra:
-  5 kahraman + 3-4 yan karakter portresi (kahraman portreleri var mı kontrol edilecek), bölüm arası başına
+  5 kahraman + 3-4 yan karakter için yuvarlak portre (şu an yalnızca Pell'in portresi var; kahramanların oyun içi çizimleri `public/art2d/heroes/` altında, portreler onlardan türetilir), bölüm arası başına
   2-3 boyalı sahne (~15 resim). Codex ImageGen ile, mevcut stil referanslarıyla.
 - **Kod:** bölüm arası ve sonsözün tam/kısa ayrımı (küçük iş, altyapının devamı).
 - **Sıra:** (1) bu kurgunun onayı → (2) giriş + ch1'in tam metni, sen okuyup tonu onaylarsın → (3) kalan
@@ -170,7 +170,7 @@ hikâye anlatsın.
 
 1. **Ana sır:** Sovereign'in "adaları korumak için güneşi saklayan kurucu kral" olması. Alternatif: düz kötü.
 2. **Akıncıların adı:** "Gloam" (TR'de de Gloam) uygun mu?
-3. **Ashen Herald:** sahnede görünüp kaçan bir yüz. Ileride savaşılan bir boss olsun mu? Bu yeni çizim ve
+3. **Ashen Herald:** sahnede görünüp kaçan bir yüz. İleride savaşılan bir boss olsun mu? Bu yeni çizim ve
    mekanik demek.
 4. **Mizah dozu:** Tobb ve Wren hafif komik. Daha ciddi mi, daha komik mi?
 5. **Mobil kısa metinler:** i01-i24'ün otomatik satırları kurguya göre yeniden yazılsın mı? (önerim: evet)
