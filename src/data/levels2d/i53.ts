@@ -20,8 +20,8 @@ export const I53 = {
   enemyHpScale: 3.4,
   waveHpGrowth: 0.05,
   // The furnace island: kiln-backed trains on both roads, glass kites over the cooling lenses. The losses build
-  // up over the island (docs/sky6/polish-bal.md): a tough kite flight, the stone procession and the second bell
-  // train each cost lives before the last lens (17 lost: waves 13 / 14 / 21 = 4 / 6 / 7).
+  // up over the island (docs/sky6/polish-bal.md): a tough kite flight (Glass and Ash) and the stone procession cost
+  // lives before the last lens (greedy 17 lost: waves 13 / 14 / 21 = 4 / 6 / 7); the second bell train runs tougher.
   waves: sunspire([
     ['Furnace Scouts', group('grunt', 8, 0.8), group('runner', 6, 0.5, 3, 1)],
     ['Glass Carriers', group('warden', 4, 1.6, 0, 1), group('kilnback', 2, 1.6, 4)],
