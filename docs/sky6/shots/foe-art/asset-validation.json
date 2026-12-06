@@ -1,0 +1,319 @@
+{
+  "ids": {
+    "mirage": {
+      "walk-down": {
+        "count": 16,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 5.079,
+        "loopSeamDelta": 5.344,
+        "maxAdjacentDelta": 6.323
+      },
+      "walk-up": {
+        "count": 16,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 5.234,
+        "loopSeamDelta": 5.492,
+        "maxAdjacentDelta": 6.45
+      },
+      "attack": {
+        "count": 13,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 9,
+        "meanFrameDelta": 12.542,
+        "loopSeamDelta": 0.449,
+        "maxAdjacentDelta": 33.4
+      },
+      "death": {
+        "count": 16,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 13.69,
+        "loopSeamDelta": 41.524,
+        "maxAdjacentDelta": 18.02
+      }
+    },
+    "mirage_double": {
+      "walk-down": {
+        "count": 16,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 5.822,
+        "loopSeamDelta": 6.373,
+        "maxAdjacentDelta": 7.063
+      },
+      "walk-up": {
+        "count": 16,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 5.981,
+        "loopSeamDelta": 6.452,
+        "maxAdjacentDelta": 7.343
+      },
+      "attack": {
+        "count": 13,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 9,
+        "meanFrameDelta": 13.059,
+        "loopSeamDelta": 0.405,
+        "maxAdjacentDelta": 35.011
+      },
+      "death": {
+        "count": 6,
+        "canvas": [
+          288,
+          256
+        ],
+        "anchor": [
+          164,
+          242
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 26.891,
+        "loopSeamDelta": 50.015,
+        "maxAdjacentDelta": 32.632
+      }
+    },
+    "glasswing": {
+      "walk-down": {
+        "count": 16,
+        "canvas": [
+          304,
+          256
+        ],
+        "anchor": [
+          162,
+          240
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 3.858,
+        "loopSeamDelta": 5.098,
+        "maxAdjacentDelta": 5.109
+      },
+      "walk-up": {
+        "count": 16,
+        "canvas": [
+          304,
+          256
+        ],
+        "anchor": [
+          162,
+          240
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 3.955,
+        "loopSeamDelta": 5.259,
+        "maxAdjacentDelta": 5.255
+      },
+      "attack": {
+        "count": 13,
+        "canvas": [
+          304,
+          256
+        ],
+        "anchor": [
+          162,
+          240
+        ],
+        "minEdgePx": 7,
+        "meanFrameDelta": 7.591,
+        "loopSeamDelta": 0.362,
+        "maxAdjacentDelta": 11.367
+      },
+      "death": {
+        "count": 16,
+        "canvas": [
+          304,
+          256
+        ],
+        "anchor": [
+          162,
+          240
+        ],
+        "minEdgePx": 7,
+        "meanFrameDelta": 11.446,
+        "loopSeamDelta": 32.366,
+        "maxAdjacentDelta": 15.741
+      }
+    },
+    "dune_wyrm": {
+      "walk-down": {
+        "count": 16,
+        "canvas": [
+          384,
+          256
+        ],
+        "anchor": [
+          168,
+          241
+        ],
+        "minEdgePx": 15,
+        "meanFrameDelta": 4.092,
+        "loopSeamDelta": 3.887,
+        "maxAdjacentDelta": 4.433
+      },
+      "walk-up": {
+        "count": 16,
+        "canvas": [
+          384,
+          256
+        ],
+        "anchor": [
+          168,
+          241
+        ],
+        "minEdgePx": 15,
+        "meanFrameDelta": 3.145,
+        "loopSeamDelta": 3.075,
+        "maxAdjacentDelta": 3.342
+      },
+      "attack": {
+        "count": 13,
+        "canvas": [
+          384,
+          256
+        ],
+        "anchor": [
+          168,
+          241
+        ],
+        "minEdgePx": 15,
+        "meanFrameDelta": 7.747,
+        "loopSeamDelta": 0.501,
+        "maxAdjacentDelta": 11.057
+      },
+      "death": {
+        "count": 16,
+        "canvas": [
+          384,
+          256
+        ],
+        "anchor": [
+          168,
+          241
+        ],
+        "minEdgePx": 14,
+        "meanFrameDelta": 16.344,
+        "loopSeamDelta": 54.105,
+        "maxAdjacentDelta": 22.933
+      }
+    },
+    "wyrm_coil": {
+      "walk-down": {
+        "count": 16,
+        "canvas": [
+          320,
+          224
+        ],
+        "anchor": [
+          160,
+          208
+        ],
+        "minEdgePx": 16,
+        "meanFrameDelta": 3.492,
+        "loopSeamDelta": 3.395,
+        "maxAdjacentDelta": 3.808
+      },
+      "walk-up": {
+        "count": 16,
+        "canvas": [
+          320,
+          224
+        ],
+        "anchor": [
+          160,
+          208
+        ],
+        "minEdgePx": 16,
+        "meanFrameDelta": 3.271,
+        "loopSeamDelta": 3.297,
+        "maxAdjacentDelta": 3.622
+      },
+      "attack": {
+        "count": 13,
+        "canvas": [
+          320,
+          224
+        ],
+        "anchor": [
+          160,
+          208
+        ],
+        "minEdgePx": 16,
+        "meanFrameDelta": 5.545,
+        "loopSeamDelta": 0.401,
+        "maxAdjacentDelta": 7.422
+      },
+      "death": {
+        "count": 16,
+        "canvas": [
+          320,
+          224
+        ],
+        "anchor": [
+          160,
+          208
+        ],
+        "minEdgePx": 15,
+        "meanFrameDelta": 12.03,
+        "loopSeamDelta": 42.835,
+        "maxAdjacentDelta": 18.033
+      }
+    }
+  },
+  "failures": [],
+  "gameFiles": 50,
+  "gameBytes": 5537338,
+  "sourceBytes": 4144066,
+  "jpgBytes": 5738048
+}

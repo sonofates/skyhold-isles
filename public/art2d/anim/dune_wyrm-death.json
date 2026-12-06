@@ -1,0 +1,14 @@
+{
+ "frameW": 384,
+ "frameH": 256,
+ "count": 16,
+ "cols": 4,
+ "fps": 14,
+ "anchor": [
+  168,
+  241
+ ],
+ "figureH": 212,
+ "image": "dune_wyrm-death.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (dune_wyrm)"
+}

@@ -1,0 +1,683 @@
+{
+  "results": [
+    {
+      "tag": "scale-zoo",
+      "file": "docs/sky6/shots/foe-art/scale-zoo-1920x1080.jpg",
+      "art": {
+        "rows": [
+          {
+            "kind": "enemy",
+            "id": "raider",
+            "types": [
+              "grunt"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "runner",
+            "types": [
+              "runner"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "brute",
+            "types": [
+              "brute"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "kite",
+            "types": [
+              "flyer"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "healer",
+            "types": [
+              "healer"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "splitter",
+            "types": [
+              "splitter"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "warden",
+            "types": [
+              "warden"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "burrower",
+            "types": [
+              "burrower"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": true
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "carrier",
+            "types": [
+              "carrier"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "blinker",
+            "types": [
+              "blinker"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "golem",
+            "types": [
+              "golem"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "mite",
+            "types": [
+              "mite"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "hexer",
+            "types": [
+              "hexer"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "tempest",
+            "types": [
+              "tempest"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "boss",
+            "types": [
+              "boss"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "bellrunner",
+            "types": [
+              "bellrunner"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "kilnback",
+            "types": [
+              "kilnback"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "reedpiper",
+            "types": [
+              "reedpiper"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "draftwing",
+            "types": [
+              "draftwing"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "rimebeetle",
+            "types": [
+              "rimebeetle"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "sledguard",
+            "types": [
+              "sledguard"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "glacier_warden",
+            "types": [
+              "glacier_warden"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "duskhound",
+            "types": [
+              "duskhound"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "veilcaster",
+            "types": [
+              "veilcaster"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "eclipse_sovereign",
+            "types": [
+              "eclipse_sovereign"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "eclipse_shade",
+            "types": [
+              "eclipse_shade"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "mirage",
+            "types": [
+              "mirage"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "mirage_double",
+            "types": [
+              "mirage_double"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "glasswing",
+            "types": [
+              "glasswing"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "dune_wyrm",
+            "types": [
+              "dune_wyrm"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "enemy",
+            "id": "wyrm_coil",
+            "types": [
+              "wyrm_coil"
+            ],
+            "cells": {
+              "front": true,
+              "back": true,
+              "down": true,
+              "up": true,
+              "mound": null
+            },
+            "effective": "sheet",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "archer",
+            "types": [
+              "archer"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "cannon",
+            "types": [
+              "cannon"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "tesla",
+            "types": [
+              "tesla"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "frost",
+            "types": [
+              "frost"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "mortar",
+            "types": [
+              "mortar"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "ballista",
+            "types": [
+              "ballista"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "beacon",
+            "types": [
+              "beacon"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "barracks",
+            "types": [
+              "barracks"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          },
+          {
+            "kind": "tower",
+            "id": "sunlens",
+            "types": [
+              "sunlens"
+            ],
+            "cells": {
+              "t1": true,
+              "t2": true,
+              "t3": true
+            },
+            "effective": "art",
+            "complete": true
+          }
+        ],
+        "filesPresent": 152,
+        "filesMissing": 0
+      }
+    },
+    {
+      "tag": "death-mirage_double",
+      "before": 5,
+      "after": 6,
+      "killed": {
+        "x": -3.2442319783564524,
+        "z": 6.1
+      }
+    },
+    {
+      "tag": "death-mirage",
+      "before": 2,
+      "after": 3,
+      "killed": {
+        "x": -3.644231978356529,
+        "z": 6.1
+      }
+    },
+    {
+      "tag": "death-glasswing",
+      "before": 3,
+      "after": 4,
+      "killed": {
+        "x": -8.223918818583744,
+        "z": -3.4855732440219303
+      }
+    },
+    {
+      "tag": "death-wyrm_coil",
+      "before": 4,
+      "after": 5,
+      "killed": {
+        "x": 9.102782559607514,
+        "z": -3.020542671144383
+      }
+    },
+    {
+      "tag": "death-dune_wyrm",
+      "before": 5,
+      "after": 8,
+      "killed": {
+        "x": 7.244007827824379,
+        "z": -2.818357349132656
+      }
+    }
+  ],
+  "failures": [],
+  "bytes": 4082868
+}

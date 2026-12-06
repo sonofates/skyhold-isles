@@ -1,0 +1,15 @@
+{
+ "frameW": 304,
+ "frameH": 256,
+ "count": 13,
+ "cols": 4,
+ "fps": 14,
+ "anchor": [
+  162,
+  240
+ ],
+ "figureH": 214,
+ "image": "glasswing-attack.webp",
+ "source": "ImageGen + tools/sprites/ch6_foes.py (glasswing)",
+ "impact": 6
+}

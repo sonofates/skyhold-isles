@@ -1,0 +1,1605 @@
+{
+  "results": [
+    {
+      "tag": "i47-1920x1080-readability",
+      "file": "docs/sky6/shots/foe-art/i47-1920x1080-readability.jpg",
+      "state": {
+        "step": 39,
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kite",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            1920,
+            1080
+          ],
+          "resolutionScale": 1,
+          "desktop": true
+        }
+      }
+    },
+    {
+      "tag": "i47-932x430-readability",
+      "file": "docs/sky6/shots/foe-art/i47-932x430-readability.jpg",
+      "state": {
+        "step": 36,
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kite",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            932,
+            430
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    },
+    {
+      "tag": "i47-932x430-low-reduced-readability",
+      "file": "docs/sky6/shots/foe-art/i47-932x430-low-reduced-readability.jpg",
+      "state": {
+        "step": 36,
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "facing": {
+          "mirage": {}
+        },
+        "targets": {
+          "grunt": {
+            "x": -2.7044201217736443,
+            "z": -3.071115975645271,
+            "uid": 9,
+            "dist": 4.829999999999983
+          },
+          "mirage": {
+            "x": -7.263883864861816,
+            "z": -3.280776772972363,
+            "uid": 11,
+            "dist": 0.19999999999999998
+          },
+          "mirage_double": {
+            "x": -0.3628267375367053,
+            "z": -3.0848914437578654,
+            "uid": 10,
+            "dist": 7.19999999999999
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kite",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "grunt": 8,
+          "mirage": 2,
+          "mirage_double": 1
+        },
+        "notes": [],
+        "quality": "low",
+        "motion": true,
+        "render": {
+          "resolution": 0.789440602050373,
+          "canvasPx": [
+            736,
+            340
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    },
+    {
+      "tag": "i50-1920x1080-readability",
+      "file": "docs/sky6/shots/foe-art/i50-1920x1080-readability.jpg",
+      "state": {
+        "step": 0,
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.391358015795996,
+            "z": -3.163969612346924,
+            "uid": 4,
+            "dist": 3.409999999999997
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.391358015795996,
+            "z": -3.163969612346924,
+            "uid": 4,
+            "dist": 3.409999999999997
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "glasswing": 4
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            1920,
+            1080
+          ],
+          "resolutionScale": 1,
+          "desktop": true
+        }
+      }
+    },
+    {
+      "tag": "i50-932x430-readability",
+      "file": "docs/sky6/shots/foe-art/i50-932x430-readability.jpg",
+      "state": {
+        "step": 0,
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.067295888292383,
+            "z": -3.226289252251465,
+            "uid": 4,
+            "dist": 3.7399999999999967
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.067295888292383,
+            "z": -3.226289252251465,
+            "uid": 4,
+            "dist": 3.7399999999999967
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "glasswing": 4
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            932,
+            430
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    },
+    {
+      "tag": "i50-932x430-low-reduced-readability",
+      "file": "docs/sky6/shots/foe-art/i50-932x430-low-reduced-readability.jpg",
+      "state": {
+        "step": 0,
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.067295888292383,
+            "z": -3.226289252251465,
+            "uid": 4,
+            "dist": 3.7399999999999967
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "glasswing": 4
+        },
+        "facing": {
+          "glasswing": {}
+        },
+        "targets": {
+          "glasswing": {
+            "x": 6.067295888292383,
+            "z": -3.226289252251465,
+            "uid": 4,
+            "dist": 3.7399999999999967
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": false,
+            "up": false,
+            "mound": null
+          },
+          "effective": "→ kilnback",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "glasswing": 4
+        },
+        "notes": [],
+        "quality": "low",
+        "motion": true,
+        "render": {
+          "resolution": 0.789440602050373,
+          "canvasPx": [
+            736,
+            340
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    },
+    {
+      "tag": "i54-1920x1080-readability",
+      "file": "docs/sky6/shots/foe-art/i54-1920x1080-readability.jpg",
+      "state": {
+        "step": 293,
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.315157824598815,
+            "z": 2.217893139863729,
+            "uid": 14,
+            "dist": 12.160000000000172
+          },
+          "wyrm_coil": {
+            "x": -8.435562275492565,
+            "z": -0.12142425146906577,
+            "uid": 16,
+            "dist": 9.533333333333504
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.315157824598815,
+            "z": 2.217893139863729,
+            "uid": 14,
+            "dist": 12.160000000000172
+          },
+          "wyrm_coil": {
+            "x": -8.435562275492565,
+            "z": -0.12142425146906577,
+            "uid": 16,
+            "dist": 9.533333333333504
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            1920,
+            1080
+          ],
+          "resolutionScale": 1,
+          "desktop": true
+        }
+      }
+    },
+    {
+      "tag": "i54-932x430-readability",
+      "file": "docs/sky6/shots/foe-art/i54-932x430-readability.jpg",
+      "state": {
+        "step": 290,
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.316170457756492,
+            "z": 2.1645694207648836,
+            "uid": 14,
+            "dist": 12.106666666666838
+          },
+          "wyrm_coil": {
+            "x": -8.39069942347248,
+            "z": -0.15026465633911967,
+            "uid": 16,
+            "dist": 9.48000000000017
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.316170457756492,
+            "z": 2.1645694207648836,
+            "uid": 14,
+            "dist": 12.106666666666838
+          },
+          "wyrm_coil": {
+            "x": -8.39069942347248,
+            "z": -0.15026465633911967,
+            "uid": 16,
+            "dist": 9.48000000000017
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "notes": [],
+        "quality": "high",
+        "motion": false,
+        "render": {
+          "resolution": 1,
+          "canvasPx": [
+            932,
+            430
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    },
+    {
+      "tag": "i54-932x430-low-reduced-readability",
+      "file": "docs/sky6/shots/foe-art/i54-932x430-low-reduced-readability.jpg",
+      "state": {
+        "step": 290,
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.31642361604591,
+            "z": 2.1512384909901723,
+            "uid": 14,
+            "dist": 12.093333333333504
+          },
+          "wyrm_coil": {
+            "x": -8.37948371046746,
+            "z": -0.1574747575566332,
+            "uid": 16,
+            "dist": 9.466666666666836
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "capture": {
+        "seen": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "facing": {
+          "mirage": {
+            "down": true,
+            "up": true
+          },
+          "dune_wyrm": {
+            "down": true
+          },
+          "wyrm_coil": {
+            "down": true
+          },
+          "glasswing": {}
+        },
+        "targets": {
+          "duskhound": {
+            "x": 9.34,
+            "z": -1.2358940751964391,
+            "uid": 1,
+            "dist": 33.10666666666654
+          },
+          "sledguard": {
+            "x": 9.34,
+            "z": -1.2319025998322226,
+            "uid": 10,
+            "dist": 16.91666666666673
+          },
+          "mirage": {
+            "x": 9.34,
+            "z": -1.213496018721704,
+            "uid": 11,
+            "dist": 33.800000000000644
+          },
+          "mirage_double": {
+            "x": 9.34,
+            "z": -1.1801626853882874,
+            "uid": 25,
+            "dist": 33.76666666666723
+          },
+          "dune_wyrm": {
+            "x": -9.31642361604591,
+            "z": 2.1512384909901723,
+            "uid": 14,
+            "dist": 12.093333333333504
+          },
+          "wyrm_coil": {
+            "x": -8.37948371046746,
+            "z": -0.1574747575566332,
+            "uid": 16,
+            "dist": 9.466666666666836
+          },
+          "glasswing": {
+            "x": 9.337345039120008,
+            "z": -1.2407387717231282,
+            "uid": 23,
+            "dist": 19.54333333333333
+          }
+        }
+      },
+      "art": [
+        {
+          "kind": "enemy",
+          "id": "mirage",
+          "types": [
+            "mirage"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "mirage_double",
+          "types": [
+            "mirage_double"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "glasswing",
+          "types": [
+            "glasswing"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "dune_wyrm",
+          "types": [
+            "dune_wyrm"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        },
+        {
+          "kind": "enemy",
+          "id": "wyrm_coil",
+          "types": [
+            "wyrm_coil"
+          ],
+          "cells": {
+            "front": false,
+            "back": false,
+            "down": true,
+            "up": true,
+            "mound": null
+          },
+          "effective": "sheet",
+          "complete": false
+        }
+      ],
+      "runtime": {
+        "foes": {
+          "wyrm_coil": 3,
+          "dune_wyrm": 1
+        },
+        "notes": [],
+        "quality": "low",
+        "motion": true,
+        "render": {
+          "resolution": 0.789440602050373,
+          "canvasPx": [
+            736,
+            340
+          ],
+          "resolutionScale": 1,
+          "desktop": false
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "bytes": 5737088
+}
