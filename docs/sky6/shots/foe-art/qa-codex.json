@@ -1,0 +1,54 @@
+{
+  "results": [
+    {
+      "tag": "codex-mirage-1920",
+      "file": "docs/sky6/shots/foe-art/codex-mirage-1920x1080.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-mirage.webp",
+        "width": 288
+      }
+    },
+    {
+      "tag": "codex-glasswing-1920",
+      "file": "docs/sky6/shots/foe-art/codex-glasswing-1920x1080.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-glasswing.webp",
+        "width": 304
+      }
+    },
+    {
+      "tag": "codex-dune_wyrm-1920",
+      "file": "docs/sky6/shots/foe-art/codex-dune_wyrm-1920x1080.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-dune_wyrm.webp",
+        "width": 384
+      }
+    },
+    {
+      "tag": "codex-mirage-932",
+      "file": "docs/sky6/shots/foe-art/codex-mirage-932x430.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-mirage.webp",
+        "width": 288
+      }
+    },
+    {
+      "tag": "codex-glasswing-932",
+      "file": "docs/sky6/shots/foe-art/codex-glasswing-932x430.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-glasswing.webp",
+        "width": 304
+      }
+    },
+    {
+      "tag": "codex-dune_wyrm-932",
+      "file": "docs/sky6/shots/foe-art/codex-dune_wyrm-932x430.jpg",
+      "portrait": {
+        "src": "/art2d/enemy-dune_wyrm.webp",
+        "width": 384
+      }
+    }
+  ],
+  "failures": [],
+  "bytes": 1248821
+}
