@@ -2271,13 +2271,13 @@ export const FULL_STORY: FullStoryData = {
       } },
       { speaker: 'pell', text: {
         en: 'Somebody up there is swinging a lamp. That is reason enough.',
-        tr: 'Yukarıda biri fener sallıyor. Bu kadarı yeter.',
+        tr: 'Yukarıda biri fener sallıyor. Gitmemiz için bu yeter.',
       } },
     ],
     ch5: [
       { text: {
         en: 'Every day the shadow eats a little more of the sun. By the time the Windlass reaches the broken isles, noon looks like dusk.',
-        tr: 'Gölge her gün güneşten biraz daha yiyor. Windlass kırık adalara vardığında öğlen alacakaranlık gibi.',
+        tr: 'Gölge her gün güneşten biraz daha yiyor. Windlass gemisi kırık adalara vardığında öğlen alacakaranlık gibi.',
       } },
       { speaker: 'ivar', text: {
         en: 'Nobody sails this way. Nobody has for a hundred years. The charts only say: here the sky is broken.',
