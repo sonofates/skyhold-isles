@@ -2,7 +2,8 @@
  * The full story (Steam / desktop build only; loaded by `loadFullStory.ts`).
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
- * the Prologue (l1c), Chapter 1 (i01–i09) and Chapter 2 (i10–i15, i25, i26, i16). Islands without an entry show their short beats.
+ * the Prologue (l1c), Chapter 1 (i01–i09), Chapter 2 (i10–i15, i25, i26, i16)
+ * and Chapter 3 (i17–i23, i27, i24). Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -42,6 +43,13 @@ export const FULL_STORY: FullStoryData = {
     ilse: { name: { en: 'Ilse the Chart-Keeper', tr: 'Harita Ustası Ilse' } },
     orla: { name: { en: 'Keeper Orla', tr: 'Gözlemci Orla' } },
     juno: { name: { en: 'Juno the Lift-Tender', tr: 'Asansörcü Juno' } },
+    agna: { name: { en: 'Sister Agna', tr: 'Rahibe Agna' } },
+    dunn: { name: { en: 'Ferrymaster Dunn', tr: 'Feribotçu Dunn' } },
+    ottilie: { name: { en: 'Ottilie the Glassblower', tr: 'Camcı Ottilie' } },
+    pip: { name: { en: 'Pip the Seed-Picker', tr: 'Tohumcu Pip' } },
+    corra: { name: { en: 'Corra the Kitewright', tr: 'Uçurtmacı Corra' } },
+    hob: { name: { en: 'Hob the Chandler', tr: 'Mumcu Hob' } },
+    sabine: { name: { en: 'Sabine the Wickweaver', tr: 'Fitilci Sabine' } },
     herald: { name: { en: 'The Ashen Herald', tr: 'Kül Habercisi' } },
   },
   islands: {
@@ -741,6 +749,377 @@ export const FULL_STORY: FullStoryData = {
         { speaker: 'pell', text: {
           en: 'He is gone again. The ferries of the Bell and Lantern Isles carry light from island to island. If those lanterns go out… We sail at dawn.',
           tr: 'Yine gitti. Çan ve Fener Adaları’nın feribotları ışığı adadan adaya taşır. O fenerler sönerse… Şafakta yola çıkıyoruz.',
+        } },
+      ],
+    },
+    // ---- Chapter 3: Bell & Lantern Isles ----
+    i17: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'The Bell and Lantern Isles. Every ferry here steers by a bell in the fog and a lantern at night. Listen.',
+          tr: 'Çan ve Fener Adaları. Buradaki her feribot siste çana, gece fenere bakarak yol bulur. Dinleyin.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'I hear nothing.',
+          tr: 'Hiçbir şey duymuyorum.',
+        } },
+        { speaker: 'agna', text: {
+          en: 'That is the trouble, ranger. Hares in bell harness broke into the belfry and ran off with every clapper. A bell without a tongue is only a big pot.',
+          tr: 'Sorun da bu, korucu. Koşumunda çan taşıyan tavşanlar çan kulesine girip bütün tokmakları kaçırdı. Tokmağı olmayan çan, kocaman bir tencereden farksız.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'And behind the hares comes iron. An iron giant on the east road, Pell. A crown on its chest.',
+          tr: 'Tavşanların ardından da demir geliyor. Doğu yolunda bir demir dev var, Pell. Göğsünde bir taç.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'We know this one. At half strength it calls for escorts, and when it gets close our towers stutter. Keep it at arm’s length.',
+          tr: 'Bunu tanıyoruz. Canı yarıya inince yardım çağırır, yaklaşınca da kulelerimiz tekler. Onu uzakta tut.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The west road curls round the fallen belfry, the east road is shorter, and both come down the same last switchback. Guard that turn, and stop the hares before they find open road.',
+          tr: 'Batı yolu yıkık çan kulesinin çevresinden dolanıyor, doğu yolu daha kısa. İkisi de aynı son virajdan iniyor. O virajı tut, tavşanları da açık yol bulmadan durdur.',
+        } },
+      ],
+      outro: [
+        { speaker: 'agna', text: {
+          en: 'Every hare is down, and not one clapper. Wherever they took them, it was not for ringing.',
+          tr: 'Bütün tavşanlar düştü, tek bir tokmak yok. Onları nereye götürdülerse, çalmak için götürmediler.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'I can cast you a spare tongue from scrap, Sister. It will ring a little flat, but it will ring.',
+          tr: 'Hurdadan yedek bir tokmak dökerim, Rahibe. Biraz bozuk çalar ama çalar.',
+        } },
+        { speaker: 'dunn', text: {
+          en: 'Is that a bell? Then the ferry runs again! Dunn, ferrymaster. Climb aboard. The glassworks have not answered our horn in three days.',
+          tr: 'Bu çan sesi mi? O zaman feribot yeniden çalışıyor! Ben Dunn, feribotçuyum. Binin. Cam atölyeleri üç gündür boru sesimize cevap vermiyor.',
+        } },
+      ],
+    },
+    i18: {
+      intro: [
+        { speaker: 'ottilie', text: {
+          en: 'Mind the broken glass, it is still sharp. Every lantern pane on the ferry routes is blown in these kilns. All four went dark at once.',
+          tr: 'Cam kırıklarına dikkat, hâlâ keskin. Feribot yollarındaki her fener camı bu fırınlarda üflenir. Dördü de aynı anda söndü.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Someone poured water down the flues. Look, there is frost on the bricks. In a glassworks!',
+          tr: 'Biri bacalardan su dökmüş. Bakın, tuğlalarda kırağı var. Bir cam atölyesinde!',
+        } },
+        { speaker: 'ottilie', text: {
+          en: 'And now there are tortoises on the ore road. Big ones, with shells of fired clay.',
+          tr: 'Şimdi de cevher yolunda kaplumbağalar var. Kocaman, kabukları pişmiş kilden.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Quick shots knock their plates loose. Then land a heavy blow before the plates settle back.',
+          tr: 'Hızlı atışlar plakalarını gevşetir. Sonra plakalar yerine oturmadan ağır bir darbe indir.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The ore road runs round the crystal vault, so towers on the inner curve see the train twice. Flyers cut straight across the loop above the keep.',
+          tr: 'Cevher yolu kristal mahzenin çevresini dolanıyor, iç kıvrımdaki kuleler kafileyi iki kez görür. Uçanlar da kalenin üstünden halkayı kestirip geçer.',
+        } },
+      ],
+      outro: [
+        { speaker: 'ottilie', text: {
+          en: 'The first kiln is roaring. By morning there will be new lantern glass for every isle on Dunn’s route.',
+          tr: 'İlk fırın gürlüyor. Sabaha Dunn’ın yolundaki her ada için yeni fener camı olacak.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Before you start, look at this. The cold lantern from Lanternfall, the one that drinks light. Its glass is not from here.',
+          tr: 'Başlamadan önce şuna bak. Fenerdüşü’ndeki soğuk fener, ışığı içen. Camı buradan değil.',
+        } },
+        { speaker: 'ottilie', text: {
+          en: 'No. That is old glass, older than these kilns. Nobody has blown glass that dark since the first Skyhold.',
+          tr: 'Değil. Bu eski cam, bu fırınlardan da eski. İlk Skyhold’dan beri kimse bu kadar koyu cam üflemedi.',
+        } },
+      ],
+    },
+    i19: {
+      intro: [
+        { speaker: 'dunn', text: {
+          en: 'Lanternseed Fig. The old tree drops seeds that glow for a month. Every lantern on the routes starts its night with one.',
+          tr: 'Fener İnciri. Yaşlı ağaç bir ay boyunca parlayan tohumlar döker. Yollardaki her fener geceye bunlardan biriyle başlar.',
+        } },
+        { speaker: 'pip', text: {
+          en: 'The baskets are falling! Something is chewing the ropes from under the roots!',
+          tr: 'Sepetler düşüyor! Bir şey köklerin altından ipleri kemiriyor!',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Burrowers. They travel under the road and come up where you least expect. You cannot hit them while they are in the earth.',
+          tr: 'Kazıcılar. Yolun altından ilerleyip hiç beklemediğin yerden çıkıyorlar. Toprağın içindeyken onlara vuramazsın.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'And moths over the crown, each riding the wind of the one ahead. I have seen this flock before.',
+          tr: 'Bir de tepede güveler, her biri öndekinin rüzgârına binmiş. Bu sürüyü daha önce gördüm.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two root roads circle the tree. Cover the whole road and splash where the burrowers surface. Keep lightning ready at the eastern bend, where the moths rejoin the convoy.',
+          tr: 'İki kök yolu ağacın çevresini dolanıyor. Yolun her yerini kapla, kazıcıların çıktığı yere alan hasarı ver. Güvelerin kafileye katıldığı doğu kıvrımında da yıldırım hazır olsun.',
+        } },
+      ],
+      outro: [
+        { speaker: 'pip', text: {
+          en: 'Seeds for every lantern from here to Lastlight! Take a basket, Warden.',
+          tr: 'Buradan Sonışık’a kadar her fenere yetecek tohum! Bir sepet al, Muhafız.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Pell, look at the seeds. They glow brighter on one side. All of them, on the same side.',
+          tr: 'Pell, tohumlara bak. Bir yanları daha parlak. Hepsinin aynı yanı.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'North. They lean north, like flowers toward a window.',
+          tr: 'Kuzey. Pencereye dönen çiçekler gibi kuzeye eğiliyorlar.',
+        } },
+        { speaker: 'ilse', text: {
+          en: '“Ask the lanterns,” the Herald said. Perhaps they are answering.',
+          tr: 'Haberci “Fenerlere sorun” demişti. Belki de cevap veriyorlardır.',
+        } },
+      ],
+    },
+    i20: {
+      intro: [
+        { speaker: 'dunn', text: {
+          en: 'The reef is the worst water on my route. Three storm pennants on the headland show the boats where the rocks are. All three have torn loose.',
+          tr: 'Resif, yolumdaki en kötü su. Burundaki üç fırtına flaması teknelere kayaların yerini gösterir. Üçü de koptu.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Three new pennants, three new poles. Keep the raiders off me and I will have them up before the tide turns.',
+          tr: 'Üç yeni flama, üç yeni direk. Akıncıları benden uzak tut, gelgit dönmeden hepsini dikerim.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The second iron giant, Pell. It is coming the long way, from the east.',
+          tr: 'İkinci demir dev, Pell. Uzun yoldan, doğudan geliyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The south road is the shortest way in, so build heavy there. The giant takes the long hook inland from the east. That buys you time, so spend it lining that road.',
+          tr: 'Güney yolu en kısa giriş, orayı sağlam kur. Dev ise doğudan, kara içinden uzun bir kanca çiziyor. Bu sana zaman kazandırır, o yolu da kulelerle doldur.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'If that giant reaches the keep it costs us five lives at once. Keep gold back for the moment it calls its escorts.',
+          tr: 'O dev kaleye ulaşırsa bir anda beş can kaybederiz. Yardım çağırdığı an için altın sakla.',
+        } },
+      ],
+      outro: [
+        { speaker: 'dunn', text: {
+          en: 'Red, white, red. Every boat behind us is threading the reef. Warden, I owe you a season of free crossings.',
+          tr: 'Kırmızı, beyaz, kırmızı. Arkamızdaki bütün tekneler resiften geçiyor. Muhafız, sana bir mevsim bedava geçiş borçluyum.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Dunn, the kite station on the chalk down. Is it still flying?',
+          tr: 'Dunn, tebeşir yamacındaki uçurtma istasyonu. Hâlâ uçuyor mu?',
+        } },
+        { speaker: 'dunn', text: {
+          en: 'The weather kite came down two nights ago. Why?',
+          tr: 'Hava uçurtması iki gece önce düştü. Neden sordun?',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Because my old master flies it.',
+          tr: 'Çünkü onu eski ustam uçuruyor.',
+        } },
+      ],
+    },
+    i21: {
+      intro: [
+        { speaker: 'wren', text: {
+          en: 'Corra! You are on the ground. You are never on the ground.',
+          tr: 'Corra! Yerdesin. Sen hiç yere inmezsin.',
+        } },
+        { speaker: 'corra', text: {
+          en: 'Wren Skyfletch. You left without a map and you come back with an army. My line snapped and the kite fell across the down. I am winding it in by hand.',
+          tr: 'Wren Skyfletch. Haritasız gittin, bir orduyla döndün. İpim koptu, uçurtma yamaca düştü. Elle sarıyorum.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Your arm is hurt. Let me take the winch.',
+          tr: 'Kolun yaralı. Makarayı ben alayım.',
+        } },
+        { speaker: 'corra', text: {
+          en: 'You take the sky. That is what I taught you for.',
+          tr: 'Sen göğü al. Seni bunun için yetiştirdim.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The ground column passes the inside bends twice, so towers there do double work. The flyers cut straight across the fallen kite. Hold the chalk bends while Corra winds.',
+          tr: 'Kara kolu iç kıvrımlardan iki kez geçiyor, oradaki kuleler iki kat iş görür. Uçanlar düşen uçurtmanın üstünden dümdüz geçiyor. Corra ipi sararken tebeşir kıvrımlarını tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'corra', text: {
+          en: 'Up she goes. Look at the vane, Wren. For three weeks the wind has blown toward the north, never from it.',
+          tr: 'İşte kalkıyor. Rüzgârgülüne bak, Wren. Üç haftadır rüzgâr hep kuzeye doğru esiyor, bir kez bile oradan esmedi.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Come with us.',
+          tr: 'Bizimle gel.',
+        } },
+        { speaker: 'corra', text: {
+          en: 'Someone has to keep the kite up, or Dunn’s ferries sail blind. Go. And Wren, take a map this time.',
+          tr: 'Biri uçurtmayı havada tutmalı, yoksa Dunn’ın feribotları kör yol alır. Git. Ve Wren, bu sefer bir harita al.',
+        } },
+        { speaker: 'wren', text: {
+          en: '…Fine. One map.',
+          tr: '…Peki. Tek bir harita.',
+        } },
+      ],
+    },
+    i22: {
+      intro: [
+        { speaker: 'dunn', text: {
+          en: 'This one is mine. Brineglass, the biggest ferry on the route. The cable snapped mid-pool with the salt barge still out there.',
+          tr: 'Burası benim. Tuzcam, yoldaki en büyük feribot. Halat havuzun ortasında koptu, tuz mavnası hâlâ orada.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Snapped? Look at the ends. Clean. Somebody cut it.',
+          tr: 'Koptu mu? Uçlarına bak. Tertemiz. Biri kesmiş.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The same somebody who sends the giants. The third one is on the mine road.',
+          tr: 'Devleri yollayan biri. Üçüncüsü maden yolunda.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The mine convoy circles the pool, and the giant with it. Porters from the lower landing have only a short run to the freight road, so do not leave that landing bare.',
+          tr: 'Maden kafilesi havuzun çevresini dolanıyor, dev de onlarla. Alt iskeleden gelen hamalların yük yoluna kısacık bir yolu var, o iskeleyi boş bırakma.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two salt roads and one iron giant. Hold them both until the last load is across.',
+          tr: 'İki tuz yolu, bir demir dev. Son yük karşıya geçene kadar ikisini de tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'dunn', text: {
+          en: 'Spliced, hauled and across. Three iron giants in one month, Warden. I am too old for this.',
+          tr: 'Eklendi, çekildi, karşıda. Bir ayda üç demir dev, Muhafız. Ben bunlar için fazla yaşlıyım.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'This one had a key in its chest, not a crown. Look. Old Skyhold bronze.',
+          tr: 'Bunun göğsünde taç değil, anahtar vardı. Bak. Eski Skyhold bronzu.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The armory key. Without it he cannot wake any more giants on this side of the sea. Keep it safe, Tobb.',
+          tr: 'Cephanelik anahtarı. Bu olmadan denizin bu yakasında başka dev uyandıramaz. İyi sakla, Tobb.',
+        } },
+        { speaker: 'dunn', text: {
+          en: 'Lastlight is still dark. The beacon needs a flame, and a flame needs wax. Waxlight Orchard is next.',
+          tr: 'Sonışık hâlâ karanlık. İşaret fenerine alev, aleve de balmumu lazım. Sıradaki durak Mumışığı Bahçesi.',
+        } },
+      ],
+    },
+    i23: {
+      intro: [
+        { speaker: 'hob', text: {
+          en: 'Hob, chandler. Forty hives, one cider press and the last cart of beeswax in the isles. Every raider in the orchard wants it.',
+          tr: 'Ben Hob, mumcuyum. Kırk kovan, bir elma presi ve adalardaki son balmumu arabası. Bahçedeki bütün akıncılar onun peşinde.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'What would raiders want with wax?',
+          tr: 'Akıncılar balmumunu ne yapsın?',
+        } },
+        { speaker: 'hob', text: {
+          en: 'To keep it from burning. Every candle I do not pour is one more dark night for them.',
+          tr: 'Yanmasın diye. Dökemediğim her mum onlara bir karanlık gece daha demek.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'There are menders in the ranks today. Their glow heals everyone around them.',
+          tr: 'Bugün saflarında şifacılar var. Işıltıları çevrelerindeki herkesi iyileştiriyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then strike the menders first. The cellar road circles the hives, but the cider press road runs straight to the packing yard. That road is the danger.',
+          tr: 'O zaman önce şifacıları vur. Mahzen yolu kovanların çevresini dolanıyor, ama pres yolu dosdoğru paketleme avlusuna gidiyor. Asıl tehlike o yol.',
+        } },
+      ],
+      outro: [
+        { speaker: 'hob', text: {
+          en: 'Every crate sealed and on the cart. Enough wax to keep a beacon burning all winter.',
+          tr: 'Bütün sandıklar mühürlendi, arabada. Bir işaret fenerini bütün kış yakacak kadar balmumu.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Wax is no good without a wick. And Lastlight’s wick is as thick as my arm.',
+          tr: 'Fitilsiz balmumu işe yaramaz. Sonışık’ın fitili de benim kolum kalınlığında.',
+        } },
+        { speaker: 'hob', text: {
+          en: 'Then you want the weavers on the strand. Tell Sabine I sent you. She will grumble anyway.',
+          tr: 'O zaman kumsaldaki fitilcilere git. Sabine’e beni Hob yolladı de. Yine de homurdanır.',
+        } },
+      ],
+    },
+    i27: {
+      intro: [
+        { speaker: 'sabine', text: {
+          en: 'Hob sent you? Hmph. Three strands for the beacon wick. Two are on the hooks, and the third has washed halfway to the tide.',
+          tr: 'Seni Hob mu yolladı? Hıh. İşaret fitili için üç kol. İkisi kancada, üçüncüsünü dalga yarı yola kadar sürükledi.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'I will fetch it. It is only a rope.',
+          tr: 'Ben alırım. Alt tarafı bir ip.',
+        } },
+        { speaker: 'sabine', text: {
+          en: 'It is a hundred yards of wet rope, and the raiders are already walking on it.',
+          tr: 'Yüz metre ıslak ip o, üstünde de akıncılar yürüyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The long towpath doubles back along the ropewalk, so towers between the two lengths cover both. The ferry landing joins at the third strand. Hold the towpaths until the braid is done.',
+          tr: 'Uzun çekme yolu halat yolu boyunca geri dönüyor, iki kolun arasındaki kuleler ikisine de yetişir. Feribot iskelesi üçüncü kolda katılıyor. Örgü bitene kadar çekme yollarını tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'sabine', text: {
+          en: 'Braided, waxed and coiled. That wick will drink the orchard wax and burn till dawn. And the dawn after that.',
+          tr: 'Örüldü, mumlandı, sarıldı. Bu fitil bahçenin balmumunu içer ve şafağa kadar yanar. Ondan sonraki şafağa kadar da.',
+        } },
+        { speaker: 'dunn', text: {
+          en: 'The tide is with us. We can make Lastlight tonight.',
+          tr: 'Gelgit bizden yana. Sonışık’a bu gece varırız.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'So is the storm. I can hear it gathering over the headland, the way it gathered over the sanctum.',
+          tr: 'Fırtına da öyle. Burnun üstünde toplandığını duyuyorum, tapınağın üstünde toplandığı gibi.',
+        } },
+      ],
+    },
+    i24: {
+      intro: [
+        { speaker: 'rook', text: {
+          en: 'Warden! I came the moment I heard. I learned my trade at Lastlight. Its lens is the biggest in the isles, and it had never once gone dark.',
+          tr: 'Muhafız! Duyar duymaz geldim. Fenerciliği Sonışık’ta öğrendim. Merceği adalardaki en büyüğüdür ve bir kez bile karanlık kalmamıştı.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'It is dark now. And there, coming out of the storm: another colossus.',
+          tr: 'Şimdi karanlık. İşte orada, fırtınanın içinden çıkıyor: bir dev daha.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Built from the cloister clappers, I would bet my hammer on it. So that is where the hares took them.',
+          tr: 'Manastırın tokmaklarından yapılmış, çekicime bahse girerim. Demek tavşanlar onları buraya getirmiş.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'At two-thirds it raises a storm wall. At one-third it charges and jams our towers. Save your burst for each turn, and Overcharge to clear the jams.',
+          tr: 'Canı üçte ikiye inince fırtına duvarı örer. Üçte birde hücum edip kulelerimizi susturur. Her evre için gücünü sakla, susan kuleleri Aşırı Şarj ile aç.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'It takes the long fort road. The quay joins it first, then the boat road at the lower fork. Hold the fort and both landings while Rook lights the lens.',
+          tr: 'Uzun kale yolunu izliyor. Önce iskele yolu ona katılıyor, sonra alt çatalda tekne yolu. Rook merceği yakarken kaleyi ve iki iskeleyi de tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'rook', text: {
+          en: 'Wick, wax, a seed from the fig… there! Lastlight burns!',
+          tr: 'Fitil, balmumu, incirden bir tohum… işte! Sonışık yanıyor!',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'And the clappers are coming home to Sister Agna. Every one of them. She will ring for a week.',
+          tr: 'Tokmaklar da Rahibe Agna’ya dönüyor. Hepsi burada. Bir hafta boyunca çan çalar.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Pell, the beam. It is not sweeping. It points north, all on its own.',
+          tr: 'Pell, ışık. Dönmüyor. Kendiliğinden kuzeyi gösteriyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'There is a harbor up there that is on none of my charts. Ice, all of it. And a ship frozen in the middle.',
+          tr: 'Orada hiçbir haritamda olmayan bir liman var. Baştan aşağı buz. Ortasında da donmuş bir gemi.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Someone on that ship is swinging a lamp. Three times, then again. They are asking for help. Dunn, how far will your ferry go?',
+          tr: 'O gemide biri fener sallıyor. Üç kez, sonra yine. Yardım istiyorlar. Dunn, feribotun ne kadar uzağa gider?',
+        } },
+        { speaker: 'dunn', text: {
+          en: 'As far as the ice. After that, you are on your own.',
+          tr: 'Buza kadar. Ondan sonrası size kalmış.',
         } },
       ],
     },
