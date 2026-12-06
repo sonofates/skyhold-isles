@@ -2,7 +2,7 @@
  * The full story (Steam / desktop build only; loaded by `loadFullStory.ts`).
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
- * the Prologue (l1c) and Chapter 1 (i01–i09). Islands without an entry show their short beats.
+ * the Prologue (l1c), Chapter 1 (i01–i09) and Chapter 2 (i10–i15, i25, i26, i16). Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -30,6 +30,7 @@ export const FULL_STORY: FullStoryData = {
     wren: { name: { en: 'Wren', tr: 'Wren' }, portrait: hero('wren') },
     mira: { name: { en: 'Mira', tr: 'Mira' }, portrait: hero('mira') },
     tobb: { name: { en: 'Tobb', tr: 'Tobb' }, portrait: hero('tobb') },
+    sela: { name: { en: 'Sela', tr: 'Sela' }, portrait: hero('sela') },
     odo: { name: { en: 'Odo the Miller', tr: 'Değirmenci Odo' } },
     fen: { name: { en: 'Granny Fen', tr: 'Fen Nine' } },
     quill: { name: { en: 'Harbormaster Quill', tr: 'Liman Reisi Quill' } },
@@ -38,6 +39,9 @@ export const FULL_STORY: FullStoryData = {
     rook: { name: { en: 'Keeper Rook', tr: 'Fenerci Rook' } },
     moss: { name: { en: 'Sergeant Moss', tr: 'Çavuş Moss' } },
     corwin: { name: { en: 'Lord Marshal Corwin', tr: 'Mareşal Corwin' } },
+    ilse: { name: { en: 'Ilse the Chart-Keeper', tr: 'Harita Ustası Ilse' } },
+    orla: { name: { en: 'Keeper Orla', tr: 'Gözlemci Orla' } },
+    juno: { name: { en: 'Juno the Lift-Tender', tr: 'Asansörcü Juno' } },
     herald: { name: { en: 'The Ashen Herald', tr: 'Kül Habercisi' } },
   },
   islands: {
@@ -409,6 +413,334 @@ export const FULL_STORY: FullStoryData = {
         { speaker: 'pell', text: {
           en: 'Then that is our next road. Wren, Mira, Tobb, Bran: rest tonight. Tomorrow we sail into the weather.',
           tr: 'O zaman sıradaki yolumuz orası. Wren, Mira, Tobb, Bran: bu gece dinlenin. Yarın fırtınanın içine yelken açıyoruz.',
+        } },
+      ],
+    },
+
+    // ---- Chapter 2: Stormcrown Reach ---------------------------------------------------------
+    i10: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'North at last. The sky here is the colour of a bruise, and it is not even noon.',
+          tr: 'Sonunda kuzeydeyiz. Gökyüzü çürük rengi, daha öğlen bile olmadı.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'It will rain at noon, hail at one and snow by supper. None of it is the season for it. I am Sela. I read the weather, and the weather is lying.',
+          tr: 'Öğlen yağmur, birde dolu, akşam yemeğinde kar yağacak. Hiçbiri mevsimi değil. Ben Sela. Havayı okurum, ve hava yalan söylüyor.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Two columns of raiders on the terraces, Pell. They will meet at the crossroads.',
+          tr: 'Teraslarda iki akıncı kolu var, Pell. Kavşakta buluşacaklar.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Some carry shimmering shields for the raiders around them. Others dig under the road. You cannot touch a burrower underground, so strike it when it surfaces.',
+          tr: 'Bazıları çevresindekilere parıldayan kalkanlar taşıyor. Bazıları da yolun altını kazıyor. Kazıcıya toprak altındayken dokunamazsın, yüzeye çıktığında vur.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Split our guard, or hold the place where they meet? Towers at the merge reach both roads. Hold it, and catch whatever slips past.',
+          tr: 'Savunmayı mı bölelim, buluştukları yeri mi tutalım? Kavşaktaki kuleler iki yola da yetişir. Orayı tut, kaçanı da yakala.',
+        } },
+      ],
+      outro: [
+        { speaker: 'sela', text: {
+          en: 'The wind just turned three times in one breath. Something in the north is pulling these storms like a bell rope.',
+          tr: 'Rüzgâr bir nefeste üç kez döndü. Kuzeyde bir şey bu fırtınaları çan ipi gibi çekiyor.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Then let us find the hand on the rope.',
+          tr: 'O zaman ipi çeken eli bulalım.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Come with us, Sela. The Galewatch spires keep the old weather charts. If this has happened before, it is written there.',
+          tr: 'Bizimle gel, Sela. Rüzgârgözü sivrileri eski hava haritalarını saklar. Bu daha önce olduysa orada yazılıdır.',
+        } },
+      ],
+    },
+    i11: {
+      intro: [
+        { speaker: 'ilse', text: {
+          en: 'Careful on the stairs! I am Ilse, chart-keeper of Galewatch. Every storm for three hundred years is on these shelves. None of them looked like this.',
+          tr: 'Merdivenlere dikkat! Ben Ilse, Rüzgârgözü’nün harita ustası. Üç yüz yılın bütün fırtınaları bu raflarda. Hiçbiri buna benzemiyordu.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'May I? These storm tracks all start from the same point. And they move against the wind.',
+          tr: 'Bakabilir miyim? Bu fırtına izlerinin hepsi aynı noktadan başlıyor. Üstelik rüzgâra karşı ilerliyorlar.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Storms do not do that. And the sky lane above us is full of cloud haulers. Shoot one down and it drops its raiders onto the road.',
+          tr: 'Fırtınalar böyle yapmaz. Üstümüzdeki gök yolu da bulut taşıyıcılarıyla dolu. Birini düşürürsen akıncılarını yola bırakır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then the sky lane is half the fight. Keep towers that reach the air along it. And frost cracks the basalt golems’ shells, so give the road some cold.',
+          tr: 'O zaman savaşın yarısı gök yolunda. Havaya yetişen kuleleri onun boyunca diz. Ayaz da bazalt golemlerin kabuğunu çatlatır, yola biraz soğuk ver.',
+        } },
+      ],
+      outro: [
+        { speaker: 'ilse', text: {
+          en: 'I am coming with you. Do not argue, I have the charts.',
+          tr: 'Sizinle geliyorum. Tartışmayın, haritalar bende.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Nobody was arguing.',
+          tr: 'Kimse tartışmıyordu ki.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'The storm tracks cross over Lanternfall Hollow, then over the citadel at Stormcrown. Whatever is stirring them, it is there.',
+          tr: 'Fırtına izleri Fenerdüşü Vadisi’nin üstünden, sonra Fırtınataç Hisarı’nın üstünden geçiyor. Onları her ne karıştırıyorsa, orada.',
+        } },
+      ],
+    },
+    i12: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'Lanternfall. They say travellers once read by the glow of this valley at midnight.',
+          tr: 'Fenerdüşü. Eskiden yolcuların gece yarısı bu vadinin ışığında kitap okuduğu söylenir.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Now it is dark at noon. Look: raiders with lanterns, but the lanterns give no light. They drink it.',
+          tr: 'Şimdi öğlen karanlık. Bakın: fenerli akıncılar, ama fenerleri ışık vermiyor. Işığı içiyor.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Hexers. When a tower stands close to the road, they stop, raise that lantern and hex the tower silent for a moment.',
+          tr: 'Lanetçiler. Bir kule yola yakın durursa durup fenerini kaldırır ve o kuleyi bir süre susturur.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then do not crowd the road. Towers set back from the edge are safer, and something must strike the hexers before they choose a target.',
+          tr: 'O zaman yolu kuleyle doldurma. Kenardan geride duran kuleler daha güvende. Bir şey de lanetçileri hedef seçmeden vurmalı.',
+        } },
+      ],
+      outro: [
+        { speaker: 'mira', text: {
+          en: 'I caught one of their lanterns. It is cold. Cold light, Pell. Somebody made these on purpose.',
+          tr: 'Fenerlerinden birini yakaladım. Soğuk. Soğuk ışık, Pell. Biri bunları bilerek yapmış.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'The old records mention cold lanterns once. In the year the first Skyhold was abandoned.',
+          tr: 'Eski kayıtlar soğuk fenerlerden bir kez bahseder. İlk Skyhold’un terk edildiği yıl.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Abandoned… Then the storms are only the beginning. On to Stormcrown.',
+          tr: 'Terk edildiği… O zaman fırtınalar yalnızca başlangıç. Fırtınataç’a gidiyoruz.',
+        } },
+      ],
+    },
+    i13: {
+      intro: [
+        { speaker: 'sela', text: {
+          en: 'We are in the eye of the storm. Listen. The storm towers are silent. Their weather bells are gone.',
+          tr: 'Fırtınanın gözündeyiz. Dinleyin. Fırtına kuleleri sessiz. Hava çanları yok.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Those bells keep the storms in their lanes. Without them the weather goes wherever it is pulled.',
+          tr: 'O çanlar fırtınaları kendi yollarında tutar. Onlar olmadan hava nereye çekilirse oraya gider.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Pulled by that, I think. On the spiral. Storm cloud and iron, and there are bells ringing inside its chest.',
+          tr: 'Şunun tarafından çekiliyor sanırım. Sarmalın üstünde. Fırtına bulutu ve demir, göğsünde de çanlar çalıyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The Herald built a giant out of our weather bells. Wounded, it raises a storm wall over itself and its escort. Near the end it charges and jams our towers. Spread the guard along the spiral.',
+          tr: 'Haberci bizim hava çanlarımızdan bir dev yapmış. Yaralanınca kendisinin ve yanındakilerin üstüne bir fırtına duvarı örer. Sona doğru hücum edip kulelerimizi susturur. Savunmayı sarmal boyunca yay.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'And the hares with bells on their harness need an open road to sprint. Block them, and they are only hares.',
+          tr: 'Koşum takımında çan olan tavşanlar da koşmak için açık yol ister. Yollarını kes, sıradan tavşandan farkları kalmaz.',
+        } },
+      ],
+      outro: [
+        { speaker: 'sela', text: {
+          en: 'The colossus broke, and the bells spilled out of it. Hear that? Three of them still ring true.',
+          tr: 'Dev parçalandı, çanlar içinden döküldü. Duyuyor musunuz? Üçü hâlâ doğru çalıyor.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'I can hang those three again. The rest were carried south, to the mesa. I can see the drag marks.',
+          tr: 'O üçünü yeniden asarım. Kalanlar güneye, yaylaya taşınmış. Sürükleme izlerini görüyorum.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then the Herald is moving the storm south. We follow the bells.',
+          tr: 'O zaman Haberci fırtınayı güneye taşıyor. Çanların peşinden gidiyoruz.',
+        } },
+      ],
+    },
+    i14: {
+      intro: [
+        { speaker: 'wren', text: {
+          en: 'Three gates, one road, and every raider on the mesa heading for the same plaza. At least they are tidy.',
+          tr: 'Üç kapı, tek yol, ve yayladaki bütün akıncılar aynı meydana gidiyor. En azından düzenliler.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'The stolen bells are here. Hear the pipers? They play to the bells, and the sand rises with every tune.',
+          tr: 'Çalınan çanlar burada. Kavalcıları duyuyor musunuz? Çanlara çalıyorlar, her ezgiyle kum yükseliyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'A piper’s last note lifts the frost off every raider near it. Stun it while it plays, or wait for the tune to end before you freeze them.',
+          tr: 'Kavalcının son notası yakınındaki bütün akıncıların ayazını kaldırır. Çalarken sersemlet, ya da dondurmadan önce ezginin bitmesini bekle.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Three roads feed the plaza. Towers there see all of them at once.',
+          tr: 'Üç yol da meydana akıyor. Oradaki kuleler hepsini birden görür.',
+        } },
+      ],
+      outro: [
+        { speaker: 'tobb', text: {
+          en: 'Two more bells. Dented, but they will sing.',
+          tr: 'İki çan daha. Göçük, ama öterler.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'And look what is scratched into the plaza floor: a road that loops back over itself, beside a round well. That is Moonwell Crossing.',
+          tr: 'Bir de meydanın taşına kazınmış şuna bakın: kendi üstünden geçen bir yol, yanında yuvarlak bir kuyu. Ayçeşmesi Geçidi bu.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'He leaves a trail as if he wants us to follow. Then we follow carefully.',
+          tr: 'İzini, peşinden gelelim diye bırakıyor gibi. O zaman dikkatle izleriz.',
+        } },
+      ],
+    },
+    i15: {
+      intro: [
+        { speaker: 'ilse', text: {
+          en: 'The Moonwell. Pilgrims used to walk this knot of a road all night and drink at dawn. The water still shines, a little.',
+          tr: 'Ayçeşmesi. Hacılar bu düğüm gibi yolu bütün gece yürür, şafakta suyundan içerdi. Su hâlâ parlıyor, biraz.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Less than it should. Everything bright is growing dim. The crystals, the lanterns, and now this.',
+          tr: 'Olması gerekenden az. Parlak olan her şey sönükleşiyor. Kristaller, fenerler, şimdi de bu.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Moths on the sky lane, each one riding the wake of the one ahead. Lightning that jumps from moth to moth will tear the flock apart.',
+          tr: 'Gök yolunda güveler, her biri öndekinin rüzgârına binmiş. Güveden güveye sıçrayan yıldırım sürüyü dağıtır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The road crosses itself at the well, so a tower there guards it twice. And watch the late gate. It skips the knot entirely.',
+          tr: 'Yol kuyunun yanında kendi üstünden geçiyor, oradaki bir kule onu iki kez korur. Geç açılan kapıya da dikkat et. Düğümü tamamen atlıyor.',
+        } },
+      ],
+      outro: [
+        { speaker: 'sela', text: {
+          en: 'The last of the stolen bells. Tobb, can you…',
+          tr: 'Çalınan çanların sonuncusu. Tobb, sen…',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Already wrapping them.',
+          tr: 'Çoktan sarıyorum.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'One more thing. The great orrery at Galeglass has slipped its rings. Until it hangs true, nobody can chart a safe road through this storm.',
+          tr: 'Bir şey daha. Fırtına Küresi’ndeki büyük gözlem aleti halkalarından kurtulmuş. O düzelene kadar kimse bu fırtınadan geçen güvenli bir yol çizemez.',
+        } },
+      ],
+    },
+    i25: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'A gust has knocked the blue bob clean out of its rings. Until it hangs true, every chart we send the sanctum points into the storm.',
+          tr: 'Bir rüzgâr mavi çekülü halkalarından fırlatmış. O düzgün asılana kadar tapınağa yolladığımız her harita fırtınayı gösterir.',
+        } },
+        { speaker: 'orla', text: {
+          en: 'Ilse! You brought help. I must sight the bob on the storm’s heart while it swings. Two survey roads lead up here. Keep them both clear.',
+          tr: 'Ilse! Yardım getirmişsin. Çekül sallanırken onu fırtınanın kalbine nişanlamam gerek. Buraya iki ölçüm yolu çıkıyor. İkisini de açık tutun.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Keeper Orla taught me every chart I know.',
+          tr: 'Gözlemci Orla bildiğim her haritayı bana öğretti.',
+        } },
+        { speaker: 'orla', text: {
+          en: 'And I would like to draw a few more. Here they come, every kind of raider at once.',
+          tr: 'Ben de birkaç tane daha çizmek isterim. İşte geliyorlar, her türden akıncı bir arada.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'No iron giants today, but a little of everything. Mix your towers.',
+          tr: 'Bugün demir dev yok, ama her şeyden biraz var. Kulelerini karıştır.',
+        } },
+      ],
+      outro: [
+        { speaker: 'orla', text: {
+          en: 'One pin of blue light, right in my palm. There: a safe line through the clouds, straight to the Emberglass Sanctum.',
+          tr: 'Avucumun tam ortasında tek bir mavi ışık noktası. İşte: bulutların içinden, doğruca Közcam Tapınağı’na giden güvenli bir çizgi.',
+        } },
+        { speaker: 'orla', text: {
+          en: 'But look where the storm’s heart sits on the glass. Not over the north at all. Over the sanctum.',
+          tr: 'Ama fırtınanın kalbinin camda nerede durduğuna bakın. Kuzeyde değil. Tapınağın üstünde.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'The sanctum keeps the sun-glass. If the Herald is there, he is not after the bells. He wants the light itself.',
+          tr: 'Tapınak güneş camını saklıyor. Haberci oradaysa çanların peşinde değil. Işığın kendisini istiyor.',
+        } },
+      ],
+    },
+    i26: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'Listen to that cable. One strand has gone, and the glassworkers’ last load of sand is still swinging over the drop.',
+          tr: 'Şu halatı dinle. Bir teli kopmuş, camcıların son kum yükü hâlâ uçurumun üstünde sallanıyor.',
+        } },
+        { speaker: 'juno', text: {
+          en: 'That sand is for the sanctum windows. Without new glass, the sun-glass has nothing to hold its light.',
+          tr: 'O kum tapınağın pencereleri için. Yeni cam olmazsa güneş camının ışığını tutacak bir şeyi kalmaz.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'I can splice a cable. Give me time, and keep the haul road clear.',
+          tr: 'Halat eklerim. Bana zaman verin, yük yolunu da açık tutun.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The road climbs in steps. Every terrace is a place to hold them. Do not let them reach the lift.',
+          tr: 'Yol basamak basamak tırmanıyor. Her seki onları durdurmak için bir yer. Asansöre ulaşmalarına izin verme.',
+        } },
+      ],
+      outro: [
+        { speaker: 'juno', text: {
+          en: 'The brake catches! I tip a river of gold into the crucible. There will be glass in the sanctum windows by morning.',
+          tr: 'Fren tuttu! Potaya altın bir nehir döküyorum. Sabaha tapınağın pencerelerinde cam olacak.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Spliced, greased and better than new. You are welcome.',
+          tr: 'Eklendi, yağlandı, yenisinden iyi. Rica ederim.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'The storm is gathering over the sanctum now. Every cloud in the north is turning toward it.',
+          tr: 'Fırtına şimdi tapınağın üstünde toplanıyor. Kuzeydeki bütün bulutlar ona dönüyor.',
+        } },
+      ],
+    },
+    i16: {
+      intro: [
+        { speaker: 'ilse', text: {
+          en: 'The Emberglass Sanctum. The sun-glass here has caught the first light of every morning for a thousand years.',
+          tr: 'Közcam Tapınağı. Buradaki güneş camı bin yıldır her sabahın ilk ışığını yakaladı.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'And every year it remembers a little less. The keepers’ logs say it lost a third of its glow since last spring. Just like my crystals.',
+          tr: 'Ve her yıl biraz daha az hatırlıyor. Bekçilerin kayıtlarına göre geçen bahardan beri ışığının üçte birini kaybetmiş. Tıpkı kristallerim gibi.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The north gate is already open. Two armies are circling the ring, one each way.',
+          tr: 'Kuzey kapısı çoktan açık. İki ordu halkanın çevresinde dönüyor, biri bir yöne, öbürü öbür yöne.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'And the storm’s heart is right above us. Another colossus is coming, Pell, and an iron giant with it.',
+          tr: 'Fırtınanın kalbi de tam üstümüzde. Bir dev daha geliyor, Pell, yanında da bir demir dev.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then this is the stand. Watch both ways round the ring, keep gold for the giants, and do not let them reach the glass.',
+          tr: 'O zaman direniş burada. Halkanın iki yönünü de izle, devler için altın sakla, cama ulaşmalarına izin verme.',
+        } },
+      ],
+      outro: [
+        { speaker: 'herald', text: {
+          en: 'You mended the bells and fed the glass. Brave, and useless. Glass cannot remember a sun that is going home.',
+          tr: 'Çanları onardınız, camı beslediniz. Cesurca, ve boşuna. Cam, evine dönen bir güneşi hatırlayamaz.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Going home? Where is home for the sun?',
+          tr: 'Evine mi? Güneşin evi neresi?',
+        } },
+        { speaker: 'herald', text: {
+          en: 'Ask the lanterns while they still burn.',
+          tr: 'Fenerlere sorun, hâlâ yanarken.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'He is gone again. The ferries of the Bell and Lantern Isles carry light from island to island. If those lanterns go out… We sail at dawn.',
+          tr: 'Yine gitti. Çan ve Fener Adaları’nın feribotları ışığı adadan adaya taşır. O fenerler sönerse… Şafakta yola çıkıyoruz.',
         } },
       ],
     },
