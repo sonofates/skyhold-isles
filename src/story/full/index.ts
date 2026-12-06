@@ -1440,7 +1440,7 @@ export const FULL_STORY: FullStoryData = {
       intro: [
         { speaker: 'pell', text: {
           en: 'Frostveil. Every island in the north listens for this bell. While it is silent, they cannot hear each other.',
-          tr: 'Buzperde. Kuzeydeki her ada bu çanı dinler. Çan sustukça birbirlerini duyamazlar.',
+          tr: 'Kırağı Kalesi. Kuzeydeki her ada bu çanı dinler. Çan sustukça birbirlerini duyamazlar.',
         } },
         { speaker: 'bran', text: {
           en: 'The ice gate is opening. There it is, Pell. The Glacier Warden.',
