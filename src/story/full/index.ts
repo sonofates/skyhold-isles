@@ -3,7 +3,7 @@
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
  * the Prologue (l1c), Chapter 1 (i01–i09), Chapter 2 (i10–i15, i25, i26, i16)
- * Chapter 3 (i17–i23, i27, i24), Chapter 4 (i28–i36) and Chapter 5 (i37–i45). Islands without an entry show their short beats.
+ * Chapter 3 (i17–i23, i27, i24), Chapter 4 (i28–i36), Chapter 5 (i37–i45) and Chapter 6 (i46–i54). Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -64,6 +64,10 @@ export const FULL_STORY: FullStoryData = {
     ambrose: { name: { en: 'Ambrose the Astronomer', tr: 'Gökbilimci Ambrose' } },
     hollis: { name: { en: 'Hollis the Chain-Warden', tr: 'Zincir Bekçisi Hollis' } },
     sovereign: { name: { en: 'The Eclipse Sovereign', tr: 'Tutulma Hükümdarı' } },
+    naya: { name: { en: 'Captain Naya', tr: 'Kaptan Naya' } },
+    zahir: { name: { en: 'Zahir the Lens-Maker', tr: 'Mercekçi Zahir' } },
+    idris: { name: { en: 'Idris the Well-Keeper', tr: 'Kuyucu İdris' } },
+    samira: { name: { en: 'Samira of the Temple', tr: 'Tapınaklı Samira' } },
     herald: { name: { en: 'The Ashen Herald', tr: 'Kül Habercisi' } },
   },
   islands: {
@@ -1848,6 +1852,345 @@ export const FULL_STORY: FullStoryData = {
         { speaker: 'pell', text: {
           en: 'My family kept the last watch for this day. Help me carry this hammer home.',
           tr: 'Ailem son nöbeti bu gün için tuttu. Bu çekici eve taşımama yardım et.',
+        } },
+      ],
+    },
+    // ---- Chapter 6: Sunspire Dunes ----
+    i46: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'Warm wind, at last. The eclipse is behind us, and the sand-sea runs south as far as I can see.',
+          tr: 'Sonunda ılık bir rüzgâr. Tutulma geride kaldı, kum denizi gözün alabildiğine güneye uzanıyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'The archive chart shows a road of light running south, spire to spire. No Skyhold map has marked it since the first one.',
+          tr: 'Arşivdeki harita güneye, kuleden kuleye uzanan bir ışık yolu gösteriyor. İlk Skyhold’dan beri hiçbir harita onu işaretlememiş.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'And I brought a map. Just the one, as promised.',
+          tr: 'Ben de bir harita getirdim. Söz verdiğim gibi, tek bir tane.',
+        } },
+        { speaker: 'zahir', text: {
+          en: 'Travellers from the north! I am Zahir. We lens makers bend the sun into a single beam. Let me raise one on your quay.',
+          tr: 'Kuzeyden yolcular! Ben Zahir. Biz mercekçiler güneşi tek bir ışına bükeriz. Rıhtımınıza bir tane kurayım.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'One beam? All the light in a single line? I have read about it, but I have never seen it.',
+          tr: 'Tek ışın mı? Bütün ışık tek bir çizgide mi? Okudum ama hiç görmedim.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'A Sun Lens holds its beam on one foe and burns hotter the longer it stays. The road curls in from the arch, which gives the beam time. Secure the quay.',
+          tr: 'Güneş Merceği ışınını tek bir düşmanda tutar, ne kadar uzun tutarsa o kadar ısınır. Yol kemerden kıvrılarak geliyor, bu da ışına zaman tanır. Rıhtımı güvene al.',
+        } },
+      ],
+      outro: [
+        { speaker: 'mira', text: {
+          en: 'It held! Pell, did you see? At the end the beam went white. White!',
+          tr: 'Dayandı! Pell, gördün mü? Sonunda ışın bembeyaz oldu. Bembeyaz!',
+        } },
+        { speaker: 'naya', text: {
+          en: 'Ho, the quay! Naya, captain of this caravan. My sails are patched, but they are full.',
+          tr: 'Hey, rıhtımdakiler! Ben Naya, bu kervanın kaptanı. Yelkenlerim yamalı ama rüzgârla dolu.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'The wells to the south have gone quiet, and my people are thirsty. I could use someone who can hold a road.',
+          tr: 'Güneydeki kuyular sustu, insanlarım susuz. Bir yolu tutabilen birine ihtiyacım var.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then we ride with you.',
+          tr: 'O zaman seninle geliyoruz.',
+        } },
+      ],
+    },
+    i47: {
+      intro: [
+        { speaker: 'naya', text: {
+          en: 'Heat is shimmering over the steps. Do not trust your eyes here.',
+          tr: 'Basamakların üstünde sıcak titriyor. Burada gözüne güvenme.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Some of those dancers are not really there. Each one dances a double onto the road ahead of itself, and towers waste their shots on it.',
+          tr: 'O dansçıların bazıları gerçekte orada değil. Her biri önündeki yola kendi eşini dans ettiriyor, kuleler de atışlarını ona harcıyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Splash and chains hit a dancer and its mirage together. When the dancer falls, its mirages fade with it.',
+          tr: 'Alan hasarı ve zincirler dansçıyı ve serabını birlikte vurur. Dansçı düşünce serapları da onunla söner.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two arches, two short roads, and both end at the same steps. Strike the dancers, not their mirages.',
+          tr: 'İki kemer, iki kısa yol, ikisi de aynı basamaklarda bitiyor. Dansçıları vur, seraplarını değil.',
+        } },
+      ],
+      outro: [
+        { speaker: 'wren', text: {
+          en: 'The shimmer is settling. And behind the last dune… water. Real water, with palms around it.',
+          tr: 'Titreme duruluyor. Son kumulun ardında da… su. Gerçek su, çevresinde palmiyeler.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'Three Wells! Sing, all of you. We drink tonight.',
+          tr: 'Üç Kuyu! Şarkı söyleyin, hepiniz. Bu gece su içiyoruz.',
+        } },
+      ],
+    },
+    i48: {
+      intro: [
+        { speaker: 'idris', text: {
+          en: 'Every caravan in the dunes drinks here. Three of them are coming in, and the raiders know it.',
+          tr: 'Kumullardaki her kervan buradan içer. Üç kervan geliyor, akıncılar da bunu biliyor.',
+        } },
+        { speaker: 'idris', text: {
+          en: 'I am Idris. My family has kept these wells since before the eclipse. We never saw the sun go dark. We only saw the wind go still.',
+          tr: 'Ben İdris. Ailem bu kuyuları tutulmadan önce de tutardı. Güneşin karardığını hiç görmedik. Yalnızca rüzgârın durduğunu gördük.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Cloud haulers overhead, Pell.',
+          tr: 'Tepede bulut taşıyıcıları var, Pell.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Bring them down early, or they drop their raiders right by the wells. Three gates share one aqueduct road. Guard it without abandoning the outer gates.',
+          tr: 'Erken düşür, yoksa akıncılarını kuyuların dibine bırakırlar. Üç kapı tek bir su kemeri yolunu paylaşıyor. Dış kapıları bırakmadan o yolu koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'idris', text: {
+          en: 'The skins are full. Now let me show you something.',
+          tr: 'Tulumlar doldu. Şimdi size bir şey göstereyim.',
+        } },
+        { text: {
+          en: 'Idris draws in the wet sand: a row of stone spires, and lines of wind singing between them.',
+          tr: 'İdris ıslak kuma çiziyor: bir sıra taş kule, aralarında şarkı söyleyen rüzgâr çizgileri.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'The same spires as my chart. The road of light starts there.',
+          tr: 'Haritamdaki kulelerin aynısı. Işık yolu orada başlıyor.',
+        } },
+      ],
+    },
+    i49: {
+      intro: [
+        { speaker: 'sela', text: {
+          en: 'Listen. The spires hum when the wind runs through them. It is the first wind song I have heard since the storms.',
+          tr: 'Dinleyin. Rüzgâr içlerinden geçince kuleler uğulduyor. Fırtınalardan beri duyduğum ilk rüzgâr şarkısı bu.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'And the raiders follow the sound. Every year they come when the spires sing.',
+          tr: 'Akıncılar da sesin peşinden gelir. Kuleler her şarkı söylediğinde gelirler.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Veilcasters again. Take them first, from long range.',
+          tr: 'Yine örtü büyücüleri var. Önce onları al, uzaktan.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'One road, and it crosses between the mirrors twice. Use towers that see the crossing both times, and guard the last turn between the mirrors.',
+          tr: 'Tek bir yol var, aynaların arasından iki kez geçiyor. Geçidi iki kez de gören kuleler kur, aynaların arasındaki son dönemeci koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'wren', text: {
+          en: 'The wind has dropped. From the tallest spire I can see sails. A whole town of them, crossing the dunes.',
+          tr: 'Rüzgâr dindi. En yüksek kuleden yelkenler görüyorum. Koca bir kasaba, kumulları geçiyor.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'The Caravan Crown. My mother’s town. If anyone knows where the road goes, they do.',
+          tr: 'Kervan Tacı. Annemin kasabası. Yolun nereye gittiğini bilen biri varsa onlardır.',
+        } },
+      ],
+    },
+    i50: {
+      intro: [
+        { speaker: 'naya', text: {
+          en: 'The town is dropping anchor in the sand. And look up! Glass kites.',
+          tr: 'Kasaba kuma demir atıyor. Yukarı bakın! Cam uçurtmalar.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Kites with wings of glass. Corra would want one. Then she would shoot it down.',
+          tr: 'Kanatları camdan uçurtmalar. Corra bir tane isterdi. Sonra da vururdu.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Heavy shots glance off them. No single hit takes more than a tenth of their strength.',
+          tr: 'Ağır atışlar üstlerinden kayıp gidiyor. Hiçbir darbe güçlerinin onda birinden fazlasını alamıyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then quick, steady shots and beams, and save the ballista bolts for something else.',
+          tr: 'O zaman hızlı, sürekli atışlar ve ışınlar. Balista oklarını başka işe sakla.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The long road comes from the east arch. The west arch is right beside the town, so do not leave it bare.',
+          tr: 'Uzun yol doğu kemerinden geliyor. Batı kemeri kasabanın hemen yanında, onu boş bırakma.',
+        } },
+      ],
+      outro: [
+        { speaker: 'naya', text: {
+          en: 'The children are already polishing the brass mirrors. For luck, they say.',
+          tr: 'Çocuklar pirinç aynaları şimdiden parlatıyor. Uğur için, diyorlar.',
+        } },
+        { text: {
+          en: 'The children point east, to a temple where the sun is kept.',
+          tr: 'Çocuklar doğuyu, güneşin saklandığı bir tapınağı gösteriyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Kept? We have had our fill of people keeping the sun.',
+          tr: 'Saklanan mı? Güneşi saklayanlardan yeterince çektik.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'Not kept like that. Kept like a fire you share.',
+          tr: 'Öyle saklanmıyor. Paylaşılan bir ateş gibi saklanıyor.',
+        } },
+      ],
+    },
+    i51: {
+      intro: [
+        { speaker: 'samira', text: {
+          en: 'Welcome to the temple of the morning. I am Samira. Each dawn we turn the great mirror and send the sun across the dunes.',
+          tr: 'Sabah tapınağına hoş geldiniz. Ben Samira. Her şafak büyük aynayı çevirip güneşi kumulların ötesine yollarız.',
+        } },
+        { speaker: 'samira', text: {
+          en: 'For a hundred years there was no sun to send. Now the light is back, and the mirror is stiff.',
+          tr: 'Yüz yıl boyunca yollayacak güneş yoktu. Şimdi ışık geri döndü, ayna da tutuk.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Burrowers in the water court, Pell. And hounds.',
+          tr: 'Su avlusunda kazıcılar var, Pell. Tazılar da.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Watch the cistern gate. The road follows the broad water court round to the inner keep. Cover the whole court, and splash where the burrowers surface.',
+          tr: 'Sarnıç kapısını izle. Yol geniş su avlusunu dolanıp iç kaleye varıyor. Bütün avluyu kapla, kazıcıların çıktığı yere alan hasarı ver.',
+        } },
+      ],
+      outro: [
+        { text: {
+          en: 'The mirror catches the sun and throws it across the dunes.',
+          tr: 'Ayna güneşi yakalayıp kumulların üstüne fırlatıyor.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Far off, another mirror answers. Then another. Pell, they are building a road out of light.',
+          tr: 'Uzakta başka bir ayna cevap veriyor. Sonra bir başkası. Pell, ışıktan bir yol yapıyorlar.',
+        } },
+        { speaker: 'samira', text: {
+          en: 'The old road. It runs to the Sunspire, where the light was first gathered. Nobody has walked it in a lifetime.',
+          tr: 'Eski yol. Işığın ilk toplandığı Güneş Kulesi’ne gider. Bir ömürdür kimse onu yürümedi.',
+        } },
+      ],
+    },
+    i52: {
+      intro: [
+        { speaker: 'samira', text: {
+          en: 'Each mirror tower passes the light on to the next. If one stops turning, the road breaks.',
+          tr: 'Her ayna kulesi ışığı bir sonrakine aktarır. Biri dönmeyi bırakırsa yol kopar.',
+        } },
+        { speaker: 'naya', text: {
+          en: 'Raiders are climbing the needles to break the chain. Glasswings too, and moths.',
+          tr: 'Akıncılar zinciri kırmak için iğne kayalara tırmanıyor. Camkanatlar da var, güveler de.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Lightning for the moths, steady shots for the glass.',
+          tr: 'Güvelere yıldırım, cama sürekli atış.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'One winding road between the sandstone needles. Spread your towers along it and use the turns beneath the sails. Keep every mirror turning.',
+          tr: 'Kumtaşı iğneler arasında kıvrılan tek bir yol. Kulelerini boyunca dağıt, yelkenlerin altındaki dönemeçleri kullan. Her ayna dönmeye devam etsin.',
+        } },
+      ],
+      outro: [
+        { text: {
+          en: 'The last mirror flashes on a sandstone gate, taller than the Skyhold mill.',
+          tr: 'Son ayna, Skyhold değirmeninden de yüksek kumtaşı bir kapıya ışık çakıyor.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'Something huge is sleeping in the sand before it. I can see it breathing.',
+          tr: 'Önünde kumda dev bir şey uyuyor. Nefes aldığını görebiliyorum.',
+        } },
+        { speaker: 'samira', text: {
+          en: 'The wyrm. Our grandmothers’ grandmothers sang it to sleep. They said it would wake when the light came home.',
+          tr: 'Ejder. Büyükannelerimizin büyükanneleri onu şarkıyla uyuttu. Işık eve dönünce uyanacağını söylerlerdi.',
+        } },
+      ],
+    },
+    i53: {
+      intro: [
+        { speaker: 'zahir', text: {
+          en: 'Dawnglass Works, where we pour the great lenses. The last one for the Sunspire is cooling now.',
+          tr: 'Şafakcam Atölyesi, büyük mercekleri burada dökeriz. Güneş Kulesi’nin son merceği şimdi soğuyor.',
+        } },
+        { speaker: 'zahir', text: {
+          en: 'If it cracks while it cools, it is only sand again. Keep the raiders off the furnace.',
+          tr: 'Soğurken çatlarsa yeniden kum olur. Akıncıları ocaktan uzak tut.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'The ground is trembling. Whatever sleeps beneath the gate is waking.',
+          tr: 'Yer titriyor. Kapının altında uyuyan her neyse uyanıyor.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'And there are clay-shelled tortoises on the hot roads.',
+          tr: 'Sıcak yollarda da kil kabuklu kaplumbağalar var.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Quick shots to loosen the plates, then a heavy blow. Two columns are coming along the hot glass roads. Stop both before they reach the furnace.',
+          tr: 'Hızlı atışlarla plakaları gevşet, sonra ağır darbe. Sıcak cam yollarından iki kol geliyor. Ocağa varmadan ikisini de durdur.',
+        } },
+      ],
+      outro: [
+        { speaker: 'zahir', text: {
+          en: 'Cooled, clear and whole. Carry it gently.',
+          tr: 'Soğudu, berrak ve sağlam. Nazikçe taşıyın.',
+        } },
+        { text: {
+          en: 'The lens is set. The light strikes the spire and the whole dune shivers. Rings of scale rise out of the sand.',
+          tr: 'Mercek yerine oturuyor. Işık kuleye çarpıyor, bütün kumul ürperiyor. Kumun içinden pul halkaları yükseliyor.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'It is a wyrm, Pell. And it is coming.',
+          tr: 'Bir ejder bu, Pell. Ve geliyor.',
+        } },
+      ],
+    },
+    i54: {
+      intro: [
+        { speaker: 'samira', text: {
+          en: 'It is not wicked. It has guarded the south road in its sleep for centuries. Now it is awake, and the light frightens it.',
+          tr: 'Kötü değil. Yüzyıllardır uykusunda güney yolunu korudu. Şimdi uyandı ve ışık onu korkutuyor.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Then we do not have to destroy it. Only turn it back.',
+          tr: 'O zaman onu yok etmek zorunda değiliz. Geri çevirmemiz yeter.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Three coils trail behind it, and each one turns aside part of every blow to the head. At half strength it molts, grows a coil back and calls mirage dancers.',
+          tr: 'Arkasında üç halka sürünüyor, her biri başa gelen her darbenin bir kısmını savuşturur. Gücü yarıya inince deri değiştirir, bir halkasını geri büyütür ve serap dansçılarını çağırır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Break the coils first, then burst the head. Keep something in reserve for the molt.',
+          tr: 'Önce halkaları kır, sonra başa yüklen. Deri değiştirme için elinde bir şey sakla.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'It comes down the middle road, but the other two gates must hold as well. If the wyrm reaches the keep, Skyhold falls.',
+          tr: 'Ortadaki yoldan iniyor, ama öbür iki kapı da tutmalı. Ejder kaleye ulaşırsa Skyhold düşer.',
+        } },
+      ],
+      outro: [
+        { text: {
+          en: 'The wyrm lifts its head into the light, blinks once, and sinks back into the sand.',
+          tr: 'Ejder başını ışığa kaldırıyor, bir kez gözünü kırpıyor ve kumun içine geri gömülüyor.',
+        } },
+        { speaker: 'samira', text: {
+          en: 'It is going back to sleep. The road is safe while it dreams.',
+          tr: 'Yeniden uykuya dalıyor. O rüya gördükçe yol güvende.',
+        } },
+        { text: {
+          en: 'The Sunspire burns gold. One by one its mirrors turn, and point farther south than any chart.',
+          tr: 'Güneş Kulesi altın gibi yanıyor. Aynaları teker teker dönüyor ve herhangi bir haritadan daha güneyi gösteriyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Past the edge of my chart. Past the edge of every chart.',
+          tr: 'Haritamın kenarının ötesi. Bütün haritaların kenarının ötesi.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'I may need a second map.',
+          tr: 'Bana ikinci bir harita lazım olabilir.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The south is open. Wherever the light can reach, Skyhold can follow.',
+          tr: 'Güney açık. Işığın ulaşabildiği her yere Skyhold da gidebilir.',
         } },
       ],
     },
