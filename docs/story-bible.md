@@ -68,15 +68,15 @@ savaşa hangi kahramanla girdiğine bağlı değil (bunu ileride istersek ekleri
 ### Kötüler
 | Bölüm | Yüz | Ne istiyor |
 |---|---|---|
-| Giriş-Ch1 | **Gloam akıncıları**, başlarında **Ashen Herald** (yalnızca hikâyede, savaşmayız) | Işığın zayıf olduğu yerlere yerleşmek. Herald, Sovereign'in habercisi. |
+| Giriş-Ch1 | **Gloam akıncıları**, başlarında **Ashen Herald** (yalnızca hikâyede, savaşmayız). Ch1'de her adanın sonunda **Skyhold Dreadnought** (göğsünde eski Skyhold tacı olan demir dev) | Işığın zayıf olduğu yerlere yerleşmek. Herald, Sovereign'in habercisi; Dreadnought'ları eski cephaneliklerden çıkarıp yollayan o. |
 | Ch2 | Mevsimsiz fırtınalar. Herald fırtına kulelerini susturuyor. | Adaları birbirinden koparmak, haberleşmeyi kesmek. |
 | Ch3 | **Skyhold Dreadnought** (i17, i20, i22) ve **Tempest Colossus** (i24) | Fenerleri söndürmek. Dreadnought, Herald'ın savaş makinesi. |
 | Ch4 | **Glacier Warden** | Çanları dondurmak. Çanlar susarsa adalar birbirini duyamaz. |
 | Ch5 | **Eclipse Sovereign** | Tacı korumak. "Işığı geri verirseniz adalar dağılır." |
 | Ch6 | **Dune Wyrm** | Kötü değil, uyanmış bir bekçi. Güney ışık yolunu yüzyıllardır uyuyarak tutuyordu. |
 
-Ch1 ve ch2 finallerinde (i09, i16) ayrı bir boss yok. Herald orada görünür ama kaçar: sahnede var,
-savaşta yok. Böylece yeni çizim veya mekanik gerekmez.
+Herald ch1 ve ch2 finallerinde (i09, i16) görünür ama kaçar: sahnede var, savaşta yok. Böylece yeni
+çizim veya mekanik gerekmez. Oyunda zaten var olan Dreadnought (i01'den itibaren) hikâyede onun savaş makinesi.
 
 ## 4. Bölüm bölüm
 
