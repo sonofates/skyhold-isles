@@ -17,7 +17,7 @@ export const I50 = {
   flightPath: [],
   decorationSeed: 1950,
   startingGold: 425,
-  enemyHpScale: 2.951,
+  enemyHpScale: 3.04,
   waveHpGrowth: 0.05,
   // The Glasswing arrives on wave 5 as a flight of four (docs/sky6/sky6-foes.md §4); later flights of
   // five or six ride with hound packs and draftwings.
@@ -35,9 +35,9 @@ export const I50 = {
     ['Cargo in the Sky', group('carrier', 2, 3), group('runner', 10, 0.5, 5, 1), group('warden', 4, 1.6, 9)],
     ['Stone Procession', elite(group('golem', 3, 2.2), 1.82), group('healer', 2, 2, 4, 1), group('bellrunner', 8, 0.5, 8, 1)],
     ['Noon Wings', group('glasswing', 6, 0.75), group('splitter', 5, 0.9, 3, 1), group('draftwing', 5, 0.9, 6)],
-    ['Mirage Market', group('mirage', 3, 2.4, 0, 1), elite(group('sledguard', 3, 1.5, 3), 1.82), group('reedpiper', 2, 2.4, 6, 1)],
+    ['Mirage Market', group('mirage', 3, 2.4, 0, 1), elite(group('sledguard', 3, 1.5, 3), 3), group('reedpiper', 2, 2.4, 6, 1)],
     ['Long Shadows', group('duskhound', 6, 0.38, 0, 1), group('kilnback', 4, 1.4, 6), group('glasswing', 4, 0.8, 10)],
-    ['The Wind Wagon', elite(group('golem', 3, 2), 4.26), group('glasswing', 6, 0.75, 8), group('sledguard', 5, 1.5, 10, 1),
+    ['The Wind Wagon', elite(group('golem', 2, 2), 3), group('glasswing', 6, 0.75, 8), group('sledguard', 5, 1.5, 10, 1),
       group('mirage', 2, 2.4, 12, 1), group('bellrunner', 9, 0.5, 16)],
   ]),
   scriptedBuildOrder: sunspireBuilds([13, 14, 6, 10, 2, 8, 7, 4, 0, 11]),

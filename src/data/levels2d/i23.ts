@@ -19,6 +19,9 @@ export const I23 = {
   startingGold: 380,
   enemyHpScale: 2.54,
   waveHpGrowth: 0.1035,
+  // Hard only (docs/sky6/polish-bal.md): at the plain Hard patch a Gale Bell belt pushed the Windfalls wall back
+  // and cleared with 6 lost (3★). ×1.09 keeps every 3-item belt at 2★ or below (×1.06–1.2 probed); Normal is untouched.
+  hardEnemyHpMul: 1.09,
   waves: [
     { name: 'First Pickings', clearBonus: 25, groups: [
       group('bellrunner', 5, 0.74),

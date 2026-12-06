@@ -137,6 +137,8 @@ export class SimWorld {
   readonly events: EventBus;
   /** Workshop upgrades + challenge toggles applied to this run (neutral = classic rules). */
   readonly mods: RunModifiers;
+  /** Enemy HP multiplier of this run: the modifiers' plus the island's Hard-only tuning on Hard. */
+  private readonly enemyHpMul: number;
   /** Deterministic uint32 seed used by this run. */
   readonly seed: number;
   /** Initial hero configuration for deterministic replay reconstruction (`null` when no hero). */
@@ -181,6 +183,9 @@ export class SimWorld {
     this.level = level;
     this.events = events;
     this.mods = mods;
+    const hardHp = level.hardEnemyHpMul;
+    this.enemyHpMul = mods.enemyHpMul *
+      (mods.marketDifficulty === 'hard' && hardHp !== undefined && Number.isFinite(hardHp) && hardHp > 0 ? hardHp : 1);
     this.grid = new MapGrid(level);
 
     const layout = level.layout2d;
@@ -1020,7 +1025,7 @@ export class SimWorld {
     const fx = this.waveSystem.getEndlessMutatorEffects();
     const spawned = this.enemySystem.spawnEnemy(
       enemyType,
-      hpScale * this.mods.enemyHpMul * fx.hpMul,
+      hpScale * this.enemyHpMul * fx.hpMul,
       elite,
       lane,
       groupHpScale,
@@ -1161,7 +1166,7 @@ export class SimWorld {
       this.onEnemyLeakedFn,
       this.onEnemyKilledFn,
       this.towers,
-      this.waveSystem.getCurrentWaveHpScale() * this.mods.enemyHpMul * waveFx.hpMul,
+      this.waveSystem.getCurrentWaveHpScale() * this.enemyHpMul * waveFx.hpMul,
     );
 
     if (this.poolClearGen !== clearGen) {

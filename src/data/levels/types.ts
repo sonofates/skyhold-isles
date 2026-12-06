@@ -99,6 +99,11 @@ export interface LevelDef {
   readonly startingGold: number;
   readonly enemyHpScale?: number;
   readonly waveHpGrowth?: number;
+  /**
+   * Hard only: this island's own extra enemy HP on top of the Hard patch (Easy and Normal ignore it).
+   * Lets a Hard 3★ ask for a clean run without touching the Normal tuning (docs/sky6/polish-bal.md).
+   */
+  readonly hardEnemyHpMul?: number;
   /** Each listed foe must be stopped to win this island's story encounter. */
   readonly defeatOnStoryLeak?: readonly EnemyType[];
   /** Optional hex casting reach in world units for maps with sheltered build sites. */

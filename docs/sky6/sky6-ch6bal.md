@@ -168,6 +168,9 @@ Kilnback stand-in) walks the main road with three coils behind it.
    back to the stand-in portrait (see "Codex portrait fix"). The Codex portraits are the untinted
    stand-in sprites (the Mirage Dancer's medallion is the Veilcaster's), so they read as their
    stand-ins until the paintings land.
+   _Items 2 and 3 were resolved in `docs/sky6/polish-bal.md`: sim:items now checks the runner-up belt too
+   (i23 got a Hard-only HP knob), and every ch6 island spreads its losses (no greedy wave > 60 %; the
+   per-island knob table below is superseded there for i46–i48 and i50–i53)._
 2. **`sim:items` belt auto-pick depends on every island** (Ember Pot 0.141 vs Gale Bell 0.133 vs
    Heartstone 0.129). A future edit on any island can flip it to Gale Bell, whose belt 3-stars a chapter-two Hard
    island. Not a ch6 problem as such; consider pinning the policy belt or ranking it on the story
