@@ -3,7 +3,7 @@
  *
  * Storyline: docs/story-bible.md ("The Borrowed Sun", owner-approved 2026-12-06). Written so far:
  * the Prologue (l1c), Chapter 1 (i01–i09), Chapter 2 (i10–i15, i25, i26, i16)
- * and Chapter 3 (i17–i23, i27, i24). Islands without an entry show their short beats.
+ * Chapter 3 (i17–i23, i27, i24) and Chapter 4 (i28–i36). Islands without an entry show their short beats.
  *
  *   islands: {
  *     i01: {
@@ -50,6 +50,14 @@ export const FULL_STORY: FullStoryData = {
     corra: { name: { en: 'Corra the Kitewright', tr: 'Uçurtmacı Corra' } },
     hob: { name: { en: 'Hob the Chandler', tr: 'Mumcu Hob' } },
     sabine: { name: { en: 'Sabine the Wickweaver', tr: 'Fitilci Sabine' } },
+    ivar: { name: { en: 'Pilot Ivar', tr: 'Kılavuz Ivar' } },
+    marit: { name: { en: 'Marit the Fisher', tr: 'Balıkçı Marit' } },
+    greta: { name: { en: 'Greta the Brakewoman', tr: 'Fren Ustası Greta' } },
+    hilde: { name: { en: 'Bridge-Keeper Hilde', tr: 'Köprü Bekçisi Hilde' } },
+    solveig: { name: { en: 'Solveig the Lens-Grinder', tr: 'Mercekçi Solveig' } },
+    tam: { name: { en: 'Tam the Sluice-Tender', tr: 'Bent Bekçisi Tam' } },
+    oskar: { name: { en: 'Oskar the Bath-Keeper', tr: 'Kaplıca Bekçisi Oskar' } },
+    gerd: { name: { en: 'Gerd the Bell-Founder', tr: 'Çan Dökümcüsü Gerd' } },
     herald: { name: { en: 'The Ashen Herald', tr: 'Kül Habercisi' } },
   },
   islands: {
@@ -1120,6 +1128,369 @@ export const FULL_STORY: FullStoryData = {
         { speaker: 'dunn', text: {
           en: 'As far as the ice. After that, you are on your own.',
           tr: 'Buza kadar. Ondan sonrası size kalmış.',
+        } },
+      ],
+    },
+    // ---- Chapter 4: Frostveil Archipelago ----
+    i28: {
+      intro: [
+        { speaker: 'dunn', text: {
+          en: 'This is as far as the Brineglass goes. Past here the sea has turned to stone. Good luck, Warden.',
+          tr: 'Tuzcam buraya kadar. Bunun ötesinde deniz taş kesmiş. Kolay gelsin, Muhafız.',
+        } },
+        { speaker: 'ivar', text: {
+          en: 'You saw my lamp! Ivar, pilot of the Windlass. Snow came in midsummer, and we have been locked in the ice ever since.',
+          tr: 'Fenerimi gördünüz! Ben Ivar, Windlass gemisinin kılavuzu. Kar yaz ortasında geldi, o günden beri buzun içinde kilitliyiz.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Put your ear to the ice. Three knocks under the hull. That is the tide pushing up. It wants to lift her.',
+          tr: 'Kulağını buza daya. Gövdenin altından üç vuruş. Bu gelgit, yukarı itiyor. Gemiyi kaldırmak istiyor.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'I can coax it one hand higher. Then the quay crew needs time to haul her clear.',
+          tr: 'Gelgiti bir karış daha yükseltebilirim. Sonra rıhtım ekibine gemiyi çekip çıkaracak zaman lazım.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The shield-bearers cover everyone around them, so drop them first. Splash and chain lightning pop many shields at once.',
+          tr: 'Kalkan taşıyanlar çevrelerindeki herkesi korur, önce onları düşür. Alan hasarı ve zincir şimşek birçok kalkanı birden patlatır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Both ice caves join at the capstan bend before the road sweeps uphill round the quay. Hold that bend until the ice gives way.',
+          tr: 'İki buz mağarası da ırgat kıvrımında birleşiyor, sonra yol rıhtımın çevresinden yokuş yukarı dönüyor. Buz çözülene kadar o kıvrımı tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'ivar', text: {
+          en: 'There goes the stern! Free, after two months in the ice.',
+          tr: 'İşte kıç kurtuldu! Buzda geçen iki aydan sonra serbestiz.',
+        } },
+        { speaker: 'ivar', text: {
+          en: 'This came down the river while we were stuck. A copper tube from the fishers upstream. Their fires are going out.',
+          tr: 'Biz buzdayken nehirden bu geldi. Yukarıdaki balıkçılardan bakır bir tüp. Ocakları sönüyor.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Fires going out in the north, lanterns going cold in the south. It is the same thing, Pell. Something is drawing the warmth out of the world.',
+          tr: 'Kuzeyde ocaklar sönüyor, güneyde fenerler soğuyor. İkisi aynı şey, Pell. Bir şey dünyadaki sıcaklığı çekip alıyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then we go upstream. Ivar, will the Windlass take us?',
+          tr: 'O zaman nehrin yukarısına çıkıyoruz. Ivar, Windlass bizi götürür mü?',
+        } },
+        { speaker: 'ivar', text: {
+          en: 'As far as the ice allows. After that, sledges.',
+          tr: 'Buz izin verdiği kadar. Sonrası kızak.',
+        } },
+      ],
+    },
+    i29: {
+      intro: [
+        { speaker: 'marit', text: {
+          en: 'You came! Look, my last alder chips, a mittenful. Enough to light the smokehouse, and not a chip more.',
+          tr: 'Geldiniz! Bak, son kızılağaç yongalarım, bir eldiven dolusu. Tütsühaneyi yakmaya yeter, fazlasına değil.',
+        } },
+        { speaker: 'marit', text: {
+          en: 'The rest of the wood is out on the lake, between the two boathouses. Every time we go for it, the beetles come.',
+          tr: 'Odunun kalanı gölde, iki kayıkhanenin arasında. Ne zaman almaya gitsek böcekler geliyor.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Rime beetles. When one dies its shell bursts into frost, and any tower inside fires slower for a while.',
+          tr: 'Kırağı böcekleri. Biri ölünce kabuğu kırağı olup dağılıyor, içinde kalan kuleler bir süre yavaş ateş ediyor.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then kill them before they reach the towers. Ballistas and mortars can shoot from outside the frost.',
+          tr: 'O zaman kulelere varmadan öldür. Balistalar ve havanlar kırağının dışından atış yapabilir.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Both boathouses feed one hooked road back past the smoking sheds. Guard both landings while the fishers bring the fuel home.',
+          tr: 'İki kayıkhane de tütsü kulübelerinin önünden geri dönen kancalı bir yola çıkıyor. Balıkçılar yakıtı eve getirirken iki iskeleyi de koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'marit', text: {
+          en: 'Both chimneys are drawing! Sit down, all of you. Hot trout, and nobody leaves hungry.',
+          tr: 'İki baca da çekiyor! Oturun, hepiniz. Sıcak alabalık var, kimse aç kalkmayacak.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The sledge drivers cross Pinewhite before dawn with the freight. They will take us.',
+          tr: 'Kızakçılar şafaktan önce yükle Akçam’ı aşıyor. Bizi de götürecekler.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'They also say the bells at the citadel stopped a month ago. Bells do not just stop.',
+          tr: 'Bir de kaledeki çanların bir ay önce sustuğunu söylüyorlar. Çanlar kendiliğinden susmaz.',
+        } },
+      ],
+    },
+    i30: {
+      intro: [
+        { speaker: 'greta', text: {
+          en: 'Stand clear of the runner! The brake shoe sheared on the trestle, and I am splicing a new line by hand.',
+          tr: 'Kızaktan uzak durun! Fren pabucu sehpada koptu, yeni fren halatını elle ekliyorum.',
+        } },
+        { speaker: 'greta', text: {
+          en: 'No brake, no freight. There are twelve sledges waiting behind this one.',
+          tr: 'Fren yoksa yük de yok. Bunun arkasında on iki kızak bekliyor.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Beetles on both roads, Pell. And basalt golems.',
+          tr: 'İki yolda da böcekler var, Pell. Bazalt golemler de.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'A golem drops its guard when it is slowed. Slow it first, then cut through the shell.',
+          tr: 'Golem yavaşlayınca zırhı düşer. Önce yavaşlat, sonra kabuğunu del.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The switchback from the trestle meets the low logging road below the saddle. Hold the saddle and give Greta room to work.',
+          tr: 'Sehpadan inen viraj, eyerin altında alçak kereste yoluyla buluşuyor. Eyeri tut, Greta’ya çalışacak yer aç.',
+        } },
+      ],
+      outro: [
+        { speaker: 'greta', text: {
+          en: 'Count the lamps below us. Every sledge made it down.',
+          tr: 'Aşağıdaki fenerleri say. Bütün kızaklar indi.',
+        } },
+        { speaker: 'wren', text: {
+          en: 'And across the ravine, two lanterns are answering the red pennant. The bridge keepers have seen us.',
+          tr: 'Yarığın karşısında da iki fener kızıl flamaya cevap veriyor. Köprü bekçileri bizi gördü.',
+        } },
+      ],
+    },
+    i31: {
+      intro: [
+        { speaker: 'hilde', text: {
+          en: 'Feel the rope kick? A shield sledge is already on the north span. And the glacier moves under these bridges every day.',
+          tr: 'Halatın teptiğini hissettin mi? Kuzey köprüsünde şimdiden kalkanlı bir kızak var. Bu köprülerin altında buzul her gün kayıyor.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Sledge wardens. Their ice shield takes every hit first, and it freezes back together if you give it a quiet moment.',
+          tr: 'Kızak bekçileri. Buz kalkanları her darbeyi önce kendisi karşılar, bir an rahat bırakırsan yeniden donar.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then never give it a quiet moment. Keep up steady damage. Tesla chains and mortar blasts crack the shield twice as fast.',
+          tr: 'O zaman hiç rahat bırakma. Sürekli vur. Tesla zincirleri ve havan patlamaları kalkanı iki kat hızlı kırar.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two bridges, one anchorage on the west side. Keep both spans clear until the last sledge is over.',
+          tr: 'İki köprü, batı yakasında tek bir bağlama yeri. Son kızak geçene kadar iki köprüyü de açık tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'hilde', text: {
+          en: 'The last runner is on firm snow. Now watch the ridge.',
+          tr: 'Son kızak da sağlam kara bastı. Şimdi sırta bak.',
+        } },
+        { text: {
+          en: 'Hilde lifts her signal mirror. High on the ridge, a green flash answers from the great lens.',
+          tr: 'Hilde işaret aynasını kaldırıyor. Sırtın tepesinde dev mercekten yeşil bir ışık cevap veriyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'The Auroral Orrery. My teacher Orla always wanted to see it. They say its lens can draw a map in light.',
+          tr: 'Kutupışığı Gözlemevi. Hocam Orla onu hep görmek isterdi. Merceğinin ışıkla harita çizebildiği söylenir.',
+        } },
+      ],
+    },
+    i32: {
+      intro: [
+        { speaker: 'solveig', text: {
+          en: 'Set that smoked glass against the lens. See? The green line misses the meridian by a thumb.',
+          tr: 'O isli camı merceğe tut. Gördün mü? Yeşil çizgi meridyeni bir parmak ıskalıyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Orla told me about this. When the lens is true, it traces whatever is wrong in the north.',
+          tr: 'Orla bunu anlatmıştı. Mercek doğru durunca kuzeyde neyin bozuk olduğunu çizer.',
+        } },
+        { speaker: 'solveig', text: {
+          en: 'Then hold the court while I turn the wheel. It is slow work, and I will not rush it.',
+          tr: 'O zaman ben çarkı çevirirken avluyu tut. Yavaş bir iş, acele de etmeyeceğim.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'There is only one road, and it winds all the way in from the vault. Line it from end to end. Every bend is one more chance.',
+          tr: 'Tek bir yol var, mahzenden buraya kadar kıvrıla kıvrıla geliyor. Baştan sona kulelerle diz. Her kıvrım bir fırsat daha.',
+        } },
+      ],
+      outro: [
+        { speaker: 'solveig', text: {
+          en: 'There, on the glass! A waterfall, with a crack straight through its foot.',
+          tr: 'İşte, camın üstünde! Bir çağlayan, dibinden boydan boya bir çatlak geçiyor.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'Stillfall. If the water behind it breaks through, it will flood the whole valley.',
+          tr: 'Durgun Çağlayan. Arkasındaki su yarıp geçerse bütün vadiyi basar.',
+        } },
+        { speaker: 'mira', text: {
+          en: 'One more thing. The lens puts the sun lower than the tables say. A hand lower than last year.',
+          tr: 'Bir şey daha. Mercek güneşi cetvellerin söylediğinden alçakta gösteriyor. Geçen yıldan bir karış aşağıda.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'One trouble at a time. We reach the fall before the thaw.',
+          tr: 'Her derdin sırası var. Buz çözülmeden çağlayana yetişiyoruz.',
+        } },
+      ],
+    },
+    i33: {
+      intro: [
+        { speaker: 'tam', text: {
+          en: 'The plumb bob came back wet. Water is rising behind the frozen fall.',
+          tr: 'Çekül ıslak çıktı. Donmuş çağlayanın arkasında su yükseliyor.',
+        } },
+        { speaker: 'tam', text: {
+          en: 'There is an old sluice behind the ice. I can open it, but that wheel has not turned in forty years.',
+          tr: 'Buzun arkasında eski bir bent kapağı var. Açabilirim ama o çark kırk yıldır dönmedi.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Forty years? Give me a minute and a pot of grease.',
+          tr: 'Kırk yıl mı? Bana bir dakika ve bir kap gres verin.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Raiders are coming down from two cave shelves above the basin. Guard both shelves until Tam can drain it.',
+          tr: 'Akıncılar havuzun üstündeki iki mağara rafından iniyor. Tam havuzu boşaltana kadar iki rafı da koru.',
+        } },
+      ],
+      outro: [
+        { speaker: 'tam', text: {
+          en: 'Hear the trough filling? The ice caves can drain again.',
+          tr: 'Oluğun dolduğunu duyuyor musun? Buz mağaraları yeniden boşalabilir.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'Follow that ribbon of water uphill. Steam is rising at its source.',
+          tr: 'O su şeridini yukarı doğru izleyin. Kaynağından buhar yükseliyor.',
+        } },
+      ],
+    },
+    i34: {
+      intro: [
+        { speaker: 'oskar', text: {
+          en: 'Welcome to the baths. Normally I would hand you a towel. Today the spouts are cold.',
+          tr: 'Kaplıcalara hoş geldiniz. Normalde size havlu verirdim. Bugün oluklar soğuk.',
+        } },
+        { speaker: 'oskar', text: {
+          en: 'Steam is trapped inside the hill. If I can reach the valve and bleed it, the hill can breathe again.',
+          tr: 'Buhar tepenin içinde sıkışmış. Vanaya ulaşıp boşaltabilirsem tepe yeniden nefes alır.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'Beetles on the switchbacks, Pell. A whole swarm of them.',
+          tr: 'Virajlarda böcekler var, Pell. Koca bir sürü.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'One long road of switchbacks. Do not bunch your towers where the beetles burst. Spread them out and strike from afar.',
+          tr: 'Virajlarla dolu tek ve uzun bir yol. Kulelerini böceklerin patladığı yerde yığma. Dağıt, uzaktan vur.',
+        } },
+      ],
+      outro: [
+        { speaker: 'oskar', text: {
+          en: 'Hear that hiss? The hill is breathing. Hot baths for everyone tonight.',
+          tr: 'Şu tıslamayı duyuyor musun? Tepe nefes alıyor. Bu akşam herkese sıcak banyo.',
+        } },
+        { speaker: 'oskar', text: {
+          en: 'And this came up in the strainer. Something blue, with chisel marks on it.',
+          tr: 'Bir de süzgece bu takıldı. Mavi bir şey, üstünde keski izleri var.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'That is a piece of a bell tongue. Frozen so hard it shattered.',
+          tr: 'Bu bir çan dilinin parçası. O kadar sert donmuş ki parçalanmış.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'And these chisel marks are my family’s. Coldforge Delve, up the hill. My great-grandfather cast bells there.',
+          tr: 'Bu keski izleri de benim ailemin. Yukarıdaki Soğukocak Madeni. Büyük dedem orada çan dökerdi.',
+        } },
+      ],
+    },
+    i35: {
+      intro: [
+        { speaker: 'gerd', text: {
+          en: 'Listen to the citadel bell. Just a scrape. The Glacier Warden froze its tongue until it cracked clean through.',
+          tr: 'Kalenin çanını dinle. Sadece bir sürtünme sesi. Buzul Muhafızı çanın dilini dondurdu, dil ortadan çatladı.',
+        } },
+        { speaker: 'gerd', text: {
+          en: 'A Gearwright? You have your great-grandfather’s nose. He taught me to pour bronze in this very forge.',
+          tr: 'Bir Gearwright mı? Büyük dedenin burnu sende. Bana tunç dökmeyi bu ocakta o öğretti.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Then let us pour one he would be proud of. Is the mould ready?',
+          tr: 'O zaman onun gurur duyacağı bir tane dökelim. Kalıp hazır mı?',
+        } },
+        { speaker: 'gerd', text: {
+          en: 'Ready. But the ore comes up two galleries, and the beetles are in both.',
+          tr: 'Hazır. Ama cevher iki galeriden geliyor, böcekler de ikisinde.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Two haulage galleries feed the forge. Keep both rails clear long enough to cast the tongue, and keep hitting the sledge wardens so their shields never set.',
+          tr: 'İki taşıma galerisi ocağa çıkıyor. Dil dökülene kadar iki rayı da açık tut. Kızak bekçilerine de vurmaya devam et ki kalkanları donmasın.',
+        } },
+      ],
+      outro: [
+        { speaker: 'gerd', text: {
+          en: 'It rang true on the first strike. Your great-grandfather would have wept, Tobb. I did.',
+          tr: 'İlk vuruşta doğru çaldı. Büyük deden ağlardı, Tobb. Ben ağladım.',
+        } },
+        { speaker: 'tobb', text: {
+          en: 'Something in my eye. Forge smoke.',
+          tr: 'Gözüme bir şey kaçtı. Ocak dumanı.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'The bell is on the last cart. We follow the rails up to the citadel.',
+          tr: 'Çan son vagonda. Rayları izleyip kaleye çıkıyoruz.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'The Glacier Warden will be waiting at the ice gate. It will not let the bells ring again without a fight.',
+          tr: 'Buzul Muhafızı buz kapısında bekliyor olacak. Çanların yeniden çalmasına savaşmadan izin vermez.',
+        } },
+      ],
+    },
+    i36: {
+      intro: [
+        { speaker: 'pell', text: {
+          en: 'Frostveil. Every island in the north listens for this bell. While it is silent, they cannot hear each other.',
+          tr: 'Buzperde. Kuzeydeki her ada bu çanı dinler. Çan sustukça birbirlerini duyamazlar.',
+        } },
+        { speaker: 'bran', text: {
+          en: 'The ice gate is opening. There it is, Pell. The Glacier Warden.',
+          tr: 'Buz kapısı açılıyor. İşte orada, Pell. Buzul Muhafızı.',
+        } },
+        { speaker: 'sela', text: {
+          en: 'At two-thirds and again at one-third it freezes the nearest tower solid and wakes three rime beetles from the ice.',
+          tr: 'Canı üçte ikiye ve üçte bire indiğinde en yakın kuleyi taş gibi dondurur, buzun içinden üç kırağı böceği uyandırır.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Then plant the towers far apart along both sides of the road. When it freezes one, the next must keep the road. Overcharge thaws a frozen tower.',
+          tr: 'O zaman kuleleri yolun iki yanına aralıklı dik. Biri donunca yolu öbürü tutsun. Aşırı Şarj donmuş kuleyi çözer.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'Three approaches. The Warden takes the long road from the arch, and the two sally ports come in fast. If it reaches the court it costs us six lives. Hold all three while the bell crew crosses.',
+          tr: 'Üç giriş var. Muhafız kemerden gelen uzun yolu izliyor, iki baskın kapısından gelenler hızlı. Avluya ulaşırsa altı can kaybederiz. Çan ekibi geçerken üçünü de tut.',
+        } },
+      ],
+      outro: [
+        { speaker: 'tobb', text: {
+          en: 'Ring it, Gerd!',
+          tr: 'Çal, Gerd!',
+        } },
+        { text: {
+          en: 'The new tongue strikes. The note rolls down the ramparts and out across the ice.',
+          tr: 'Yeni dil vuruyor. Ses surlardan aşağı yuvarlanıp buzun üstüne yayılıyor.',
+        } },
+        { speaker: 'ivar', text: {
+          en: 'There! That faint note is the harbor bell answering ours. And another. Every island is ringing!',
+          tr: 'İşte! O ince ses liman çanı, bizimkine cevap veriyor. Bir tane daha. Bütün adalar çalıyor!',
+        } },
+        { speaker: 'mira', text: {
+          en: 'Pell. Look at the sun.',
+          tr: 'Pell. Güneşe bak.',
+        } },
+        { speaker: 'pell', text: {
+          en: 'A sliver of shadow is creeping across it. In the middle of the day.',
+          tr: 'Üstünde ince bir gölge ilerliyor. Güpegündüz.',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'An eclipse. None is due for a hundred years. I have checked every table I own.',
+          tr: 'Bir tutulma. Yüz yıl boyunca hiç tutulma yok. Elimdeki bütün cetvellere baktım.',
+        } },
+        { speaker: 'pell', text: {
+          en: '“A sun that is going home,” the Herald said. Ilse, where did the first Skyhold stand?',
+          tr: 'Haberci “evine dönen bir güneş” demişti. Ilse, ilk Skyhold nerede kurulmuştu?',
+        } },
+        { speaker: 'ilse', text: {
+          en: 'In the broken isles. Right under that shadow.',
+          tr: 'Kırık adalarda. Tam o gölgenin altında.',
         } },
       ],
     },
