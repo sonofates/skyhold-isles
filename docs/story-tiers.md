@@ -32,7 +32,9 @@ and the islands, waves and balance are identical in both. Only the story cards b
 
 The registry started empty; the prologue, chapters 1-6, the interludes and the epilogue are written. The storyline (cast, chapter arcs, tone) is the owner's call. Add islands
 to `FULL_STORY.islands` (see the comment in `src/story/full/index.ts`) and cast members to
-`FULL_STORY.cast`. Put paintings under `public/art2d/story-full/`. `tests/story/storyTiers.test.ts`
+`FULL_STORY.cast`. Put paintings under `public/art2d/story-full/`. Story-only speakers have round
+portraits in `public/art2d/story-full/portraits/<id>.webp` (512 px, Codex ImageGen, 2026-12-07; brief
+and prompts in `design/story-portraits/`), so they ship only in the desktop build. `tests/story/storyTiers.test.ts`
 checks every entry: campaign island, both languages, known speaker, art path, beat cap.
 
 ## Known limits / open

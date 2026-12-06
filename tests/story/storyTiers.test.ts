@@ -1,4 +1,6 @@
 /** Story tiers (src/story/): short everywhere, the full story only where the desktop build carries it. */
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CAMPAIGN_ORDER, CHAPTERS } from '../../src/data/chapters.ts';
 import { storyBeats } from '../../src/render2d/ui/storyBeats.ts';
@@ -155,6 +157,13 @@ describe('the shipped full-story registry', () => {
           if (b.art) expect(b.art.startsWith('/art2d/story-full/'), `${id} art`).toBe(true);
         }
       }
+    }
+  });
+
+  it('every cast member has a portrait file on disk', () => {
+    for (const [id, c] of Object.entries(FULL_STORY.cast)) {
+      expect(c.portrait, `${id} portrait`).toBeTruthy();
+      expect(existsSync(resolve(process.cwd(), 'public', c.portrait!.slice(1))), `${id} ${c.portrait}`).toBe(true);
     }
   });
 });
