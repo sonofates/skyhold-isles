@@ -619,6 +619,8 @@ function chapterSetAchievements(
 
 /** Chapter 4's finale (the Glacier Warden's ice gate). */
 const CHAPTER_FOUR_BOSS_ISLAND_ID = 'i36';
+/** Chapter 6's finale (the Dune Wyrm). */
+const CHAPTER_SIX_BOSS_ISLAND_ID = 'i54';
 
 const lateChapterAchievements: readonly SteamAchievementDef[] = [
   ...chapterSetAchievements('ch4', 'FOUR', 4, { landing: 'First Thaw', cleared: 'Frostveil Charted', stars: 'Rime and Radiance' }),
@@ -635,6 +637,18 @@ const lateChapterAchievements: readonly SteamAchievementDef[] = [
   // Chapter 5 is complete (i37–i45): first clear, all nine cleared and all nine at three stars.
   // A BOSS_I45_CLEARED / CAMPAIGN_COMPLETE pair stays an owner-gated proposal (docs/handoff-ending.md).
   ...chapterSetAchievements('ch5', 'FIVE', 5, { landing: 'Into the Dusk', cleared: 'Eclipse Skies Charted', stars: 'Light Beyond the Eclipse' }),
+  // Chapter 6 Sunspire Dunes (i46–i54), owner-approved 2026-12-06: the chapter set plus the Dune Wyrm finale.
+  ...chapterSetAchievements('ch6', 'SIX', 6, { landing: 'Sails over the Sand', cleared: 'Sunspire Dunes Charted', stars: 'Gold of the Sunspire' }),
+  {
+    id: 'BOSS_I54_CLEARED',
+    name: 'Wyrmbreaker',
+    description: 'Defeat the Dune Wyrm and clear the last Sunspire Dunes island',
+    category: 'chapter',
+    isEarned: (progress, levels) => {
+      const idx = levels.findIndex((l) => l.id === CHAPTER_SIX_BOSS_ISLAND_ID);
+      return idx >= 0 && isIslandClearedAt(progress, idx);
+    },
+  },
 ];
 
 export const STEAM_ACHIEVEMENTS: readonly SteamAchievementDef[] = [
