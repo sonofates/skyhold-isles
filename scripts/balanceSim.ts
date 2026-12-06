@@ -606,7 +606,7 @@ function printResult(label: string, res: SimRunResult, level: LevelDef): void {
 }
 
 /** First-clear targets in campaign order, expressed in lives LOST including Bastion's lives. */
-function islandLossWindow(index: number, id: string): readonly [number, number] {
+export function islandLossWindow(index: number, id: string): readonly [number, number] {
   // The second Frostveil leg climbs past Pinewhite's thirteen lost lives.
   if (id === 'i32') return [14, 16];
   if (id === 'i33') return [15, 17];
