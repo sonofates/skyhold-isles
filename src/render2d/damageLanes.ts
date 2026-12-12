@@ -9,10 +9,11 @@ export interface DamageLabel {
   y: number;
   w: number;
   h: number;
+  originalScale: number;
 }
 
 export function damageLabel(index: number): DamageLabel {
-  return { index, priority: 0, seq: 0, anchorX: 0, anchorY: 0, x: 0, y: 0, w: 0, h: 0 };
+  return { index, priority: 0, seq: 0, anchorX: 0, anchorY: 0, x: 0, y: 0, w: 0, h: 0, originalScale: 1 };
 }
 
 /** Find the nearest free interval in each of two rows. A label can only move
@@ -69,7 +70,9 @@ export function collisionPairs(order: DamageLabel[], count: number): { before: n
       const b = order[j];
       const w = (a.w + b.w) / 2;
       const h = (a.h + b.h) / 2;
-      if (Math.abs(a.anchorX - b.anchorX) < w && Math.abs(a.anchorY - b.anchorY) < h) before++;
+      const oldW = (a.w * a.originalScale + b.w * b.originalScale) / 2;
+      const oldH = (a.h * a.originalScale + b.h * b.originalScale) / 2;
+      if (Math.abs(a.anchorX - b.anchorX) < oldW && Math.abs(a.anchorY - b.anchorY) < oldH) before++;
       if (Math.abs(a.x - b.x) < w && Math.abs(a.y - b.y) < h) after++;
     }
   }

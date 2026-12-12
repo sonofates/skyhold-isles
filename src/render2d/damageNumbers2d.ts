@@ -115,6 +115,7 @@ export class DamageNumbers2D {
       box.anchorX = px;
       box.anchorY = basePy - rise;
       box.seq = s.createdSeq;
+      box.originalScale = pop / (1.1 * zoom);
       box.priority = this.boss[i] * 2 + this.resisted[i];
       // Reserve the maximum pop including the painted outline to avoid horizontal jitter.
       box.w = Math.ceil((label.advance + baseSize * 0.2) * sizeScale * 1.1);
