@@ -62,14 +62,17 @@ function skyholdServiceWorker(): Plugin {
 
 /**
  * Full-story paintings (`public/art2d/story-full/`, src/story/) ship only in the desktop build: every
- * other build drops the folder from `dist` after Vite copied `public/`.
+ * other build drops the folder from its own output after Vite copied `public/`.
  */
 function stripFullStoryArt(full: boolean): Plugin {
   return {
     name: 'skyhold-strip-full-story-art',
     apply: 'build',
-    closeBundle() {
-      if (!full) rmSync(resolve(ROOT, 'dist/art2d/story-full'), { recursive: true, force: true });
+    writeBundle({ dir }) {
+      if (full || !dir) return;
+      const output = resolve(ROOT, dir);
+      if (output === resolve(ROOT, 'public')) throw new Error('Refusing to strip source artwork');
+      rmSync(resolve(output, 'art2d/story-full'), { recursive: true, force: true });
     },
   };
 }
