@@ -9,6 +9,7 @@ import { balanceBuildOrder } from './lib/specializationBuilds.ts';
 import { campaignKit } from './lib/campaignKit.ts';
 
 let wins = 0, runs = 0;
+const minLives: Readonly<Record<string, number>> = { i44: 2, i48: 2, i53: 2 };
 for (const level of LEVELS_2D) {
   const order = balanceBuildOrder(level, 'greedy');
   for (const rule of challengesForLevel(level)) {
@@ -19,6 +20,10 @@ for (const level of LEVELS_2D) {
     });
     runs++;
     if (run.outcome === 'won') wins++;
+    if (run.finalLives < (minLives[level.id] ?? 1)) {
+      console.error('Insufficient margin', level.id, rule, run.finalLives);
+      process.exitCode = 1;
+    }
     console.log([level.id, rule, hero, run.outcome, run.finalLives, run.startingLives].join(','));
   }
 }

@@ -177,16 +177,16 @@ export const ISLAND_CHALLENGES: Readonly<Record<string, readonly [ChallengeId, C
   i41: ['thaw', 'galeForce'],
   i42: ['quietGuns', 'ironTide'],
   i43: ['staticFree', 'championHost'],
-  i44: ['quietGuns', 'thinPurse'],
+  i44: ['quietGuns', 'championHost'],
   i45: ['silentSkies', 'championHost'],
   i46: ['bowless', 'silentSkies'],
   i47: ['quietGuns', 'galeForce'],
-  i48: ['staticFree', 'thinPurse'],
+  i48: ['staticFree', 'championHost'],
   i49: ['bowless', 'staticFree'],
   i50: ['thinPurse', 'championHost'],
   i51: ['silentSkies', 'ironTide'],
   i52: ['quietGuns', 'galeForce'],
-  i53: ['staticFree', 'championHost'],
+  i53: ['bowless', 'championHost'],
   i54: ['quietGuns', 'championHost'],
 };
 
@@ -205,16 +205,30 @@ export function challengesForLevel(
   return level.layout2d ? offered.filter((id) => isChallengeEffectiveIn2D(CHALLENGES[id])) : offered;
 }
 
+// Preserve each complete set independently. Combining awards from unrelated sets
+// would incorrectly grant a crown after a balance update.
+const PREVIOUS_PAIRS: Readonly<Partial<Record<string, readonly [ChallengeId, ChallengeId]>>> = {
+  i44: ['quietGuns', 'thinPurse'],
+  i48: ['staticFree', 'thinPurse'],
+  i53: ['staticFree', 'championHost'],
+};
+
+function retiredPairs(level: Pick<LevelDef, 'id' | 'difficulty'>): readonly (readonly ChallengeId[])[] {
+  if (!ISLAND_CHALLENGES[level.id]) return [];
+  const original = DEFAULT_BY_DIFFICULTY[level.difficulty];
+  const previous = PREVIOUS_PAIRS[level.id];
+  return previous ? [original, previous] : [original];
+}
+
 /** Pre-retune medals still count toward the logbook, feats and existing crowns.
  * Never grant a replacement badge or duplicate its Workshop star. */
 export function legacyChallenges(level: Pick<LevelDef, 'id' | 'difficulty'>): readonly ChallengeId[] {
-  return ISLAND_CHALLENGES[level.id] ? DEFAULT_BY_DIFFICULTY[level.difficulty] : [];
+  return [...new Set(retiredPairs(level).flat())];
 }
 
 /** Old crowns were awarded for completing the old pair, not any mix of two ids. */
 export function masteryChallenges(level: LevelDef, done: readonly string[]): readonly ChallengeId[] {
-  const old = legacyChallenges(level);
-  return old.length && old.every(id => done.includes(id)) ? old : challengesForLevel(level);
+  return retiredPairs(level).find(pair => pair.every(id => done.includes(id))) ?? challengesForLevel(level);
 }
 
 /** Count current and retired awards against the same two logbook slots. */

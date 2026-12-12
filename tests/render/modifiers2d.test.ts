@@ -9,6 +9,7 @@ import {
   ISLAND_CHALLENGES,
   CHALLENGES,
   challengesForLevel,
+  earnedBadges,
   isChallengeEffectiveIn2D,
   isChallengeId,
   runModifiersFor,
@@ -488,6 +489,33 @@ describe('modes2d pure UI helpers', () => {
     expect(starWallet(after)).toEqual(starWallet(p));
     expect(islandStates(after)[i].mastered).toBe(true);
     expect(availableChallenges('i16', after).find(c => c.id === 'thinPurse')?.completed).toBe(false);
+  });
+
+  it.each([
+    ['i44', 'quietGuns', 'thinPurse', 'championHost'],
+    ['i48', 'staticFree', 'thinPurse', 'championHost'],
+    ['i53', 'championHost', 'staticFree', 'bowless'],
+  ] as const)('preserves the previous %s crown without awarding the replacement', (id, kept, retired, replacement) => {
+    installMemoryStorage();
+    const i = LEVELS_2D.findIndex(l => l.id === id);
+    const level = LEVELS_2D[i];
+    const p = createDefaultProgress(LEVELS_2D.length);
+    p.bestStars[i] = 3;
+    p.clears[i] = 1;
+    p.challengeClears[i] = [kept, retired];
+    p.wonChallenges = [kept, retired];
+    expect(saveProgress2D(p)).toBe(true);
+    const after = loadProgress2D();
+    expect(after.wonChallenges).toEqual(p.wonChallenges);
+    expect(after.challengeClears[i]).toEqual(p.challengeClears[i]);
+    expect(starWallet(after).challenge).toBe(2);
+    expect(islandStates(after)[i].mastered).toBe(true);
+    expect(availableChallenges(id, after).find(c => c.id === replacement)?.completed).toBe(false);
+    expect(earnedBadges(level, [kept, retired, replacement])).toBe(2);
+    after.challengeClears[i] = [retired, replacement];
+    expect(islandStates(after)[i].mastered).toBe(false);
+    after.challengeClears[i] = [kept, replacement];
+    expect(islandStates(after)[i].mastered).toBe(true);
   });
 
   it('records the Silent Skies badge, bonus star, and mastery on 2D Master islands', () => {
