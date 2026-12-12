@@ -568,6 +568,10 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'end.holds': 'Ada ayakta!',
   'end.starRule': { one: '{n} can kaybı · 3 yıldız için en çok {a}, 2 yıldız için en çok {b}', other: '{n} can kaybı · 3 yıldız için en çok {a}, 2 yıldız için en çok {b}' },
   'end.waveOf': 'Dalga {n}/{total}',
+  'end.coverAir': 'Hava yoluna bakan bir {tower} kur.',
+  'end.coverHeavy': '{tower} ile en güçlüyü hedefle.',
+  'end.coverCrowd': 'Viraja bir {tower} kur.',
+  'end.lostTo': '{enemy} ×{count} · −{lost} can',
   'end.brokeThrough': 'Akıncılar savunmayı yardı',
 
   // --- codex ---------------------------------------------------------------------------------

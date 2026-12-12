@@ -43,6 +43,7 @@ import {
   renderResolution,
   type QualityTier,
 } from './renderResolution.ts';
+import { defeatTip, LeakLog } from './defeatTip.ts';
 import { BuildRing, type RingAction } from './buildRing.ts';
 import { DamageNumbers2D } from './damageNumbers2d.ts';
 import { EndPanel, endStars } from './endPanel.ts';
@@ -262,6 +263,8 @@ export class Game2D {
   /** The wave (0-based) the horn was last placed for (-2 = not yet). */
   private hornFor = -2;
   private endShown = false;
+  private leaks = new LeakLog();
+  private lastLoss?: ReturnType<LeakLog['worst']>;
   /** Event-FX counters (QA). */
   readonly fxStats = createSpecialFxStats();
   readonly stepper = new FixedTimestepStepper();
@@ -720,6 +723,11 @@ export class Game2D {
     this.unbindAudio?.();
     this.refreshSettings();
     this.events = new EventBus();
+    if (!replay) {
+      this.lastLoss = this.liveRuns > 0 && this.world?.outcome === 'lost' ? this.leaks.worst() : undefined;
+      this.leaks = new LeakLog();
+      this.events.on('enemyLeaked', event => this.leaks.record(event));
+    }
     this.unbindHaptics = bindHaptics(this.events);
     if (!replay) {
       // The first run uses the hero resolved at load; a Retry re-reads the save (XP from the last run).
@@ -1488,6 +1496,8 @@ export class Game2D {
         const diff = this.hooks.difficulty;
         this.end.show({
           won,
+          tip: won || this.hooks.endless ? undefined :
+            defeatTip(this.leaks, type => !world.isTowerBanned(type) && !world.isTowerLocked(type)),
           // An Easy win awards at most 1 star (the board shows what the save records).
           stars: endStars(won, won ? (diff ? starsAwarded(world.computeStars(), diff) : world.computeStars()) : 0),
           ...(diff ? { difficulty: diff } : {}),
@@ -2502,6 +2512,9 @@ export class Game2D {
       ring: { open: this.ring.isOpen, mode: this.ring.mode, plot: this.ring.plot, tokens: this.ring.tokenPositions(), compare: this.ring.compareSpot(), layout: this.ring.layoutInfo, rangeShown: this.rangeDisc.visible },
       hud: this.hud.rects(),
       end: this.end.debug(),
+      retryLoss: this.lastLoss && !this.replayCursor ? {
+        enemy: this.lastLoss.enemy, previous: this.lastLoss.lives, current: this.leaks.lostTo(this.lastLoss.enemy),
+      } : null,
       insets: this.insets,
       fit: this.map.fit,
       pan: { x: Math.round(this.pan.x), y: Math.round(this.pan.y), range: this.pan.range, dragging: this.pan.dragging },

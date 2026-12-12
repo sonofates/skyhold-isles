@@ -30,6 +30,7 @@ export interface EndSnapshot {
 }
 
 export interface EndSummary {
+  readonly tip?: { readonly caption: string; readonly detail: string };
   readonly won: boolean;
   /** 1..3 on a win (from SimWorld.computeStars), 0 on a defeat. */
   readonly stars: number;
@@ -333,10 +334,10 @@ export class EndPanel {
       const r = s.starRule;
       setText(this.rule, r ? t('end.starRule', { n: r.lost, a: r.three, b: r.two }) : '');
     } else {
-      setText(this.rule, '');
+      setText(this.rule, s.tip?.detail ?? '');
       setText(this.line1, t('end.waveOf', { n: Math.max(1, s.wave), total: s.totalWaves }));
       setText(this.line2, String(s.gold));
-      setText(this.caption, t('end.brokeThrough'));
+      setText(this.caption, s.tip?.caption ?? t('end.brokeThrough'));
     }
     this.styleCaption(false);
     const d = s.difficulty;
@@ -454,7 +455,7 @@ export class EndPanel {
     const total = blockA + f * 1.6 + blockB + (showCrystals ? f * 1.6 + blockC : 0);
     let x = L.summary.x - total / 2;
     fitWidth(this.caption, P.w * 0.8);
-    const ruleOn = won && this.rule.text !== '' && !this.note;
+    const ruleOn = (won || !!this.summary?.tip) && this.rule.text !== '' && !this.note;
     setInkSize(this.rule, Math.max(10, Math.round(f * 0.68)));
     fitWidth(this.rule, P.w * 0.78);
     // Buttons: Retry / Watch / Next Isle / World Map (Next hidden when there is no open next island).
@@ -797,6 +798,7 @@ export class EndPanel {
     panel: Rect | null;
     buttons: { action: EndAction; x: number; y: number; r: number }[];
     stars: number;
+    tip?: EndSummary['tip'];
     note: { title: string; line1: string; caption: string } | null;
     /** Buttons drawn with their painted icon (texture loaded), the rest use the Graphics glyph. */
     painted: EndAction[];
@@ -808,6 +810,7 @@ export class EndPanel {
       panel: this.lay.panel,
       buttons: this.buttons.filter((b) => b.root.visible).map((b) => ({ action: b.action, x: b.root.x, y: b.root.y, r: b.r })),
       stars: this.summary?.stars ?? 0,
+      tip: this.summary?.tip,
       note: this.note ? { title: this.title.text, line1: this.line1.text, caption: this.caption.text } : null,
       painted: this.buttons.filter((b) => b.root.visible && b.icon.visible).map((b) => b.action),
       boxes: (

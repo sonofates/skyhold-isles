@@ -562,6 +562,10 @@ export const EN = {
   'end.holds': 'The isle holds!',
   'end.starRule': { one: '{n} life lost · 3 stars up to {a} lost, 2 stars up to {b}', other: '{n} lives lost · 3 stars up to {a} lost, 2 stars up to {b}' },
   'end.waveOf': 'Wave {n}/{total}',
+  'end.coverAir': 'Cover the air route with {tower}.',
+  'end.coverHeavy': 'Aim {tower} at the strongest foe.',
+  'end.coverCrowd': 'Place {tower} at a bend.',
+  'end.lostTo': '{enemy} ×{count} · −{lost} lives',
   'end.brokeThrough': 'The raiders broke through',
 
   // --- codex ---------------------------------------------------------------------------------
