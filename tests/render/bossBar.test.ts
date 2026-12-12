@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_BAR_MAX_W, BOSS_BAR_MIN_W, BOSS_TRACK_MAX, bossBarSlot, BossTrack, stepTrail, TRAIL_DELAY, type BossBarSlot } from '../../src/render2d/fx/bossBar.ts';
+import { BOSS_BAR_MAX_W, BOSS_BAR_MIN_W, BOSS_TRACK_MAX, armourPips, bossBarSlot, fitBossBar, BossTrack, stepTrail, TRAIL_DELAY, type BossBarSlot } from '../../src/render2d/fx/bossBar.ts';
 
 const out = (): BossBarSlot => ({ x: 0, y: 0, w: 0 });
 
@@ -26,6 +26,19 @@ describe('boss bar (fx/bossBar.ts)', () => {
     // 4K: the cap grows with the screen.
     const big = bossBarSlot(3840, { x: 40, y: 20, w: 640, h: 240 }, { x: 3030, y: 20, w: 770, h: 210 }, 20, 36, BOSS_BAR_MAX_W * 2, BOSS_BAR_MIN_W * 2, out());
     expect(big!.w).toBe(BOSS_BAR_MAX_W * 2);
+  });
+
+  it('tracks living scales through the molt, including an exposed head', () => {
+    expect([3, 2, 1, 0, 1].map(n => armourPips('dune_wyrm', n))).toEqual([3, 2, 1, 0, 1]);
+    expect(armourPips('mirage', 2)).toBeNull();
+    expect(armourPips('wyrm_coil', 1)).toBeNull();
+    expect(armourPips('boss', 0)).toBeNull();
+  });
+
+  it.each([667, 844, 932])('clears the actual phone toast at %i', width => {
+    const slot = fitBossBar(width, { x: 8, y: 6, w: 320, h: 90 }, { x: width - 192, y: 6, w: 184, h: 48 }, 6, 1, out())!;
+    expect(slot.x - slot.w / 2).toBeGreaterThanOrEqual(340);
+    expect(slot.x + slot.w / 2).toBeLessThanOrEqual(width - 204);
   });
 
   it('the trail holds after a hit, then slides to the health; jumps up at once', () => {

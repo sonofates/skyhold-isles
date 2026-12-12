@@ -10,6 +10,7 @@
  */
 import { Container, Graphics, Sprite, Texture, type Text } from 'pixi.js';
 import { paintedText, setFontSize, setText } from '../hudText.ts';
+import { ENEMY_DEFS } from '../../data/enemies.ts';
 import type { Rect } from '../uiLayout.ts';
 
 /** Bar width cap in 1080p px (× screenGrowth) and the least width worth drawing. */
@@ -43,6 +44,28 @@ export function bossBarSlot(screenW: number, info: Rect, buttons: Rect, top: num
   out.y = top;
   out.w = Math.floor(half * 2);
   return out;
+}
+
+/** Allow an off-centre bar next to a wide phone toast. */
+export function fitBossBar(screenW: number, info: Rect, buttons: Rect, top: number, ux: number, out: BossBarSlot): BossBarSlot | null {
+  const gap = 12 * ux;
+  const centred = bossBarSlot(screenW, info, buttons, top, gap, BOSS_BAR_MAX_W * ux, BOSS_BAR_MIN_W * ux, out);
+  if (centred) return centred;
+  const left = (info.w > 0 ? info.x + info.w : 0) + gap;
+  const right = (buttons.w > 0 ? buttons.x : screenW) - gap;
+  const width = Math.floor(Math.min(right - left, BOSS_BAR_MAX_W * ux));
+  if (width < 104 * ux) return null;
+  out.w = width;
+  out.x = (left + right) / 2;
+  out.y = top;
+  return out;
+}
+
+const ability = ENEMY_DEFS.dune_wyrm.ability;
+const wyrm = ability?.kind === 'wyrm' ? ability : null;
+
+export function armourPips(type: string, linkedAlive: number): number | null {
+  return wyrm && type === 'dune_wyrm' ? Math.min(wyrm.coils, Math.max(0, linkedAlive)) : null;
 }
 
 /**
@@ -104,6 +127,11 @@ export class BossBar {
   private readonly trailFill = new Sprite(Texture.WHITE);
   private readonly fill = new Sprite(Texture.WHITE);
   private readonly name: Text;
+  private readonly scales = new Graphics();
+  private drawnPips: number | null = null;
+
+  get pips(): number | null { return this.showing ? this.drawnPips : null; }
+  get bounds(): BossBarSlot | null { return this.showing ? this.slot : null; }
   private readonly slot: BossBarSlot = { x: 0, y: 0, w: 0 };
   private hasSlot = false;
   private barW = 0;
@@ -121,7 +149,7 @@ export class BossBar {
     this.name.anchor.set(0.5, 0);
     this.trailFill.tint = 0xffe3b0;
     this.fill.tint = 0xd8452f;
-    this.root.addChild(this.frame, this.trailFill, this.fill, this.name);
+    this.root.addChild(this.frame, this.trailFill, this.fill, this.name, this.scales);
     this.root.eventMode = 'none';
     this.root.visible = false;
     this.root.alpha = 0;
@@ -130,7 +158,7 @@ export class BossBar {
 
   /** Lay out for a new screen / dock; `ux` = one 1080p px (screenGrowth). */
   layout(screenW: number, screenH: number, info: Rect, buttons: Rect, top: number, ux: number): void {
-    const s = bossBarSlot(screenW, info, buttons, top, 12 * ux, BOSS_BAR_MAX_W * ux, BOSS_BAR_MIN_W * ux, this.slot);
+    const s = fitBossBar(screenW, info, buttons, top, ux, this.slot);
     this.hasSlot = s !== null;
     if (!s) return;
     const font = Math.max(13, Math.round(Math.min(screenH * 0.026, 17 * ux)));
@@ -149,16 +177,40 @@ export class BossBar {
     this.fill.height = this.barH;
     this.trailFill.position.set(x0, this.barY);
     this.trailFill.height = this.barH;
+    this.drawScales(this.drawnPips);
+  }
+
+  /** A fixed molt mark and filled / hollow scales. Only redraw on link or layout changes. */
+  private drawScales(pips: number | null): void {
+    this.drawnPips = pips;
+    const g = this.scales.clear();
+    if (!wyrm || pips === null) return;
+    const { x, w } = this.slot;
+    const h = this.barH;
+    const notch = x + w * (wyrm.moltAt - 0.5);
+    g.rect(notch - 2, this.barY - 1, 4, h + 2).fill(0x4b2316);
+    g.rect(notch - 1, this.barY - 1, 2, h + 2).fill(0xffecb2);
+    const y = this.barY + 1.55 * h;
+    for (let i = 0; i < wyrm.coils; i++) {
+      const cx = x + (i - (wyrm.coils - 1) / 2) * 2.12 * h;
+      const live = i < pips;
+      g.poly([cx - h * 0.76, y, cx, y - h * 0.25, cx + h * 0.76, y, cx + h * 0.57, y + h * 0.88, cx, y + h * 1.3, cx - h * 0.57, y + h * 0.88])
+        .fill(live ? 0xffc03f : 0x352623).stroke({ color: 0x351c12, width: h * 0.38, join: 'round' });
+      if (live) g.poly([cx - h * 0.49, y + h * 0.1, cx, y, cx + h * 0.49, y + h * 0.1, cx, y + h * 0.49]).fill(0xfff3b8);
+      else g.circle(cx, y + h * 0.42, h * 0.35).stroke({ color: 0xcbab73, width: h * 0.13 });
+    }
   }
 
   /**
    * One frame: `label` = the boss's name (null = no boss: fade out), `frac` = its health 0..1.
    * `calm` = Reduced motion (no trail, no fade).
    */
-  update(realDt: number, label: string | null, frac: number, calm: boolean): void {
+  update(realDt: number, label: string | null, frac: number, calm: boolean, pips: number | null = null): void {
     const want = label !== null && this.hasSlot;
     if (want) {
+      if (this.drawnPips !== pips) this.drawScales(pips);
       setText(this.name, label);
+      this.name.scale.set(Math.min(1, this.barW / Math.max(1, this.name.getLocalBounds().width)));
       this.frac = Math.max(0, Math.min(1, frac));
       if (this.alpha <= 0) {
         this.trail = this.frac;
@@ -178,6 +230,7 @@ export class BossBar {
   }
 
   clear(): void {
+    this.drawScales(null);
     this.alpha = 0;
     this.root.alpha = 0;
     this.root.visible = false;

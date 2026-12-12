@@ -1285,6 +1285,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       const dk = game.dock;
       const unit = uiUnit(app.screen.width, app.screen.height);
       newFoeToast.update(t.deltaMS / 1000, game.end.visible || game.buildRingOpen || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
+      const card = newFoeToast.isVisible ? newFoeToast.debug().rect : foeCard?.isShown ? foeCard.debug().rect : null;
+      game.feel.updateTopCard(dk.info, dk.buttons, card);
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();

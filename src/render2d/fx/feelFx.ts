@@ -58,7 +58,7 @@ import type { QualityTier } from '../renderResolution.ts';
 import { screenGrowth } from '../uiGrowth.ts';
 import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
-import { BossBar, BossTrack } from './bossBar.ts';
+import { armourPips, BossBar, BossTrack, type BossBarSlot } from './bossBar.ts';
 import { BossSteps, STEP_THUD_MS, stepPuffs, walksWithFootfalls } from './bossSteps.ts';
 import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
 import { CoinFlight } from './coinFlight.ts';
@@ -142,7 +142,7 @@ export interface FeelDebug {
   readonly hearts: number;
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
-  readonly bossBar: { shown: boolean; frac: number; tracked: number };
+  readonly bossBar: { shown: boolean; frac: number; pips: number | null; slot: BossBarSlot | null; tracked: number };
   readonly bossSteps: { steps: number; paced: number };
   readonly lowLivesCues: number;
   readonly coins: { active: number; landed: number; flights: number };
@@ -533,8 +533,17 @@ export class FeelFx {
     return h;
   }
 
+  private topCard: Rect | null = null;
+
+  updateTopCard(info: Rect, buttons: Rect, card: Rect | null): void {
+    if (card === this.topCard) return;
+    this.layoutTop(card && card.x + card.w > info.x + info.w ? card : info, buttons, info.y);
+    this.topCard = card;
+  }
+
   /** Top-centre slot for the boss bar, between the info cards and the buttons (game2d, on layout). */
   layoutTop(info: Rect, buttons: Rect, top: number): void {
+    this.topCard = null;
     this.bossBar.layout(this.screenW, this.screenH, info, buttons, top, screenGrowth(this.screenW, this.screenH));
   }
 
@@ -557,6 +566,7 @@ export class FeelFx {
     let max = 0;
     let lead = -1;
     let leadType = '';
+    let pips: number | null = null;
     for (let i = 0; i < pool.getActiveCount(); i++) {
       const en = pool.items[pool.getActiveIndex(i)];
       if (!en.active) continue;
@@ -568,6 +578,7 @@ export class FeelFx {
       if (lead < 0 || k < lead) {
         lead = k;
         leadType = ENEMY_DEFS[en.type].partOf ?? en.type;
+        pips = armourPips(en.type, en.linkedAlive);
       }
       // Footfalls: ground bosses on foot (not the ones with a trail of their own).
       if (en.hp > 0 && walksWithFootfalls(en.type, en.flying, en.burrowed)) {
@@ -585,7 +596,7 @@ export class FeelFx {
       this.bossLabelType = leadType;
       this.bossLabel = enemyName(leadType);
     }
-    this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm);
+    this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm, pips);
   }
 
   /** One boss footfall at world (x, z): dust rolling out from the landing foot, a thud on the right. */
@@ -791,7 +802,7 @@ export class FeelFx {
       burnFlames: this.burnFlames.shown,
       gate: { near: this.gateNear, level: Math.round(this.gateWatch.level * 100) / 100, bells: this.gateWatch.bells },
       castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers, alive: this.plume.alive },
-      bossBar: { shown: this.bossBar.showing, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
+      bossBar: { shown: this.bossBar.showing, pips: this.bossBar.pips, slot: this.bossBar.bounds, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
       bossSteps: { steps: this.bossSteps.steps, paced: this.bossSteps.tracked },
     };
   }
