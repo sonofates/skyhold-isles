@@ -36,9 +36,9 @@ describe('boss bar (fx/bossBar.ts)', () => {
   });
 
   it.each([667, 844, 932])('clears the actual phone toast at %i', width => {
-    const slot = fitBossBar(width, { x: 8, y: 6, w: 320, h: 90 }, { x: width - 192, y: 6, w: 184, h: 48 }, 6, 1, out())!;
+    const slot = fitBossBar(width, { x: 8, y: 6, w: 320, h: 90 }, { x: width - 223, y: 6, w: 215, h: 48 }, 6, 1, out())!;
     expect(slot.x - slot.w / 2).toBeGreaterThanOrEqual(340);
-    expect(slot.x + slot.w / 2).toBeLessThanOrEqual(width - 204);
+    expect(slot.x + slot.w / 2).toBeLessThanOrEqual(width - 235);
   });
 
   it('the trail holds after a hit, then slides to the health; jumps up at once', () => {

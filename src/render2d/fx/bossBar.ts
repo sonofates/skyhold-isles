@@ -54,7 +54,7 @@ export function fitBossBar(screenW: number, info: Rect, buttons: Rect, top: numb
   const left = (info.w > 0 ? info.x + info.w : 0) + gap;
   const right = (buttons.w > 0 ? buttons.x : screenW) - gap;
   const width = Math.floor(Math.min(right - left, BOSS_BAR_MAX_W * ux));
-  if (width < 104 * ux) return null;
+  if (width < 82 * ux) return null;
   out.w = width;
   out.x = (left + right) / 2;
   out.y = top;
@@ -163,10 +163,10 @@ export class BossBar {
     if (!s) return;
     const font = Math.max(13, Math.round(Math.min(screenH * 0.026, 17 * ux)));
     setFontSize(this.name, font);
-    this.name.position.set(s.x, s.y);
+    this.name.position.set(s.x, Math.max(0, s.y - 3 * ux));
     this.barW = s.w;
     this.barH = Math.max(8, Math.round(10 * ux));
-    this.barY = s.y + Math.round(font * 1.3);
+    this.barY = s.y + Math.round(font * 1.48);
     const x0 = s.x - s.w / 2;
     const pad = Math.max(2, Math.round(2 * ux));
     const r = (this.barH + pad * 2) / 2;
