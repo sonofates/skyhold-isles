@@ -638,6 +638,13 @@ export class BuildRing {
     return a?.kind === 'spec' ? a.id : null;
   }
 
+  /** Only an enabled, explicitly selected build token can be confirmed by a second tap. */
+  get selectedBuild(): TowerType | null {
+    if (!this.isOpen || this.mode !== 'build' || this.selected < 0 || this.selected >= this.count) return null;
+    const t = this.tokens[this.selected];
+    return t.enabled && t.action?.kind === 'build' ? t.action.type : null;
+  }
+
   /** Range preview target: selected token, else hovered token (desktop). */
   get preview(): RingPreview | null {
     if (!this.isOpen) return null;

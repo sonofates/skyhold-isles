@@ -84,6 +84,30 @@ try {
     console.log(lang, 'hero → horn → affordable build → cannon', selected);
     await open('l1c&coach=1');
     assert.equal((await state()).gold, 200);
+    const setGold = async amount => { await page.evaluate(n => window.__p0.setGold(n), amount); await wait(); };
+    await setGold(49);
+    await step('hero');
+    await setGold(50);
+    await tap(await step('build'));
+    const legal = await step('pick');
+    const second = (await state()).ring.tokens[1];
+    const text = () => page.locator('[data-testid="coach2d-card"] .pu-coach-text').textContent();
+    const confirm = lang === 'tr' ? /tekrar dokun/i : /tap again/i;
+    await tap(second);
+    for (const amount of [50, 74]) {
+      await setGold(amount);
+      assert.deepEqual(await step('pick'), legal);
+      assert.doesNotMatch(await text(), confirm);
+      assert.equal((await state()).towers.length, 0);
+      if (amount === 50) await shot('coach-50');
+    }
+    await setGold(75);
+    assert.ok(Math.abs((await step('pick')).x - second.x) < 2);
+    assert.match(await text(), confirm);
+    await tap(second);
+    assert.equal((await state()).towers.length, 1);
+    assert.equal((await state()).gold, 0);
+    await open('l1c&coach=1');
     await tap(await step('build'));
     const archer = await step('pick');
     const tesla = (await state()).ring.tokens[3];

@@ -1186,15 +1186,16 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       }
       const meteor = game.getAbilityState('meteor');
       const plot = game.buildRingOpen ? game.ring.plot : coachPlot;
-      const preview = game.buildRingOpen ? game.ring.preview?.type : undefined;
+      const selection = game.ring.selectedBuild;
+      const selected = selection && w.canPlaceTowerAt(plot, 0, selection) ? selection : undefined;
       const affordable = w.towers.length ? undefined : ALL_TOWER_TYPES.find(type => w.canPlaceTowerAt(plot, 0, type));
       if (!w.towers.length && !affordable && !game.buildRingOpen) coachHeroFirst = true;
-      const choice = preview ?? affordable;
+      const choice = selected ?? affordable;
       const obs = {
         canBuild: !!affordable,
         heroFirst: coachHeroFirst,
         tower: choice && towerName(choice),
-        previewing: !!preview,
+        previewing: !!selected,
         towers: w.towers.length,
         maxTier,
         waves: w.waveSystem.state === 'preFirstWave' ? 0 : w.waveSystem.currentWaveOneBased,
