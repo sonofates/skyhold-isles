@@ -7,6 +7,8 @@ import { chapterOf } from '../../data/chapters.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
 import type { WinRecord } from '../../game/progression.ts';
+import { t } from '../../i18n/index.ts';
+import { el, openSheet, plank } from './dom.ts';
 import { islandMapUrl, type MapsManifest } from './islandArt.ts';
 import { loadDifficultyPref } from './difficulty2d.ts';
 export { endNoteFor } from './modeBits.ts';
@@ -17,6 +19,7 @@ import {
   loadProgress2D,
   markStorySeen,
   recordRunResult2D,
+  retryPendingRun2D,
   recordWin2D,
   storySeen,
   type RunOutcome2D,
@@ -96,7 +99,28 @@ export function isMastered(levelId: string): boolean {
 
 /** Records a campaign, challenge, Daily Squall, or Endless run outcome into the 2D save. */
 export function recordRunOutcome(outcome: RunOutcome2D): RunResultRecord2D {
-  return recordRunResult2D(outcome);
+  const record = recordRunResult2D(outcome);
+  if (!retryPendingRun2D() && typeof document !== 'undefined') {
+    const sheet = openSheet(t('save.pending'), {
+      testid: 'pending-run', onClose: () => window.removeEventListener('focus', retry),
+    });
+    const status = el('p', '', { role: 'status' }, t('save.wait'));
+    const button = plank(t('save.retryRun'), { kind: 'primary' });
+    function retry(): void {
+      if (!retryPendingRun2D()) {
+        status.textContent = t('save.stillFull');
+        return;
+      }
+      status.textContent = t('save.secured');
+      button.remove();
+      window.removeEventListener('focus', retry);
+      window.setTimeout(sheet.close, 1200);
+    }
+    button.addEventListener('click', retry);
+    window.addEventListener('focus', retry);
+    sheet.body.append(status, button);
+  }
+  return record;
 }
 
 /**

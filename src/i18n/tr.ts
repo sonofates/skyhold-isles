@@ -15,6 +15,11 @@
 import type { Msg, MsgKey } from './en.ts';
 
 export const TR: { readonly [K in MsgKey]: Msg } = {
+  'save.pending': 'Kayıt bekliyor',
+  'save.wait': 'Ödüllerin bekliyor. Çıkmadan önce cihazında yer açıp tekrar dene.',
+  'save.retryRun': 'Yeniden kaydet',
+  'save.stillFull': 'Kayıt hâlâ yapılamıyor. Bu ekranı açık tut ve tekrar dene.',
+  'save.secured': 'İlerlemen kaydedildi.',
   'market.title': 'Pazar',
   'market.currency': 'Gök Kristali',
   'market.loadout': 'Eşya kemeri',

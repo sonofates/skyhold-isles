@@ -474,9 +474,55 @@ function foldPendingCloudThreeWay2D(
   Object.assign(target, merged);
 }
 
+// Keep the awarded state, never a command to award it again. Session storage lets a tab
+// survive a reload even when the persistent store is full. Private mode may deny both.
+const PENDING_KEY = PROGRESS_2D_KEY + '_run';
+let pendingRun: { raw: string; disk: string | null } | undefined;
+
+function rememberRun(value?: typeof pendingRun): void {
+  pendingRun = value;
+  try {
+    if (value) sessionStorage.setItem(PENDING_KEY, JSON.stringify(value));
+    else sessionStorage.removeItem(PENDING_KEY);
+  } catch { /* Memory still covers a retry on the result board. */ }
+}
+
+function pendingProgress(levels: readonly LevelDef[]): ProgressData | undefined {
+  if (!pendingRun) {
+    try {
+      const entry = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? 'null');
+      if (typeof entry?.raw === 'string' && (entry.disk === null || typeof entry.disk === 'string')) {
+        pendingRun = entry;
+      }
+    } catch { /* Storage unavailable. */ }
+  }
+  if (!pendingRun) return;
+  const { raw, disk } = pendingRun;
+  const current = readLocalProgress2DRaw();
+  const saved = parseStored2DRaw(raw, levels);
+  if (current === raw || !saved || saved.repairedFromTruncated) {
+    rememberRun();
+    return;
+  }
+  // A second tab (or Steam) may have saved while the result was waiting.
+  if (current && current !== disk) {
+    const latest = parseStored2DRaw(current, levels);
+    const base = disk && parseStored2DRaw(disk, levels);
+    if (latest) foldPendingCloudThreeWay2D(saved.progress, (base && base.progress) || createDefaultProgress(levels.length), latest.progress, levels);
+  }
+  return saved.progress;
+}
+
+export function retryPendingRun2D(levels: readonly LevelDef[] = LEVELS_2D): boolean {
+  const p = pendingProgress(levels);
+  return !p || saveProgress2D(p, levels);
+}
+
 /** The 2D save, migrated to the current island list (with truncated-JSON & cloud-mirror recovery). Never throws. */
 export function loadProgress2D(levels: readonly LevelDef[] = LEVELS_2D): ProgressData {
-  const result = loadLocalProgress2DInternal(levels);
+  const waiting = pendingProgress(levels);
+  if (waiting && !saveProgress2D(waiting, levels)) return waiting;
+  const result = waiting ?? loadLocalProgress2DInternal(levels);
   // A save from before the `campaignComplete` flag: the finale's win says it (stored on the next save).
   if (isCampaignComplete(result, levels)) result.campaignComplete = true;
   const platform = getPlatform();
@@ -630,7 +676,7 @@ export function saveLocalProgress2D(
   try {
     ls?.setItem(PROGRESS_2D_KEY, raw);
   } catch {
-    // quota / private mode: progress just is not kept
+    // The caller verifies the write by reading the slot back.
   }
   return raw;
 }
@@ -650,6 +696,7 @@ export function saveProgress2D(progress: ProgressData, levels: readonly LevelDef
   }
   const raw = saveLocalProgress2D(progress, levels);
   if (readLocalProgress2DRaw() !== raw) return false;
+  if (pendingRun) rememberRun();
   if (syncCloud) {
     if (pending) {
       const nextHydrated = remapProgress(
@@ -1349,7 +1396,9 @@ export function recordRunResult2D(
   );
   const wonChallengesChanged = (p.wonChallenges?.length ?? 0) !== prevWonChallengesLen;
   if (res.win !== null || dailyChanged || endlessChanged || heroChanged || wonChallengesChanged) {
-    saveProgress2D(p, levels);
+    if (!saveProgress2D(p, levels)) {
+      rememberRun({ raw: serializeStored2D(p, levels), disk: readLocalProgress2DRaw() });
+    }
   }
   return res;
 }
@@ -1606,6 +1655,7 @@ export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): boolea
     // Keep the old save/receipts if its backup or replacement could not be stored.
     return false;
   }
+  rememberRun();
   resetGen2D++;
   pendingAutoHydrated2DByAdapter.delete(platform);
   // A fresh market writer: merging a pre-reset save code must not compare two histories of one id.

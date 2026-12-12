@@ -8,6 +8,11 @@ export type Plural = { readonly one: string; readonly other: string };
 export type Msg = string | Plural;
 
 export const EN = {
+  'save.pending': 'Save pending',
+  'save.wait': 'Your rewards are waiting. Free some storage and retry before leaving.',
+  'save.retryRun': 'Retry save',
+  'save.stillFull': 'Still unable to save. Keep this tab open and try again.',
+  'save.secured': 'Progress saved.',
   'market.title': 'Market',
   'market.currency': 'Sky Crystals',
   'market.loadout': 'Item belt',
