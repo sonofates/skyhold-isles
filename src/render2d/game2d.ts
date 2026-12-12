@@ -2620,7 +2620,7 @@ export class Game2D {
       countTicks: this.countTicks.fired,
       countdown: Math.round(this.hudState.countdown * 100) / 100,
       endChimes: this.endChimes.count,
-      damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned },
+      damagePopups: { active: this.activeDamagePopups, spawned: this.damageNumbers.pool.spawned, pairs: this.damageNumbers.debugPairs() },
     };
   }
 }

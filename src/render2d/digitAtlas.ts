@@ -96,6 +96,8 @@ export class PooledNumberLabel {
   private readonly sprites: Sprite[] = [];
   private readonly digits: string[] = [];
   private readonly atlas: DigitAtlas;
+  /** Width of the digits before sprite scaling, excluding transparent atlas padding. */
+  advance = 0;
   private lastValue = NaN;
   private lastPlus = false;
   private lastTint = -1;
@@ -140,6 +142,7 @@ export class PooledNumberLabel {
     for (let i = 0; i < digs.length; i++) {
       totalW += glyphs[digs[i]].advance;
     }
+    this.advance = totalW;
     let cursor = -totalW * 0.5;
     for (let i = 0; i < MAX_DIGITS; i++) {
       const s = this.sprites[i];

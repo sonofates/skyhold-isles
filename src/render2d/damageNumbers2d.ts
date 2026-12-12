@@ -5,6 +5,7 @@
  */
 import { Container, type TextureSource } from 'pixi.js';
 import type { GameSettings } from '../core/types.ts';
+import { collisionPairs, damageLabel, placeDamageLabels, type DamageLabel } from './damageLanes.ts';
 import { getDigitAtlas, PooledNumberLabel, type DigitAtlas } from './digitAtlas.ts';
 import { damageTint, resistedHit } from './fx/feelBudget.ts';
 import { HEIGHT_TO_SCREEN } from './layers.ts';
@@ -35,6 +36,10 @@ export class DamageNumbers2D {
   private readonly atlas: DigitAtlas;
   private readonly map: MapView;
   /** [sky6-feel] Per slot: was every merged hit turned by armour; and the spawn it belongs to. */
+  private readonly boxes = Array.from({ length: POOL_SIZE }, (_, i) => damageLabel(i));
+  private readonly order: DamageLabel[] = [];
+  private count = 0;
+  private readonly boss = new Uint8Array(POOL_SIZE);
   private readonly resisted = new Uint8Array(POOL_SIZE);
   private readonly resistedSeq = new Int32Array(POOL_SIZE).fill(-1);
 
@@ -58,6 +63,7 @@ export class DamageNumbers2D {
 
   clear(): void {
     clearDamagePopupPool2D(this.pool);
+    this.count = 0;
     this.resisted.fill(0);
     this.resistedSeq.fill(-1);
     for (let i = 0; i < this.labels.length; i++) this.labels[i].root.visible = false;
@@ -72,12 +78,18 @@ export class DamageNumbers2D {
     const res = resistedHit(armor, hit.damage);
     // A fresh number takes this hit's verdict; a merged one stays grey only while every hit was turned.
     const fresh = this.resistedSeq[i] !== slot.createdSeq;
+    this.boss[i] = hit.isBoss ? 1 : 0;
     this.resisted[i] = res && (fresh || this.resisted[i] === 1) ? 1 : 0;
     this.resistedSeq[i] = slot.createdSeq;
   }
 
+  debugPairs(): { before: number; after: number } {
+    return collisionPairs(this.order, this.count);
+  }
+
   update(dt: number, settings: Pick<GameSettings, 'damageNumbers'>): number {
-    const active = stepDamageNumbers2D(this.pool, dt, settings);
+    stepDamageNumbers2D(this.pool, dt, settings);
+    this.count = 0;
     const ppu = this.map.layout.pxPerUnit;
     const baseSize = this.atlas.baseSize;
     for (let i = 0; i < POOL_SIZE; i++) {
@@ -94,13 +106,26 @@ export class DamageNumbers2D {
       const rise = 24 * (1 - (1 - k) * (1 - k));
       const tint = damageTint(this.resisted[i] === 1, s.heavy, s.amount, HEAVY_DAMAGE_THRESHOLD);
       label.setNumber(s.amount, false, tint === 'heavy' ? HEAVY_TINT : tint === 'resisted' ? RESISTED_TINT : NORMAL_TINT);
-      r.position.set(px, basePy - rise);
       const pop = k < 0.12 ? 0.75 + (k / 0.12) * 0.35 : 1.1 - Math.min(0.1, (k - 0.12) * 0.25);
       const sizeScale = (tint === 'heavy' ? HEAVY_SIZE : tint === 'resisted' ? RESISTED_SIZE : NORMAL_SIZE) / baseSize;
       r.scale.set(pop * sizeScale);
+      const box = this.boxes[i];
+      box.anchorX = px;
+      box.anchorY = basePy - rise;
+      box.seq = s.createdSeq;
+      box.priority = this.boss[i] * 2 + this.resisted[i];
+      // Reserve the maximum pop including the painted outline to avoid horizontal jitter.
+      box.w = Math.ceil((label.advance + baseSize * 0.2) * sizeScale * 1.1);
+      box.h = Math.ceil(baseSize * sizeScale * 1.1);
+      this.order[this.count++] = box;
       r.alpha = k < 0.6 ? 1 : Math.max(0, (1 - k) / 0.4);
       r.visible = true;
     }
-    return active;
+    placeDamageLabels(this.order, this.count);
+    for (let i = 0; i < this.count; i++) {
+      const b = this.order[i];
+      this.labels[b.index].root.position.set(b.x, b.y);
+    }
+    return this.count;
   }
 }
