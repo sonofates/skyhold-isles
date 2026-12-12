@@ -86,6 +86,25 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
   };
   const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 
+  it.each([
+    ['i02', 'quietGuns', 'galeForce'],
+    ['i03', 'thaw', 'thinPurse'],
+    ['i04', 'staticFree', 'ironTide'],
+  ] as const)('guides the next rematch and follows the actual selection on %s', async (id, first, second) => {
+    const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
+    const { CHALLENGES, challengesForLevel } = await import('../../src/data/challenges.ts');
+    const level = LEVELS_2D.find(l => l.id === id)!;
+    expect(challengesForLevel(level)).toEqual([first, second]);
+    const challenges = [first, second].map(rule => ({ ...CHALLENGES[rule], completed: rule === first }));
+    const play = vi.fn();
+    showBriefing(island({ level, clears: 2 }), null, null, { challenges, endless: true }, play);
+    expect(q('brief2d-rematch')?.dataset.rule).toBe(second);
+    q('brief2d-ch-' + first)!.click();
+    expect(q('brief2d-rematch')?.dataset.rule).toBe(first);
+    q('brief2d-play')!.click();
+    expect(play).toHaveBeenCalledWith(expect.objectContaining({ challenges: [first] }));
+  });
+
   it('first visit: island facts, a short lock note, one loadout row, compact difficulty, big Play', async () => {
     const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
     const { islandSubtitle } = await import('../../src/i18n/data.ts');

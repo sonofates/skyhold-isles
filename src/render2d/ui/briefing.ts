@@ -47,6 +47,13 @@ const FIRST_CLEAR_TACTICS = new Map<string, MsgKey>([
   ['i09', 'brief.tactic.i09'],
 ]);
 
+// Show one tactic at a time. Existing players can still pick either rule or stack both.
+const REMATCH: Record<string, Partial<Record<ChallengeId, MsgKey>>> = {
+  i02: { quietGuns: 'rematch.bridges', galeForce: 'rematch.fastBridges' },
+  i03: { thaw: 'rematch.citadel', thinPurse: 'rematch.leanCitadel' },
+  i04: { staticFree: 'rematch.stones', ironTide: 'rematch.toughStones' },
+};
+
 export interface RunChoice {
   readonly challenges: ChallengeId[];
   readonly endless: boolean;
@@ -159,6 +166,9 @@ export function showBriefing(
       el('div', 'pu-brief-row pu-brief-hint pu-ink-soft', { 'data-testid': 'brief2d-modes-hint', title: t('brief.modesLocked') }, glyph('lock'), t('brief.modesLockedShort')),
     );
   }
+  const rematch = st.clears && modes.challenges.length && REMATCH[lvl.id]
+    ? el('div', 'pu-brief-row pu-brief-hint pu-ink', { 'data-testid': 'brief2d-rematch', 'aria-live': 'polite' }) : null;
+  if (rematch) info.append(rematch);
   const openingTip = lvl.id === 'l1c' ? info.querySelector('.pu-brief-tactic') : null;
   const thumbBox = medal(thumb, 'calc(var(--s) * 14)', st.frontier && st.unlocked);
   thumbBox.classList.add('pu-brief-medal');
@@ -261,6 +271,19 @@ export function showBriefing(
     for (const { id, b } of chSwitches) {
       b.setAttribute('aria-checked', String(chosen.has(id)));
       b.classList.toggle('muted', endless || easyBlocks);
+    }
+    if (rematch) {
+      const next = chosen.size ? modes.challenges.find(c => chosen.has(c.id)) : modes.challenges.find(c => !c.completed);
+      const key = next && REMATCH[lvl.id][next.id];
+      if (key && next && !endless && !easyBlocks) {
+        rematch.style.display = '';
+        rematch.replaceChildren(glyph('map'), t(key));
+        rematch.dataset.rule = next.id;
+      } else {
+        rematch.replaceChildren();
+        rematch.style.display = 'none';
+        delete rematch.dataset.rule;
+      }
     }
     endlessSwitch?.setAttribute('aria-checked', String(endless));
     // Challenges and Endless run without items (data/challenges.ts, modes2d.ts).

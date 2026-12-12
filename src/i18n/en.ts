@@ -180,6 +180,12 @@ export const EN = {
   'diff.lbHard': '{n} on Hard',
 
   // --- briefing card -------------------------------------------------------------------------
+  'rematch.bridges': 'Without cannons, chain lightning across the bridges.',
+  'rematch.fastBridges': 'Catch fast packs with Frost at the bridge exit.',
+  'rematch.citadel': 'Without Frost, hold the pass with Barracks.',
+  'rematch.leanCitadel': 'On a tight purse, start with an Archer at the fork.',
+  'rematch.stones': 'Without Tesla, aim a Ballista across the air route.',
+  'rematch.toughStones': 'Upgrade the Archer where the paths meet.',
   'brief.tactic.l1c': 'Build an Archer where the roads meet.',
   'brief.tactic.i01': 'Pierce the Brutes’ armor with a Ballista.',
   'brief.tactic.i02': 'Use Overcharge to break boss stuns.',

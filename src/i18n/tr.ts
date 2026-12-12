@@ -188,6 +188,12 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'diff.lbHard': 'Zor modda {n}',
 
   // --- briefing card -------------------------------------------------------------------------
+  'rematch.bridges': 'Topsuz savunmada köprüdeki kalabalığa Tesla ile vur.',
+  'rematch.fastBridges': 'Hızlı grupları köprü çıkışında Ayaz ile yavaşlat.',
+  'rematch.citadel': 'Ayaz olmadan geçidi Kışla ile tut.',
+  'rematch.leanCitadel': 'Az altınla yol ayrımına bir Okçu kur.',
+  'rematch.stones': 'Tesla olmadan hava yolunu Balista ile koru.',
+  'rematch.toughStones': 'Dirençli düşmanlar için kavşaktaki Okçuyu yükselt.',
   'brief.tactic.l1c': 'Yolların birleştiği yere Okçu kur.',
   'brief.tactic.i01': 'Zorbaların zırhını Balista ile del.',
   'brief.tactic.i02': 'Kuleler sersemleyince Aşırı Şarj kullan.',
