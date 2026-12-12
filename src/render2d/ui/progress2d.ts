@@ -477,7 +477,17 @@ function foldPendingCloudThreeWay2D(
 // Keep the awarded state, never a command to award it again. Session storage lets a tab
 // survive a reload even when the persistent store is full. Private mode may deny both.
 const PENDING_KEY = PROGRESS_2D_KEY + '_run';
-let pendingRun: { raw: string; disk: string | null } | undefined;
+// Local only: unlike the save itself, this survives New Game even on a blank profile.
+const RESET_EPOCH_KEY = PROGRESS_2D_KEY + '_reset_epoch';
+let pendingRun: { raw: string; disk: string | null; epoch: string | null } | undefined;
+
+function resetEpoch(): string | null | undefined {
+  try {
+    return storage()?.getItem(RESET_EPOCH_KEY);
+  } catch {
+    return undefined; // An unreadable epoch cannot authorize a retry.
+  }
+}
 
 function rememberRun(value?: typeof pendingRun): void {
   pendingRun = value;
@@ -497,6 +507,13 @@ function pendingProgress(levels: readonly LevelDef[]): ProgressData | undefined 
     } catch { /* Storage unavailable. */ }
   }
   if (!pendingRun) return;
+  const epoch = resetEpoch();
+  if (epoch === undefined) return;
+  // Pre-epoch sessions are valid until the first successful reset.
+  if ((pendingRun.epoch ?? '0') !== (epoch ?? '0')) {
+    rememberRun();
+    return;
+  }
   const { raw, disk } = pendingRun;
   const current = readLocalProgress2DRaw();
   const saved = parseStored2DRaw(raw, levels);
@@ -515,7 +532,7 @@ function pendingProgress(levels: readonly LevelDef[]): ProgressData | undefined 
 
 export function retryPendingRun2D(levels: readonly LevelDef[] = LEVELS_2D): boolean {
   const p = pendingProgress(levels);
-  return !p || saveProgress2D(p, levels);
+  return p ? saveProgress2D(p, levels) : !pendingRun;
 }
 
 /** The 2D save, migrated to the current island list (with truncated-JSON & cloud-mirror recovery). Never throws. */
@@ -1397,7 +1414,7 @@ export function recordRunResult2D(
   const wonChallengesChanged = (p.wonChallenges?.length ?? 0) !== prevWonChallengesLen;
   if (res.win !== null || dailyChanged || endlessChanged || heroChanged || wonChallengesChanged) {
     if (!saveProgress2D(p, levels)) {
-      rememberRun({ raw: serializeStored2D(p, levels), disk: readLocalProgress2DRaw() });
+      rememberRun({ raw: serializeStored2D(p, levels), disk: readLocalProgress2DRaw(), epoch: resetEpoch() ?? null });
     }
   }
   return res;
@@ -1638,18 +1655,33 @@ export function resetProgress2D(levels: readonly LevelDef[] = LEVELS_2D): boolea
     }
     // A stale mirror must not restore the erased save on the next load. Clear it before the
     // primary, so a storage failure still leaves the primary and its writer intact.
-    ls.removeItem(LOCAL_CLOUD_2D_MIRROR_KEY);
-    if (ls.getItem(LOCAL_CLOUD_2D_MIRROR_KEY) !== null) return false;
-    const receipts = Object.keys(current.market?.purchaseLedger ?? {});
-    if (receipts.length) {
-      const fresh = createDefaultProgress(levels.length);
-      fresh.market = sanitizeMarket({ purchaseLedger: Object.fromEntries(receipts.map(id => [id, 0])) });
-      const raw = serializeStored2D(fresh, levels);
-      ls.setItem(PROGRESS_2D_KEY, raw);
-      if (ls.getItem(PROGRESS_2D_KEY) !== raw) return false;
-    } else {
-      ls.removeItem(PROGRESS_2D_KEY);
-      if (ls.getItem(PROGRESS_2D_KEY) !== null) return false;
+    // Reserve the new epoch before the destructive write (quota can block even a tiny key).
+    // Undo it if the reset fails, so another tab can still recover its pending win.
+    const previous = ls.getItem(RESET_EPOCH_KEY);
+    const epoch = String((Number(previous) || 0) + 1);
+    ls.setItem(RESET_EPOCH_KEY, epoch);
+    if (ls.getItem(RESET_EPOCH_KEY) !== epoch) return false;
+    let committed = false;
+    try {
+      ls.removeItem(LOCAL_CLOUD_2D_MIRROR_KEY);
+      if (ls.getItem(LOCAL_CLOUD_2D_MIRROR_KEY) !== null) return false;
+      const receipts = Object.keys(current.market?.purchaseLedger ?? {});
+      if (receipts.length) {
+        const fresh = createDefaultProgress(levels.length);
+        fresh.market = sanitizeMarket({ purchaseLedger: Object.fromEntries(receipts.map(id => [id, 0])) });
+        const raw = serializeStored2D(fresh, levels);
+        ls.setItem(PROGRESS_2D_KEY, raw);
+        if (ls.getItem(PROGRESS_2D_KEY) !== raw) return false;
+      } else {
+        ls.removeItem(PROGRESS_2D_KEY);
+        if (ls.getItem(PROGRESS_2D_KEY) !== null) return false;
+      }
+      committed = true;
+    } finally {
+      if (!committed && ls.getItem(RESET_EPOCH_KEY) === epoch) {
+        // Removal itself may be blocked. Restore the original epoch with the same write path.
+        ls.setItem(RESET_EPOCH_KEY, previous ?? '0');
+      }
     }
   } catch {
     // Keep the old save/receipts if its backup or replacement could not be stored.
