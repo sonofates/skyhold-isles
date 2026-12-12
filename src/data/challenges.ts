@@ -106,7 +106,7 @@ export const CHALLENGE_IDS = Object.keys(CHALLENGES) as ChallengeId[];
  * Hand-picked pairs per island (keyed by level id so reordering never shuffles badges). Each pair
  * mixes a build restriction with a rule change that fits the island's theme.
  */
-const ISLAND_CHALLENGES: Readonly<Record<string, readonly ChallengeId[]>> = {
+const CLASSIC_CHALLENGES: Readonly<Record<string, readonly ChallengeId[]>> = {
   'sunlit-meadow': ['bowless', 'glassSanctuary'],
   'twin-bridge-cay': ['quietGuns', 'galeForce'],
   'highland-citadel': ['thaw', 'thinPurse'],
@@ -128,7 +128,67 @@ const ISLAND_CHALLENGES: Readonly<Record<string, readonly ChallengeId[]>> = {
 };
 
 /** Level ids with a hand-picked pair (tests check they are real or known-pending islands). */
-export const HAND_PICKED_CHALLENGE_ISLANDS: readonly string[] = Object.keys(ISLAND_CHALLENGES);
+export const HAND_PICKED_CHALLENGE_ISLANDS: readonly string[] = Object.keys(CLASSIC_CHALLENGES);
+
+/** Campaign ids are stable across chapter reorders. Each slot is checked separately
+ * by scripts/qaChallengeSweep.ts, without changing the normal campaign bot. */
+export const ISLAND_CHALLENGES: Readonly<Record<string, readonly [ChallengeId, ChallengeId]>> = {
+  l1c: ['bowless', 'glassSanctuary'],
+  i01: ['thaw', 'thinPurse'],
+  i02: ['quietGuns', 'galeForce'],
+  i03: ['thaw', 'thinPurse'],
+  i04: ['staticFree', 'ironTide'],
+  i05: ['galeForce', 'silentSkies'],
+  i06: ['thaw', 'glassSanctuary'],
+  i07: ['bowless', 'galeForce'],
+  i08: ['staticFree', 'glassSanctuary'],
+  i09: ['ironTide', 'championHost'],
+  i10: ['staticFree', 'galeForce'],
+  i11: ['galeForce', 'silentSkies'],
+  i12: ['bowless', 'ironTide'],
+  i13: ['thaw', 'championHost'],
+  i14: ['bowless', 'galeForce'],
+  i15: ['silentSkies', 'glassSanctuary'],
+  i16: ['thinPurse', 'ironTide'],
+  i17: ['staticFree', 'championHost'],
+  i18: ['thaw', 'glassSanctuary'],
+  i19: ['bowless', 'championHost'],
+  i20: ['glassSanctuary', 'championHost'],
+  i21: ['staticFree', 'galeForce'],
+  i22: ['quietGuns', 'thinPurse'],
+  i23: ['bowless', 'thinPurse'],
+  i24: ['silentSkies', 'ironTide'],
+  i25: ['staticFree', 'thinPurse'],
+  i26: ['bowless', 'ironTide'],
+  i27: ['quietGuns', 'championHost'],
+  i28: ['quietGuns', 'thinPurse'],
+  i29: ['staticFree', 'championHost'],
+  i30: ['bowless', 'galeForce'],
+  i31: ['quietGuns', 'ironTide'],
+  i32: ['staticFree', 'ironTide'],
+  i33: ['staticFree', 'championHost'],
+  i34: ['bowless', 'staticFree'],
+  i35: ['staticFree', 'ironTide'],
+  i36: ['galeForce', 'championHost'],
+  i37: ['bowless', 'ironTide'],
+  i38: ['thaw', 'thinPurse'],
+  i39: ['quietGuns', 'silentSkies'],
+  i40: ['bowless', 'thinPurse'],
+  i41: ['thaw', 'galeForce'],
+  i42: ['quietGuns', 'ironTide'],
+  i43: ['staticFree', 'championHost'],
+  i44: ['quietGuns', 'thinPurse'],
+  i45: ['silentSkies', 'championHost'],
+  i46: ['bowless', 'silentSkies'],
+  i47: ['quietGuns', 'galeForce'],
+  i48: ['staticFree', 'thinPurse'],
+  i49: ['bowless', 'staticFree'],
+  i50: ['thinPurse', 'championHost'],
+  i51: ['silentSkies', 'ironTide'],
+  i52: ['quietGuns', 'galeForce'],
+  i53: ['staticFree', 'championHost'],
+  i54: ['quietGuns', 'championHost'],
+};
 
 /** Fallback for islands without a hand-picked pair (e.g. islands added later), by difficulty. */
 const DEFAULT_BY_DIFFICULTY: Readonly<Record<LevelDef['difficulty'], readonly ChallengeId[]>> = {
@@ -141,8 +201,27 @@ const DEFAULT_BY_DIFFICULTY: Readonly<Record<LevelDef['difficulty'], readonly Ch
 export function challengesForLevel(
   level: Pick<LevelDef, 'id' | 'difficulty'> & { readonly layout2d?: unknown },
 ): readonly ChallengeId[] {
-  const offered = ISLAND_CHALLENGES[level.id] ?? DEFAULT_BY_DIFFICULTY[level.difficulty] ?? [];
+  const offered = ISLAND_CHALLENGES[level.id] ?? CLASSIC_CHALLENGES[level.id] ?? DEFAULT_BY_DIFFICULTY[level.difficulty] ?? [];
   return level.layout2d ? offered.filter((id) => isChallengeEffectiveIn2D(CHALLENGES[id])) : offered;
+}
+
+/** Pre-retune medals still count toward the logbook, feats and existing crowns.
+ * Never grant a replacement badge or duplicate its Workshop star. */
+export function legacyChallenges(level: Pick<LevelDef, 'id' | 'difficulty'>): readonly ChallengeId[] {
+  return ISLAND_CHALLENGES[level.id] ? DEFAULT_BY_DIFFICULTY[level.difficulty] : [];
+}
+
+/** Old crowns were awarded for completing the old pair, not any mix of two ids. */
+export function masteryChallenges(level: LevelDef, done: readonly string[]): readonly ChallengeId[] {
+  const old = legacyChallenges(level);
+  return old.length && old.every(id => done.includes(id)) ? old : challengesForLevel(level);
+}
+
+/** Count current and retired awards against the same two logbook slots. */
+export function earnedBadges(level: LevelDef, done: readonly string[]): number {
+  const offered = challengesForLevel(level);
+  const valid = new Set([...offered, ...legacyChallenges(level)]);
+  return Math.min(offered.length, [...valid].filter(id => done.includes(id)).length);
 }
 
 /**

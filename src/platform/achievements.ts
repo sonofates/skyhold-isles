@@ -1,5 +1,5 @@
 import type { HeroId, ProgressData } from '../core/types.ts';
-import { CHALLENGES, challengesForLevel, type ChallengeId } from '../data/challenges.ts';
+import { CHALLENGES, masteryChallenges, type ChallengeId } from '../data/challenges.ts';
 import { CHAPTERS, PLAYABLE_ISLAND_IDS } from '../data/chapters.ts';
 import { ENDLESS_TIERS, endlessWavesCleared } from '../data/endlessMutators.ts';
 import { HERO_DEFS, HERO_IDS, HERO_MAX_LEVEL, heroLevelFromXp } from '../data/heroes.ts';
@@ -241,7 +241,7 @@ function dailyBestStreakOf(progress: ProgressData): number {
   return Math.max(safeNonNegInt(progress.daily?.bestStreak), safeNonNegInt(progress.daily?.streak));
 }
 
-/** Island challenges offered across the campaign (`championHost` is a Daily-only modifier). */
+/** Original achievement ids. Champion Host has no separate platform achievement. */
 const CAMPAIGN_CHALLENGE_IDS: readonly ChallengeId[] = [
   'thaw',
   'quietGuns',
@@ -320,7 +320,7 @@ const challengeAchievements: readonly SteamAchievementDef[] = [
       for (let i = 0; i < levels.length; i++) {
         const rawDone = progress.challengeClears?.[i];
         const done = Array.isArray(rawDone) ? rawDone : [];
-        const offered = challengesForLevel(levels[i]);
+        const offered = masteryChallenges(levels[i], done);
         if (offered.some((id) => !done.includes(id))) return false;
       }
       return true;
@@ -335,7 +335,7 @@ const challengeAchievements: readonly SteamAchievementDef[] = [
       if (levels.length === 0) return false;
       const normalized = normalizeProgressForAchievements(progress, levels.length);
       for (let i = 0; i < levels.length; i++) {
-        if (!isIslandMastered(normalized, i, challengesForLevel(levels[i]))) return false;
+        if (!isIslandMastered(normalized, i, masteryChallenges(levels[i], normalized.challengeClears[i] ?? []))) return false;
       }
       return true;
     },

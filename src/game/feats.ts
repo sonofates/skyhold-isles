@@ -1,5 +1,5 @@
 import type { ProgressData } from '../core/types.ts';
-import { challengesForLevel } from '../data/challenges.ts';
+import { earnedBadges, masteryChallenges } from '../data/challenges.ts';
 import { ENDLESS_TIERS, endlessWavesCleared } from '../data/endlessMutators.ts';
 import type { LevelDef } from '../data/levels/index.ts';
 import { LEVELS } from '../data/levels/index.ts';
@@ -42,7 +42,7 @@ function badgeCount(p: ProgressData, levels: readonly LevelDef[]): number {
   let n = 0;
   for (let i = 0; i < levels.length; i++) {
     const done = p.challengeClears[i] ?? [];
-    n += challengesForLevel(levels[i]).filter((id) => done.includes(id)).length;
+    n += earnedBadges(levels[i], done);
   }
   return n;
 }
@@ -132,7 +132,7 @@ export const FEATS: readonly FeatDef[] = [
     description: 'Master an island (3 stars and both badges)',
     icon: 'crown',
     measure: (p, ls) => ({
-      current: Math.min(1, countIslands(ls, (i) => isIslandMastered(p, i, challengesForLevel(ls[i])))),
+      current: Math.min(1, countIslands(ls, (i) => isIslandMastered(p, i, masteryChallenges(ls[i], p.challengeClears[i] ?? [])))),
       target: 1,
     }),
   },

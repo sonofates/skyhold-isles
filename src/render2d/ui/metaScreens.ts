@@ -5,7 +5,7 @@
  */
 import { getMusicVolume, getSfxVolume, setMusicVolume, setSfxVolume } from '../../audio/musicPrefs.ts';
 import type { GameSettings, ProgressData } from '../../core/types.ts';
-import { challengesForLevel, type ChallengeId } from '../../data/challenges.ts';
+import { challengesForLevel, earnedBadges, masteryChallenges, legacyChallenges, type ChallengeId } from '../../data/challenges.ts';
 import { liveStreak, utcDayNumber, type DailyChallenge } from '../../data/daily.ts';
 import { endlessTier } from '../../data/endlessMutators.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
@@ -158,9 +158,9 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
     const hardWins = dw.hard.filter((v) => v > 0).length;
     levels.forEach((lvl, i) => {
       medals += endlessTier(p.bestEndlessWaves[i] ?? 0, storyPressureCount(lvl));
-      const offered = challengesForLevel(lvl);
+      const offered = masteryChallenges(lvl, p.challengeClears[i] ?? []);
       badgesMax += offered.length;
-      badges += offered.filter((id) => (p.challengeClears[i] ?? []).includes(id)).length;
+      badges += earnedBadges(lvl, p.challengeClears[i] ?? []);
       if (isIslandMastered(p, i, offered)) mastered++;
       if ((p.clears[i] ?? 0) > 0) cleared++;
       wins += p.clears[i] ?? 0;
@@ -213,7 +213,9 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
           const w = p.clears[i] ?? 0;
           const done = p.challengeClears[i] ?? [];
           const badges = el('span', 'pu-ledger-badges', { 'data-testid': `lb2d-badges-${lvl.id}` });
-          for (const id of challengesForLevel(lvl)) {
+          const current = challengesForLevel(lvl);
+          const retired = legacyChallenges(lvl).filter(id => done.includes(id) && !current.includes(id));
+          for (const id of [...current, ...retired]) {
             const got = done.includes(id);
             const b = ruleSeal(id);
             b.classList.toggle('off', !got);

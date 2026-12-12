@@ -6,6 +6,7 @@ import { BALANCE } from '../../src/data/balance.ts';
 import {
   CHALLENGE_IDS,
   CHALLENGE_IDS_2D,
+  ISLAND_CHALLENGES,
   CHALLENGES,
   challengesForLevel,
   isChallengeEffectiveIn2D,
@@ -401,7 +402,8 @@ describe('modes2d pure UI helpers', () => {
     expect(CHALLENGE_IDS_2D).toContain('silentSkies');
     expect(CHALLENGE_IDS_2D).toEqual(CHALLENGE_IDS);
 
-    // Every 2D island offers its two challenges per the same rules as 3D (Master islands i08–i16 get silentSkies + ironTide).
+    expect(Object.keys(ISLAND_CHALLENGES).sort()).toEqual(LEVELS_2D.map(l => l.id).sort());
+    expect(new Set(Object.values(ISLAND_CHALLENGES).map(pair => [...pair].sort().join('/'))).size).toBeGreaterThan(20);
     const p = createDefaultProgress(LEVELS_2D.length);
     for (let i = 0; i < LEVELS_2D.length; i++) p.clears[i] = 1;
     for (const lvl of LEVELS_2D) {
@@ -409,9 +411,7 @@ describe('modes2d pure UI helpers', () => {
       const expected3d = challengesForLevel({ id: lvl.id, difficulty: lvl.difficulty });
       expect(offered.map((c) => c.id), lvl.id).toEqual(expected3d);
       expect(offered, lvl.id).toHaveLength(2);
-      if (lvl.difficulty === 'Master') {
-        expect(offered.map((c) => c.id), lvl.id).toEqual(['silentSkies', 'ironTide']);
-      }
+      expect(new Set(offered.map(c => c.id)).size).toBe(2);
     }
 
     // Hand-picked 3D island IDs with layout2d attached preserve their exact 3D pairs (including silentSkies).
@@ -425,11 +425,11 @@ describe('modes2d pure UI helpers', () => {
   it('Silent Skies disables both Meteor Strike and Overcharge button casts in the 2D sim', () => {
     const p = createDefaultProgress(LEVELS_2D.length);
     p.workshop = maxedWorkshopRanks();
-    const masterLevel = LEVELS_2D.find((l) => l.id === 'i08')!;
+    const masterLevel = LEVELS_2D.find((l) => l.id === 'i24')!;
     const plot = masterLevel.layout2d!.plots[0];
 
     // Control: without Silent Skies on the same 2D island, both ability buttons are ready and cast in the sim.
-    const normalRun = resolveQueryRun2D(new URLSearchParams('level=i08'), p);
+    const normalRun = resolveQueryRun2D(new URLSearchParams('level=i24'), p);
     expect(normalRun.modifiers.abilitiesDisabled).toBe(false);
     const wNormal = new SimWorld(masterLevel, new EventBus(), normalRun.modifiers);
     wNormal.gold = 9999;
@@ -442,7 +442,7 @@ describe('modes2d pure UI helpers', () => {
     expect(castOvercharge2D(wNormal)).toBe(true);
 
     // Silent Skies: launching with ?challenge=silentSkies disables both HUD buttons and blocks casts in SimWorld.
-    const silentRun = resolveQueryRun2D(new URLSearchParams('level=i08&challenge=silentSkies'), p);
+    const silentRun = resolveQueryRun2D(new URLSearchParams('level=i24&challenge=silentSkies'), p);
     expect(silentRun.runConfig.challenges).toEqual(['silentSkies']);
     expect(silentRun.modifiers.abilitiesDisabled).toBe(true);
 
@@ -473,25 +473,42 @@ describe('modes2d pure UI helpers', () => {
     expect(overchargeEvents).toBe(0);
   });
 
+  it('keeps a retired pair, crown, global badges and currency through a save round trip', () => {
+    installMemoryStorage();
+    const p = createDefaultProgress(LEVELS_2D.length);
+    const i = LEVELS_2D.findIndex(l => l.id === 'i16');
+    p.bestStars[i] = 3;
+    p.clears[i] = 1;
+    p.challengeClears[i] = ['silentSkies', 'ironTide'];
+    p.wonChallenges = ['galeForce'];
+    expect(saveProgress2D(p)).toBe(true);
+    const after = loadProgress2D();
+    expect(after.wonChallenges).toEqual(p.wonChallenges);
+    expect(after.challengeClears[i]).toEqual(p.challengeClears[i]);
+    expect(starWallet(after)).toEqual(starWallet(p));
+    expect(islandStates(after)[i].mastered).toBe(true);
+    expect(availableChallenges('i16', after).find(c => c.id === 'thinPurse')?.completed).toBe(false);
+  });
+
   it('records the Silent Skies badge, bonus star, and mastery on 2D Master islands', () => {
     installMemoryStorage();
-    const masterIdx = LEVELS_2D.findIndex((l) => l.id === 'i16');
+    const masterIdx = LEVELS_2D.findIndex((l) => l.id === 'i24');
     expect(masterIdx).toBeGreaterThan(0);
 
-    const silentClear = recordWin2D('i16', 3, 20, LEVELS_2D, ['silentSkies'])!;
+    const silentClear = recordWin2D('i24', 3, 20, LEVELS_2D, ['silentSkies'])!;
     expect(silentClear.newChallenges).toEqual(['silentSkies']);
     let saved = loadProgress2D(LEVELS_2D);
     expect(saved.challengeClears[masterIdx]).toEqual(['silentSkies']);
     expect(starWallet(saved)).toMatchObject({ campaign: 3, challenge: 1, earned: 4 });
-    expect(availableChallenges('i16', saved, LEVELS_2D).map((c) => [c.id, c.completed])).toEqual([
+    expect(availableChallenges('i24', saved, LEVELS_2D).map((c) => [c.id, c.completed])).toEqual([
       ['silentSkies', true],
       ['ironTide', false],
     ]);
     expect(islandStates(saved, LEVELS_2D)[masterIdx].mastered).toBe(false);
 
     // Re-winning Silent Skies does not double-count; clearing Iron Tide completes mastery.
-    expect(recordWin2D('i16', 3, 20, LEVELS_2D, ['silentSkies'])!.newChallenges).toEqual([]);
-    const secondClear = recordWin2D('i16', 2, 16, LEVELS_2D, ['ironTide'])!;
+    expect(recordWin2D('i24', 3, 20, LEVELS_2D, ['silentSkies'])!.newChallenges).toEqual([]);
+    const secondClear = recordWin2D('i24', 2, 16, LEVELS_2D, ['ironTide'])!;
     expect(secondClear.newChallenges).toEqual(['ironTide']);
     saved = loadProgress2D(LEVELS_2D);
     expect(saved.challengeClears[masterIdx]).toEqual(['silentSkies', 'ironTide']);

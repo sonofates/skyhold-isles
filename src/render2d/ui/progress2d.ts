@@ -14,7 +14,7 @@
 import { awardDailyBonus, awardMarketWin, mergeMarket, sanitizeMarket } from '../../game/market.ts';
 import { marketWriter, resetMarketWriter } from '../../platform/marketWriter.ts';
 import type { HeroId, ProgressData } from '../../core/types.ts';
-import { challengesForLevel, isChallengeId, type ChallengeId } from '../../data/challenges.ts';
+import { challengesForLevel, masteryChallenges, isChallengeId, type ChallengeId } from '../../data/challenges.ts';
 import { applyDailyWin, sanitizeDailyRecord, utcDayNumber } from '../../data/daily.ts';
 import {
   DIFFICULTIES,
@@ -1027,7 +1027,7 @@ export function islandStates(progress: ProgressData, levels: readonly LevelDef[]
     bestLives: safeIntAt(blArr, i),
     bestEndlessWave: safeIntAt(ewArr, i),
     challengeClears: [...(effectiveProgress.challengeClears[i] ?? [])],
-    mastered: isIslandMastered(effectiveProgress, i, challengesForLevel(level)),
+    mastered: isIslandMastered(effectiveProgress, i, masteryChallenges(level, effectiveProgress.challengeClears[i] ?? [])),
     frontier: i === frontier,
     diffStars: { easy: dw.easy[i] ?? 0, normal: dw.normal[i] ?? 0, hard: dw.hard[i] ?? 0 },
     hardWon: (dw.hard[i] ?? 0) > 0,
