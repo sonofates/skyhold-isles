@@ -1,6 +1,8 @@
 import type { WaveGroupDef, WorldPoint } from '../data/levels/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
-import { getTowerTierStats, TOWER_DEFS } from '../data/towers.ts';
+import type { TowerEntity } from '../sim/entities.ts';
+import { attackReach } from '../sim/targeting.ts';
+import { getTowerTierStats, TOWER_DEFS, towerStats } from '../data/towers.ts';
 import type { CompiledPath } from '../sim/path.ts';
 import type { TowerType } from '../core/types.ts';
 
@@ -51,13 +53,28 @@ export function waveRoutes(groups: readonly WaveGroupDef[], routes: Routes): rea
   return marks;
 }
 
+/** Like applyBeaconAuras, only the strongest active Beacon in range applies.
+ * Use live specialization stats even before the next combat tick. */
+export function buildReach(towers: readonly TowerEntity[], plot: WorldPoint, type: TowerType, base: number): number {
+  if (TOWER_DEFS[type].role !== 'attack') return base;
+  let auraRange = 0;
+  for (const beacon of towers) {
+    if (beacon.type !== 'beacon' || beacon.stunTimer > 0) continue;
+    const stats = towerStats(beacon);
+    if ((plot.x - beacon.x) ** 2 + (plot.z - beacon.z) ** 2 <= stats.range ** 2) {
+      auraRange = Math.max(auraRange, stats.auraRange ?? 0);
+    }
+  }
+  return attackReach({ auraRange }, base);
+}
+
 /** Build preview only. No promises of hits for buffs or rally circles. */
-export function coversRoute(mark: RouteMark, plot: WorldPoint, type: TowerType): boolean {
+export function coversRoute(mark: RouteMark, plot: WorldPoint, type: TowerType, range?: number): boolean {
   const def = TOWER_DEFS[type];
   if (def.role !== 'attack' || (mark.air && !def.hitsFlyers)) return false;
   const stats = getTowerTierStats(type, 1);
   const d2 = (plot.x - mark.x) ** 2 + (plot.z - mark.z) ** 2;
-  return d2 <= stats.range ** 2 && d2 >= stats.minRange ** 2;
+  return d2 <= (range ?? stats.range) ** 2 && d2 >= stats.minRange ** 2;
 }
 
 export interface AirSpan { start: number; end: number }

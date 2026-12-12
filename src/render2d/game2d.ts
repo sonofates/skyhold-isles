@@ -22,6 +22,7 @@ import type { EnemyEntity, TowerEntity } from '../sim/entities.ts';
 import { enemyArtFor } from './manifest.ts';
 import type { HeroInitConfig, HeroRuntimeState } from '../sim/heroSystem.ts';
 import { attackReach } from '../sim/targeting.ts';
+import { buildReach } from './routePlan.ts';
 import { computeSellRefund, SimWorld, type AbilityRuntimeState } from '../sim/world.ts';
 import {
   collectArtTextureSources,
@@ -1731,7 +1732,8 @@ export class Game2D {
       this.rangeDisc.visible = false;
       return;
     }
-    const range = built && built.type === type ? towerReach(built, tier, pv?.range) : (pv?.range ?? getTowerTierStats(type, tier).range);
+    const range = built && built.type === type ? towerReach(built, tier, pv?.range)
+      : buildReach(this.world.towers, p, type, pv?.range ?? getTowerTierStats(type, tier).range);
     const ppu = this.level.layout2d!.pxPerUnit;
     this.rangeDisc.position.set(this.map.pxX(p.x), this.map.pxY(p.z));
     this.rangeDisc.scale.set((range * ppu * 2) / this.tex.rangeDisc.width);

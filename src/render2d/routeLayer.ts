@@ -3,8 +3,8 @@ import type { Game2D } from './game2d.ts';
 import type { WaveGroupDef } from '../data/levels/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { attackReach } from '../sim/targeting.ts';
-import { towerStats, TOWER_DEFS } from '../data/towers.ts';
-import { airPlan, airSpans, coversRoute, waveRoutes, type RouteMark, type PlanningMark, type AirState } from './routePlan.ts';
+import { getTowerTierStats, towerStats, TOWER_DEFS } from '../data/towers.ts';
+import { airPlan, airSpans, buildReach, coversRoute, waveRoutes, type RouteMark, type PlanningMark, type AirState } from './routePlan.ts';
 
 /** A stamped chevron on the road, forked wings over the flying shortcut. Drawn once per scene. */
 function stamp(air: boolean, state?: AirState): Texture {
@@ -112,10 +112,11 @@ export class RouteLayer {
     }
     const preview = ring.isOpen && ring.mode === 'build' ? ring.preview : null;
     const plot = preview && TOWER_DEFS[preview.type].role === 'attack' ? map.layout.plots[ring.plot] : null;
+    const { towers, flightPath } = this.game.world;
+    const reach = plot && preview ? buildReach(towers, plot, preview.type, getTowerTierStats(preview.type, 1).range) : undefined;
     if (this.hasAir) {
-      const { towers, flightPath } = this.game.world;
       // Recompute geometry only after a purchase, sale, range change or selection.
-      let key = preview ? preview.type + ring.plot : '-';
+      let key = preview ? preview.type + ring.plot + ':' + reach : '-';
       for (const t of towers) key += '|' + t.type + t.col + ':' + attackReach(t, towerStats(t).range);
       if (key !== this.previewKey) {
         this.previewKey = key;
@@ -123,7 +124,7 @@ export class RouteLayer {
           const stats = towerStats(t);
           return airSpans(flightPath, map.layout.plots[t.col], t.type, attackReach(t, stats.range), stats.minRange);
         });
-        const future = plot && preview ? airSpans(flightPath, plot, preview.type) : [];
+        const future = plot && preview ? airSpans(flightPath, plot, preview.type, reach) : [];
         const plan = airPlan(this.base, flightPath, built, future);
         this.place(plan);
         ring.setAirHint(!preview ? null :
@@ -143,7 +144,7 @@ export class RouteLayer {
         s.scale.set(gap ? 0.32 : m.coverage === 'held' ? 0.46 : 0.57);
         continue;
       }
-      const lit = plot && preview && coversRoute(m, plot, preview.type);
+      const lit = plot && preview && coversRoute(m, plot, preview.type, reach);
       const crest = pulse ? Math.max(0, Math.cos(m.remaining * 0.52 + this.time * 3.4)) ** 3 : 0.45;
       s.alpha = lit ? 1 : plot ? 0.19 : (m.air ? 0.65 : 0.38) + crest * 0.34;
       s.scale.set((m.air ? 0.38 : 0.29) * (lit ? 1.4 : 1));

@@ -6,7 +6,8 @@ import { getTowerTierStats } from '../../src/data/towers.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import { CompiledPath } from '../../src/sim/path.ts';
-import { airPlan, airSpans, coversRoute, fillAirGaps, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
+import { attackReach } from '../../src/sim/targeting.ts';
+import { airPlan, airSpans, buildReach, coversRoute, fillAirGaps, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
 
 const walker: WaveGroupDef = { enemyType: 'grunt', count: 5, spawnInterval: 1, startDelay: 0 };
 const second = { ...walker, lane: 1 };
@@ -127,4 +128,31 @@ describe('route preview', () => {
       }
     },
   );
+});
+
+it('matches i02 Tesla flight coverage with a live beacon, including stun and sale', () => {
+  const level = LEVELS_2D.find(l => l.id === 'i02')!;
+  const world = new SimWorld(level, new EventBus());
+  world.gold = 5000;
+  const p = level.layout2d!.plots[5];
+  const base = getTowerTierStats('tesla', 1).range;
+  const preview = () => buildReach(world.towers, p, 'tesla', base);
+  expect(preview()).toBe(base);
+  expect(airSpans(world.flightPath, p, 'tesla')).toEqual([]);
+  const beacon = world.placeTowerOnPlot(6, 'beacon')!;
+  world.upgradeTower(beacon.id);
+  world.upgradeTower(beacon.id);
+  const boosted = preview();
+  expect(boosted).toBeCloseTo(5.17);
+  beacon.stunTimer = 1;
+  expect(preview()).toBe(base);
+  beacon.stunTimer = 0;
+  const tesla = world.placeTowerOnPlot(5, 'tesla')!;
+  world.startNextWave();
+  world.fixedTick(1 / 60);
+  const actual = attackReach(tesla, base);
+  expect(airSpans(world.flightPath, p, 'tesla', actual).length).toBeGreaterThan(0);
+  expect(boosted).toBe(actual);
+  world.sellTower(beacon.id);
+  expect(preview()).toBe(base);
 });
