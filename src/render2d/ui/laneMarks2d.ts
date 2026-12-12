@@ -193,6 +193,8 @@ export interface LaneMarkPlaceInputs {
   readonly card: Rect | null;
   readonly foe: Rect | null;
   readonly toast: Rect | null;
+  readonly ring: Rect | null;
+  readonly tooltip: Rect | null;
   readonly hornBox: Rect;
   readonly plaque: Rect;
   readonly banner: Rect;
@@ -219,6 +221,8 @@ export function laneMarkPlaceKey(i: LaneMarkPlaceInputs): string {
     rKey(i.card),
     rKey(i.foe),
     rKey(i.toast),
+    rKey(i.ring),
+    rKey(i.tooltip),
     rKey(i.hornBox),
     rKey(i.plaque),
     rKey(i.banner),

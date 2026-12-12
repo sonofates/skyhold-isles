@@ -1338,6 +1338,7 @@ export class Game2D {
       placed = fullBleedFitItems(w, h, lay, (itemMode) => hudDock(w, h, this.insets, { ...dockOpts, itemMode }), shapes);
     }
     this.dock = placed.dock;
+    this.ring.waveBanner = this.dock.banner;
     this.fullBleed = placed.fit;
     this.map.resize(w, h, placed.fit);
     // Re-centred on every resize: the default view, with the pan range around it.

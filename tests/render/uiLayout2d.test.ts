@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_TOWER_TYPES } from '../../src/data/towers.ts';
+import { hudDock } from '../../src/render2d/hudDock.ts';
 import { computeStarRating } from '../../src/sim/world.ts';
 import {
   END_FRAME,
@@ -310,6 +311,25 @@ describe('ring keeps clear of the top-right HUD row (speed, pause, Guide + capti
           const tip = placeTooltip(lay.box, 260 * Math.min(1, w / 1400), 170 * Math.min(1, h / 760), w, h, ins, 10, 6, [keep]);
           if (tip.side !== 'clamped') expect(overlap(tip, keep), `${name} tooltip @${cx.toFixed(0)},${cy.toFixed(0)}`).toBe(0);
         }
+      }
+    }
+  });
+
+  it('leaves room for the wave counter on a lower-right plot in landscape', () => {
+    for (const [w, h] of [[667, 375], [844, 390], [932, 430]]) {
+      const { banner } = hudDock(w, h, NO_INSETS, {
+        plaqueAspect: 1024 / 294, plaqueSlots: KIT_PLAQUE_SLOTS, bannerAspect: 512 / 152,
+        hero: true, items: 3, touch: true,
+      });
+      const avoid = [hudButtonsKeepOut(w, h, NO_INSETS), banner];
+      const out: Pt[] = [];
+      const r = tokenRFor(w, h);
+      const { box } = layoutRadial(w * 0.87, h * 0.77, evenAngles(8), r, r * 0.62, w, h, NO_INSETS, out, 6, 0, avoid);
+      const tip = placeTooltip(box, 180, 115, w, h, NO_INSETS, 10, 6, avoid);
+      expect(out).toHaveLength(8);
+      for (const rect of [...out.map(p => tokenRect(p.x, p.y, r, r * 0.62)), tip]) {
+        expect(inside(rect, w, h)).toBe(true);
+        for (const hud of avoid) expect(overlap(rect, hud)).toBe(0);
       }
     }
   });

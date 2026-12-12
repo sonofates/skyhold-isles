@@ -556,6 +556,8 @@ describe('next-wave caves', () => {
       card: { x: 8, y: 8, w: 220, h: 100 },
       foe: null,
       toast: null,
+      ring: null,
+      tooltip: null,
       hornBox: { x: 1100, y: 120, w: 90, h: 90 },
       plaque: { x: 8, y: 700, w: 240, h: 60 },
       banner: { x: 1100, y: 700, w: 240, h: 60 },
@@ -573,6 +575,10 @@ describe('next-wave caves', () => {
     expect(laneMarkPlaceKey({ ...base, viewW: 800 })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, hornBox: { x: 1050, y: 120, w: 90, h: 90 } })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, card: null })).not.toBe(k0);
+    const ring = { x: 406, y: 83, w: 222, h: 233 };
+    const open = laneMarkPlaceKey({ ...base, ring });
+    expect(open).not.toBe(k0);
+    expect(laneMarkPlaceKey({ ...base, ring, tooltip: { x: 170, y: 70, w: 215, h: 165 } })).not.toBe(open);
     expect(laneMarkPlaceKey({ ...base, coachKey: 'build' })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, specHintShown: true })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, keepOutsVersion: 3 })).not.toBe(k0);

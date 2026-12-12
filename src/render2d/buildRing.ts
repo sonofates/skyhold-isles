@@ -499,6 +499,8 @@ export class BuildRing {
   denied = 0;
   /** [sky6-feel] Set by the run scene; a refused token does not shake with Reduced motion. */
   reducedMotion = false;
+  /** Actual wave banner after the HUD has dodged the island's plots. */
+  waveBanner: Rect | null = null;
   private denyIdx = -1;
   private denyT = 0;
   private gold = 0;
@@ -769,7 +771,9 @@ export class BuildRing {
    * button is DOM on top of the canvas, so a medallion under it could be neither seen nor tapped.
    */
   private avoidRects(): Rect[] {
-    return [hudButtonsKeepOut(this.screenW, this.screenH, this.insets), ...hudKeepOuts()];
+    const avoid = [hudButtonsKeepOut(this.screenW, this.screenH, this.insets), ...hudKeepOuts()];
+    if (this.waveBanner) avoid.push(this.waveBanner);
+    return avoid;
   }
 
   private layout(cx: number, cy: number, angles: readonly number[], minRadius = 0): void {

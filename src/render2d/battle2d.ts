@@ -1039,6 +1039,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           const toast = newFoeToast?.debug().rect ?? null;
           const f = game.map.fit;
           const dk = game.dock;
+          const ring = game.ringOpen ? game.ring.layoutInfo : null;
           const unit = laneMod.kitUnit(app.screen.width, app.screen.height);
           const placeKey = laneMod.laneMarkPlaceKey({
             waveKey: cacheKey,
@@ -1051,6 +1052,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             card,
             foe,
             toast,
+            ring: ring?.box ?? null,
+            tooltip: ring?.tooltip ?? null,
             hornBox: dk.hornBox,
             plaque: dk.plaque,
             banner: dk.banner,
@@ -1068,6 +1071,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
               ...(card ? [card] : []),
               ...(foe ? [foe] : []),
               ...(toast ? [toast] : []),
+              ...(ring ? [ring.box] : []),
+              ...(ring?.tooltip ? [ring.tooltip] : []),
               ...(diff && diff.shown && diff.w > 0 ? [{ x: diff.x, y: diff.y, w: diff.w, h: diff.h }] : []),
               dk.hornBox,
               dk.plaque,
