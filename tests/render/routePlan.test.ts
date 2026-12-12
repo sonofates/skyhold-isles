@@ -6,7 +6,7 @@ import { getTowerTierStats } from '../../src/data/towers.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import { CompiledPath } from '../../src/sim/path.ts';
-import { coversRoute, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
+import { airSpans, coversRoute, fillAirGaps, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
 
 const walker: WaveGroupDef = { enemyType: 'grunt', count: 5, spawnInterval: 1, startDelay: 0 };
 const second = { ...walker, lane: 1 };
@@ -55,6 +55,28 @@ describe('route preview', () => {
     expect(coversRoute(mark, plot, 'cannon')).toBe(true);
     expect(coversRoute({ ...mark, air: true }, plot, 'cannon')).toBe(false);
     expect(coversRoute({ ...mark, air: true }, plot, 'archer')).toBe(true);
+  });
+
+  it.each([
+    ['i08', 12, 20, 'archer'], ['i08', 12, 23, 'tesla'], ['i09', 11, 15, 'ballista'],
+  ] as const)('marks the short flight intersection on %s wave %i plot %i (%s)', (id, wave, plot, type) => {
+    const level = LEVELS_2D.find(l => l.id === id)!;
+    const world = new SimWorld(level, new EventBus());
+    const p = level.layout2d!.plots[plot];
+    const marks = waveRoutes(level.waves[wave - 1].groups, world);
+    expect(marks.some(m => m.air && coversRoute(m, p, type))).toBe(false);
+    const path = world.flightPath;
+    const filled = fillAirGaps(marks, path, airSpans(path, p, type));
+    expect(filled.some(m => m.air && coversRoute(m, p, type))).toBe(true);
+    for (const ground of ['cannon', 'mortar', 'beacon', 'barracks'] as const) {
+      expect(airSpans(path, p, ground, 100)).toEqual([]);
+    }
+  });
+
+  it('clips a blind spot out of both halves of a segment', () => {
+    expect(airSpans(road(0), { x: 10, z: 0 }, 'archer', 4, 1)).toEqual([
+      { start: 6, end: 9 }, { start: 11, end: 14 },
+    ]);
   });
 
   it('recommends a real Meadow Crossing plot with Archer coverage on both roads', () => {

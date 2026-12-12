@@ -1,8 +1,9 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { Game2D } from './game2d.ts';
 import type { WaveGroupDef } from '../data/levels/types.ts';
+import { ENEMY_DEFS } from '../data/enemies.ts';
 import { TOWER_DEFS } from '../data/towers.ts';
-import { coversRoute, waveRoutes, type RouteMark } from './routePlan.ts';
+import { airSpans, coversRoute, fillAirGaps, waveRoutes, type RouteMark } from './routePlan.ts';
 
 /** A stamped chevron on the road, forked wings over the flying shortcut. Drawn once per scene. */
 function stamp(air: boolean): Texture {
@@ -44,6 +45,9 @@ export class RouteLayer {
   private readonly road = stamp(false);
   private readonly wings = stamp(true);
   private marks: readonly RouteMark[] = [];
+  private base: readonly RouteMark[] = [];
+  private previewKey = '';
+  private hasAir = false;
   private time = 0;
 
   private readonly game: Game2D;
@@ -56,8 +60,16 @@ export class RouteLayer {
 
   /** Only called on a change of upcoming wave. Reuse the sprites across waves and retries. */
   prepare(groups: readonly WaveGroupDef[]): void {
-    const { map, world } = this.game;
-    this.marks = waveRoutes(groups, world);
+    this.base = waveRoutes(groups, this.game.world);
+    this.hasAir = groups.some(g => g.count > 0 && ENEMY_DEFS[g.enemyType].flying);
+    this.previewKey = '';
+    this.place(this.base);
+    this.time = 0;
+  }
+
+  private place(marks: readonly RouteMark[]): void {
+    const { map } = this.game;
+    this.marks = marks;
     for (let i = 0; i < Math.max(this.root.children.length, this.marks.length); i++) {
       const marker = this.marks[i];
       const s = (this.root.children[i] as Sprite | undefined) ?? this.root.addChild(new Sprite());
@@ -68,7 +80,6 @@ export class RouteLayer {
       s.position.set(map.pxX(marker.x), map.pxY(marker.z));
       s.rotation = marker.angle;
     }
-    this.time = 0;
   }
 
   /** Planning only. Keep the road clear of overlays while enemies are on it. */
@@ -78,6 +89,12 @@ export class RouteLayer {
     if (!this.root.visible) return;
     const preview = ring.mode === 'build' ? ring.preview : null;
     const plot = preview && TOWER_DEFS[preview.type].role === 'attack' ? map.layout.plots[ring.plot] : null;
+    const key = this.hasAir && preview && plot ? preview.type + ring.plot : '';
+    if (key !== this.previewKey) {
+      this.previewKey = key;
+      const path = this.game.world.flightPath;
+      this.place(key && plot && preview ? fillAirGaps(this.base, path, airSpans(path, plot, preview.type)) : this.base);
+    }
     const pulse = !reducedMotion && this.game.qualityTier !== 'low';
     if (pulse) this.time += Math.min(dt, 0.05);
     for (let i = 0; i < this.marks.length; i++) {

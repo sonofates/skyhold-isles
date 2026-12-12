@@ -60,6 +60,49 @@ export function coversRoute(mark: RouteMark, plot: WorldPoint, type: TowerType):
   return d2 <= stats.range ** 2 && d2 >= stats.minRange ** 2;
 }
 
+export interface AirSpan { start: number; end: number }
+
+/** Clip every flight segment to the attack annulus, in distance from the entrance.
+ * A short chord near a bend or gate can fall entirely between two wing stamps. */
+export function airSpans(path: CompiledPath, plot: WorldPoint, type: TowerType,
+  range = getTowerTierStats(type, 1).range, min = getTowerTierStats(type, 1).minRange): AirSpan[] {
+  const def = TOWER_DEFS[type];
+  if (def.role !== 'attack' || !def.hitsFlyers) return [];
+  const spans: AirSpan[] = [];
+  for (let i = 1; i < path.points.length; i++) {
+    const a = path.points[i - 1], b = path.points[i];
+    const len = b.cumDist - a.cumDist;
+    if (len <= 0) continue;
+    const dx = plot.x - a.x, dz = plot.z - a.z;
+    const along = (dx * (b.x - a.x) + dz * (b.z - a.z)) / len;
+    const perpendicular2 = Math.max(0, dx * dx + dz * dz - along * along);
+    if (perpendicular2 > range * range) continue;
+    const outer = Math.sqrt(range * range - perpendicular2);
+    const inner = Math.sqrt(Math.max(0, min * min - perpendicular2));
+    for (const [lo, hi] of [[along - outer, along - inner], [along + inner, along + outer]]) {
+      const start = a.cumDist + Math.max(0, lo);
+      const end = a.cumDist + Math.min(len, hi);
+      if (end < start) continue;
+      const last = spans.at(-1);
+      if (last && start <= last.end + 1e-8) last.end = end;
+      else spans.push({ start, end });
+    }
+  }
+  return spans;
+}
+
+export function fillAirGaps(marks: readonly RouteMark[], path: CompiledPath, spans: readonly AirSpan[]): readonly RouteMark[] {
+  const extra: RouteMark[] = [];
+  for (const { start, end } of spans) {
+    if (marks.some(m => m.air && path.totalLength - m.remaining >= start && path.totalLength - m.remaining <= end)) continue;
+    const d = (start + end) / 2;
+    const p = { x: 0, y: 0, z: 0 };
+    const yaw = path.sample(d, p);
+    extra.push({ x: p.x, z: p.z, remaining: path.totalLength - d, angle: Math.PI / 2 - yaw, air: true });
+  }
+  return extra.length ? marks.concat(extra) : marks;
+}
+
 /** Choose a first archer by actual road length in reach, rewarding early contact on both lanes.
  * Counting editor vertices instead favoured the densely traced bend at the castle. */
 export function openingPlot(plots: readonly WorldPoint[], routes: Routes): number {
