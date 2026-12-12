@@ -14,7 +14,7 @@ import type { Game2D } from './game2d.ts';
 import { hardOverlaps, hardShapes, type HardKind } from './fullBleed.ts';
 import { dockPieces } from './hudDock.ts';
 import { playfieldShapes, shapesOverlap } from './playfield.ts';
-import type { Rect } from './uiLayout.ts';
+import { phoneWaveCardSlot, type Rect } from './uiLayout.ts';
 
 export interface HudCheck {
   readonly screen: { w: number; h: number };
@@ -116,7 +116,12 @@ export function hudCheck(game: Game2D): HudCheck {
     if (b) pieces[`round${i}`] = b;
   });
   const slots = dockPieces(k) as Record<string, Rect>;
-  const slotOf: Record<string, string> = { plaque: 'plaque', banner: 'banner', waveText: 'banner', pause: 'buttons', speed: 'buttons', horn: 'horn', tray: 'tray', waveCard: 'info', foeCard: 'info', newFoe: 'info', diffBadge: 'banner' };
+  // Keep the ordinary info slot for the smaller cards. Overlaps below still
+  // use the full measured DOM rectangle, including the visible chip labels.
+  slots.waveCard = document.documentElement.classList.contains('pu-phone')
+    ? phoneWaveCardSlot(k.info, window.innerWidth)
+    : k.info;
+  const slotOf: Record<string, string> = { plaque: 'plaque', banner: 'banner', waveText: 'banner', pause: 'buttons', speed: 'buttons', horn: 'horn', tray: 'tray', waveCard: 'waveCard', foeCard: 'info', newFoe: 'info', diffBadge: 'banner' };
   const outside: Record<string, number> = {};
   for (const [name, r] of Object.entries(pieces)) {
     const s = slots[slotOf[name] ?? 'buttons'];

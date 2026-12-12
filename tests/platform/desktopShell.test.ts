@@ -165,7 +165,8 @@ describe('Steam achievements for Chapters 4, 5 and 6', () => {
     'CHAPTER_SIX_LANDING', 'CHAPTER_SIX_CLEARED', 'CHAPTER_SIX_THREE_STARS', 'BOSS_I54_CLEARED'];
 
   it('are appended after the older 58 (no existing index moves) and listed in desktop/achievements.json', () => {
-    expect(STEAM_ACHIEVEMENTS.slice(58).map((a) => a.id)).toEqual(late);
+    expect(STEAM_ACHIEVEMENTS.slice(58, 69).map((a) => a.id)).toEqual(late);
+    expect(STEAM_ACHIEVEMENTS.slice(69).map(a => a.id)).toEqual(['EXP_I09_MASTERY', 'EXP_FIRST_CLEAR', 'EXP_TWO_ROUTES']);
     const onDisk = JSON.parse(readFileSync(resolve(ROOT, 'desktop/achievements.json'), 'utf8')) as { id: string }[];
     expect(onDisk.map((a) => a.id)).toEqual(exportAchievementManifest().map((a) => a.id));
   });

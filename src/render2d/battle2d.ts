@@ -1,3 +1,5 @@
+import { resolveVoyage, winVoyageStop } from './ui/voyageRun.ts';
+import { STOPS } from '../data/expedition.ts';
 import { warmTextureSources } from './textureWarmup.ts';
 import { bootPhase, reportBoot } from './bootTrace.ts';
 import { runItemBelt2D, spendItem2D } from './ui/market2d.ts';
@@ -256,13 +258,18 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     import('./ui/modes2d.ts'),
   ]);
   const progress2d = loadProgress2D();
-  const run = resolveQueryRun2D(q, progress2d, {
+  const voyage = q.has('voyage') ? resolveVoyage(q, progress2d) : null;
+  if (q.has('voyage') && !voyage) {
+    location.replace(location.pathname);
+    return;
+  }
+  const run = voyage ?? resolveQueryRun2D(q, progress2d, {
     nowMs: Date.now(),
     lookupLevel: getLevelById,
     applySaveModifiers: !isDebugScene,
   });
   const heroSelection =
-    isDebugScene && !q.has('hero')
+    voyage || (isDebugScene && !q.has('hero'))
       ? null
       : resolveHeroForRun(progress2d, q.get('hero'), q.get('herolevel'));
   // Mobile builds (and ?iapmock=1): an island past the free version's scope (deep link, Daily
@@ -549,7 +556,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   hooks = {
     ...baseHooks,
     modifiers: run.modifiers,
-    ...(plainPlay ? { itemBelt: () => runItemBelt2D(runDifficulty ?? 'normal', run.modifiers.itemsDisabled), spendItem: spendItem2D } : {}),
+    ...(plainPlay && !voyage ? { itemBelt: () => runItemBelt2D(runDifficulty ?? 'normal', run.modifiers.itemsDisabled), spendItem: spendItem2D } : {}),
     hero: heroSelection,
     ...(heroSelection && plainPlay ? { refreshHero: () => resolveHeroForRun(loadProgress2D(), q.get('hero'), q.get('herolevel')) } : {}),
     startEndless: run.runConfig.endless,
@@ -580,6 +587,18 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // A replay's end shows the recorded run's own board again: nothing is recorded twice.
       if (!shown || !w || gameRef?.replaying) return;
       const won = w.outcome === 'won';
+      if (voyage) {
+        // The destination was saved before departure. A loss or quit leaves it intact.
+        const n = (progress2d.expedition?.last.stars.length ?? 0) + 1;
+        const saved = won && winVoyageStop(q.get('voyage')!, level.id, w.computeStars());
+        gameRef?.end.annotate({
+          voyage: true,
+          caption: !won ? t('voyage.retry', { n }) : !saved ? t('voyage.failed')
+            : n === STOPS ? t('voyage.complete') : t('voyage.saved', { n }),
+          reward: saved,
+        });
+        return;
+      }
       let heroRecorded = false;
       // This win completed the campaign (the last chapter's finale, first win): the ending follows.
       let endingDue = false;
@@ -667,6 +686,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       replayBar?.setVisible(on && !gameRef?.end.visible);
     },
     get onNext() {
+      if (voyage) return gameRef?.world.outcome === 'won'
+        ? () => navigateWithVeil(routing.worldMapHref() + '?screen=logbook&tab=voyage') : undefined;
       const next = routing.nextIslandOpen(level.id, gameRef?.world.outcome === 'won');
       return next ? () => routing.goToNextIsland(level, next) : undefined;
     },
@@ -1295,6 +1316,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       newFoeToast.update(t.deltaMS / 1000, game.end.visible || game.buildRingOpen || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
       const card = newFoeToast.isVisible ? newFoeToast.debug().rect : foeCard?.isShown ? foeCard.debug().rect : null;
       game.feel.updateTopCard(dk.info, dk.buttons, card);
+      waveBanner?.avoidCard(card ? card.y + card.h : 0);
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();
@@ -1316,10 +1338,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     state: () => game.debugState(),
     plotScreen: (i) => game.plotScreen(i),
     forceEnd: (o) => game.forceEnd(o),
-    skipToWave: (n) => {
-      game.prefetchForWave(n);
-      return game.world.debugSkipToWave(n);
-    },
+    skipToWave: (n) => game.world.debugSkipToWave(n),
     hudWave: () => game.hud.waveLabel,
     gpu: (topN) => gpuTextureStats(app, topN),
     menu: () => hooks.onMenu?.(),
@@ -1488,6 +1507,6 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     game.setQualityWarmupPending(false);
   });
   window.__p0.textureWarmup = warmup;
-  game.setTextureEnqueuer((sources, onDone) => warmup.enqueue(sources, onDone));
+  game.setTextureEnqueuer((sources, onDone, purchase) => warmup.enqueue(sources, onDone, purchase));
   if (warmup().pending > 0) game.setQualityWarmupPending(true);
 }

@@ -4,6 +4,7 @@
  * game can ever activate in `wonChallenges`, maxed heroes, long Daily streak, deep endless) and
  * lists achievements that are still not earned. Run: node --import tsx scripts/audit/achievementReach.ts
  */
+import { completedVoyages } from '../lib/voyageProgress.ts';
 import { STEAM_ACHIEVEMENTS, earnedSteamAchievementIds } from '../../src/platform/achievements.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { CHALLENGE_IDS_2D, challengesForLevel, type ChallengeId } from '../../src/data/challenges.ts';
@@ -30,6 +31,7 @@ p.heroes = {
   roster: Object.fromEntries(HERO_IDS.map((id) => [id, { xp: 10_000_000, skills: [] }])),
 } as typeof p.heroes;
 p.campaignComplete = true;
+p.expedition = completedVoyages();
 
 const earned = new Set(earnedSteamAchievementIds(p, LEVELS_2D));
 const out: string[] = [];

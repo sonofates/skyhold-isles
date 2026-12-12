@@ -1,4 +1,5 @@
-import type { EventBus } from '../core/eventBus.ts';
+import { TOWER_PRESENTATION_2D, UPGRADE_VOICES } from '../data/towerPresentation.ts';
+import type { EventBus, GameEventMap } from '../core/eventBus.ts';
 import type { EnemyType, GameSettings, TowerType } from '../core/types.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { MusicEngine } from './music/musicEngine.ts';
@@ -55,6 +56,7 @@ export class SoundManager {
   private noiseBuffer: AudioBuffer | null = null;
   private masterGain: GainNode | null = null;
   /** Sound effects only (music bypasses it): Settings → Audio → Effects. */
+  private battleGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private settings: MixerSettings;
   private background = false;
@@ -199,16 +201,29 @@ export class SoundManager {
     this.panBucket = Math.round((Math.max(-1, Math.min(1, pan)) + 1) * 4);
   }
 
+  // Keep the warning centered and outside the group it briefly attenuates.
+  // Both paths still pass through the player's SFX and master controls.
+  private battleBus(): GainNode | null {
+    if (!this.ctx || !this.sfxGain || this.panBucket === null || !TOWER_PRESENTATION_2D) return null;
+    if (!this.battleGain) {
+      this.battleGain = this.ctx.createGain();
+      this.battleGain.connect(this.sfxGain);
+    }
+    return this.battleGain;
+  }
+
   private voiceOutput(): AudioNode | null {
     const sfx = this.sfxGain ?? this.masterGain;
     if (this.panBucket === null) return sfx; // 3D mixer
     if (!this.voices.acquire(this.voiceTag)) return null;
-    if (this.panBucket === 4 || !this.ctx?.createStereoPanner) return sfx;
+    if (TOWER_PRESENTATION_2D && this.voiceTag === 'low_lives') return sfx;
+    const output = this.battleBus() ?? sfx;
+    if (this.panBucket === 4 || !this.ctx?.createStereoPanner) return output;
     let bus = this.panners[this.panBucket];
     if (!bus) {
       bus = this.ctx.createStereoPanner();
       bus.pan.value = this.panBucket / 4 - 1;
-      bus.connect((this.sfxGain ?? this.masterGain)!);
+      bus.connect(output!);
       this.panners[this.panBucket] = bus;
     }
     return bus;
@@ -286,7 +301,19 @@ export class SoundManager {
     this.tone('sine', 330, 495, 0.12, 0.16, 0.04);
   }
 
-  playTowerUpgrade(tier = 2): void {
+  playTowerUpgrade(tier = 2, family?: TowerType): void {
+    if (family && TOWER_PRESENTATION_2D) {
+      if (!this.canPlay(`upgrade_${family}_${tier}`, 35)) return;
+      if (tier === 4) this.lastPlayedMs.set('spec_purchase', performance.now());
+      const v = UPGRADE_VOICES[family];
+      const pitch = tier >= 4 ? 1.5 : tier === 3 ? 1.25 : 1;
+      this.tone(v.wave, v.root, v.glide, v.decay, v.gain);
+      if (v.noiseHz) this.noiseBurst(v.noiseHz, 0.045, v.gain * 0.32);
+      this.tone('sine', v.reply * pitch, v.reply * pitch, v.decay + 0.06, 0.14, 0.055);
+      if (tier >= 3) this.tone('triangle', v.reply / 2, v.reply / 2, v.decay, 0.09, 0.105);
+      if (tier >= 4) this.tone('sine', v.reply, v.reply, v.decay + 0.16, 0.12, 0.16);
+      return;
+    }
     if (!this.canPlay('upgrade', 50)) return;
     this.tone('triangle', 392, 523, 0.11, 0.22, 0);
     this.tone('triangle', 523, 659, 0.12, 0.22, 0.07);
@@ -346,27 +373,34 @@ export class SoundManager {
   }
 
   private fireSound(type: TowerType): void {
+    const painted = TOWER_PRESENTATION_2D && this.panBucket !== null;
     switch (type) {
       case 'archer':
         this.tone('triangle', 540, 210, 0.07, 0.14);
+        if (painted) this.noiseBurst(4100, 0.03, 0.045);
         break;
       case 'cannon':
         this.tone('sine', 160, 46, 0.22, 0.34);
+        if (painted) this.tone('triangle', 420, 140, 0.05, 0.11);
         this.noiseBurst(900, 0.16, 0.22);
         break;
       case 'frost':
         this.tone('sine', 920, 1340, 0.11, 0.12);
+        if (painted) this.tone('sine', 1840, 1960, 0.17, 0.04, 0.025);
         break;
       case 'tesla':
         this.tone('sawtooth', 780, 240, 0.11, 0.14);
+        if (painted) this.tone('sine', 310, 1430, 0.045, 0.09);
         this.noiseBurst(2800, 0.08, 0.12);
         break;
       case 'mortar':
         this.tone('sine', 110, 38, 0.28, 0.36);
+        if (painted) this.tone('sine', 205, 90, 0.16, 0.13, 0.045);
         this.noiseBurst(620, 0.22, 0.25);
         break;
       case 'ballista':
         this.tone('triangle', 300, 90, 0.16, 0.26);
+        if (painted) this.tone('triangle', 740, 340, 0.09, 0.08, 0.04);
         this.tone('sawtooth', 1400, 500, 0.06, 0.07);
         this.noiseBurst(3200, 0.07, 0.1);
         break;
@@ -374,6 +408,7 @@ export class SoundManager {
         break;
       case 'sunlens':
         this.tone('sine', 520, 880, 0.18, 0.09);
+        if (painted) this.tone('sine', 780, 1320, 0.21, 0.045, 0.015);
         this.tone('triangle', 1040, 1480, 0.12, 0.045, 0.03);
         break;
     }
@@ -410,7 +445,9 @@ export class SoundManager {
   }
 
   playMeleeSwing(): void {
-    if (this.canPlay('melee_swing', 80)) this.noiseBurst(1900, 0.06, 0.08);
+    if (!this.canPlay('melee_swing', 80)) return;
+    this.noiseBurst(1900, 0.06, 0.08);
+    if (TOWER_PRESENTATION_2D && this.panBucket !== null) this.tone('triangle', 460, 175, 0.075, 0.06);
   }
 
   playMeleeHit(heavy: boolean): void {
@@ -431,6 +468,7 @@ export class SoundManager {
     if (!this.canPlay('beacon_pulse', 700)) return;
     this.tone('sine', 880, 1175, 0.18, 0.05);
     this.tone('sine', 1320, 1568, 0.2, 0.03, 0.06);
+    if (TOWER_PRESENTATION_2D && this.panBucket !== null) this.tone('sine', 440, 587, 0.3, 0.055);
   }
 
   playGoldCoin(): void {
@@ -619,6 +657,28 @@ export class SoundManager {
     this.tone('sawtooth', 147, 104, 0.6, 0.07, 0.12);
   }
 
+  /** Short, dry fracture. A crumbling orphan keeps the softer armour cue. */
+  playCoilBreak(): void {
+    if (!this.canPlay('coil_break', 95)) return;
+    this.noiseBurst(2050, 0.115, 0.23);
+    this.tone('triangle', 510, 125, 0.085, 0.15);
+    this.tone('triangle', 310, 98, 0.09, 0.11, 0.044);
+  }
+
+  playWyrmReturn(): void {
+    if (!this.canPlay('coil_return', 350)) return;
+    this.tone('triangle', 492, 494, 0.21, 0.14);
+    this.tone('sine', 735, 740, 0.34, 0.18, 0.13);
+  }
+
+  /** The second warlord answers the falling horn, even at triple speed. */
+  playTwinArrival(): void {
+    if (!this.canPlay('twin_arrive', 450)) return;
+    this.tone('sine', 98, 55, 0.42, 0.18);
+    this.tone('triangle', 218, 220, 0.22, 0.16);
+    this.tone('triangle', 326, 330, 0.38, 0.17, 0.14);
+  }
+
   /** The last three seconds before a wave (fx/countdownTicks.ts): a soft wooden tick, the 1 higher. */
   playCountdownTick(n: number): void {
     if (!this.canPlay('count_tick', 250)) return;
@@ -663,6 +723,15 @@ export class SoundManager {
   /** Lives just dropped into the low band: two slow heartbeats ("lub-dub" ×2), once per drop. */
   playLowLives(): void {
     if (!this.canPlay('low_lives', 8000)) return;
+    const gain = this.battleBus()?.gain;
+    if (gain && this.ctx) {
+      const now = this.ctx.currentTime;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(1, now);
+      gain.linearRampToValueAtTime(0.32, now + 0.025);
+      gain.setValueAtTime(0.32, now + 1);
+      gain.linearRampToValueAtTime(1, now + 1.25);
+    }
     for (let i = 0; i < 2; i++) {
       const at = i * 0.62;
       this.tone('sine', 62, 44, 0.16, 0.34, at);
@@ -805,6 +874,8 @@ export class SoundManager {
    * low buzz, an ability or hero skill ready again = a soft high bell.
    */
   playUiTick(kind: 'pause' | 'resume' | 'speed' | 'open' | 'select' | 'deny' | 'ready', speed = 1): void {
+    // Choosing a branch also releases the comparison card's temporary pause.
+    if (kind === 'resume' && performance.now() - (this.lastPlayedMs.get('spec_purchase') ?? -Infinity) < 350) return;
     if (!this.canPlay(`ui_${kind}`, kind === 'ready' ? 400 : 60)) return;
     if (kind === 'ready') {
       this.tone('sine', 1318, 1318, 0.2, 0.05, 0);
@@ -824,10 +895,14 @@ export class SoundManager {
     }
   }
 
-  bindEvents(events: Pick<EventBus, 'on'>, onDeath: (type: EnemyType) => void = () => this.playGoldCoin()): () => void {
+  bindEvents(
+    events: Pick<EventBus, 'on'>,
+    onDeath: (type: EnemyType) => void = () => this.playGoldCoin(),
+    onUpgrade: (e: GameEventMap['towerUpgraded']) => void = e => this.playTowerUpgrade(e.tier),
+  ): () => void {
     const unsubs = [
       events.on('towerBuilt', () => this.playTowerBuild()),
-      events.on('towerUpgraded', (e) => this.playTowerUpgrade(e.tier)),
+      events.on('towerUpgraded', onUpgrade),
       events.on('towerSold', () => this.playTowerSell()),
       events.on('beaconPulse', () => this.playBeaconPulse()),
       events.on('brittleCrack', () => this.playBrittleCrack()),
@@ -924,6 +999,7 @@ export class SoundManager {
       this.ctx = null;
       this.masterGain = null;
       this.sfxGain = null;
+      this.battleGain = null;
       this.noiseBuffer = null;
     }
   }

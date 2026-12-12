@@ -38,6 +38,7 @@ import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { applyEndlessRecord, applyWin, isIslandMastered, starWallet, type WinRecord } from '../../game/progression.ts';
 import { badgesForWin, PLAIN_RUN, type RunConfig } from '../../game/runConfig.ts';
 import { t } from '../../i18n/index.ts';
+import { mergeExpeditions, type Expedition } from '../../data/expedition.ts';
 import { syncAchievementsFromProgress } from '../../platform/achievements.ts';
 import type { CloudHydrateResult } from '../../platform/cloudSync.ts';
 import { getPlatform, type PlatformAdapter } from '../../platform/platform.ts';
@@ -205,6 +206,7 @@ export function remapProgress(raw: unknown, oldIds: readonly string[], levels: r
   if (old.wonChallenges && old.wonChallenges.length > 0) {
     out.wonChallenges = [...old.wonChallenges];
   }
+  if (old.expedition) out.expedition = old.expedition;
   if (old.campaignComplete === true) out.campaignComplete = true;
   out.unlockedLevelIndex = frontier;
   // Same walk-forward the campaign migration does: everything after a cleared island opens.
@@ -709,7 +711,12 @@ export function saveProgress2D(progress: ProgressData, levels: readonly LevelDef
   const stored = readLocalProgress2DRaw();
   if (stored) {
     const disk = parseStored2DRaw(stored, levels);
-    if (disk) progress.market = mergeMarket(progress.market, disk.progress.market);
+    if (disk) {
+      progress.market = mergeMarket(progress.market, disk.progress.market);
+      // A map left open during a battle must not roll back a later stop or abandonment.
+      const e = mergeExpeditions(progress.expedition, disk.progress.expedition);
+      if (e) progress.expedition = e;
+    }
   }
   const raw = saveLocalProgress2D(progress, levels);
   if (readLocalProgress2DRaw() !== raw) return false;
@@ -740,6 +747,18 @@ export function saveProgress2D(progress: ProgressData, levels: readonly LevelDef
     void syncAchievementsFromProgress(progress, platform, levels);
   }
   return true;
+}
+
+/** Commit only the voyage. Re-read the slot to preserve concurrent campaign progress. */
+export function updateExpedition2D(
+  change: (current: Expedition | undefined, progress: ProgressData) => Expedition | null,
+  levels: readonly LevelDef[] = LEVELS_2D,
+): boolean {
+  const progress = loadProgress2D(levels);
+  const next = change(progress.expedition, progress);
+  if (!next) return false;
+  progress.expedition = next;
+  return saveProgress2D(progress, levels) && JSON.stringify(progress.expedition.last) === JSON.stringify(next.last);
 }
 
 function readLocalProgress2DRaw(): string | null {

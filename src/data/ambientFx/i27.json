@@ -1,6 +1,7 @@
 {
   "island": "i27",
   "maxParticles": 50,
+  "streak": { "kind": "loom", "x": 877, "y": 358 },
   "glows": [
     { "id": "waterwheel-spray-glint", "x": 1542, "y": 292, "rx": 30, "ry": 14, "color": "#e8fbff", "minAlpha": 0.06, "maxAlpha": 0.18, "speed": 2.2, "phase": 0.6 },
     { "id": "orchard-sunlight", "x": 860, "y": 60, "rx": 260, "ry": 60, "color": "#fff1bd", "minAlpha": 0.04, "maxAlpha": 0.12, "speed": 0.7, "phase": 1.3 }

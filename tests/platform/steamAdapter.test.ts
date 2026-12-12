@@ -597,7 +597,7 @@ describe('Steam achievements map, cloud hydration, and desktop config invariants
     ];
     expect(STEAM_ACHIEVEMENTS.slice(0, legacy28.length).map((a) => a.id)).toEqual(legacy28);
     // 58 before the PC release + 7 for Chapters 4 and 5 + 4 for Chapter 6 (appended, tests/platform/desktopShell.test.ts).
-    expect(STEAM_ACHIEVEMENTS.length).toBe(69);
+    expect(STEAM_ACHIEVEMENTS.length).toBe(72);
 
     const fresh25 = createDefaultProgress(LEVELS_2D.length);
     fresh25.heroes = createFreshHeroSaveData();

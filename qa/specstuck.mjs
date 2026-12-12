@@ -143,9 +143,14 @@ s = await st();
 check('poor: no purchase, ring stays', !(await tier(ids.c)).spec && s.ring.open);
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/need-gold.png` });
 
-// 7. Keyboard reticle (padCursor: arrows snap to ring tokens, Enter clicks): choose a branch.
+// 7. The denied purchase keeps the preview selected. Close it first, otherwise
+// the first Enter confirms the previous touch selection as soon as gold returns.
+const countBefore = (await st()).spec.flourishes;
+await page.keyboard.press('Escape');
+await page.waitForFunction(() => !window.__p0.state().ring.open, null, { timeout: 3000 });
 await page.evaluate(() => window.__p0.setGold(5000));
-tk = await ringOn(ids.c);
+tk = await openRing(ids.c);
+check('reopen does not purchase or replay a flourish', !(await tier(ids.c)).spec && (await st()).spec.flourishes === countBefore);
 let onBranch = -1;
 const keys = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'];
 for (let k = 0; k < keys.length && onBranch < 0; k++) {
@@ -159,10 +164,11 @@ for (let k = 0; k < keys.length && onBranch < 0; k++) {
 check('reticle reaches a branch token', onBranch >= 0);
 await page.keyboard.press('Enter');
 await wait(300);
-check('keyboard: first Enter previews (no card)', !(await st()).spec.card && (await st()).ring.layout.selected === onBranch);
+check('keyboard: first Enter previews (no card)', !(await st()).spec.card && !(await tier(ids.c)).spec && (await st()).ring.layout.selected === onBranch);
 await page.keyboard.press('Enter');
 await wait(600);
 check('keyboard: Enter, Enter chooses the branch', !!(await tier(ids.c)).spec, `spec=${(await tier(ids.c)).spec}`);
+check('keyboard purchase plays one flourish', (await st()).spec.flourishes === countBefore + 1);
 console.log(JSON.stringify({ errors, failed: results.filter((r) => !r.ok).length }));
 await browser.close();
 process.exit(results.every((r) => r.ok) && errors.length === 0 ? 0 : 1);

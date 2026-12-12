@@ -1,6 +1,7 @@
 import type { HeroId, ProgressData } from '../core/types.ts';
 import { CHALLENGES, masteryChallenges, type ChallengeId } from '../data/challenges.ts';
 import { CHAPTERS, PLAYABLE_ISLAND_IDS } from '../data/chapters.ts';
+import { readExpedition } from '../data/expedition.ts';
 import { ENDLESS_TIERS, endlessWavesCleared } from '../data/endlessMutators.ts';
 import { HERO_DEFS, HERO_IDS, HERO_MAX_LEVEL, heroLevelFromXp } from '../data/heroes.ts';
 import { LEVELS, type LevelDef } from '../data/levels/index.ts';
@@ -662,6 +663,34 @@ export const STEAM_ACHIEVEMENTS: readonly SteamAchievementDef[] = [
   ...endlessAchievements,
   ...dailyAchievements,
   ...lateChapterAchievements,
+  {
+    id: 'EXP_I09_MASTERY',
+    name: 'Keeper of Grand Skyhold',
+    description: 'Earn three stars and a full pair of challenge badges on Grand Skyhold',
+    category: 'feat',
+    isEarned: (progress, levels) => {
+      const i = levels.findIndex(l => l.id === 'i09');
+      if (i < 0) return false;
+      const badges = progress.challengeClears?.[i];
+      if (!Array.isArray(badges) || safeBestStarsAt(progress, i) < 3) return false;
+      const pair = masteryChallenges(levels[i], badges);
+      return pair.length === 2 && pair.every(id => badges.includes(id));
+    },
+  },
+  {
+    id: 'EXP_FIRST_CLEAR',
+    name: 'Long Voyage',
+    description: 'Finish all six stops of a Long Voyage',
+    category: 'feat',
+    isEarned: p => Object.keys(readExpedition(p.expedition)?.records ?? {}).length >= 1,
+  },
+  {
+    id: 'EXP_TWO_ROUTES',
+    name: 'A Different Course',
+    description: 'Finish the Long Voyage on two different island routes',
+    category: 'feat',
+    isEarned: p => Object.keys(readExpedition(p.expedition)?.records ?? {}).length >= 2,
+  },
 ];
 
 /** Pure metadata list matching `desktop/achievements.json`. */

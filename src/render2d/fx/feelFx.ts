@@ -58,7 +58,8 @@ import type { QualityTier } from '../renderResolution.ts';
 import { screenGrowth } from '../uiGrowth.ts';
 import type { Rect } from '../uiLayout.ts';
 import type { GoldPops2D } from '../ui/goldPops2d.ts';
-import { armourPips, BossBar, BossTrack, type BossBarSlot } from './bossBar.ts';
+import { WyrmMark } from './wyrmGuard.ts';
+import { armourPips, BOSS_TRACK_MAX, BossBar, BossTrack, isWarlord, TwinArrival, type BossBarSlot } from './bossBar.ts';
 import { BossSteps, STEP_THUD_MS, stepPuffs, walksWithFootfalls } from './bossSteps.ts';
 import { CLEAN_STREAK_SHOW, CleanStreak } from './cleanStreak.ts';
 import { CoinFlight } from './coinFlight.ts';
@@ -142,7 +143,7 @@ export interface FeelDebug {
   readonly hearts: number;
   readonly goldMerge: { emitted: number; merged: number; open: number };
   readonly stragglers: { shown: number; peak: number };
-  readonly bossBar: { shown: boolean; frac: number; pips: number | null; slot: BossBarSlot | null; tracked: number };
+  readonly bossBar: { shown: boolean; frac: number; pips: number | null; mask: number; restored: number; exposed: boolean; crowns: number; gateCrown: boolean; slot: BossBarSlot | null; tracked: number };
   readonly bossSteps: { steps: number; paced: number };
   readonly lowLivesCues: number;
   readonly coins: { active: number; landed: number; flights: number };
@@ -198,6 +199,8 @@ export class FeelFx {
   private lastThudMs = -Infinity;
   private readonly lowLives = new LowLivesCue();
   private readonly bossBar: BossBar;
+  private readonly arrival: TwinArrival;
+  private readonly wyrms: WyrmMark[];
   /** The type whose name the bar shows (enemyName is looked up only when it changes). */
   private bossLabelType = '';
   private bossLabel = '';
@@ -231,6 +234,8 @@ export class FeelFx {
     this.burnFlames = new BurnFlames(deps.fxParent);
     this.plume = new SmokePlume(deps.fxParent);
     this.gateRing = new GateRing(deps.fxParent);
+    this.wyrms = Array.from({ length: BOSS_TRACK_MAX }, () => new WyrmMark(deps.screenParent));
+    this.arrival = new TwinArrival(deps.screenParent);
     this.bossBar = new BossBar(deps.screenParent);
     this.stinger = paintedText(34, 'center', '#ffe9a8');
     this.stinger.anchor.set(0.5);
@@ -283,6 +288,8 @@ export class FeelFx {
     this.lastThudMs = -Infinity;
     this.lowLives.reset();
     this.bossBar.clear();
+    for (const mark of this.wyrms) mark.reset();
+    this.arrival.clear();
     this.stingerT = -1;
     this.stinger.visible = false;
     this.streakLine.visible = false;
@@ -321,6 +328,9 @@ export class FeelFx {
     ev.on('enemyHit', (e) => this.onHit(e));
     ev.on('enemyLeaked', (e) => this.onLeak(e));
     ev.on('enemySpawned', (e) => this.onSpawn(e));
+    ev.on('wyrmMolt', e => {
+      for (const mark of this.wyrms) if (mark.uid === e.enemyId) mark.regrow(e.regrown);
+    });
     ev.on('waveStarted', (e) => this.onWaveStart(e));
     ev.on('waveCompleted', (e) => this.onWaveClear(e));
     ev.on('gameWon', () => this.onWin());
@@ -361,7 +371,7 @@ export class FeelFx {
     this.updateCastleSmoke(simDt);
     this.plume.update(simDt);
     this.updateGate(simDt);
-    this.updateBossBar(realDt, alpha);
+    this.updateBossBar(realDt, alpha, simDt > 0 ? realDt : 0);
   if (this.coinFlight.active > 0) {
       // Re-read the counter each frame while coins fly (a resize mid-flight still lands right).
       this.deps.goldScreen(this.goldAt);
@@ -550,7 +560,7 @@ export class FeelFx {
   }
 
   /** The boss bar: sum the tracked bosses' health (≤ 4 uids; the pool is scanned only while one lives). */
-  private updateBossBar(realDt: number, alpha: number): void {
+  private updateBossBar(realDt: number, alpha: number, activeDt: number): void {
     const track = this.bosses;
     const calm = this.deps.reducedMotion();
     const w = this.deps.world();
@@ -558,6 +568,11 @@ export class FeelFx {
     steps.begin();
     if (track.count === 0 || this.deps.bench || w.outcome !== 'ongoing') {
       steps.end();
+      this.arrival.clear();
+      if (track.count > 0) {
+        track.reset();
+        for (const mark of this.wyrms) if (mark.uid) mark.reset();
+      }
       this.bossBar.update(realDt, null, 0, calm);
       return;
     }
@@ -568,28 +583,51 @@ export class FeelFx {
     let max = 0;
     let lead = -1;
     let leadType = '';
+    let warlords = 0;
+    let guard: WyrmMark | undefined;
     let pips: number | null = null;
+    for (const mark of this.wyrms) mark.seen = false;
     for (let i = 0; i < pool.getActiveCount(); i++) {
       const en = pool.items[pool.getActiveIndex(i)];
       if (!en.active) continue;
       const k = track.indexOf(en.uid);
       if (k < 0) continue;
+      if (en.hp <= 0) continue;
       seen |= 1 << k;
+      let armour: WyrmMark | undefined;
+      if (en.type === 'dune_wyrm') {
+        for (const mark of this.wyrms) {
+          if (mark.uid !== en.uid) continue;
+          armour = mark;
+          const segment = mark.scan(pool, activeDt);
+          mark.draw(this.deps.map, en, segment, calm);
+          if (segment && mark.takeChime()) this.cue(segment.x, s => s.playWyrmReturn());
+          break;
+        }
+      }
+      if (isWarlord(w.level.id, en.type, en.isSplitChild)) warlords++;
       hp += Math.max(0, en.hp);
       max += Math.max(1, en.maxHp);
       if (lead < 0 || k < lead) {
         lead = k;
         leadType = ENEMY_DEFS[en.type].partOf ?? en.type;
-        pips = armourPips(en.type, en.linkedAlive);
+        guard = armour;
+        pips = armourPips(en.type, armour?.pips ?? en.linkedAlive);
       }
       // Footfalls: ground bosses on foot (not the ones with a trail of their own).
-      if (en.hp > 0 && walksWithFootfalls(en.type, en.flying, en.burrowed)) {
+      if (walksWithFootfalls(en.type, en.flying, en.burrowed)) {
         const foot = steps.advance(en.uid, en.dist, en.radius);
         if (foot !== 0) this.footfall(en.x, en.prevX + (en.x - en.prevX) * alpha, en.prevZ + (en.z - en.prevZ) * alpha, en.radius, foot, puffs, calm);
       }
     }
     steps.end();
     track.keep(seen);
+    for (const mark of this.wyrms) if (mark.uid && !mark.seen) mark.reset();
+    const paired = warlords >= 2;
+    if (paired) {
+      const m = this.deps.map;
+      this.arrival.update(activeDt, calm, m.screenX(this.arrival.px), m.screenY(this.arrival.py), this.screenW, this.screenH, this.topCard);
+    } else this.arrival.clear();
     if (lead < 0) {
       this.bossBar.update(realDt, null, 0, calm);
       return;
@@ -598,7 +636,8 @@ export class FeelFx {
       this.bossLabelType = leadType;
       this.bossLabel = enemyName(leadType);
     }
-    this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm, pips);
+    this.bossBar.update(realDt, this.bossLabel, max > 0 ? hp / max : 0, calm, pips, paired,
+      guard?.mask, guard?.gather ? guard.returned : 0);
   }
 
   /** One boss footfall at world (x, z): dust rolling out from the landing foot, a thud on the right. */
@@ -622,6 +661,16 @@ export class FeelFx {
   }
 
   private onKill(e: GameEventMap['enemyKilled']): void {
+    if (e.enemyType === 'wyrm_coil') {
+      // enemyKilled fires before the pool releases this uid. Orphan crumbles have their own event.
+      const pool = this.deps.world().enemyPool;
+      for (let i = 0; i < pool.getActiveCount(); i++) {
+        const coil = pool.items[pool.getActiveIndex(i)];
+        if (coil.uid !== e.enemyId) continue;
+        for (const mark of this.wyrms) if (mark.uid === coil.linkUid) mark.breakCoil();
+        break;
+      }
+    }
     const m = this.deps.map;
     const ppu = m.layout.pxPerUnit;
     const px = m.pxX(e.x);
@@ -677,8 +726,15 @@ export class FeelFx {
   }
 
   private onSpawn(e: GameEventMap['enemySpawned']): void {
-    if (ENEMY_DEFS[e.enemyType].isBoss === true) this.bosses.add(e.enemyId);
-    if (this.deps.bench || ENEMY_DEFS[e.enemyType].isBoss !== true || ENEMY_DEFS[e.enemyType].partOf) return;
+    if (ENEMY_DEFS[e.enemyType].isBoss !== true || this.bosses.has(e.enemyId)) return;
+    this.bosses.add(e.enemyId);
+    if (this.deps.bench || ENEMY_DEFS[e.enemyType].partOf) return;
+    if (e.enemyType === 'dune_wyrm') {
+      for (const mark of this.wyrms) if (!mark.uid) {
+        mark.reset(e.enemyId);
+        break;
+      }
+    }
     // Bosses are rare: one scan of the pool for the newcomer's spot.
     const pool = this.deps.world().enemyPool;
     for (let i = 0; i < pool.getActiveCount(); i++) {
@@ -693,7 +749,20 @@ export class FeelFx {
       fx.spawn('ring', px, py + 6, 70, 0, 0, 0.6, 0xfff0c0);
       fx.puffs(px, py, 12, 40, 0xcdb79a);
       if (!e.flying) fx.spawn('crater', px, py + 4, 46, 0, 0, 1.6);
-      this.cue(en.x, (s) => s.playBossArrive());
+      const id = this.deps.world().level.id;
+      let second = false;
+      if (isWarlord(id, en.type, en.isSplitChild)) {
+        // Inspect the live pool even for two spawns in one render frame, or a leak just before this one.
+        for (let j = 0; j < pool.getActiveCount(); j++) {
+          const other = pool.items[pool.getActiveIndex(j)];
+          if (other !== en && other.active && other.hp > 0 && isWarlord(id, other.type, other.isSplitChild)) {
+            second = true;
+            break;
+          }
+        }
+      }
+      if (second) this.arrival.start(px, py);
+      this.cue(en.x, (s) => second ? s.playTwinArrival() : s.playBossArrive());
       if (this.moments) this.deps.shake(BALANCE.camera.bossHitShake * 0.5);
       return;
     }
@@ -804,7 +873,7 @@ export class FeelFx {
       burnFlames: this.burnFlames.shown,
       gate: { near: this.gateNear, level: Math.round(this.gateWatch.level * 100) / 100, bells: this.gateWatch.bells },
       castleSmoke: { stage: this.castleSmoke.stage, puffs: this.castleSmoke.emitted, embers: this.castleSmoke.embers, alive: this.plume.alive },
-      bossBar: { shown: this.bossBar.showing, pips: this.bossBar.pips, slot: this.bossBar.bounds, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
+      bossBar: { shown: this.bossBar.showing, mask: this.bossBar.mask, restored: this.bossBar.restored, exposed: this.wyrms.some(m => m.exposed > 0), crowns: this.bossBar.crowns, gateCrown: this.arrival.root.visible, pips: this.bossBar.pips, slot: this.bossBar.bounds, frac: Math.round(this.bossBar.frac * 1000) / 1000, tracked: this.bosses.count },
       bossSteps: { steps: this.bossSteps.steps, paced: this.bossSteps.tracked },
     };
   }

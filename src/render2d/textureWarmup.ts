@@ -86,7 +86,7 @@ export interface TextureWarmupStats {
 
 export type TextureWarmupHandle = (() => TextureWarmupStats) & {
   /** Adds textures loaded after boot to the strip-upload queue without blocking a frame. */
-  enqueue(extra: Iterable<TextureSource>, onDone?: () => void): void;
+  enqueue(extra: Iterable<TextureSource>, onDone?: () => void, visiblePurchase?: boolean): void;
 };
 
 /** Warm the ordered boot catalog after input is enabled, and confirm completion without a GPU wait. */
@@ -196,7 +196,10 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
     }
   };
 
-  const enqueue = (extra: Iterable<TextureSource>, onDone?: () => void): void => {
+  const enqueue = (extra: Iterable<TextureSource>, onDone?: () => void, visiblePurchase = false): void => {
+    // A purchase can arrive behind many future-wave sheets. Finish a strip already
+    // in progress, then draw the new form first, within the same per-frame budget.
+    let insert = cursor + (sheet ? 1 : 0);
     let added = false;
     let waitFor: TextureSource[] | null = null;
     for (const src of extra) {
@@ -207,7 +210,13 @@ export function warmTextureSources(app: Application, sources: TextureSource[], o
         allSources.push(src);
       }
       if (missing(src)) {
-        queue.push(src);
+        if (visiblePurchase) {
+          const previous = queue.indexOf(src, cursor);
+          if (previous < 0 || previous >= insert) {
+            if (previous >= insert) queue.splice(previous, 1);
+            queue.splice(insert++, 0, src);
+          }
+        } else if (!queue.includes(src, cursor)) queue.push(src);
         if (src.autoGarbageCollect) {
           src.autoGarbageCollect = false;
           evictable.push(src);

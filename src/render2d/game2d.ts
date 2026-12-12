@@ -33,6 +33,7 @@ import {
   type LoadedArt,
 } from './assets2d.ts';
 import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
+import { TOWER_ACCENT, TOWER_PRESENTATION_2D } from '../data/towerPresentation.ts';
 import { Audio2D, bindAudio2D, bindBackgroundLifecycle2D, screenPan, type BackgroundLifecycleHandle2D } from './audio2d.ts';
 import {
   AdaptiveQuality,
@@ -324,7 +325,11 @@ export class Game2D {
   private readonly dprOverride: number | undefined;
   private readonly benchWave: number;
   private readonly flyingOnlyEnemyKeys: ReadonlySet<string>;
-  private enqueueTextures: ((sources: TextureSource[], onDone?: () => void) => void) | null = null;
+  private enqueueTextures: ((sources: TextureSource[], onDone?: () => void, purchase?: boolean) => void) | null = null;
+  private readonly enqueuePurchase = (sources: TextureSource[], onDone: () => void): void => {
+    if (this.enqueueTextures) this.enqueueTextures(sources, onDone, TOWER_PRESENTATION_2D);
+    else onDone();
+  };
   private readonly enqueueForWarmup = (sources: TextureSource[], onDone?: () => void): void => {
     if (this.enqueueTextures) this.enqueueTextures(sources, onDone);
     else onDone?.();
@@ -419,7 +424,7 @@ export class Game2D {
     this.map = new MapView(art.map.texture, level.layout2d);
     this.layers = new WorldLayers(this.map.world);
     this.gates = new GateLayer(this.layers.actors, level.layout2d.gates ?? [], art.map.overlays);
-    this.honors = new IslandHonors(this.layers.groundFx, level.id, art);
+    this.honors = new IslandHonors(this.layers.groundFx, level.id, art, this.tex);
     this.rangeDisc = new Sprite(this.tex.rangeDisc);
     this.rangeDisc.anchor.set(0.5);
     this.rangeDisc.visible = false;
@@ -461,7 +466,7 @@ export class Game2D {
       this.fx,
       this.plots.geometry,
       (t) => this.towerHasTarget(t),
-      this.enqueueForWarmup,
+      this.enqueuePurchase,
     );
     this.projectiles = new ProjectileLayer(
       this.map,
@@ -798,25 +803,26 @@ export class Game2D {
       audio.sound.setMusicContext(LEVELS[this.level.index]?.id ?? this.level.id, 'build');
       this.unbindAudio = bindAudio2D(this.events, audio.sound,
         x => screenPan(this.map.screenX(this.map.pxX(x)), this.app.screen.width),
-        id => this.world.soldierSystem.soldiers.find(s => s.id === id)?.x);
+        id => this.world.soldierSystem.soldiers.find(s => s.id === id)?.x,
+        id => this.hasTowerAbilities(id));
     }
     this.wireEvents();
     if (Number.isSafeInteger(this.benchWave) && this.benchWave > 0) {
-      this.prefetchForWave(this.benchWave);
       this.world.debugSkipToWave(this.benchWave);
     }
     if (wasReplay !== !!replay) this.hooks.onReplay?.(!!replay);
   }
 
   /** Connects the strip-upload texture warmer so lazily loaded tower/enemy sheets upload without hitches. */
-  setTextureEnqueuer(fn: ((sources: TextureSource[], onDone?: () => void) => void) | null): void {
+  setTextureEnqueuer(fn: ((sources: TextureSource[], onDone?: () => void, purchase?: boolean) => void) | null): void {
     this.enqueueTextures = fn;
   }
 
-  /** Prefetches enemy art for `waveIdx` and the next 3 waves (story or endless). */
-  prefetchForWave(waveIdx: number): void {
+  /** waveStarted supplies the clamped, zero-based index for play, restart and QA skips.
+   * Include the current wave for jumps while keeping the four-wave lookahead. */
+  private prefetchForWave(waveIdx: number): void {
     const endless = this.world?.waveSystem.isEndless || Boolean(this.hooks.startEndless);
-    const types = waveWindowEnemyTypes(this.level, Math.max(0, waveIdx), 4, endless);
+    const types = waveWindowEnemyTypes(this.level, waveIdx, 5, endless);
     if (types.size === 0) return;
     const keys = enemyArtKeys(this.art.manifest, types);
     void prefetchEnemyArt(
@@ -825,6 +831,10 @@ export class Game2D {
       { skipUnusedFronts: true, loadAttack: this.barracksBuilt, flyingOnlyKeys: this.flyingOnlyEnemyKeys },
       this.enqueueForWarmup,
     );
+  }
+
+  private hasTowerAbilities(id: number): boolean {
+    return (this.world.getTowerById(id)?.specialization?.abilities.length ?? 0) > 0;
   }
 
   private wireEvents(): void {
@@ -838,6 +848,14 @@ export class Game2D {
         map: m,
         towerById: (id) => this.world.getTowerById(id) ?? undefined,
         towers: () => this.world.towers,
+        isWyrmAt: (x, z) => {
+          const pool = this.world.enemyPool;
+          for (let i = 0; i < pool.getActiveCount(); i++) {
+            const en = pool.items[pool.getActiveIndex(i)];
+            if (en.type === 'dune_wyrm' && en.x === x && en.z === z) return true;
+          }
+          return false;
+        },
       },
       this.fxStats,
     );
@@ -942,15 +960,24 @@ export class Game2D {
       const px = m.pxX(e.x);
       const py = m.pxY(e.z);
       if (e.tier === 3) prefetchSpecPortraits(this.art, e.type, this.enqueueForWarmup);
-      // Tier IV with no ability yet = the specialization itself (an ability buy is a plain upgrade puff).
-      if (e.tier === 4 && this.world.getTowerById(e.towerId)?.specialization?.abilities.length === 0) {
-        this.specFlourish(px, py);
+      const accent = TOWER_PRESENTATION_2D ? TOWER_ACCENT[e.type] : 0xffd76a;
+      if (e.tier === 4 && !this.hasTowerAbilities(e.towerId)) {
+        this.specFlourish(px, py, accent);
+        return;
+      }
+      if (TOWER_PRESENTATION_2D && e.tier === 4) {
+        // An ability changes the loadout, not the building.
+        this.fx.spawn('glow', px, py - 44, 36, 0, 0, 0.22, accent);
+        return;
+      }
+      if (TOWER_PRESENTATION_2D && this.reducedMotion) {
+        this.fx.spawn('glow', px, py - 50, 76, 0, 0, 0.32, accent);
         return;
       }
       this.fx.puffs(px, py, 8, 26, 0xfff0c0);
       this.fx.spawn('flash', px, py - 60, 50, 0, 0, 0.3);
       // Gold ring at the base and sparks rising up the tower: the new tier is in.
-      this.fx.spawn('ring', px, py + 4, 52, 0, 0, 0.55, 0xffd76a);
+      this.fx.spawn('ring', px, py + 4, 52, 0, 0, 0.55, accent);
       this.fx.burst('spark', px, py - 50, 9, 9, 120, 0.6, 0xffe08a, 160);
     });
     ev.on('towerSold', (e) => {
@@ -962,7 +989,7 @@ export class Game2D {
     });
     ev.on('waveStarted', (e) => {
       this.hudGoldDirty = true;
-      this.prefetchForWave(e.waveIndex + 1);
+      this.prefetchForWave(e.waveIndex);
       // A soft camera breath as the wave marches out (off with shake off or Reduced motion).
       const reduce = typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
       if (!this.replayCursor && shouldShake2D(this.currentSettings()) && !reduce) this.waveEaseT = 0;
@@ -974,23 +1001,23 @@ export class Game2D {
 
   /**
    * A tower takes its specialization: a gold column of light, two rolling rings and a fountain of
-   * sparks while the new building pops in (the sim's pop timer). Reduced motion: one soft ring and
+   * sparks around the new building. Reduced motion: one soft ring and
    * a calm glow, nothing flying.
    */
-  private specFlourish(px: number, py: number): void {
+  private specFlourish(px: number, py: number, accent: number): void {
     const reduce = typeof document !== 'undefined' && document.documentElement.classList.contains('pu-reduce-motion');
     this.specFlourishes++;
-    // [sky6-feel] The branch itself (not a later ability buy) gets a gong under the upgrade chime.
-    audio?.sound.playSpecUnlock();
+    // Family cues are already dispatched by bindAudio2D.
+    if (!TOWER_PRESENTATION_2D) audio?.sound.playSpecUnlock();
     if (reduce) {
-      this.fx.spawn('ring', px, py + 4, 64, 0, 0, 0.7, 0xffd76a);
+      this.fx.spawn('ring', px, py + 4, 64, 0, 0, 0.7, accent);
       this.fx.spawn('glow', px, py - 60, 120, 0, 0, 0.8, 0xffe7a0);
       return;
     }
     this.fx.puffs(px, py, 8, 30, 0xfff0c0);
     this.fx.spawn('flash', px, py - 70, 56, 0, 0, 0.3, 0xfff4cc);
     this.fx.spawn('glow', px, py - 80, 120, 0, -20, 0.8, 0xffc94a);
-    this.fx.spawn('ring', px, py + 4, 58, 0, 0, 0.55, 0xffd76a);
+    this.fx.spawn('ring', px, py + 4, 58, 0, 0, 0.55, accent);
     this.fx.spawn('ring', px, py + 4, 90, 0, 0, 0.85, 0xfff0c0);
     this.fx.burst('spark', px, py - 40, 18, 11, 190, 0.9, 0xffe08a, 220);
     this.fx.burst('orb', px, py - 90, 8, 9, 70, 1.1, 0xfff4cc, -40);
@@ -1390,7 +1417,10 @@ export class Game2D {
           () => this.world.towers.some((t) => t.type === ty && Math.min(3, t.tier) === tr),
         );
       }
-      if (tw.tier < 3) void ensureTowerTierStatic(this.art, tw.type, tw.tier + 1, this.enqueueForWarmup);
+      // Prefetch the two small stills for a built family. The upload budget and the
+      // large animated strips remain demand-driven, even on a quick double upgrade.
+      if (tw.tier < 3) void ensureTowerTierStatic(this.art, tw.type, tw.tier + 1, this.enqueuePurchase);
+      if (TOWER_PRESENTATION_2D && tw.tier === 1) void ensureTowerTierStatic(this.art, tw.type, 3, this.enqueueForWarmup);
     }
   }
 
@@ -1454,7 +1484,8 @@ export class Game2D {
     this.fx.update(simDt > 0 ? simDt : dtSec * 0.25, simDt);
     this.goldPops.update(simDt > 0 ? dtSec : 0);
     this.feel.update(dtSec, simDt, alpha);
-    this.honors.update(this.feel.bestCleanStreak, dtSec, this.reducedMotion);
+    this.honors.update(this.feel.bestCleanStreak, simDt > 0 ? dtSec : 0, this.reducedMotion,
+      this.quality.tier === 'low' || fxPrefsNow().reduceFlashes);
     this.activeDamagePopups = this.hooks.endless ? 0 : this.damageNumbers.update(simDt > 0 ? dtSec : 0, cfg);
     if (!this.hooks.endless) {
       stepShake2D(this.shake, simDt > 0 && !this.endShown ? dtSec : 0, cfg);

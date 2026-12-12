@@ -1,4 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
+import { getAmbientFxConfig, type AmbientFxConfig } from './ambientFx.ts';
+import { makeLandmark, LANDMARK_SECONDS } from './landmarkHonor.ts';
+import type { ProcTextures } from './procTextures.ts';
 import { tryTexture, type LoadedArt } from './assets2d.ts';
 import { CLEAN_STREAK_SHOW } from './fx/cleanStreak.ts';
 
@@ -30,14 +33,22 @@ export class IslandHonors {
   private readonly root = new Container();
   private readonly spots: readonly Spot[] | undefined;
   private elapsed = 0;
+  private progress = 0;
+  private readonly config?: AmbientFxConfig;
+  private pose?: (progress: number) => void;
   private readonly art: LoadedArt;
+  private readonly tex: ProcTextures;
 
-  constructor(ground: Container, id: string, art: LoadedArt) {
+  constructor(ground: Container, id: string, art: LoadedArt, tex: ProcTextures) {
+    this.tex = tex;
+    const config = getAmbientFxConfig(id);
+    if (config?.streak) this.config = config;
     this.spots = HONORS[id];
     this.art = art;
     this.root.eventMode = 'none';
     this.root.visible = false;
-    if (this.spots) ground.addChild(this.root);
+    this.root.interactiveChildren = false;
+    if (this.spots || this.config) ground.addChild(this.root);
   }
 
   private add([art, x, y, size]: Spot): void {
@@ -57,21 +68,30 @@ export class IslandHonors {
     });
   }
 
-  update(best: number, dt: number, calm: boolean): void {
-    if (!this.spots || best < CLEAN_STREAK_SHOW || this.root.alpha === 1 && this.root.visible) return;
-    if (this.root.children.length === 0) for (const spot of this.spots) this.add(spot);
+  update(best: number, dt: number, calm: boolean, staticLandmarks = false): void {
+    if (best < CLEAN_STREAK_SHOW || this.progress === 1 || (!this.config && !this.spots)) return;
     this.elapsed += dt;
-    this.root.visible = true;
-    this.root.alpha = honorProgress(best, this.elapsed, calm);
-    this.root.y = 20 * (1 - this.root.alpha);
+    if (this.config) {
+      this.pose ??= makeLandmark(this.root, this.tex, this.config);
+      if (!this.pose) return;
+      this.progress = calm || staticLandmarks ? 1 : Math.min(1, this.elapsed / LANDMARK_SECONDS);
+      this.pose(this.progress);
+    } else if (this.spots) {
+      if (this.root.children.length === 0) for (const spot of this.spots) this.add(spot);
+      this.progress = honorProgress(best, this.elapsed, calm);
+      this.root.alpha = this.progress;
+      this.root.y = 20 * (1 - this.progress);
+    }
+    this.root.visible = this.progress > 0;
   }
 
   reset(): void {
     this.root.visible = false;
     this.elapsed = 0;
+    this.progress = 0;
   }
 
   debug(): { count: number; progress: number } {
-    return this.root.visible ? { count: this.root.children.filter(c => c.visible).length, progress: this.root.alpha } : { count: 0, progress: 0 };
+    return this.root.visible ? { count: this.root.children.filter(c => c.visible).length, progress: this.progress } : { count: 0, progress: 0 };
   }
 }

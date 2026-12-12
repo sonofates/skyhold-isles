@@ -44,3 +44,30 @@ it('pauses while hidden, yields after the budget and skips a source first drawn 
   expect(ticker.remove).toHaveBeenCalledWith(tick);
   expect(sources.every(src => src.autoGarbageCollect)).toBe(true);
 });
+
+it('publishes a purchased form before queued wave art without uploading twice or bypassing the slice budget', () => {
+  vi.stubGlobal('document', { hidden: false });
+  vi.stubGlobal('navigator', {});
+  const texture = () => ({
+    pixelWidth: 512, pixelHeight: 512, autoGarbageCollect: true, _gpuData: {},
+  } as unknown as TextureSource);
+  const wave = texture(), branch = texture();
+  let tick!: () => void;
+  const initSource = vi.fn((src: TextureSource) => { Object.assign(src._gpuData, { 1: {} }); });
+  const ticker = { add: (fn: () => void) => { tick = fn; }, remove: vi.fn() };
+  const app = { renderer: { uid: 1, texture: { initSource } }, ticker };
+  const done = vi.fn(), publish = vi.fn(), prefetch = vi.fn();
+  const progress = warmTextureSources(app as unknown as Application, [wave], done);
+  progress.enqueue([branch], prefetch);
+  progress.enqueue([branch], publish, true);
+  tick();
+  expect(initSource).toHaveBeenCalledExactlyOnceWith(branch);
+  expect(publish).toHaveBeenCalledOnce();
+  expect(prefetch).toHaveBeenCalledOnce();
+  expect(done).not.toHaveBeenCalled();
+  tick();
+  expect(initSource).toHaveBeenCalledTimes(2);
+  expect(initSource).toHaveBeenLastCalledWith(wave);
+  expect(done).toHaveBeenCalledOnce();
+  expect(progress().pending).toBe(0);
+});

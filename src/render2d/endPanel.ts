@@ -483,7 +483,9 @@ export class EndPanel {
     // Buttons: Retry / Watch / Next Isle / World Map (Next hidden when there is no open next island).
     const hasNext = this.summary?.hasNext ?? false;
     const hasReplay = this.summary?.hasReplay ?? false;
-    const shown = this.buttons.filter((b) => (b.action !== 'next' || hasNext) && (b.action !== 'replay' || hasReplay));
+    const voyage = this.note?.voyage;
+    const shown = this.buttons.filter((b) => (b.action !== 'next' || hasNext) && (b.action !== 'replay' || hasReplay)
+      && !(voyage && won && b.action === 'retry'));
     // Four buttons: a little smaller and closer so they stay on the parchment.
     const step = shown.length >= 4 ? 3.05 : 3.4;
     const r = endButtonR(L, shown.length);
@@ -493,7 +495,7 @@ export class EndPanel {
     let labelH = 0;
     for (const b of shown) {
       setInkSize(b.label, labelFs);
-      setText(b.label, t(END_LABELS[b.action]));
+      setText(b.label, t(voyage && b.action === 'next' ? 'voyage.short' : END_LABELS[b.action]));
       b.label.scale.set(1);
       labelH = Math.max(labelH, b.label.height);
     }

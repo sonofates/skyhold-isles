@@ -12,7 +12,7 @@ import { ENEMY_DEFS } from '../../data/enemies.ts';
 import { enemyName } from '../../i18n/data.ts';
 import { t } from '../../i18n/index.ts';
 import type { WavePreview } from '../../sim/waveSystem.ts';
-import type { Rect } from '../uiLayout.ts';
+import { phoneWaveCardSlot, type Rect } from '../uiLayout.ts';
 import { dockCard } from './dockCard.ts';
 import { el, img, KIT } from './dom.ts';
 import { ARMORED_MIN, foeMarks } from './foeMarks.ts';
@@ -181,7 +181,7 @@ export function mountWaveCard(
       // Measure (a forced layout) only when the text or the slot changed, not every frame.
       const phone = document.documentElement.classList.contains('pu-phone');
       const q0 = waveCardSlot(s.slot);
-      const q = phone ? { ...q0, w: Math.max(q0.w, Math.min(240, Math.round(window.innerWidth * 0.36))), h: Math.max(q0.h, 88) } : q0;
+      const q = phone ? phoneWaveCardSlot(q0, window.innerWidth) : q0;
       const useMaxW = phone ? Math.max(s.maxW, q.w) : s.maxW;
       const pk = `${key}|${footKey}|${Math.round(q.x)},${Math.round(q.y)},${Math.round(q.w)},${Math.round(q.h)}|${Math.round(useMaxW)}`;
       if (pk !== placeKey) {

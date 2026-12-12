@@ -6,6 +6,7 @@ import { LEGACY_2D_ORDER, PLAYABLE_ISLAND_IDS } from '../../src/data/chapters.ts
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { buyRank, WORKSHOP_UPGRADES, workshopStarsSpent } from '../../src/data/workshop.ts';
 import { starWallet } from '../../src/game/progression.ts';
+import { completedVoyages } from '../../scripts/lib/voyageProgress.ts';
 import { earnedSteamAchievementIds, STEAM_ACHIEVEMENTS } from '../../src/platform/achievements.ts';
 import type { PlatformAdapter } from '../../src/platform/platform.ts';
 import { describeMergeGain } from '../../src/platform/saveCode.ts';
@@ -439,6 +440,7 @@ export async function runMidProgressSaveSweep(): Promise<readonly InvariantViola
       LEVELS_2D,
     );
   }
+  full2d.expedition = completedVoyages();
   assertProgressInvariants(full2d, 'full-2d-completion', violations);
   const earnedAll2d = earnedSteamAchievementIds(full2d, LEVELS_2D);
   // While published slots wait for their islands (Chapter 6 from codex/ch6-isles; docs/sky6/sky6-foes.md),

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BOSS_BAR_MAX_W, BOSS_BAR_MIN_W, BOSS_TRACK_MAX, armourPips, bossBarSlot, fitBossBar, BossTrack, stepTrail, TRAIL_DELAY, type BossBarSlot } from '../../src/render2d/fx/bossBar.ts';
+import { ObjectPool } from '../../src/core/pool.ts';
+import { createEnemyEntity } from '../../src/sim/entities.ts';
+import { WyrmGuard } from '../../src/render2d/fx/wyrmGuard.ts';
+import { BOSS_BAR_MAX_W, BOSS_BAR_MIN_W, BOSS_TRACK_MAX, armourPips, bossBarSlot, fitBossBar, BossTrack, isWarlord, stepTrail, TRAIL_DELAY, type BossBarSlot } from '../../src/render2d/fx/bossBar.ts';
 
 const out = (): BossBarSlot => ({ x: 0, y: 0, w: 0 });
 
@@ -58,6 +61,13 @@ describe('boss bar (fx/bossBar.ts)', () => {
     expect(stepTrail(1, 0.4, 1 / 60, { hold: 0 }, true)).toBe(0.4);
   });
 
+  it('pairs only the two native Grand Skyhold warlords', () => {
+    expect(isWarlord('i09', 'boss', false)).toBe(true);
+    expect(isWarlord('i09', 'boss', true)).toBe(false);
+    for (const type of ['mite', 'shadow_half', 'dune_wyrm', 'wyrm_coil']) expect(isWarlord('i09', type, false)).toBe(false);
+    expect(isWarlord('i16', 'boss', false)).toBe(false);
+  });
+
   it('tracks a few bosses by uid and forgets the ones gone from the road', () => {
     const tr = new BossTrack();
     tr.add(11);
@@ -73,5 +83,89 @@ describe('boss bar (fx/bossBar.ts)', () => {
     expect(tr.count).toBe(BOSS_TRACK_MAX);
     tr.reset();
     expect(tr.count).toBe(0);
+  });
+});
+
+describe('Wyrm armour, after the final simulation tick', () => {
+  const setup = () => {
+    const pool = new ObjectPool(12, createEnemyEntity);
+    const add = (linkIndex: number, linkUid = 41) =>
+      Object.assign(pool.acquire()!, { type: 'wyrm_coil' as const, linkUid, linkIndex, hp: 100 });
+    const guard = new WyrmGuard();
+    guard.reset(41);
+    return { pool, add, guard };
+  };
+
+  it('keeps a middle gap and gives exactly that slot to the returning coil', () => {
+    const { pool, add, guard } = setup();
+    const first = add(1);
+    const middle = add(2);
+    add(3);
+    guard.scan(pool, 0);
+    expect(guard.mask).toBe(0b111);
+    middle.hp = 0;
+    guard.breakCoil();
+    guard.scan(pool, 0.1);
+    expect(guard.mask).toBe(0b101);
+    expect(guard.exposed).toBe(0);
+    guard.regrow(1);
+    const replacement = add(4);
+    expect(guard.scan(pool, 0.1)).toBe(replacement);
+    expect(guard.returned).toBe(0b010);
+    first.hp = 0;
+    guard.scan(pool, 0.55);
+    expect(guard.mask).toBe(0b110);
+    expect(guard.takeChime()).toBe(false);
+    guard.scan(pool, 0.12);
+    expect(guard.takeChime()).toBe(true);
+    expect(guard.takeChime()).toBe(false);
+    guard.scan(pool, 1);
+    expect(guard.gather).toBe(0);
+    expect(guard.mask).toBe(0b110);
+  });
+
+  it('never counts a second wyrm or orphan crumbles as a final break', () => {
+    const { pool, add, guard } = setup();
+    const other = new WyrmGuard();
+    other.reset(52);
+    const last = add(2);
+    add(1, 52);
+    add(3, 52);
+    guard.scan(pool, 0.1);
+    other.scan(pool, 0.1);
+    expect([guard.mask, other.mask]).toEqual([2, 5]);
+    last.hp = 0;
+    guard.breakCoil();
+    guard.scan(pool, 0.1);
+    expect(guard.exposed).toBeGreaterThan(0);
+    expect(guard.pips).toBe(0);
+    pool.clear();
+    other.scan(pool, 0.1);
+    expect(other.exposed).toBe(0);
+    guard.scan(pool, 0);
+    expect(guard.exposed).toBeCloseTo(0.85);
+    guard.reset();
+    expect([guard.uid, guard.mask, guard.exposed, guard.gather]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('needs both a real regrowth event and a living replacement to play the cue', () => {
+    const { pool, add, guard } = setup();
+    const replacement = add(4);
+    guard.regrow(0);
+    guard.scan(pool, 0.05);
+    expect(guard.gather).toBe(0);
+    replacement.hp = 0;
+    guard.regrow(1);
+    guard.scan(pool, 0.05);
+    expect(guard.gather).toBe(0);
+    expect(guard.takeChime()).toBe(false);
+    guard.regrow(1);
+    replacement.hp = 50;
+    guard.scan(pool, 0.05);
+    expect(guard.gather).toBeGreaterThan(0);
+    replacement.hp = 0;
+    guard.scan(pool, 0.75);
+    expect(guard.takeChime()).toBe(false);
+    expect(guard.returned).toBe(0);
   });
 });

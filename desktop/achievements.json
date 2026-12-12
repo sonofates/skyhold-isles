@@ -343,5 +343,20 @@
     "id": "BOSS_I54_CLEARED",
     "name": "Wyrmbreaker",
     "description": "Defeat the Dune Wyrm and clear the last Sunspire Dunes island"
+  },
+  {
+    "id": "EXP_I09_MASTERY",
+    "name": "Keeper of Grand Skyhold",
+    "description": "Earn three stars and a full pair of challenge badges on Grand Skyhold"
+  },
+  {
+    "id": "EXP_FIRST_CLEAR",
+    "name": "Long Voyage",
+    "description": "Finish all six stops of a Long Voyage"
+  },
+  {
+    "id": "EXP_TWO_ROUTES",
+    "name": "A Different Course",
+    "description": "Finish the Long Voyage on two different island routes"
   }
 ]

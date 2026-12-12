@@ -59,6 +59,7 @@ export function endlessRecordText(bestWave: number, storyWaves: number, recordSt
 
 /** Changes the end panel makes for a mode run (null fields keep the panel's own text). */
 export interface EndModeNote {
+  readonly voyage?: boolean;
   /** Ribbon title override ("Endless Run"). */
   readonly title?: string;
   /** Summary line override (the wave line on a defeat board). */

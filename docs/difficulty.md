@@ -1,7 +1,8 @@
 # Difficulty — Easy / Normal / Hard
 
 The Easy and Hard patches in `src/data/difficulty.ts` stack on the painted island’s own tuning
-after Workshop upgrades and challenges. Normal applies the island’s authored values directly.
+after Workshop upgrades and challenges. Normal has no global adjustment. The opening campaign
+uses the island-specific rules below in addition to the global difficulty settings.
 
 ## Numbers
 
@@ -23,6 +24,37 @@ adjustments, then floors the result at zero. Hard opens Meadow Crossing with Bra
 spells. The first kills fund the first tower. Later islands with larger treasuries can open with
 towers, and the higher kill bounty helps fund upgrades. Easy’s five extra lives stack with
 Bastion. A challenge life cap takes precedence over bonus lives.
+
+## Opening campaign
+
+The `sim:balance` constraints on the shared island definitions stay in force, including the
+weak-script losses on Heroic and Master. For regular 2D campaign attempts, the intended changes
+to weak-script losses are Normal i03, i06, i09, i11, i14 and i15, and Easy i10, i12, i25
+and i16. Normal i08 and i16 target late waves on the medium route. Easy i26 still rewards
+bringing items. Hard, challenges, Daily Squall and Endless use their original rules. The change
+does not grant extra shop ranks or stars.
+
+Starting gold stays unchanged. The adjustments multiply the HP of authored
+formations from a specific wave onward. On Easy this stacks with the global ×0.65. New replays
+record the actual modifiers. Recordings without these fields retain the earlier balance.
+
+Run `node --import tsx scripts/openingSim.ts` to compare both rule sets. Each CSV row gives
+the first wave to leak, defeat wave, remaining gold, towers, lives, stars and starting XP and
+star budget. The first three profiles test every island independently with the usual entry
+kits. The medium route keeps about 85% of the planned plots, delays the first affordable
+upgrade to the next wave and spends only its own XP and stars. A loss keeps run XP. Each retry
+omits different plots and the route stops after three losses on an island.
+
+| Itemless profile | Through i09 | Chapter two | First 19 | All 55 |
+|---|---:|---:|---:|---:|
+| Weak Normal | 5 → 8 | 0 → 3 | 5 → 11 | 5 → 11 |
+| Weak Easy | 10 → 10 | 4 → 8 | 14 → 18 | 43 → 47 |
+| Medium Normal | 10 → 10 | 8 → 9 | 18 → 19 | — |
+| Medium Easy | 10 → 10 | 9 → 9 | 19 → 19 | — |
+
+The planned route still clears all 55 islands on Normal and Easy. On the medium Normal route
+i16 went from three defeats to a first-attempt win with eight lives. The new route retries
+i04 and i08. These deterministic tests cannot estimate player completion or retention.
 
 ## Rules
 
@@ -64,11 +96,13 @@ side counts as Normal; two legacy saves stay legacy).
 
 ## Campaign simulation
 
-Current per-island results are in [Normal campaign rebalance v2](rebalance-normal-v2.md). The table below records the earlier difficulty pass.
+Run `npm run sim:difficulty` for all 55 islands. The 25-island table below and the
+[earlier Normal rebalance](rebalance-normal-v2.md) are historical snapshots.
 
 The primary columns use the greedy tower order, Bran and his level-appropriate skills, Workshop
 purchases, Meteor and Overcharge. The simulator uses the same combat driver and first-clear kit
-as `sim:balance`. Chapter one includes Meadow Crossing through i16. Chapter two spans i17–i24.
+as `sim:balance`. The first 19 islands span the prologue, chapter one and chapter two.
+Chapter two runs through i10–i15, i25, i26 and i16 in that order.
 
 - **Easy** starts with a fresh save. Each greedy win advances the next island’s entry XP and adds
   its one awarded star to the Workshop budget. This measures whether a newcomer can finish using

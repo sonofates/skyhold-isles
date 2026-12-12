@@ -25,6 +25,8 @@ export interface RunModifiers {
   readonly towerFireRateMul: Readonly<Partial<Record<TowerType, number>>>;
   readonly enemySpeedMul: number;
   readonly enemyHpMul: number;
+  /** Campaign formations from this displayed wave onward. Omitted in legacy recordings. */
+  readonly formationHp?: { readonly fromWave: number; readonly mul: number };
   /** Tower types that cannot be built this run. */
   readonly bannedTowers: readonly TowerType[];
   readonly abilitiesDisabled: boolean;
@@ -75,6 +77,15 @@ export type RunModifierPatch = Partial<RunModifiers>;
 const is2DTower = (t: unknown): t is TowerType =>
   typeof t === 'string' && Object.prototype.hasOwnProperty.call(TOWER_DEFS, t);
 
+/** Keep invalid or incomplete replay data neutral. */
+export function parseFormationHp(value: unknown): RunModifiers['formationHp'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const { fromWave, mul } = value as Record<string, unknown>;
+  if (typeof fromWave !== 'number' || !Number.isSafeInteger(fromWave) || fromWave < 1 ||
+      typeof mul !== 'number' || !Number.isFinite(mul) || mul <= 0 || mul >= 1) return undefined;
+  return { fromWave, mul };
+}
+
 /**
  * Stacks modifier patches: flat values add, multipliers multiply, `maxLives` takes the lowest,
  * bans union, `abilitiesDisabled` / `championWaves` OR.
@@ -90,6 +101,7 @@ export function combineRunModifiers(...patches: readonly RunModifierPatch[]): Ru
   const towerFireRateMul: Partial<Record<TowerType, number>> = {};
   let enemySpeedMul = 1;
   let enemyHpMul = 1;
+  let formationHp: RunModifiers['formationHp'];
   const banned = new Set<TowerType>();
   let abilitiesDisabled = false;
   let itemUseCap = NEUTRAL_RUN_MODIFIERS.itemUseCap;
@@ -122,6 +134,7 @@ export function combineRunModifiers(...patches: readonly RunModifierPatch[]): Ru
     }
     enemySpeedMul *= finPos(p.enemySpeedMul, 1);
     enemyHpMul *= finPos(p.enemyHpMul, 1);
+    if (p.formationHp) formationHp = parseFormationHp(p.formationHp) ?? formationHp;
     for (const t of p.bannedTowers ?? []) {
       if (is2DTower(t)) banned.add(t);
     }
@@ -147,6 +160,7 @@ export function combineRunModifiers(...patches: readonly RunModifierPatch[]): Ru
     towerFireRateMul,
     enemySpeedMul: clampRange(enemySpeedMul, 0.05, 1_000, 1),
     enemyHpMul: clampRange(enemyHpMul, 0.05, 1_000, 1),
+    ...(formationHp && { formationHp }),
     bannedTowers: [...banned],
     abilitiesDisabled,
     itemUseCap, marketDifficulty,
@@ -168,7 +182,7 @@ export function isNeutralRun(m: RunModifiers): boolean {
     m.waveBonusMul === 1 &&
     Object.values(m.towerFireRateMul).every((v) => v === 1) &&
     m.enemySpeedMul === 1 &&
-    m.enemyHpMul === 1 &&
+    m.enemyHpMul === 1 && !m.formationHp &&
     m.bannedTowers.length === 0 &&
     !m.abilitiesDisabled &&
     !m.itemsDisabled &&

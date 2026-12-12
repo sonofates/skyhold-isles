@@ -148,6 +148,7 @@ export interface ProgressData {
    * ever `true` or absent; a save written before the flag reads it from the finale's win.
    */
   campaignComplete?: true;
+  expedition?: import('../data/expedition.ts').Expedition;
 }
 
 export interface Vec3 {

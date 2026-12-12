@@ -39,6 +39,8 @@ import { isChallengeId } from '../../data/challenges.ts';
 import { anySheetOpen, el, glyph, img, KIT, medal, roundButton, starsRow } from './dom.ts';
 import { fetchMapsManifest, islandMapUrl, prefetchLevelArt, type MapsManifest } from './islandArt.ts';
 import { routeMarks, scrollToCentre, worldMapLayout, type RouteMark, type WorldMapLayout } from './mapLayout.ts';
+import { underway } from '../../data/expedition.ts';
+import { voyageEnabled } from './voyageRun.ts';
 import { dailyFor2D, openDaily, openLogbook, openSettings, openWorkshop, type MetaContext } from './metaScreens.ts';
 import { escOpensGameMenu, openGameMenu } from './gameMenu2d.ts';
 import { setPresence } from '../../platform/desktopShell.ts';
@@ -336,6 +338,7 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   const mkCount = el('span', 'pu-market-count pu-letter', { 'data-testid': 'map2d-crystals', 'aria-hidden': 'true' });
   mkBtn.append(mkCount);
   const lbBtn = roundButton('logbook', t('map.logbook'), 'map2d-logbook', t('map.logbookShort'));
+  const voyageBtn = roundButton('map', t('voyage.title'), 'map2d-voyage', t('voyage.short'));
   const dailyBtn = roundButton('daily', t('daily.title'), 'map2d-daily', t('map.daily'));
   const setBtn = roundButton('settings', t('map.settings'), 'map2d-settings', t('map.settings'));
   const heroBtn = heroesButton(heroFiles);
@@ -550,6 +553,13 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   };
 
   const refreshTopbar = (): void => {
+    if (voyageEnabled(progress, levels)) {
+      if (!voyageBtn.parentElement) lbBtn.after(voyageBtn);
+      const v = progress.expedition?.last;
+      const hint = v && underway(v) ? t('voyage.mapHint', { n: v.stars.length + 1 }) : t('voyage.title');
+      voyageBtn.setAttribute('aria-label', hint);
+      voyageBtn.title = hint;
+    } else voyageBtn.remove();
     const stars = totalCampaignStars(progress);
     tallyBox.replaceChildren(img(KIT.star), el('b', '', {}, String(stars)), el('small', '', {}, `/ ${levels.length * 3}`));
     wsBtn.querySelector('.pu-dot')?.remove();
@@ -872,6 +882,7 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
 
   wsBtn.addEventListener('click', () => openWorkshop(ctx));
   mkBtn.addEventListener('click', () => openMarketSheet());
+  voyageBtn.addEventListener('click', () => openLogbook(ctx, 'voyage', refreshTopbar));
   lbBtn.addEventListener('click', () => openLogbook(ctx, undefined, refreshTopbar));
   dailyBtn.addEventListener('click', () => openDaily(ctx));
   setBtn.addEventListener('click', () => openSettings(ctx));
@@ -1028,7 +1039,7 @@ export async function mountWorldMap(q: URLSearchParams): Promise<void> {
   else if (screen === 'workshop') openWorkshop(ctx);
   else if (screen === 'market') openMarketSheet();
   else if (screen === 'beltpick') openBrief(Math.max(0, Math.min(levels.length - 1, progress.unlockedLevelIndex)));
-  else if (screen === 'logbook') openLogbook(ctx, q.get('tab') === 'feats' ? 'feats' : 'islands', refreshTopbar);
+  else if (screen === 'logbook') openLogbook(ctx, q.get('tab') === 'voyage' ? 'voyage' : q.get('tab') === 'feats' ? 'feats' : 'islands', refreshTopbar);
   else if (screen === 'daily') openDaily(ctx);
   else if (screen === 'settings') openSettings(ctx);
   else if (screen === 'credits') openCredits();

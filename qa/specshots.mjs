@@ -1,10 +1,10 @@
 // Tier-IV specialization UI, end to end through the real input (taps / clicks on the canvas, the
 // DOM card): for every tower family build it → upgrade to III → open its ring → the tier-III tip →
-// tap a specialization (tooltip) → tap again (comparison card; keyboard nav + overflow audit) →
+// tap a specialization (tooltip) → tap Compare (comparison card; keyboard nav + overflow audit) →
 // Choose → flourish → its ring with the info card → buy the ability → ring with the ability owned.
-// Then a battle with all eight branches: which branch art / turret facings are drawn, ring fit.
+// Then a battle with all nine branches: which branch art / turret facings are drawn, ring fit.
 // Usage: node qa/specshots.mjs --base=.. [--lang=en|tr] [--size=desk|phone] [--branch=0|1]
-//        [--out=docs/spec-ui-shots] [--steps=all|min] [--report=file.json]
+//        [--out=docs/spec-ui-shots] [--steps=all|min] [--report=file.json] [--dpr=1] [--size=compact]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { auditPage } from './uiAuditLib.mjs';
@@ -17,10 +17,12 @@ const BRANCH = Number(arg('branch') ?? 0);
 const OUT = arg('out') ?? null;
 const STEPS = arg('steps') ?? 'all';
 const REPORT = arg('report') ?? null;
-const LEVEL = arg('level') ?? 'l1c';
+const LEVEL = arg('level') ?? 'i46';
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const VIEW = SIZE === 'phone' ? { w: 844, h: 390, dpr: 2, touch: true } : { w: 2000, h: 991, dpr: 1, touch: false };
-const FAMILIES = ['archer', 'cannon', 'frost', 'tesla', 'mortar', 'ballista', 'beacon', 'barracks'];
+const VIEW = SIZE === 'phone' ? { w: 844, h: 390, dpr: 2, touch: true }
+  : SIZE === 'compact' ? { w: 1280, h: 720, dpr: 1, touch: false }
+  : { w: 2000, h: 991, dpr: 1, touch: false };
+const FAMILIES = ['archer', 'cannon', 'frost', 'tesla', 'mortar', 'ballista', 'beacon', 'barracks', 'sunlens'];
 if (OUT) mkdirSync(OUT, { recursive: true });
 
 const problems = [];
@@ -29,7 +31,7 @@ const report = { lang: LANG, size: SIZE, branch: BRANCH, families: {}, nav: [], 
 const tag = `${LANG}-${SIZE}-b${BRANCH}`;
 
 const browser = await chromium.launch({ args: ARGS });
-const ctx = await browser.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, deviceScaleFactor: VIEW.dpr, isMobile: VIEW.touch, hasTouch: VIEW.touch, locale: LANG === 'tr' ? 'tr-TR' : 'en-US' });
+const ctx = await browser.newContext({ viewport: { width: VIEW.w, height: VIEW.h }, deviceScaleFactor: Number(arg('dpr') ?? VIEW.dpr), isMobile: VIEW.touch, hasTouch: VIEW.touch, locale: LANG === 'tr' ? 'tr-TR' : 'en-US' });
 await ctx.addInitScript((l) => {
   try {
     if (sessionStorage.getItem('qa-seeded')) return;
@@ -48,9 +50,11 @@ page.on('pageerror', (e) => problems.push(`page error ${e.message}`));
 page.on('console', (m) => {
   if (m.type() === 'error' || /could not load/.test(m.text())) problems.push(`console ${m.type()}: ${m.text().slice(0, 200)}`);
 });
-await page.goto(`${BASE}/2d.html?level=${LEVEL}&lang=${LANG}&desktop=${VIEW.touch ? 0 : 1}&quality=high`);
+await page.goto(`${BASE}/2d.html?level=${LEVEL}&lang=${LANG}&desktop=${VIEW.touch ? 0 : 1}&quality=high&spechint=1`);
 await page.waitForFunction(() => window.__p0?.state && !document.getElementById('boot'), null, { timeout: 60000 });
 await page.waitForTimeout(1200);
+const intro = page.getByTestId('towerhint2d-ok');
+if (await intro.isVisible()) await intro.click();
 await page.evaluate(() => window.__p0.setGold(99999));
 
 const tap = async (x, y, wait = 280) => {
@@ -60,7 +64,7 @@ const tap = async (x, y, wait = 280) => {
 };
 const shot = async (name) => {
   if (!OUT) return;
-  if (STEPS === 'min' && !/card|spec-ring|map|battle|codex|hint/.test(name)) return;
+  if (STEPS === 'min' && !/card|spec-ring|map|battle|codex|hint|tesla-2-tip|menu-error/.test(name)) return;
   await page.screenshot({ path: `${OUT}/${tag}-${name}.png` });
 };
 const ring = () => page.evaluate(() => window.__p0.state().ring);
@@ -69,7 +73,7 @@ const until = (fn, arg, what, timeout = 6000) => page.waitForFunction(fn, arg, {
 
 // Build-ring order (the manifest's buildRing).
 const buildRing = await page.evaluate(async () => (await (await fetch('/art2d/manifest.json')).json()).buildRing);
-// Eight plots far apart (greedy farthest point from the screen centre).
+// Nine plots far apart (greedy farthest point from the screen centre).
 const plots = await page.evaluate(() => {
   const n = window.__p0.state().plots.count;
   return Array.from({ length: n }, (_, i) => ({ i, ...window.__p0.plotScreen(i) }));
@@ -94,23 +98,34 @@ while (chosen.length < FAMILIES.length && chosen.length < usable.length) {
 }
 log.push(`plots ${chosen.map((p) => p.i).join(',')}`);
 
+// followRing glides the phone camera. Only the initial spread of plots is static.
+const currentPlot = (plot) => page.evaluate((i) => window.__p0.plotScreen(i), plot);
 const towerOn = async (plot) => (await spec()).towers.find((t) => t.plot === plot) ?? null;
 const openTowerRing = async (plot) => {
   const tw = await towerOn(plot);
+  if ((await ring())?.open) await closeRing(plot);
   const top = await page.evaluate((id) => window.__p0.towerTop(id), tw.id);
-  const p = plots[plot];
-  // The tower's body, a little under its roof (a tap on the plot works too).
-  await tap(p.x, Math.min(p.y - 8, top.y + 30), 450);
-  const r = await ring();
-  if (!r?.open || r.mode !== 'tower') {
-    await tap(p.x, p.y, 450);
+  const p = await currentPlot(plot);
+  // Taps beside a tall finial can fall on a *different* plot. Aim at the
+  // body and verify the selected tower before clicking any purchase token.
+  await tap(p.x, p.y + (top.y - p.y) * 0.44, 350);
+  let r = await ring();
+  if (!r?.open || r.mode !== 'tower' || r.plot !== plot) {
+    if (r?.open) await closeRing(r.plot);
+    const base = await currentPlot(plot);
+    await tap(base.x, base.y, 350);
+    r = await ring();
   }
-  return ring();
+  if (!r?.open || r.mode !== 'tower' || r.plot !== plot) {
+    await shot('menu-error-' + plot);
+    throw Error(`Tower ring unavailable on plot ${plot} (${JSON.stringify({ p, top, r, problems })})`);
+  }
+  return r;
 };
 const closeRing = async (plot) => {
   const r = await ring();
   if (!r?.open) return;
-  const p = plots[plot];
+  const p = await currentPlot(r.plot >= 0 ? r.plot : plot);
   await tap(p.x, p.y, 350);
   if ((await ring())?.open) await tap(8, VIEW.h - 8, 300);
 };
@@ -118,6 +133,7 @@ const closeRing = async (plot) => {
 let first = true;
 for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   const type = FAMILIES[f];
+  if ((await ring())?.open) await closeRing(chosen[f].i);
   const plot = chosen[f].i;
   const fam = { plot, steps: [] };
   // Support towers (beacon) have no targeting medallion.
@@ -125,10 +141,11 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   report.families[type] = fam;
   const step = (s) => fam.steps.push(s);
   // Build through the ring: tap the plot, tap the medallion twice.
-  await tap(plots[plot].x, plots[plot].y, 450);
+  const at = await currentPlot(plot);
+  await tap(at.x, at.y, 450);
   let r = await ring();
   const bi = buildRing.indexOf(type);
-  if (!r?.open || r.mode !== 'build' || bi < 0 || !r.tokens[bi]) {
+  if (!r?.open || r.mode !== 'build' || r.plot !== plot || bi < 0 || !r.tokens[bi]) {
     problems.push(`${type}: build ring not open on plot ${plot}`);
     continue;
   }
@@ -170,8 +187,12 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   const range = await page.evaluate(() => window.__p0.state().ring.rangeShown);
   if (!range) problems.push(`${type}: no range preview for the branch`);
   await shot(`${type}-2-tip`);
-  // Second tap: the comparison card.
-  await tap(tk.x, tk.y, 300);
+  // A second tap on the medallion buys the branch. Use the optional Compare row.
+  const cmp = (await ring()).compare;
+  if (!cmp) throw Error(`${type}: missing Compare action ${JSON.stringify(problems)}`);
+  const blockingControl = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.dataset.testid, cmp);
+  if (blockingControl) problems.push(`${type}: Compare covered by ${blockingControl}`);
+  await tap(cmp.x, cmp.y, 300);
   await until(() => !!document.querySelector('[data-testid="spec-card"]'), null, `${type}: comparison card`);
   await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((an) => an.effect?.getComputedTiming().iterations !== Infinity).map((an) => an.finished.catch(() => undefined))), new Promise((res) => setTimeout(res, 2000))]));
   // Pictures in: both portraits decoded.
@@ -187,7 +208,7 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
     return { cols, focus: document.activeElement?.dataset?.testid ?? null, paused: window.__p0.state().paused ?? null };
   });
   fam.card = card;
-  if (card.cols.length !== 2) problems.push(`${type}: card has ${card.cols.length} branches`);
+  if (card.cols.length !== 2) throw Error(`${type}: card has ${card.cols.length} branches, ${JSON.stringify(problems)}`);
   for (const c of card.cols) if (!c.changes || !c.abilities || !c.portrait) problems.push(`${type}: card column ${c.id} incomplete ${JSON.stringify(c)}`);
   const audit = await page.evaluate(auditPage, {});
   for (const p of audit.problems) problems.push(`${type} card: [${p.kind}] ${p.at} "${p.text}" — ${p.detail}`);
@@ -219,9 +240,11 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   fam.spec = tw.spec;
   if (tw.spec !== card.cols[BRANCH].id) problems.push(`${type}: chose ${card.cols[BRANCH].id}, tower has ${tw.spec}`);
   if (await page.evaluate(() => !!document.querySelector('[data-testid="spec-card"]:not(.closing)'))) problems.push(`${type}: card still open after Choose`);
+  await page.locator('[data-testid="spec-card"]').waitFor({ state: 'detached', timeout: 8000 });
+  await page.waitForFunction(() => !window.__p0.spec().card && !window.__p0.state().paused, null, { timeout: 8000 });
   step('specialized');
   // The new art in the world (loads lazily).
-  await page.waitForFunction((pl) => window.__p0.spec().art.find((a) => a.plot === pl)?.specialization, plot, { timeout: 10000 }).catch(() => problems.push(`${type}: branch art not drawn`));
+  await page.waitForFunction((pl) => window.__p0.spec().art.find((a) => a.plot === pl)?.specialization, plot, { timeout: 60000 }).catch(() => problems.push(`${type}: branch art not drawn`));
   const art = (await spec()).art.find((a) => a.plot === plot);
   fam.art = art;
   if (art && (Math.abs(art.dx) > 0.5 || Math.abs(art.dy) > 0.5 || Math.abs(art.dw) > 0.5)) problems.push(`${type}: branch ring off its plot ${JSON.stringify(art)}`);
@@ -230,7 +253,11 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   r = await openTowerRing(plot);
   if (r.tokens.length !== base) problems.push(`${type}: specialized ring has ${r.tokens.length} tokens (want ${base})`);
   await page.waitForTimeout(500);
-  const info = (await spec()).tip;
+  const open = await spec();
+  const menuArt = open.art.find(a => a.plot === plot);
+  if (menuArt?.specialization !== fam.spec || Math.max(Math.abs(menuArt.dx), Math.abs(menuArt.dy), Math.abs(menuArt.dw)) > 0.01)
+    problems.push(`${type}: unexpected art while menu open`);
+  const info = open.tip;
   if (!info) problems.push(`${type}: no info card on the specialized ring`);
   const ta = await page.evaluate(() => window.__p0.textAudit());
   for (const p of ta) problems.push(`${type} spec ring: [canvas] ${p.name} "${p.text}" ${p.detail ?? ''}`);
@@ -243,6 +270,10 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   fam.abilities = tw.abilities;
   if (tw.abilities.length !== 1) problems.push(`${type}: ability not bought (${JSON.stringify(tw.abilities)}, gold ${gold0})`);
   step('ability');
+  const after = await spec();
+  if (after.flourishes !== f + 1) problems.push(`${type}: expected exactly one flourish per purchase`);
+  if (after.art.find(a => a.plot === plot)?.specialization !== fam.spec) problems.push(`${type}: art changed after ability`);
+  console.log(type, fam.spec, 'ability', tw.abilities.join(','));
   r = await openTowerRing(plot);
   await page.waitForTimeout(400);
   await shot(`${type}-7-owned`);
@@ -250,12 +281,12 @@ for (let f = 0; f < FAMILIES.length && f < chosen.length; f++) {
   first = false;
 }
 
-// All eight branches on the island, then a battle: what the turret / sheet art draws.
+// All nine branches on the island, then a battle: what the turret / sheet art draws.
 await page.waitForTimeout(800);
 await shot('map');
 report.hudCheck = await page.evaluate(() => {
   const h = window.__p0.hudCheck();
-  return { overlaps: h.overlaps, outside: Object.fromEntries(Object.entries(h.outside).filter(([, v]) => v > 1)) };
+  return { overlaps: h.overlaps, waveCard: h.pieces.waveCard, waveSlot: h.slots.waveCard, outside: Object.fromEntries(Object.entries(h.outside).filter(([, v]) => v > 1)) };
 });
 if (report.hudCheck.overlaps.length) problems.push(`hudCheck overlaps ${JSON.stringify(report.hudCheck.overlaps)}`);
 if (Object.keys(report.hudCheck.outside).length) problems.push(`hudCheck outside ${JSON.stringify(report.hudCheck.outside)}`);
@@ -276,6 +307,7 @@ for (let i = 0; i < 70; i++) {
   }
   for (const a of s.art) {
     if (!a.specialization) continue;
+    if (Math.max(Math.abs(a.dx), Math.abs(a.dy), Math.abs(a.dw)) > 0.01) problems.push(`${a.type}: ring drift during battle`);
     seen[a.specialization] ??= { sectors: [], frames: [], mirror: [] };
     seen[a.specialization].attackFrames ??= [];
     if (a.attackFrame >= 0 && !seen[a.specialization].attackFrames.includes(a.attackFrame)) seen[a.specialization].attackFrames.push(a.attackFrame);

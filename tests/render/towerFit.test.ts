@@ -5,7 +5,8 @@ import { Assets, Texture, TextureSource } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { LEVEL_L1C } from '../../src/data/levels2d/index.ts';
-import { specializationsFor } from '../../src/data/towers.ts';
+import type { TowerType } from '../../src/core/types.ts';
+import { ALL_TOWER_TYPES, getTowerTierStats, specializationsFor } from '../../src/data/towers.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import type { LoadedArt, TowerArtRuntime } from '../../src/render2d/assets2d.ts';
 import type { FxLayer } from '../../src/render2d/fxLayer.ts';
@@ -416,5 +417,90 @@ describe('attack animation timing (render-only)', () => {
     expect(idleFrame(8, 10, 0)).toBe(0);
     expect(idleFrame(8, 10, 0.95)).toBe(1);
     expect(idleFrame(8, 10, 1.25)).toBe(4);
+  });
+});
+
+describe('painted tower progression', () => {
+  function fixture(type: TowerType) {
+    const world = new SimWorld(LEVEL_L1C, new EventBus());
+    world.gold = 5000;
+    const template = world.placeTowerOnPlot(9, 'archer')!;
+    const map = new MapView(Texture.WHITE, LEVEL_L1C.layout2d!);
+    const layers = new WorldLayers(map.world);
+    const plots = plotGeometry(map.layout, null);
+    const spec = M.towers[type]!;
+    const tierFiles = [spec.tiers[0], spec.tiers[0], spec.tiers[0]];
+    const body = new Texture({ source: new TextureSource({ width: 512, height: 512 }) });
+    const runtime: TowerArtRuntime = {
+      spec, tierFiles, tiers: [body, body, body], rings: spec.ring,
+      tint: 0xffffff, fallbackOf: null, attack: [], idle: [],
+    };
+    const layer = new TowerLayer({ towers: { [type]: runtime }, baseUrl: '/art2d/' } as unknown as LoadedArt,
+      map, layers, { shadow: Texture.WHITE } as ProcTextures, null, plots);
+    const tower = { ...template, type, popAnimTimer: 0.16 };
+    const draw = () => {
+      layer.sync([tower], 0.1);
+      return layer.ringReport([tower])[0];
+    };
+    return { draw, tower, layer, spec, tierFiles, plots, layers, runtime, body };
+  }
+
+  it.each(ALL_TOWER_TYPES)('keeps %s on its plot through a delayed tier and sale', type => {
+    const { draw, tower, spec, tierFiles, layer, layers } = fixture(type);
+    expect(draw().tier).toBe(1);
+    tower.tier = 2;
+    tierFiles[1] = spec.tiers[1];
+    expect(draw().tier).toBe(2);
+    tower.tier = 3;
+    expect(draw().tier).toBe(2);
+    tierFiles[2] = spec.tiers[2];
+    const report = draw();
+    expect(report.tier).toBe(3);
+    expect(Math.abs(report.dx) + Math.abs(report.dy) + Math.abs(report.dw)).toBeLessThan(1e-6);
+    const size = layers.actors.children.length;
+    expect(draw()).toEqual(report);
+    expect(layers.actors.children).toHaveLength(size);
+    layer.sync([], 0.1);
+    expect(layers.actors.children).toHaveLength(0);
+    layer.reset();
+  });
+
+  it('keeps the pending release on the old sheet while the next tier becomes ready', () => {
+    const { draw, tower, layer, spec, tierFiles, runtime, body } = fixture('frost');
+    const events = new EventBus();
+    layer.bind(events);
+    const sheet = { frames: [body, body, body, body], ring: spec.ring[0]!, fps: 10, release: 2, frameW: 512, frameH: 512 };
+    Object.assign(runtime, { attack: [sheet] });
+    draw();
+    events.emit('towerFired', { towerId: tower.id, type: 'frost', tier: 1, x: tower.x, y: 1, z: tower.z, yaw: 0 });
+    tierFiles[1] = spec.tiers[1];
+    tower.tier = 2;
+    expect(draw().tier).toBe(1);
+    draw();
+    expect(draw().tier).toBe(2);
+    layer.reset();
+  });
+
+  it.each(specializationsFor('sunlens'))('draws $id at the measured optical center after warmup', async ({ id }) => {
+    const { draw, tower, spec, tierFiles, layer, plots } = fixture('sunlens');
+    const entry = (RAW.towerSpecializations as Record<string, { portrait: string; ring: RingSpec; muzzlePx: number[] }>)[id];
+    expect(existsSync(resolve(ROOT, 'public/art2d', entry.portrait))).toBe(true);
+    const body = new Texture({ source: new TextureSource({ width: 310, height: 512 }) });
+    const load = vi.spyOn(Assets, 'load').mockResolvedValueOnce(RAW).mockResolvedValueOnce(body);
+    try {
+      tower.tier = 3;
+      tierFiles[2] = spec.tiers[2];
+      tower.specialization = { id, abilities: [], stats: getTowerTierStats('sunlens', 3) };
+      expect(draw().tier).toBe(3);
+      await flushLoads();
+      expect(draw()).toMatchObject({ tier: 4, specialization: id, dx: 0, dy: 0 });
+      const plot = plots.rings[tower.col];
+      const tip = layer.muzzlePointOf(tower.id)!;
+      expect(tip.x).toBeCloseTo(plot.cx);
+      expect(tip.y).toBeCloseTo(plot.bottom - (entry.ring.ringBottomPx - entry.muzzlePx[1]) * plot.width / entry.ring.ringWidthPx);
+    } finally {
+      load.mockRestore();
+      layer.reset();
+    }
   });
 });

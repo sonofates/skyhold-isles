@@ -1,6 +1,7 @@
 {
   "island": "i26",
   "maxParticles": 56,
+  "streak": { "kind": "forge", "west": "forge-window-1", "east": "forge-window-2", "hearth": "headframe-forge" },
   "flames": [
     {
       "id": "headframe-forge",

@@ -15,6 +15,7 @@ import type { LevelDef } from '../data/levels/types.ts';
 import {
   combineRunModifiers,
   NEUTRAL_RUN_MODIFIERS,
+  parseFormationHp,
   type RunModifierPatch,
   type RunModifiers,
 } from '../data/runModifiers.ts';
@@ -575,6 +576,7 @@ function sanitizeReplayModifiers(raw: unknown): RunModifiers {
     towerFireRateMul: rates,
     enemySpeedMul: optNum(r.enemySpeedMul),
     enemyHpMul: optNum(r.enemyHpMul),
+    formationHp: parseFormationHp(r.formationHp),
     bannedTowers: banned,
     abilitiesDisabled: r.abilitiesDisabled === true,
     itemsDisabled: r.itemsDisabled === true,

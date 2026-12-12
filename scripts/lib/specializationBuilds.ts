@@ -122,3 +122,18 @@ function specializedOrder(level: LevelDef, kind: 'greedy' | 'weak'): readonly Ba
   }
   return order;
 }
+
+/** Keep about 85% of the planned plots. Each retry skips a different set of plots.
+ * Drop dependent purchases with their plot, without changing the other targets. */
+export function mediumBuildOrder(level: LevelDef, retry: number): readonly BalanceBuildAction[] {
+  const actions = balanceBuildOrder(level, 'greedy');
+  const plots = actions.filter(a => a.action === 'build');
+  const omit = plots.length - Math.round(plots.length * 0.85);
+  const key = (a: BalanceBuildAction) => `${a.col},${a.row}`;
+  const skipped = new Set<string>();
+  for (let i = 0; i < omit; i++) {
+    const index = Math.floor((i + 1) * plots.length / omit) - 1 - retry;
+    skipped.add(key(plots[index]));
+  }
+  return actions.filter(a => !skipped.has(key(a)));
+}

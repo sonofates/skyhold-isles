@@ -1021,12 +1021,16 @@ export class SimWorld {
     groupHpScale: number,
   ): void => {
     const fx = this.waveSystem.getEndlessMutatorEffects();
+    // Only authored formations. Keep scripted summons and Endless scaling intact.
+    const tuning = this.mods.formationHp;
+    const wave = this.waveSystem.currentWaveOneBased;
+    const scale = tuning && wave >= tuning.fromWave && wave <= this.level.waves.length ? tuning.mul : 1;
     const spawned = this.enemySystem.spawnEnemy(
       enemyType,
       hpScale * this.enemyHpMul * fx.hpMul,
       elite,
       lane,
-      groupHpScale,
+      groupHpScale * scale,
     );
     if (spawned) spawned.reward = this.enemySystem.scaleReward(spawned.reward);
   };

@@ -3,8 +3,8 @@ import { combineRunModifiers, type RunModifierPatch, type RunModifiers } from '.
 
 /**
  * Difficulty: a layer ON TOP of each island's own tuning, applied in the sim like a challenge
- * (a deterministic RunModifiers patch). Normal is the island exactly as tuned (no patch), so it
- * keeps working whatever numbers the islands themselves carry. Numbers and the sim pass behind
+ * (a deterministic RunModifiers patch). Normal has no global patch. Selected early campaign
+ * islands have separate formation adjustments. Numbers and the sim pass behind
  * them: docs/difficulty.md (`npm run sim:difficulty`).
  *
  * Rewards: Normal and Hard earn stars as usual (a Hard win also earns the island's Hard ribbon);
@@ -58,6 +58,37 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDef>> = {
     allowsChallenges: true,
   },
 };
+
+// One-based wave numbers, as shown to the player. Preserve the opening waves,
+// existing group multipliers, gold rewards and the shared island data.
+const formations = (fromWave: number, mul: number): RunModifierPatch => ({ formationHp: { fromWave, mul } });
+const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunModifierPatch>>>> = {
+  normal: {
+    i03: formations(11, 0.68),
+    i06: formations(12, 0.95),
+    i08: formations(13, 0.9),
+    i09: formations(12, 0.91),
+    i11: formations(12, 0.82),
+    i14: formations(11, 0.75),
+    i15: formations(11, 0.68),
+    i16: formations(15, 0.9),
+  },
+  easy: {
+    i10: formations(12, 0.8),
+    i12: formations(12, 0.6),
+    i25: formations(6, 0.55),
+    i26: formations(6, 0.6),
+    i16: formations(14, 0.75),
+  },
+  hard: {},
+};
+
+/** Apply once when starting an ordinary painted campaign run, after difficulty.
+ * Replay playback uses its own recorded modifiers and never looks up this table. */
+export function withCampaignTuning(base: RunModifiers, levelId: string): RunModifiers {
+  const patch = campaignTuning[base.marketDifficulty][levelId];
+  return patch ? combineRunModifiers(base, patch) : base;
+}
 
 export function isDifficultyId(v: unknown): v is DifficultyId {
   return v === 'easy' || v === 'normal' || v === 'hard';

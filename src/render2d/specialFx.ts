@@ -34,6 +34,8 @@ export interface SpecialFxCtx {
   readonly map: MapView;
   readonly towerById: (id: number) => TowerEntity | undefined;
   readonly towers: () => readonly TowerEntity[];
+  /** A molt already has a phase ring and falling shards at the summoner. */
+  readonly isWyrmAt?: (x: number, z: number) => boolean;
 }
 
 /** Event counters (QA / tests): how many of each burst were drawn, and chatty events skipped. */
@@ -362,15 +364,12 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
   });
 
   ev.on('wyrmMolt', (e) => {
-    // The wyrm sheds its skin: sand shards, a gold ring, a regrown coil glints in.
+    // Shed the old skin here. The live replacement is confirmed after the frame's last tick.
     stats.wyrmMolt++;
     const px = X(e.x);
     const py = Y(e.z, e.y);
-    fx.spawn('wring', px, Y(e.z), 3.6 * ppu, 0, 0, 1.0, SAND);
-    fx.spawn('wring', px, Y(e.z), 2.0 * ppu, 0, 0, 0.8, GOLD);
-    fx.burst('shard', px, py, 16, 20, 150, 0.85, 0xb9853f, 300);
-    fx.puffs(px, py, 12, 40, SAND);
-    if (e.regrown > 0) fx.spawn('flash', px, py, 120, 0, 0, 0.32, GOLD);
+    fx.burst('shard', px, py, 7, 13, 100, 0.6, 0xb9853f, 250);
+    fx.puffs(px, py, 4, 30, SAND);
   });
 
   ev.on('wyrmCoilCrumble', (e) => {
@@ -384,6 +383,10 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
 
   ev.on('bossSummon', (e) => {
     stats.bossSummon++;
+    if (ctx.isWyrmAt?.(e.x, e.z)) {
+      fx.burst('spark', X(e.x), Y(e.z, e.y), 5, 8, 70, 0.45, CORAL);
+      return;
+    }
     const px = X(e.x);
     const py = Y(e.z, e.y);
     fx.spawn('wring', px, Y(e.z), 2.4 * ppu, 0, 0, 0.7, CORAL);
@@ -396,9 +399,7 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
     const px = X(e.x);
     const py = Y(e.z, e.y + 1.4);
     if (e.enemyType === 'dune_wyrm') {
-      // The molt (the wyrmMolt event adds the shards and the regrowth flash).
-      fx.spawn('wring', px, Y(e.z), e.radius * ppu * 1.2, 0, 0, 1.0, SAND);
-      fx.spawn('flash', px, py, 110, 0, 0, 0.28, 0xffe6a8);
+      fx.spawn('wring', px, Y(e.z), e.radius * ppu, 0, 0, 0.75, SAND);
     } else if (e.enemyType === 'eclipse_sovereign') {
       // Eclipse (1) and split (2): dusk rings; the eclipse / split events add their own bursts.
       fx.spawn('wring', px, Y(e.z), e.radius * ppu * 1.3, 0, 0, 1.0, DUSK);
@@ -424,6 +425,13 @@ export function bindSpecialFx(ev: EventBus, ctx: SpecialFxCtx, stats: SpecialFxS
   });
 
   ev.on('enemyKilled', (e) => {
+    if (e.enemyType === 'wyrm_coil') {
+      const x = X(e.x);
+      const y = Y(e.z, e.y);
+      fx.burst('shard', x, y, 8, 14, 125, 0.48, SAND, 230);
+      fx.burst('shard', x, y, 5, 10, 90, 0.36, 0x99632b, 185);
+      return;
+    }
     if (!ENEMY_DEFS[e.enemyType].isBoss) return;
     const px = X(e.x);
     const py = Y(e.z, e.y + 1.0);

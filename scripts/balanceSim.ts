@@ -19,7 +19,7 @@ import { computeStarRating, SimWorld } from '../src/sim/world.ts';
 import { hasChapterFiveEnemies } from '../src/sim/waveSystem.ts';
 import { hasChapterSixEnemies } from '../src/sim/sunspireFoes.ts';
 
-type ScriptKind = 'greedy' | 'weak';
+type ScriptKind = 'greedy' | 'weak' | 'medium';
 
 interface WaveStatRow {
   waveNumber: number;
@@ -135,6 +135,7 @@ export interface SimRunResult {
 function tryExecuteAction(
   world: SimWorld,
   act: BalanceBuildAction,
+  waitForUpgrade?: () => boolean,
 ): { executed: boolean; invalid: boolean; cost: number; isBuild: boolean; changedTargeting: boolean } {
   if (act.action === 'build') {
     if (!act.towerType) return { executed: false, invalid: true, cost: 0, isBuild: false, changedTargeting: false };
@@ -182,7 +183,7 @@ function tryExecuteAction(
   }
   const nextTier = (tower.tier + 1) as 2 | 3;
   const cost = getTowerTierStats(tower.type, nextTier).upgradeCost;
-  if (world.gold < cost) {
+  if (world.gold < cost || waitForUpgrade?.()) {
     return { executed: false, invalid: false, cost, isBuild: false, changedTargeting: false };
   }
   const upgraded = world.upgradeTower(tid);
@@ -406,11 +407,19 @@ export function runLevelBalanceSim(
       (activeWaveRow.livesByType[ev.enemyType] ?? 0) + charged;
   });
 
+  // A medium player misses the first affordable upgrade for one wave. Hold the
+  // queue (including its dependent purchases) from that moment, not from load.
+  let resumeWave: number | undefined;
+  const waitForUpgrade = scriptKind === 'medium' ? () => {
+    const wave = world.waveSystem.currentWaveOneBased;
+    resumeWave ??= wave + 1;
+    return wave < resumeWave;
+  } : undefined;
   const queue = [...scriptActions];
   const executeStep = (): boolean => {
     while (queue.length > 0) {
       const action = queue[0];
-      const res = tryExecuteAction(world, action);
+      const res = tryExecuteAction(world, action, waitForUpgrade);
       if (res.invalid) {
         invalidActions++;
         queue.shift();
@@ -574,7 +583,7 @@ function entryMatches(filter: ReadonlySet<string> | null, e: BalanceEntry): bool
 }
 
 function printResult(label: string, res: SimRunResult, level: LevelDef): void {
-  const tag = res.scriptKind === 'greedy' ? 'GREEDY' : 'WEAK  ';
+  const tag = res.scriptKind.toUpperCase().padEnd(6);
   console.log(
     `[${label} ${tag}] ${res.name} (${level.difficulty}) -> ${res.outcome.toUpperCase()} | ` +
       `Lives: ${res.finalLives}/${res.startingLives} | Stars: ${res.stars}/3 | ` +
@@ -646,7 +655,7 @@ export function islandLossWindow(index: number, id: string): readonly [number, n
   return [9, 14];
 }
 
-function runScript(map: LevelDef, kind: ScriptKind, kit?: CampaignKit): SimRunResult {
+function runScript(map: LevelDef, kind: Exclude<ScriptKind, 'medium'>, kit?: CampaignKit): SimRunResult {
   return runLevelBalanceSim(map, kind, balanceBuildOrder(map, kind), kit);
 }
 

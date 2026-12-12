@@ -112,7 +112,15 @@ export interface AmbientZone {
   readonly alpha?: number;
 }
 
+/** Map-space anchors for a one-shot reward. Refer to existing lights where the
+ * painting already has one so registration stays identical at every resolution. */
+export type StreakLandmark =
+  | { readonly kind: 'armillary'; readonly crystal: string }
+  | { readonly kind: 'forge'; readonly west: string; readonly east: string; readonly hearth: string }
+  | { readonly kind: 'loom'; readonly x: number; readonly y: number };
+
 export interface AmbientFxConfig {
+  readonly streak?: StreakLandmark;
   readonly island: string;
   readonly maxParticles?: number;
   readonly cracks?: readonly AmbientCrack[];

@@ -1,6 +1,7 @@
 {
   "island": "i25",
   "maxParticles": 48,
+  "streak": { "kind": "armillary", "crystal": "armillary-crystal" },
   "glows": [
     { "id": "shrine-mirror-crystal", "x": 1503, "y": 160, "rx": 24, "ry": 34, "color": "#7ef0ff", "minAlpha": 0.14, "maxAlpha": 0.36, "speed": 1.2, "phase": 0.3 },
     { "id": "shrine-shards-west", "x": 1335, "y": 112, "rx": 48, "ry": 42, "color": "#66e4ff", "minAlpha": 0.08, "maxAlpha": 0.22, "speed": 1.0, "phase": 1.4 },

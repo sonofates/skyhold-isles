@@ -14,6 +14,7 @@ import {
   layoutRadial,
   NO_INSETS,
   placeTooltip,
+  phoneWaveCardSlot,
   plaqueLayout,
   ringRadius,
   statRows,
@@ -121,6 +122,24 @@ describe('ring tooltip placement', () => {
           expect(overlap(tip, lay.box), `${name} ${fx},${fy} covers the ring`).toBe(0);
         }
       }
+    }
+  });
+
+  it('reserves the phone preview width without changing the shared info slot', () => {
+    const info = { x: 8, y: 8, w: 144, h: 50 };
+    expect(phoneWaveCardSlot(info, 844)).toEqual({ x: 8, y: 8, w: 240, h: 88 });
+    expect(phoneWaveCardSlot(info, 600).w).toBe(216);
+    expect(info).toEqual({ x: 8, y: 8, w: 144, h: 50 });
+  });
+
+  it('keeps the Tesla Compare action above the ability dock on a landscape phone', () => {
+    const dock = { x: 209, y: 312, w: 375, h: 74 };
+    for (const x of [588, 120]) {
+      const ring = { x, y: 124, w: 136, h: 208 };
+      const tip = placeTooltip(ring, 217, 270, 844, 390, NO_INSETS, 10, 6, [dock]);
+      expect(inside(tip, 844, 390)).toBe(true);
+      expect(overlap(tip, ring)).toBe(0);
+      expect(tip.y + tip.h).toBeLessThanOrEqual(dock.y - 10);
     }
   });
 

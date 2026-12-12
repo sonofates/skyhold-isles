@@ -17,7 +17,7 @@ import { isMainThread, Worker } from 'node:worker_threads';
 import { EventBus } from '../src/core/eventBus.ts';
 import { computeMeteorDamage } from '../src/data/abilities.ts';
 import { BALANCE } from '../src/data/balance.ts';
-import { DIFFICULTIES, DIFFICULTY_IDS, starsAwarded, type DifficultyId } from '../src/data/difficulty.ts';
+import { DIFFICULTY_IDS, starsAwarded, withCampaignTuning, withDifficulty, type DifficultyId } from '../src/data/difficulty.ts';
 import { ENEMY_DEFS } from '../src/data/enemies.ts';
 import type { LevelDef } from '../src/data/levels/index.ts';
 import { chapterOf } from '../src/data/chapters.ts';
@@ -31,7 +31,6 @@ import {
   type ItemCounts,
   type ItemId,
 } from '../src/data/market.ts';
-import { combineRunModifiers, type RunModifierPatch } from '../src/data/runModifiers.ts';
 import { ENEMY_MELEE } from '../src/data/soldiers.ts';
 import { getTowerTierStats, specializationsFor, TOWER_DEFS, towerStats } from '../src/data/towers.ts';
 import {
@@ -424,8 +423,7 @@ function driveItems(
 export function executeItemSimJob(spec: ItemRunSpec): ItemRunOutcome {
   const level = LEVELS_2D[spec.levelIndex];
   const baseKit = campaignKit(spec.xp, spec.stars);
-  const patch = DIFFICULTIES[spec.difficulty].patch;
-  const modifiers = combineRunModifiers(baseKit.modifiers, patch);
+  const modifiers = withCampaignTuning(withDifficulty(baseKit.modifiers, spec.difficulty), level.id);
   const kit: CampaignKit = { ...baseKit, modifiers };
   const scriptActions = balanceBuildOrder(level, spec.profile === 'weak' ? 'weak' : 'greedy');
   const totalBeltCharges = Object.values(spec.belt).reduce((s, n) => s + (n ?? 0), 0);
@@ -644,14 +642,13 @@ interface EntryProgression {
 function buildFirstClearEntries(levels: readonly LevelDef[], difficulty: 'easy' | 'normal'): EntryProgression[] {
   let xp = 0;
   let stars = 0;
-  const patch: RunModifierPatch = DIFFICULTIES[difficulty].patch;
   return levels.map((level) => {
     const entryXp = xp;
     const entryStars = stars;
     const kit = campaignKit(entryXp, entryStars);
     const greedyResult = runLevelBalanceSim(level, 'greedy', balanceBuildOrder(level, 'greedy'), {
       ...kit,
-      modifiers: combineRunModifiers(kit.modifiers, patch),
+      modifiers: withCampaignTuning(withDifficulty(kit.modifiers, difficulty), level.id),
     });
     xp += greedyResult.heroXp;
     if (greedyResult.outcome === 'won') stars += starsAwarded(greedyResult.stars, difficulty);

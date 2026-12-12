@@ -6,7 +6,7 @@ import type { EnemyEntity } from '../sim/entities.ts';
 import type { SimWorld } from '../sim/world.ts';
 import type { Game2D, Game2DHooks } from './game2d.ts';
 import { enemyArtFor } from './manifest.ts';
-import { sectorOf, yawToScreenAngle } from './turret.ts';
+import { SECTOR_HYSTERESIS, sectorOf, yawToScreenAngle } from './turret.ts';
 
 /**
  * QA / recording scenes on the real SimWorld (no fakes, so the event wiring is exercised):
@@ -283,8 +283,13 @@ export function aimHooks(type: TowerType, tier: number, state: AimSceneState, ho
         path.sample(d, v);
         const r = Math.hypot(v.x - x, v.z - z);
         if (r < st.range * 0.35 || r > st.range * 0.9 || r < st.minRange * 1.2) continue;
-        const sector = sectorOf(Math.atan2(v.z - z, v.x - x));
-        const err = Math.abs(r - st.range * 0.62) + Math.abs(Math.atan2(v.z - z, v.x - x) - sector * (Math.PI / 4)) * 0.01;
+        const angle = Math.atan2(v.z - z, v.x - x);
+        const sector = sectorOf(angle);
+        // Pick an unambiguous facing. At a boundary the real turret correctly
+        // retains its previous frame (hysteresis), even on a stationary target.
+        const off = Math.acos(Math.cos(angle - sector * (Math.PI / 4)));
+        if (off >= Math.PI / 8 - SECTOR_HYSTERESIS - 0.01) continue;
+        const err = Math.abs(r - st.range * 0.62) + off * st.range;
         const prev = best.get(sector);
         if (!prev || err < prev.err) best.set(sector, { ...ln, dist: d, sector, err });
       }

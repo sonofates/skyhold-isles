@@ -1,5 +1,6 @@
 import { hasMarketActivity, mergeMarket, sanitizeMarket } from '../game/market.ts';
 import type { GameSettings, ProgressData, QualityLevel } from '../core/types.ts';
+import { readExpedition } from '../data/expedition.ts';
 import { isChallengeId } from '../data/challenges.ts';
 import { createDailyRecord, sanitizeDailyRecord, type DailyRecord } from '../data/daily.ts';
 import { mergeDifficultyWins, sanitizeDifficultyWins } from '../data/difficulty.ts';
@@ -597,6 +598,8 @@ export function migrateProgress(parsed: unknown, levelCount: number): ProgressDa
   const wonChallenges = sanitizeWonChallenges(raw.wonChallenges ?? raw.wc);
   if (wonChallenges) progress.wonChallenges = wonChallenges;
   // 2D campaign finished (only ever true; `cc` = save-code spelling).
+  const expedition = readExpedition(raw.expedition);
+  if (expedition) progress.expedition = expedition;
   if (raw.campaignComplete === true || raw.cc === 1 || raw.cc === true) progress.campaignComplete = true;
   // Upgrades are always refundable: if a save somehow spends more stars than it has earned
   // (edited save, retuned costs), refund everything instead of keeping an impossible state.

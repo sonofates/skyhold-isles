@@ -1,5 +1,6 @@
 import { hasMarketActivity, mergeMarket, sanitizeMarket } from '../game/market.ts';
 import type { HeroId, HeroSaveData, ProgressData } from '../core/types.ts';
+import { mergeExpeditions, readExpedition } from '../data/expedition.ts';
 import { isChallengeId } from '../data/challenges.ts';
 import { sanitizeDailyRecord, type DailyRecord } from '../data/daily.ts';
 import {
@@ -145,6 +146,8 @@ export function encodeSaveCode(progress: ProgressData, levelIds?: readonly strin
   if (safeWonChallenges) {
     payload.wc = safeWonChallenges;
   }
+  const expedition = readExpedition(progress.expedition);
+  if (expedition) payload.expedition = expedition;
   if (progress.campaignComplete === true || rawProgress.cc === 1) payload.cc = 1;
   const rawDifficultyWins = progress.difficultyWins ?? rawProgress.dw;
   if (rawDifficultyWins !== undefined) {
@@ -258,6 +261,7 @@ export function decodeSaveCode(code: string, levelCount: number): SaveCodeResult
       ...(r.wc !== undefined || r.wonChallenges !== undefined
         ? { wonChallenges: r.wc ?? r.wonChallenges }
         : {}),
+      expedition: r.expedition,
       ...(r.cc === 1 ? { campaignComplete: true } : {}),
       ...(rawDw
         ? {
@@ -419,7 +423,9 @@ export function mergeProgress(a: ProgressData, b: ProgressData, levelCount: numb
       : undefined;
   const verA = safeInt(a.version) || PROGRESS_SAVE_VERSION;
   const verB = safeInt(b.version) || PROGRESS_SAVE_VERSION;
+  const expedition = mergeExpeditions(a.expedition, b.expedition);
   const merged: ProgressData = {
+    ...(expedition ? { expedition } : {}),
     version: Math.max(PROGRESS_SAVE_VERSION, verA, verB),
     market: mergeMarket(a.market, b.market),
     unlockedLevelIndex,

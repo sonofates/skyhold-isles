@@ -1273,6 +1273,7 @@
   },
   "prism": {
    "portrait": "specializations/prism-split.webp",
+   "muzzlePx": [150, 132],
    "ring": {
     "ringWidthPx": 286.0,
     "ringBottomPx": 507.0,
@@ -1281,6 +1282,7 @@
   },
   "flare": {
    "portrait": "specializations/solar-flare.webp",
+   "muzzlePx": [155, 146],
    "ring": {
     "ringWidthPx": 296.0,
     "ringBottomPx": 507.0,

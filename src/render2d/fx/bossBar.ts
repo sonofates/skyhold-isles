@@ -120,6 +120,65 @@ export class BossTrack {
   }
 }
 
+/** Only the two native warlords share the crown. Escorts and split children never do. */
+export function isWarlord(island: string, type: string, child: boolean): boolean {
+  return island === 'i09' && type === 'boss' && !child;
+}
+
+/** Tiny gold circlet with a ruby, using the same silhouette on the bar and the gate pennant. */
+function crown(g: Graphics, x: number, y: number): void {
+  g.poly([x - 8, y - 5, x - 3, y - 2, x, y - 7, x + 3, y - 2, x + 8, y - 5, x + 6, y + 5, x - 6, y + 5])
+    .fill(0xe88b21).stroke({ color: 0x411a12, width: 2.6, join: 'round' });
+  g.poly([x - 7, y - 4, x - 3, y - 1, x, y - 6, x + 3, y - 1, x + 7, y - 4, x + 5, y + 1, x - 5, y + 1]).fill(0xffed92);
+  g.roundRect(x - 5.8, y + 2, 11.6, 2.1, 1).fill(0xffcd51);
+  g.poly([x - 2, y + 1, x, y - 2, x + 2, y + 1, x, y + 3]).fill(0xbc2530);
+}
+
+/** Screen-space pennant. Reproject the original cave each frame, even on a cropped or panned map. */
+export class TwinArrival {
+  readonly root = new Graphics();
+  private remaining = 0;
+  px = 0;
+  py = 0;
+
+  constructor(parent: Container) {
+    const g = this.root;
+    g.eventMode = 'none';
+    g.visible = false;
+    g.poly([-12, -11, 12, -11, 12, 6, 0, 15, -12, 6]).fill(0x812630)
+      .stroke({ color: 0x421a14, width: 3, join: 'round' }).stroke({ color: 0xffc65d, width: 1.2, join: 'round' });
+    g.poly([-9, 5, 0, 11, 9, 5, 0, 8]).fill(0xffc65d);
+    crown(g, 0, -2);
+    parent.addChild(g);
+  }
+
+  start(px: number, py: number): void {
+    this.px = px;
+    this.py = py;
+    this.remaining = 1;
+  }
+
+  clear(): void {
+    this.remaining = 0;
+    this.root.visible = false;
+  }
+
+  update(dt: number, calm: boolean, x: number, y: number, width: number, height: number, card: Rect | null): void {
+    const g = this.root;
+    g.visible = this.remaining > 0;
+    if (!g.visible) return;
+    const scale = Math.max(1.35, Math.min(2.2, height / 360));
+    const lift = calm ? 0 : 5 * Math.sin(this.remaining * Math.PI);
+    g.scale.set(scale);
+    const cx = Math.max(18 * scale, Math.min(width - 18 * scale, x));
+    const top = card && cx - 14 * scale < card.x + card.w ? card.y + card.h + 17 * scale : 64 * scale;
+    g.position.set(cx, Math.max(top, Math.min(height - 68 * scale, y - 45 * scale - lift)));
+    g.alpha = calm ? 1 : Math.min(1, this.remaining * 5);
+    this.remaining = Math.max(0, this.remaining - dt);
+    if (this.remaining < 1e-6) this.remaining = 0;
+  }
+}
+
 /** The bar itself (screen px). */
 export class BossBar {
   readonly root = new Container();
@@ -128,7 +187,14 @@ export class BossBar {
   private readonly fill = new Sprite(Texture.WHITE);
   private readonly name: Text;
   private readonly scales = new Graphics();
+  private readonly pair = new Graphics();
+
+  get crowns(): number { return this.showing && this.pair.visible ? 2 : 0; }
   private drawnPips: number | null = null;
+  private drawnMask = 0;
+  private shine = 0;
+  get mask(): number { return this.showing ? this.drawnMask : 0; }
+  get restored(): number { return this.showing ? this.shine : 0; }
 
   get pips(): number | null { return this.showing ? this.drawnPips : null; }
   get bounds(): BossBarSlot | null { return this.showing ? this.slot : null; }
@@ -149,7 +215,10 @@ export class BossBar {
     this.name.anchor.set(0.5, 0);
     this.trailFill.tint = 0xffe3b0;
     this.fill.tint = 0xd8452f;
-    this.root.addChild(this.frame, this.trailFill, this.fill, this.name, this.scales);
+    this.root.addChild(this.frame, this.trailFill, this.fill, this.name, this.scales, this.pair);
+    crown(this.pair, -10, 0);
+    crown(this.pair, 10, 0);
+    this.pair.visible = false;
     this.root.eventMode = 'none';
     this.root.visible = false;
     this.root.alpha = 0;
@@ -178,7 +247,9 @@ export class BossBar {
     this.fill.height = this.barH;
     this.trailFill.position.set(x0, this.barY);
     this.trailFill.height = this.barH;
-    this.drawScales(this.drawnPips);
+    this.pair.scale.set(ux);
+    this.pair.position.set(s.x, this.barY + this.barH + 9 * ux);
+    this.drawScales(this.drawnPips, this.drawnMask, this.shine);
   }
 
   private fitName(): void {
@@ -186,7 +257,9 @@ export class BossBar {
   }
 
   /** A fixed molt mark and filled / hollow scales. Only redraw on link or layout changes. */
-  private drawScales(pips: number | null): void {
+  private drawScales(pips: number | null, mask = 0, shine = 0): void {
+    this.drawnMask = mask;
+    this.shine = shine;
     this.drawnPips = pips;
     const g = this.scales.clear();
     if (!wyrm || pips === null) return;
@@ -198,10 +271,11 @@ export class BossBar {
     const y = this.barY + 1.55 * h;
     for (let i = 0; i < wyrm.coils; i++) {
       const cx = x + (i - (wyrm.coils - 1) / 2) * 2.12 * h;
-      const live = i < pips;
+      const live = (mask & (1 << i)) !== 0;
+      const lit = (shine & (1 << i)) !== 0;
       g.poly([cx - h * 0.76, y, cx, y - h * 0.25, cx + h * 0.76, y, cx + h * 0.57, y + h * 0.88, cx, y + h * 1.3, cx - h * 0.57, y + h * 0.88])
-        .fill(live ? 0xffc03f : 0x352623).stroke({ color: 0x351c12, width: h * 0.38, join: 'round' });
-      if (live) g.poly([cx - h * 0.49, y + h * 0.1, cx, y, cx + h * 0.49, y + h * 0.1, cx, y + h * 0.49]).fill(0xfff3b8);
+        .fill(lit ? 0x45d7e6 : live ? 0xffc03f : 0x352623).stroke({ color: 0x351c12, width: h * 0.38, join: 'round' });
+      if (live) g.poly([cx - h * 0.49, y + h * 0.1, cx, y, cx + h * 0.49, y + h * 0.1, cx, y + h * 0.49]).fill(lit ? 0xe6ffff : 0xfff3b8);
       else g.circle(cx, y + h * 0.42, h * 0.35).stroke({ color: 0xcbab73, width: h * 0.13 });
     }
   }
@@ -210,10 +284,13 @@ export class BossBar {
    * One frame: `label` = the boss's name (null = no boss: fade out), `frac` = its health 0..1.
    * `calm` = Reduced motion (no trail, no fade).
    */
-  update(realDt: number, label: string | null, frac: number, calm: boolean, pips: number | null = null): void {
+  update(realDt: number, label: string | null, frac: number, calm: boolean, pips: number | null = null, paired = false, mask = (1 << (pips ?? 0)) - 1, shine = 0): void {
     const want = label !== null && this.hasSlot;
+    this.pair.visible = want && paired;
+    if (this.drawnPips !== pips || this.drawnMask !== mask || this.shine !== shine) {
+      this.drawScales(pips, mask, shine);
+    }
     if (want) {
-      if (this.drawnPips !== pips) this.drawScales(pips);
       if (this.name.text !== label) {
         setText(this.name, label);
         this.fitName();
@@ -237,6 +314,7 @@ export class BossBar {
   }
 
   clear(): void {
+    this.pair.visible = false;
     this.drawScales(null);
     this.alpha = 0;
     this.root.alpha = 0;

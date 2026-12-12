@@ -1,5 +1,6 @@
 import { Assets, Rectangle, Sprite, Texture, type TextureSource } from 'pixi.js';
 import type { EventBus, GameEventMap } from '../core/eventBus.ts';
+import { TOWER_PRESENTATION_2D } from '../data/towerPresentation.ts';
 import type { TowerType } from '../core/types.ts';
 import type { TowerEntity } from '../sim/entities.ts';
 import { mixTint } from './artResolve.ts';
@@ -11,6 +12,7 @@ import type { MapView } from './mapView.ts';
 import type { PlotGeometry } from './plotLayer.ts';
 import type { ProcTextures } from './procTextures.ts';
 import { attackFrame, attackPlan, idleFrame, onShot, PREROLL_GRACE, prerollStart, shotEta, shouldPreroll, type AttackPlan } from './towerAnim.ts';
+import { towerTrim } from './towerTrim.ts';
 import { fitOnRing, ringMuzzle, type RingPlacement, type RingSpec, type SpriteFit } from './towerFit.ts';
 import {
   aimedSpriteMuzzle,
@@ -110,9 +112,13 @@ const VEIL_TINT = 0x8a78b8;
  */
 const RING_SQUASH = 0.35;
 
-type BranchArt =
+type StaticBranch = { readonly texture: Texture; readonly ring: RingSpec; readonly muzzle: readonly [number, number] };
+
+type BranchArt = (
+  | { readonly id: string; readonly turret: null; readonly sheet: null; readonly still: StaticBranch }
   | { readonly id: string; readonly turret: TurretRuntime; readonly sheet: null }
-  | { readonly id: string; readonly turret: null; readonly sheet: TowerSheetRuntime; readonly muzzle: readonly [number, number] };
+  | { readonly id: string; readonly turret: null; readonly sheet: TowerSheetRuntime; readonly muzzle: readonly [number, number] }
+) & { readonly still?: StaticBranch };
 
 /** One shared request per branch. A finite retry time is set only after a load fails. */
 interface BranchLoad {
@@ -124,6 +130,8 @@ interface BranchLoad {
 interface TowerView {
   /** Branch art currently on screen. While loading, shots still use the family's art and timing. */
   branch: BranchArt | null;
+  trim: ReturnType<typeof towerTrim>;
+  trimTier: number;
   readonly sprite: Sprite;
   /** Aimable turret piece (created on first use), drawn right above the body. */
   turret: Sprite | null;
@@ -253,6 +261,7 @@ export class TowerLayer {
   reset(): void {
     for (const v of this.views.values()) {
       v.sprite.destroy();
+      v.trim?.destroy({ children: true, texture: true });
       v.turret?.destroy();
       v.shadow.destroy();
       v.jam?.destroy();
@@ -302,7 +311,7 @@ export class TowerLayer {
   /** Painted attack sheet of a tower tier, or null. */
   private attackOf(type: TowerType, tier: number, v?: TowerView): TowerSheetRuntime | null {
     if (v?.branch) return v.branch.sheet;
-    return this.art.towers[type]?.attack[Math.max(1, Math.min(3, tier)) - 1] ?? null;
+    return this.art.towers[type]?.attack[Math.max(1, Math.min(3, v?.tier || tier)) - 1] ?? null;
   }
 
   /** Sim seconds from the start of a tier's attack sheet to its release frame (0 = no sheet / release). */
@@ -350,7 +359,7 @@ export class TowerLayer {
       v.bodyMirror = pose.mirror;
       v.bodyRot = pose.rotation;
       v.aimed = true;
-      const tierIdx = Math.max(1, Math.min(3, e.tier)) - 1;
+      const tierIdx = Math.max(1, Math.min(3, v.tier || e.tier)) - 1;
       const target = this.plots?.rings[v.entity.col];
       const branch = v.branch?.sheet ? v.branch : null;
       const ring = branch?.sheet.ring ?? v.art?.rings[tierIdx];
@@ -503,6 +512,8 @@ export class TowerLayer {
     this.layers.shadows.addChild(shadow);
     const v: TowerView = {
       branch: null,
+      trim: null,
+      trimTier: 0,
       sprite,
       turret: null,
       entity: t,
@@ -605,12 +616,31 @@ export class TowerLayer {
   private async loadBranch(id: string, state: BranchLoad): Promise<void> {
     const base = this.art.baseUrl;
     try {
-      const catalog = await Assets.load<{ towerSpecializations?: Record<string, { turret?: string; attack?: string }> }>(base + 'manifest.json');
+      const catalog = await Assets.load<{ towerSpecializations?: Record<string, {
+        turret?: string; attack?: string; portrait?: string; ring?: RingSpec; muzzlePx?: number[];
+      }> }>(base + 'manifest.json');
       const entry = catalog.towerSpecializations?.[id];
       const path = entry?.attack ?? entry?.turret;
-      if (!path || !entry) return;
-      const dir = path.slice(0, path.lastIndexOf('/') + 1);
+      if (!entry) return;
       const load = (file: string) => Assets.load<Texture>({ src: base + file, data: { autoGenerateMipmaps: true } });
+      if (!path) {
+        // Sunlens branches have a painted body and a continuous beam instead of a firing strip.
+        if (!TOWER_PRESENTATION_2D || !entry.portrait || !entry.ring) return;
+        const ring = entry.ring;
+        const tip = entry.muzzlePx;
+        const texture = await load(entry.portrait);
+        if (!(ring.ringWidthPx > 0 && ring.ringWidthPx <= texture.width &&
+          ring.ringBottomPx > 0 && ring.ringBottomPx <= texture.height &&
+          ring.ringCenterXPx >= 0 && ring.ringCenterXPx <= texture.width &&
+          tip?.length === 2 && tip[0] >= 0 && tip[0] < texture.width && tip[1] >= 0 && tip[1] < ring.ringBottomPx)) {
+          throw new ManifestError('static specialization registration');
+        }
+        const built: BranchArt = { id, turret: null, sheet: null, still: { texture, ring, muzzle: [tip[0], tip[1]] } };
+        if (this.onBranchSources && texture.source) this.onBranchSources([texture.source], () => { state.art = built; });
+        else state.art = built;
+        return;
+      }
+      const dir = path.slice(0, path.lastIndexOf('/') + 1);
       if (entry.attack) {
         const raw = await Assets.load<{ muzzlePx?: number[] }>(base + path);
         const spec = parseSheetJson(raw);
@@ -666,13 +696,14 @@ export class TowerLayer {
     const target = this.plots?.rings[t.col];
     if (!target) return false;
     const ppu = this.map.layout.pxPerUnit;
-    const tierIdx = Math.max(1, Math.min(3, t.tier)) - 1;
+    const tierIdx = v.tier - 1;
     // A turret tier draws its body (own ring) under the turret instead of the full-tower picture.
     const branch = t.specialization?.id;
     const ready = branch ? this.branchArt(branch) : null;
     // Let a projectile already waiting on the old release leave before swapping its artwork.
     if (ready !== v.branch && !v.pending) {
       v.branch = ready;
+      v.trimTier = 0;
       if (t.type === 'barracks' && ready?.sheet && v.attackT >= 0) {
         // A purchase can finish loading midway through the squad leaving the previous gate.
         v.attackSheet = ready.sheet;
@@ -686,7 +717,7 @@ export class TowerLayer {
     }
     if (t.type === 'barracks' && this.spawningBarracks.has(t.id)) this.playDecorative(v, t.type, t.tier, false);
     const turret = v.branch ? v.branch.turret : art.turrets?.[tierIdx] ?? null;
-    const ring = turret?.ring ?? v.branch?.sheet?.ring ?? tierRing;
+    const ring = turret?.ring ?? v.branch?.sheet?.ring ?? v.branch?.still?.ring ?? tierRing;
     // Pre-roll the attack sheet so its release frame lands on the coming shot (towerAnim.ts).
     const sheetNow = this.attackOf(t.type, t.tier, v);
     if (simDt > 0) {
@@ -721,7 +752,7 @@ export class TowerLayer {
         }
       }
     }
-    const stat = turret?.body ?? v.branch?.sheet?.frames[0] ?? art.tiers[tierIdx];
+    const stat = turret?.body ?? v.branch?.sheet?.frames[0] ?? v.branch?.still?.texture ?? art.tiers[tierIdx];
     // Static fit (also the muzzle reference, so shots leave the same spot with or without sheets).
     const fit = v.fitStatic;
     fit.scale = (target.width * (art.spec.ringScale ?? 1)) / Math.max(1e-6, ring.ringWidthPx);
@@ -742,7 +773,7 @@ export class TowerLayer {
         v.aimed = true;
       }
     }
-    const tip = v.branch?.sheet ? v.branch.muzzle : art.spec.muzzlePx[tierIdx];
+    const tip = v.branch?.sheet ? v.branch.muzzle : v.branch?.still?.muzzle ?? art.spec.muzzlePx[tierIdx];
     v.muzzlePt = !turret && tip
       ? bodyAim && v.aimed
         ? aimedSpriteMuzzle(fit, ring, tip, v.bodyMirror, v.bodyRot, v.muzzleScratch)
@@ -795,11 +826,13 @@ export class TowerLayer {
     }
     if (v.sprite.texture !== tex) v.sprite.texture = tex;
     v.sprite.anchor.set(f2.anchorX, f2.anchorY);
-    const pop = t.popAnimTimer > 0 ? Math.sin((t.popAnimTimer / 0.32) * Math.PI) * 0.1 : 0;
+    // Keep the whole footprint registered. Upgrade light comes from the purchase event,
+    // which can distinguish a new tier from a later ability on the same branch.
+    const pop = (!TOWER_PRESENTATION_2D || t.tier === 1) && t.popAnimTimer > 0 ? Math.sin((t.popAnimTimer / 0.32) * Math.PI) * 0.1 : 0;
     // Painted sheets carry their own motion; a static sprite keeps a gentle squash on the ring bottom
     // (a turret tower's body stays still: only its turret recoils).
     const squash = painted || v.attackSheet || turret ? 0 : v.prof.squashY * RING_SQUASH * v.kick;
-    const pulse = painted || turret ? 0 : v.prof.pulse * 0.5 * Math.sin(v.kick * Math.PI);
+    const pulse = TOWER_PRESENTATION_2D || painted || turret ? 0 : v.prof.pulse * 0.5 * Math.sin(v.kick * Math.PI);
     const mirrorSign = bodyAim && v.aimed && v.bodyMirror ? -1 : 1;
     v.sprite.scale.set(f2.scale * (1 + pop * 0.5 + pulse) * mirrorSign, f2.scale * (1 + pop - squash + pulse));
     v.sprite.rotation = bodyAim && v.aimed ? v.bodyRot : 0;
@@ -809,6 +842,18 @@ export class TowerLayer {
     v.ringScratch.bottom = f2.y;
     v.ringScratch.width = texRing.ringWidthPx * f2.scale;
     v.ring = v.ringScratch;
+    if (TOWER_PRESENTATION_2D && v.trimTier !== v.tier) {
+      v.trim?.destroy({ children: true, texture: true });
+      const still = art.tiers[t.type === 'tesla' ? 0 : tierIdx];
+      v.trim = towerTrim(t.type, v.tier, still, v.branch?.id);
+      v.trimTier = v.tier;
+      if (v.trim) this.layers.actors.addChild(v.trim);
+    }
+    if (v.trim) {
+      v.trim.position.set(f2.x, f2.y);
+      v.trim.scale.set(v.ring.width / 100);
+      v.trim.zIndex = f2.y - 0.01;
+    }
     const h = ring.ringBottomPx * fit.scale;
     v.topY = fit.y - h;
     v.midY = fit.y - h * 0.55;
@@ -836,7 +881,10 @@ export class TowerLayer {
     }
     const spec = tur.spec;
     const mount = mountPoint(fit, ring, spec.bodyMount, fit.scale * popX, fit.scale * popY, v.mount);
-    const ts = turretScale(fit.scale, spec);
+    // The same scale drives the pivoted sprite and its projectile origin in every facing.
+    const crown = TOWER_PRESENTATION_2D && v.tier === 3 && !v.branch
+      ? (t.type === 'ballista' ? 1.16 : 1.09) : 1;
+    const ts = turretScale(fit.scale, spec) * crown;
     v.turretScale = ts;
     v.muzzlePt = turretMuzzle(spec, v.sector, mount, ts, undefined, v.muzzleScratch);
     let s = v.turret;
@@ -878,9 +926,18 @@ export class TowerLayer {
       v.seen = this.frameNo;
       v.entity = t;
       const art = v.art;
-      if (v.tier !== t.tier && art) {
-        v.tier = t.tier;
-        v.sprite.texture = art.tiers[Math.min(art.tiers.length, t.tier) - 1];
+      let drawnTier = Math.max(1, Math.min(3, t.tier));
+      // Deferred static slots initially alias the first tier. Hold the last completed
+      // body (including its ring and turret) until the replacement is registered.
+      if (TOWER_PRESENTATION_2D && art?.rings[drawnTier - 1] && art.tierFiles.length) {
+        while (drawnTier > 1 && art.tierFiles[drawnTier - 1] !== art.spec.tiers[drawnTier - 1]
+          && !art.turrets?.[drawnTier - 1]) drawnTier--;
+      }
+      // A late tier upload must not cancel the release already queued on the old sheet.
+      if (TOWER_PRESENTATION_2D && v.pending && v.tier > 0) drawnTier = v.tier;
+      if (v.tier !== drawnTier && art) {
+        v.tier = drawnTier;
+        v.sprite.texture = art.tiers[Math.min(art.tiers.length, drawnTier) - 1];
         v.attackT = -1;
         v.attackSheet = null;
         v.pending = null;
@@ -891,7 +948,7 @@ export class TowerLayer {
       v.px = px;
       v.py = py;
       v.kick = Math.max(0, v.kick - dt / v.prof.dur);
-      const ring = art ? art.rings[Math.max(1, Math.min(3, t.tier)) - 1] : null;
+      const ring = art ? art.rings[drawnTier - 1] : null;
       const jammed = t.stunTimer > 0;
       const iceLocked = (t.frostLockTimer ?? 0) > 0;
       const frosted = iceLocked || (t.frostSlow ?? 0) > 0;
@@ -949,6 +1006,7 @@ export class TowerLayer {
       else if (jammed) tint = mixTint(tint, JAM_TINT, 0.45 + 0.1 * Math.sin(time * 12));
       if (veilLeft > 0) tint = mixTint(tint, VEIL_TINT, 0.35 * Math.min(1, veilLeft / 0.4));
       v.sprite.tint = tint;
+      if (v.trim) v.trim.tint = tint;
       if (v.turret) v.turret.tint = tint;
 
       // Jam marker: a spinning magenta ring with a bolt over the silenced tower.
@@ -1011,6 +1069,7 @@ export class TowerLayer {
     for (const [id, v] of this.views) {
       if (v.seen !== this.frameNo) {
         v.sprite.destroy();
+        v.trim?.destroy({ children: true, texture: true });
         v.turret?.destroy();
         v.shadow.destroy();
         v.jam?.destroy();
@@ -1129,7 +1188,7 @@ export class TowerLayer {
         id: t.id,
         plot: t.col,
         type: t.type,
-        tier: v.branch ? 4 : t.tier,
+        tier: v.branch ? 4 : v.tier,
         specialization: v.branch?.id ?? null,
         attackFrame: v.attackT >= 0 ? v.attackSheet?.frames.indexOf(v.sprite.texture) ?? -1 : -1,
         dx: v.ring.cx - target.cx,

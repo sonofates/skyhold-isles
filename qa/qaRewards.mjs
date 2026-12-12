@@ -54,7 +54,12 @@ try {
       const p = window.__p0;
       p.skipToWave(22);
       p.replay.probe(w => { window.live = w; });
-      for (let i = 0; i < 200 && !p.state().feel.bossBar.shown; i++) p.replay.step(5);
+      // One render per call. Batch the approach to avoid filling the GPU queue with
+      // intermediate frames before measuring the HUD, especially under SwiftShader.
+      p.replay.step(1);
+      const delay = window.live.level.waves[21].groups.find(g => g.enemyType === 'dune_wyrm').startDelay;
+      p.replay.step(Math.max(1, Math.ceil(delay * 10) - 1));
+      for (let i = 0; i < 10 && !p.state().feel.bossBar.shown; i++) p.replay.step(1);
       p.replay.step(20);
       p.freeze(false);
     });
@@ -175,6 +180,43 @@ try {
     assert.equal((await state()).honors.progress, 1);
     await page.evaluate(() => window.__p0.replay.restart());
     assert.equal((await state()).honors.progress, 0);
+  }
+  if (run('6')) for (const [level, cap] of [['i25', 48], ['i26', 56], ['i27', 50]]) {
+    await open(level);
+    const result = await page.evaluate(() => {
+      const p = window.__p0;
+      p.freeze(true);
+      p.replay.probe(w => { window.live = w; p.replay.probe(null); });
+      p.replay.step(1);
+      const ev = window.live.events;
+      let waveIndex = 0;
+      const clear = () => ev.emit('waveCompleted', { waveIndex: waveIndex++, bonus: 0 });
+      const leak = () => ev.emit('enemyLeaked', { enemyType: 'grunt', livesLost: 1, x: 0, y: 0, z: 0 });
+      const step = frames => { p.replay.step(frames); return p.state().honors; };
+      const before = p.state().pan;
+      clear(); clear();
+      const two = step(1);
+      leak(); clear(); clear(); clear();
+      const broken = step(1);
+      clear();
+      const start = step(1);
+      const settled = step(20);
+      leak(); clear(); clear(); clear(); clear();
+      const again = step(1);
+      return { two, broken, start, settled, again, before, after: p.state().pan, fx: p.ambient() };
+    });
+    assert.equal(result.two.progress, 0);
+    assert.equal(result.broken.progress, 0);
+    assert.ok(result.start.progress > 0);
+    assert.equal(result.settled.progress, 1);
+    assert.ok(result.settled.count > 0);
+    assert.deepEqual(result.settled, result.again);
+    assert.deepEqual(result.before, result.after);
+    assert.ok(result.fx.activeParticles <= cap);
+    await shot(level + '-streak');
+    await page.evaluate(() => window.__p0.replay.restart());
+    assert.equal((await state()).honors.progress, 0);
+    console.log(level, result.settled, result.fx.activeParticles, cap);
   }
   if (run('7')) {
     for (const [earned, lang] of [[34, 'tr'], [35, 'en'], [60, 'tr'], [90, 'en']]) {

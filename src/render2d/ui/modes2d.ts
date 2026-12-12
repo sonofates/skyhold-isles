@@ -16,7 +16,7 @@ import {
   type ChallengeId,
 } from '../../data/challenges.ts';
 import { dailyChallengeFor, utcDayNumber, type DailyChallenge } from '../../data/daily.ts';
-import { DIFFICULTIES, parseDifficulty, withDifficulty, type DifficultyId } from '../../data/difficulty.ts';
+import { DIFFICULTIES, parseDifficulty, withCampaignTuning, withDifficulty, type DifficultyId } from '../../data/difficulty.ts';
 import { getLevelById, LEVELS_2D } from '../../data/levels2d/index.ts';
 import type { LevelDef } from '../../data/levels/types.ts';
 import { isNeutralRun, NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../../data/runModifiers.ts';
@@ -458,7 +458,7 @@ export function resolveQueryRun2D(
       : composeRunModifiers2D(workshop, runConfig.challenges, difficulty);
   const competitive = runConfig.endless || runConfig.daily !== null || runConfig.challenges.length > 0;
   const modifiers = competitive ? { ...composed, itemsDisabled: true }
-    : isNeutralRun(composed) ? NEUTRAL_RUN_MODIFIERS : composed;
+    : withCampaignTuning(isNeutralRun(composed) ? NEUTRAL_RUN_MODIFIERS : composed, level.id);
 
   return { levelId, level, runConfig, modifiers };
 }

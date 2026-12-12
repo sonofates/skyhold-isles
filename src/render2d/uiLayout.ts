@@ -26,6 +26,12 @@ export interface Rect {
   h: number;
 }
 
+/** The phone's next-wave portraits have their own wider slot than short foe notices.
+ * Use the identical allocation for rendering and for the HUD bounds audit. */
+export function phoneWaveCardSlot(info: Rect, width: number): Rect {
+  return { ...info, w: Math.max(info.w, Math.min(240, Math.round(width * 0.36))), h: Math.max(info.h, 88) };
+}
+
 export interface Pt {
   x: number;
   y: number;
@@ -362,10 +368,13 @@ export function placeTooltip(ring: Rect, tipW: number, tipH: number, screenW: nu
     { side: 'left', x: ring.x - gap - tipW, y: clampY(ccy - tipH / 2) },
     { side: 'below', x: clampX(ccx - tipW / 2), y: ring.y + ring.h + gap },
     { side: 'above', x: clampX(ccx - tipW / 2), y: ring.y - gap - tipH },
-    // Beside the ring but dropped under a HUD piece it would otherwise cover.
+    // Slide the tip both ways. The ability dock sits above the canvas and can
+    // intercept the Compare row at the bottom of a tall branch preview.
     ...avoid.flatMap((a) => [
       { side: 'right' as const, x: ring.x + ring.w + gap, y: clampY(a.y + a.h + gap) },
       { side: 'left' as const, x: ring.x - gap - tipW, y: clampY(a.y + a.h + gap) },
+      { side: 'right' as const, x: ring.x + ring.w + gap, y: clampY(a.y - gap - tipH) },
+      { side: 'left' as const, x: ring.x - gap - tipW, y: clampY(a.y - gap - tipH) },
     ]),
   ];
   for (const c of cands) {

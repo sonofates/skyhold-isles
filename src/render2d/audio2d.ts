@@ -1,3 +1,4 @@
+import { TOWER_PRESENTATION_2D } from '../data/towerPresentation.ts';
 import { SoundManager } from '../audio/soundManager.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import { getPlatform, type PlatformAdapter } from '../platform/index.ts';
@@ -15,6 +16,7 @@ export function bindAudio2D(
   sound: SoundManager,
   panAt: (worldX: number) => number,
   soldierX: (id: number) => number | undefined,
+  hasAbilities: (id: number) => boolean = () => false,
 ): () => void {
   const spatial: Pick<EventBus, 'on'> = {
     on: (name, listener) => events.on(name, e => {
@@ -23,7 +25,14 @@ export function bindAudio2D(
       listener(e);
     }),
   };
-  const shared = sound.bindEvents(spatial, type => sound.playEnemyDeath(type));
+  const shared = sound.bindEvents(spatial, type => {
+    if (type === 'wyrm_coil') sound.playCoilBreak();
+    else sound.playEnemyDeath(type);
+  }, e => {
+    if (!TOWER_PRESENTATION_2D) sound.playTowerUpgrade(e.tier);
+    else if (e.tier === 4 && hasAbilities(e.towerId)) sound.playUiConfirm();
+    else sound.playTowerUpgrade(e.tier, e.type);
+  });
   const swing = events.on('meleeSwing', e => {
     // Every duel has one soldier. Swing has IDs only, and the squad list is small.
     const x = soldierX(e.attacker === 'soldier' ? e.attackerId : e.targetId);

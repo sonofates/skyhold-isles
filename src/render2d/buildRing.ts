@@ -485,7 +485,6 @@ export class BuildRing {
   private readonly art: LoadedArt;
   private readonly gray = new ColorMatrixFilter();
   private box: Rect = { x: 0, y: 0, w: 0, h: 0 };
-  private avoid: Rect[] = [];
   private tokenR = 32;
   private count = 0;
   private originX = 0;
@@ -785,8 +784,7 @@ export class BuildRing {
 
   private layout(cx: number, cy: number, angles: readonly number[], minRadius = 0): void {
     const r = this.tokenR;
-    this.avoid = this.avoidRects();
-    const lay = layoutRadial(cx, cy, angles, r, r * TAG_H, this.screenW, this.screenH, this.insets, this.points, 6, minRadius, this.avoid);
+    const lay = layoutRadial(cx, cy, angles, r, r * TAG_H, this.screenW, this.screenH, this.insets, this.points, 6, minRadius, this.avoidRects());
     this.box = lay.box;
     this.originX = cx;
     this.originY = cy;
@@ -1101,7 +1099,9 @@ export class BuildRing {
 
   private placeTip(c: TipContent): void {
     this.tooltip.set(c, this.u, !this.desktop, screenGrowth(this.screenW, this.screenH));
-    const p = placeTooltip(this.box, this.tooltip.w, this.tooltip.h, this.screenW, this.screenH, this.insets, 10, 6, this.avoid);
+    // The first-upgrade coach can disappear as the ring opens. Read the live HUD
+    // bounds when placing the preview so a stale coach cannot push it onto the tray.
+    const p = placeTooltip(this.box, this.tooltip.w, this.tooltip.h, this.screenW, this.screenH, this.insets, 10, 6, this.avoidRects());
     this.tooltip.root.position.set(p.x, p.y);
     this.tooltip.root.visible = true;
     this.tooltip.root.alpha = 0;

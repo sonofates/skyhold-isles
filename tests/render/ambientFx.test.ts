@@ -117,6 +117,20 @@ describe('ambientFx pure helpers', () => {
 });
 
 describe('ambientFx island anchor configs', () => {
+  it('keeps the three streak landmarks on the existing islands without raising particle budgets', () => {
+    const rewards = listAmbientFxConfigs().filter(c => c.streak);
+    expect(rewards.map(c => [c.island, c.streak?.kind, c.maxParticles])).toEqual([
+      ['i25', 'armillary', 48], ['i26', 'forge', 56], ['i27', 'loom', 50],
+    ]);
+    for (const { streak, glows, flames } of rewards) {
+      if (streak?.kind === 'armillary') expect(glows?.some(g => g.id === streak.crystal)).toBe(true);
+      if (streak?.kind === 'forge') {
+        expect(glows?.filter(g => g.id === streak.west || g.id === streak.east)).toHaveLength(2);
+        expect(flames?.some(f => f.id === streak.hearth)).toBe(true);
+      }
+    }
+  });
+
   it('covers i16 and all 14 other low-element islands with valid layout-px anchors', () => {
     expect(listAmbientFxConfigs().length).toBeGreaterThanOrEqual(TARGET_LOW_LIFE_ISLANDS.length);
 

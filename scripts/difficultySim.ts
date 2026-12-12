@@ -4,7 +4,7 @@
  * npm run sim:difficulty -- --levels=l1c,i24     selected islands with full entry progression
  * npm run sim:difficulty -- --sweep=hard         probe nearby patches (--kit=campaign|weak|bare)
  */
-import { DIFFICULTIES, DIFFICULTY_IDS, starsAwarded, type DifficultyId } from '../src/data/difficulty.ts';
+import { DIFFICULTIES, DIFFICULTY_IDS, starsAwarded, withCampaignTuning, type DifficultyId } from '../src/data/difficulty.ts';
 import type { LevelDef } from '../src/data/levels/index.ts';
 import { chapterOf } from '../src/data/chapters.ts';
 import { LEVELS_2D } from '../src/data/levels2d/index.ts';
@@ -18,8 +18,9 @@ const PROFILES: readonly Profile[] = ['campaign', 'weak', 'bare'];
 
 function play(level: LevelDef, profile: Profile, kit: CampaignKit, patch: RunModifierPatch) {
   const weak = profile === 'weak';
-  const loadout = profile === 'bare' ? combineRunModifiers(patch)
-    : { ...kit, modifiers: combineRunModifiers(kit.modifiers, patch) };
+  const base = profile === 'bare' ? combineRunModifiers(patch) : combineRunModifiers(kit.modifiers, patch);
+  const modifiers = withCampaignTuning(base, level.id);
+  const loadout = profile === 'bare' ? modifiers : { ...kit, modifiers };
   return runLevelBalanceSim(level, weak ? 'weak' : 'greedy',
     balanceBuildOrder(level, weak ? 'weak' : 'greedy'), loadout);
 }
@@ -69,6 +70,14 @@ function verdict(rows: Row[]): void {
   const one = rows.filter(r => (chapterOf(r.level.id)?.n ?? Infinity) <= 2);
   const two = rows.filter(r => chapterOf(r.level.id)?.id === 'ch3');
   const wins = (group: Row[], p: Profile, d: DifficultyId) => group.map(r => r.runs[d][p]).filter(r => r.outcome === 'won');
+  const ch2 = one.filter(r => chapterOf(r.level.id)?.id === 'ch2');
+  for (const group of [one.filter(row => !ch2.includes(row)), ch2]) {
+    const label = group === ch2 ? 'Chapter two' : 'Prologue + chapter one';
+    for (const p of PROFILES) {
+      const totals = DIFFICULTY_IDS.map(d => `${d} ${wins(group, p, d).length}/${group.length}`);
+      console.log(`${label} / ${p}    ${totals.join('   ')}`);
+    }
+  }
   const easy = wins(rows, 'campaign', 'easy');
   const comfortable = easy.filter(r => r.finalLives >= 12);
   const weakEasy = wins(one, 'weak', 'easy');
@@ -85,7 +94,7 @@ function verdict(rows: Row[]): void {
   }
   check(easy.length === rows.length && comfortable.length === rows.length,
     `Easy campaign clears all ${rows.length} islands, each with ≥12 lives: ${easy.length}/${rows.length} wins, ${comfortable.length}/${rows.length} with ≥12`);
-  check(weakEasy.length >= 14, `Easy weak clears at least 14 chapter-one islands: ${weakEasy.length}/${one.length}`);
+  check(weakEasy.length >= 14, `Easy weak clears at least 14 islands through chapter two: ${weakEasy.length}/${one.length}`);
   check(Object.keys(DIFFICULTIES.normal.patch).length === 0 && normal.length === rows.length,
     `Normal uses the island tuning and clears the campaign: ${normal.length}/${rows.length}`);
   const normalLives = (id: string) => rows.find(r => r.level.id === id)?.runs.normal.campaign.finalLives ?? 0;
@@ -123,9 +132,9 @@ function verdict(rows: Row[]): void {
   const threes = normal.filter(r => r.stars === 3).length;
   check(twos > rows.length / 2 && threes <= Math.floor(rows.length * 0.4),
     `Normal first clears earn mostly 2★ and at most 40% 3★: ${twos} two-star, ${threes} three-star`);
-  check(hardOne.length >= 9 && hardOne.length <= 11, `Hard campaign clears 9–11 islands in chapter one: ${hardOne.length}/${one.length}`);
+  check(hardOne.length >= 9 && hardOne.length <= 11, `Hard campaign clears 9–11 islands through chapter two: ${hardOne.length}/${one.length}`);
   check(Math.abs(hardTwo.length - two.length / 2) <= 1,
-    `Hard campaign clears about half of chapter two: ${hardTwo.length}/${two.length}`);
+    `Hard campaign clears about half of chapter three: ${hardTwo.length}/${two.length}`);
   check(hard.length > 0 && narrow.length === hard.length,
     `Hard campaign loses lives and earns 1–2★ on every win: ${narrow.length}/${hard.length}`);
   check(!!finale && finale.outcome === 'won' && finale.stars === 1 && finale.finalLives <= 5,

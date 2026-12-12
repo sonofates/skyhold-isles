@@ -36,6 +36,8 @@ import { navigateWithVeil } from './transition2d.ts';
 import { isCampaignComplete, loadProgress2D, resetProgress2D, saveProgress2D } from './progress2d.ts';
 import { fetchMapsManifest } from './islandArt.ts';
 import { openStore, ownsFullAdventure, storeEnabled } from './store2d.ts';
+import { voyageEnabled } from './voyageRun.ts';
+import { voyagePage } from './voyagePage.ts';
 import { retainFocus } from './retainFocus.ts';
 
 export interface MetaContext {
@@ -147,15 +149,19 @@ function seal(icon: FeatIcon): HTMLSpanElement {
   return sealBadge(icon);
 }
 
-export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose?: () => void): Sheet {
+type LogTab = 'islands' | 'feats' | 'voyage';
+
+export function openLogbook(ctx: MetaContext, tab?: LogTab, onClose?: () => void): Sheet {
   const sheet = openSheet(t('lb.title'), { cls: 'pu-meta', testid: 'logbook2d', onClose });
   // Feats earned since the last look carry a "New" tag (and open the board on their tab).
   const fresh = new Set(unseenFeats(ctx.progress, ctx.levels));
-  let view: 'islands' | 'feats' = tab ?? (fresh.size > 0 ? 'feats' : 'islands');
+  let view: LogTab = tab ?? (fresh.size > 0 ? 'feats' : 'islands');
   const render = (): void => {
     const restoreFocus = retainFocus(sheet.body);
     const p = ctx.progress;
     const levels = ctx.levels;
+    const showVoyage = voyageEnabled(p, levels);
+    if (view === 'voyage' && !showVoyage) view = 'islands';
     if (view === 'feats') markFeatsSeen(p, levels);
     const wallet = starWallet(p);
     let badges = 0;
@@ -197,7 +203,7 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
     const feats = featStatuses(p, levels);
     const earned = feats.filter((f) => f.earned).length;
     const tabs = el('div', 'pu-tabs', { role: 'tablist' });
-    const mk = (id: 'islands' | 'feats', label: string): void => {
+    const mk = (id: LogTab, label: string): void => {
       const b = plank(label, { kind: 'small', testid: `lb2d-tab-${id}` });
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(view === id));
@@ -210,6 +216,13 @@ export function openLogbook(ctx: MetaContext, tab?: 'islands' | 'feats', onClose
     };
     mk('islands', t('lb.tabIslands'));
     mk('feats', t('lb.tabFeats', { e: earned, n: feats.length }));
+    if (showVoyage) mk('voyage', t('voyage.title'));
+    if (view === 'voyage') {
+      sheet.body.append(tabs, voyagePage(ctx, render));
+      sheet.body.scrollTop = 0;
+      restoreFocus('lb2d-tab-voyage');
+      return;
+    }
     const list = el('div', 'pu-ledger');
     if (view === 'islands') {
       levels.forEach((lvl, i) => {

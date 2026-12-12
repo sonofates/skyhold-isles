@@ -69,6 +69,7 @@ export function waveCalloutFor(waves: readonly RhythmWave[], types: readonly Ene
 
 export interface WaveBanner2D {
   show(c: WaveCallout): void;
+  avoidCard(bottom: number): void;
   /** QA: show the last call-out again (screenshots on slow software GL). */
   again(): void;
   debug(): { text: string; shown: boolean; count: number };
@@ -84,6 +85,7 @@ export function mountWaveBanner(): WaveBanner2D {
   let timer = 0;
   let count = 0;
   let last: WaveCallout = null;
+  let cardBottom = -1;
   return {
     show(c) {
       if (!c) return;
@@ -95,6 +97,7 @@ export function mountWaveBanner(): WaveBanner2D {
       // A boss leading the final wave gets the boss's red glow.
       root.dataset.kind = c.kind === 'final' && c.boss ? 'boss' : c.kind;
       root.style.display = '';
+      cardBottom = -1;
       root.classList.remove('go');
       void root.offsetWidth;
       root.classList.add('go');
@@ -102,6 +105,12 @@ export function mountWaveBanner(): WaveBanner2D {
       timer = window.setTimeout(() => {
         root.style.display = 'none';
       }, 2600);
+    },
+    avoidCard(bottom) {
+      if (root.style.display === 'none' || cardBottom === bottom) return;
+      cardBottom = bottom;
+      // The opening scale peaks at 1.35. Leave room for both lines and their painted stroke.
+      root.style.top = bottom ? `max(34%, ${bottom + Math.ceil(root.offsetHeight * 0.68) + 5}px)` : '';
     },
     again() {
       if (last) this.show(last);

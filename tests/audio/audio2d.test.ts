@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fillNoiseChannel, PREBAKED_NOISE, SoundManager } from '../../src/audio/soundManager.ts';
+import { ALL_TOWER_TYPES } from '../../src/data/towers.ts';
+import { UPGRADE_VOICES } from '../../src/data/towerPresentation.ts';
 import { VoiceCap } from '../../src/audio/voiceCap.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { FixedTimestepStepper } from '../../src/core/gameLoop.ts';
@@ -7,6 +9,29 @@ import { createPlatformAdapter, setPlatformAdapter, type MobileBridge } from '..
 import { Audio2D, bindAudio2D, bindBackgroundLifecycle2D, screenPan } from '../../src/render2d/audio2d.ts';
 
 describe('painted audio', () => {
+  it('routes only a real coil kill to the dry fracture, and leaves orphan crumbles separate', () => {
+    const sound = new SoundManager({ muted: false, masterVolume: 1 });
+    const bus = new EventBus();
+    const death = vi.spyOn(sound, 'playEnemyDeath');
+    const crack = vi.spyOn(sound, 'playCoilBreak');
+    const crumble = vi.spyOn(sound, 'playArmorCracked');
+    const restore = vi.spyOn(sound, 'playWyrmReturn');
+    const pan = vi.spyOn(sound, 'setScreenPan');
+    const stop = bindAudio2D(bus, sound, x => x / 10, () => undefined);
+    const pos = { enemyId: 3, x: -5, y: 0, z: 6 };
+    bus.emit('wyrmCoilCrumble', pos);
+    expect(crumble).toHaveBeenCalledOnce();
+    expect(crack).not.toHaveBeenCalled();
+    bus.emit('wyrmMolt', { ...pos, regrown: 0 });
+    expect(restore).not.toHaveBeenCalled();
+    bus.emit('enemyKilled', { ...pos, enemyType: 'wyrm_coil', reward: 1 });
+    expect(pan).toHaveBeenLastCalledWith(-0.5);
+    expect(crack).toHaveBeenCalledOnce();
+    expect(death).not.toHaveBeenCalled();
+    stop();
+    sound.dispose();
+  });
+
   it('routes combat by type and places melee contact at its target', () => {
     const sound = new SoundManager({ muted: false, masterVolume: 1 });
     const bus = new EventBus();
@@ -63,7 +88,7 @@ describe('painted audio', () => {
     bus.emit('gameWon', { stars: 3, livesRemaining: 20 });
     bus.emit('gameLost', { waveIndex: 2 });
     expect(build).toHaveBeenCalledOnce();
-    expect(upgrade).toHaveBeenCalledWith(3);
+    expect(upgrade).toHaveBeenCalledWith(3, 'barracks');
     expect(sell).toHaveBeenCalledOnce();
     expect(leak).toHaveBeenCalledOnce();
     expect(horn).toHaveBeenCalledOnce();
@@ -228,5 +253,82 @@ describe('painted audio', () => {
     expect(dst[0]).toBe(PREBAKED_NOISE[0]);
     expect(dst[PREBAKED_NOISE.length]).toBe(PREBAKED_NOISE[0]);
     expect(dst.some((v) => v !== 0)).toBe(true);
+  });
+});
+
+describe('family upgrade feedback', () => {
+  it.each(ALL_TOWER_TYPES)('routes %s once per tier, without a second flourish on ability buys', type => {
+    const sound = new SoundManager({ muted: false, masterVolume: 1 });
+    const bus = new EventBus();
+    const upgrade = vi.spyOn(sound, 'playTowerUpgrade');
+    const gong = vi.spyOn(sound, 'playSpecUnlock');
+    const confirm = vi.spyOn(sound, 'playUiConfirm');
+    let abilities = false;
+    const stop = bindAudio2D(bus, sound, () => 0, () => undefined, id => id === 34 && abilities);
+    const buy = (tier: number) => bus.emit('towerUpgraded', { type, tier, towerId: 34, x: 2, z: 1 });
+    buy(2);
+    buy(3);
+    buy(4);
+    abilities = true;
+    buy(4);
+    stop();
+    buy(2);
+    expect(upgrade.mock.calls).toEqual([[2, type], [3, type], [4, type]]);
+    expect(gong).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledOnce();
+    sound.dispose();
+  });
+
+  it('preserves the common 3D cue and assigns a different register to every painted family', () => {
+    const sound = new SoundManager({ muted: false, masterVolume: 1 });
+    const bus = new EventBus();
+    const upgrade = vi.spyOn(sound, 'playTowerUpgrade');
+    const stop = sound.bindEvents(bus);
+    bus.emit('towerUpgraded', { type: 'frost', tier: 3, towerId: 12, x: 0, z: 0 });
+    expect(upgrade.mock.calls).toEqual([[3]]);
+    expect(new Set(ALL_TOWER_TYPES.map(t => UPGRADE_VOICES[t].root)).size).toBe(9);
+    stop();
+    sound.dispose();
+  });
+
+  it('keeps the heartbeat outside the ducked group and gates new notes while silent, hidden or disposed', () => {
+    const param = () => ({
+      setValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(),
+      linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
+    });
+    const gain = () => ({ gain: param(), connect: vi.fn(), disconnect: vi.fn() });
+    const master = gain(), effects = gain(), battle = gain();
+    const start = vi.fn();
+    const createGain = vi.fn(gain).mockReturnValueOnce(battle);
+    const ctx = {
+      state: 'running', currentTime: 2, createGain, close: vi.fn(), suspend: vi.fn(async () => undefined),
+      createOscillator: () => ({ frequency: param(), start, stop: vi.fn(), connect: vi.fn() }),
+    };
+    const sound = new SoundManager({ muted: false, masterVolume: 1 });
+    Object.assign(sound, { ctx, masterGain: master, sfxGain: effects });
+    sound.setScreenPan(0);
+    sound.playTowerUpgrade(2, 'frost');
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(createGain.mock.results[1].value.connect).toHaveBeenCalledWith(battle);
+    expect(battle.connect).toHaveBeenCalledWith(effects);
+    sound.playLowLives();
+    expect(battle.gain.linearRampToValueAtTime.mock.calls).toEqual([[0.32, 2.025], [1, 3.25]]);
+    expect(start).toHaveBeenCalledTimes(6);
+    for (const voice of createGain.mock.results.slice(3)) expect(voice.value.connect).toHaveBeenCalledWith(effects);
+    sound.playTowerUpgrade(4, 'frost');
+    expect(start).toHaveBeenCalledTimes(10);
+    sound.playUiTick('resume');
+    expect(start).toHaveBeenCalledTimes(10);
+    sound.updateSettings({ muted: true, masterVolume: 1 });
+    sound.playTowerUpgrade(3, 'frost');
+    sound.playTwinArrival();
+    sound.playCoilBreak();
+    sound.playWyrmReturn();
+    sound.updateSettings({ muted: false, masterVolume: 1 });
+    sound.suspendForBackground();
+    sound.playTowerUpgrade(4, 'beacon');
+    sound.dispose();
+    sound.playTowerUpgrade(2, 'sunlens');
+    expect(start).toHaveBeenCalledTimes(10);
   });
 });
