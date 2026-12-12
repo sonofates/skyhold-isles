@@ -92,6 +92,8 @@ export class DamageNumbers2D {
     this.count = 0;
     const ppu = this.map.layout.pxPerUnit;
     const baseSize = this.atlas.baseSize;
+    // Keep small digits legible as the map shrinks to a phone screen.
+    const zoom = Math.min(1.6, Math.max(1, 0.74 / this.map.fit.scale));
     for (let i = 0; i < POOL_SIZE; i++) {
       const s = this.pool.slots[i];
       const label = this.labels[i];
@@ -107,7 +109,7 @@ export class DamageNumbers2D {
       const tint = damageTint(this.resisted[i] === 1, s.heavy, s.amount, HEAVY_DAMAGE_THRESHOLD);
       label.setNumber(s.amount, false, tint === 'heavy' ? HEAVY_TINT : tint === 'resisted' ? RESISTED_TINT : NORMAL_TINT);
       const pop = k < 0.12 ? 0.75 + (k / 0.12) * 0.35 : 1.1 - Math.min(0.1, (k - 0.12) * 0.25);
-      const sizeScale = (tint === 'heavy' ? HEAVY_SIZE : tint === 'resisted' ? RESISTED_SIZE : NORMAL_SIZE) / baseSize;
+      const sizeScale = (tint === 'heavy' ? HEAVY_SIZE : tint === 'resisted' ? RESISTED_SIZE : NORMAL_SIZE) * zoom / baseSize;
       r.scale.set(pop * sizeScale);
       const box = this.boxes[i];
       box.anchorX = px;
@@ -121,7 +123,7 @@ export class DamageNumbers2D {
       r.alpha = k < 0.6 ? 1 : Math.max(0, (1 - k) / 0.4);
       r.visible = true;
     }
-    placeDamageLabels(this.order, this.count);
+    placeDamageLabels(this.order, this.count, 30 * zoom);
     for (let i = 0; i < this.count; i++) {
       const b = this.order[i];
       this.labels[b.index].root.position.set(b.x, b.y);

@@ -165,6 +165,7 @@ export class BossBar {
     setFontSize(this.name, font);
     this.name.position.set(s.x, Math.max(0, s.y - 3 * ux));
     this.barW = s.w;
+    this.fitName();
     this.barH = Math.max(8, Math.round(10 * ux));
     this.barY = s.y + Math.round(font * 1.48);
     const x0 = s.x - s.w / 2;
@@ -178,6 +179,10 @@ export class BossBar {
     this.trailFill.position.set(x0, this.barY);
     this.trailFill.height = this.barH;
     this.drawScales(this.drawnPips);
+  }
+
+  private fitName(): void {
+    this.name.scale.set(Math.min(1, this.barW / Math.max(1, this.name.getLocalBounds().width)));
   }
 
   /** A fixed molt mark and filled / hollow scales. Only redraw on link or layout changes. */
@@ -209,8 +214,10 @@ export class BossBar {
     const want = label !== null && this.hasSlot;
     if (want) {
       if (this.drawnPips !== pips) this.drawScales(pips);
-      setText(this.name, label);
-      this.name.scale.set(Math.min(1, this.barW / Math.max(1, this.name.getLocalBounds().width)));
+      if (this.name.text !== label) {
+        setText(this.name, label);
+        this.fitName();
+      }
       this.frac = Math.max(0, Math.min(1, frac));
       if (this.alpha <= 0) {
         this.trail = this.frac;

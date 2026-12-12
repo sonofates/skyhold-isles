@@ -47,7 +47,9 @@ export function keepPlacement(id: string, gate?: Level2DGate) {
   const diameter = w * roof[2] / 100;
   return {
     x: x + w * roof[0] / 100, y: y + h * roof[1] / 100,
-    size: diameter / 0.84, flip: roof[0] > 50,
+    size: diameter / 0.84,
+    // The i09 turret sits immediately to the left of the phone settings button.
+    flip: roof[0] > 50 || id === 'i09',
     pole: id === 'i22' || id === 'i54' ? y + h * 0.4 : y + 3,
     depth: gate.front.baseY + 0.01,
   };

@@ -17,7 +17,7 @@ export function damageLabel(index: number): DamageLabel {
 
 /** Find the nearest free interval in each of two rows. A label can only move
  * past an earlier label, so even 28 simultaneous hits have bounded work. */
-export function placeDamageLabels(order: DamageLabel[], count: number): void {
+export function placeDamageLabels(order: DamageLabel[], count: number, rowHeight = 30): void {
   // Stable insertion order, independent of which popup slot was recycled.
   for (let i = 1; i < count; i++) {
     const a = order[i];
@@ -34,7 +34,7 @@ export function placeDamageLabels(order: DamageLabel[], count: number): void {
     const a = order[i];
     let best = Infinity;
     for (let row = 0; row < 2; row++) {
-      const dy = row * 30;
+      const dy = row * rowHeight;
       const y = a.anchorY - dy;
       for (let dir = 1; dir >= -1; dir -= 2) {
         let x = a.anchorX;

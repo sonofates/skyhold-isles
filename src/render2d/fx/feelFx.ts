@@ -719,11 +719,11 @@ export class FeelFx {
   private onWaveClear(e: GameEventMap['waveCompleted']): void {
     if (this.deps.bench) return;
     const w = this.deps.world();
-    // The island's last wave: the win (final blow, fanfare, board) says it.
+    // Count the final clear towards decorations even when the win replaces the stinger.
+    const streak = this.clean.clear();
     if (!w.waveSystem.isEndless && e.waveIndex + 1 >= w.level.waves.length) return;
     if (w.outcome !== 'ongoing') return;
     this.counts.waveClears++;
-    const streak = this.clean.clear();
     const showStreak = streak >= CLEAN_STREAK_SHOW;
     this.deps.sound()?.setScreenPan(0);
     this.deps.sound()?.playWaveClear(showStreak);
