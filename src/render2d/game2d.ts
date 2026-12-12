@@ -45,6 +45,7 @@ import {
 } from './renderResolution.ts';
 import { defeatTip, LeakLog } from './defeatTip.ts';
 import { BuildRing, type RingAction } from './buildRing.ts';
+import { IslandHonors } from './islandHonors.ts';
 import { DamageNumbers2D } from './damageNumbers2d.ts';
 import { EndPanel, endStars } from './endPanel.ts';
 import { starsAwarded, type DifficultyId } from '../data/difficulty.ts';
@@ -223,6 +224,7 @@ export class Game2D {
     this.lensMuzzlePt.y = this.map.pxY(t.z) - this.towers.muzzleOf(t.id, t.type) * HEIGHT_TO_SCREEN * ppu;
     return this.lensMuzzlePt;
   };
+  private readonly honors: IslandHonors;
   readonly damageNumbers: DamageNumbers2D;
   /** "+N" gold rising from fallen foes. */
   readonly goldPops: GoldPops2D;
@@ -414,6 +416,7 @@ export class Game2D {
     this.map = new MapView(art.map.texture, level.layout2d);
     this.layers = new WorldLayers(this.map.world);
     this.gates = new GateLayer(this.layers.actors, level.layout2d.gates ?? [], art.map.overlays);
+    this.honors = new IslandHonors(this.layers.groundFx, level.id, art.baseUrl);
     this.rangeDisc = new Sprite(this.tex.rangeDisc);
     this.rangeDisc.anchor.set(0.5);
     this.rangeDisc.visible = false;
@@ -767,6 +770,7 @@ export class Game2D {
     this.damageNumbers.clear();
     this.goldPops.clear();
     this.feel.reset();
+    this.honors.reset();
     this.uiTicks.reset();
     this.countTicks.reset();
     resetShakeState2D(this.shake);
@@ -1441,6 +1445,7 @@ export class Game2D {
     this.fx.update(simDt > 0 ? simDt : dtSec * 0.25, simDt);
     this.goldPops.update(simDt > 0 ? dtSec : 0);
     this.feel.update(dtSec, simDt, alpha);
+    this.honors.update(this.feel.bestCleanStreak, dtSec, this.reducedMotion);
     this.activeDamagePopups = this.hooks.endless ? 0 : this.damageNumbers.update(simDt > 0 ? dtSec : 0, cfg);
     if (!this.hooks.endless) {
       stepShake2D(this.shake, simDt > 0 && !this.endShown ? dtSec : 0, cfg);
@@ -2616,6 +2621,7 @@ export class Game2D {
       },
       shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
       feel: this.feel.debug(),
+      honors: this.honors.debug(),
       uiTicks: this.uiTicks.count,
       countTicks: this.countTicks.fired,
       countdown: Math.round(this.hudState.countdown * 100) / 100,

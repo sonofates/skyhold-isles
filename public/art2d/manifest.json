@@ -1,5 +1,10 @@
 {
  "version": 1,
+ "victory": {
+  "daisies": "victory/daisies.webp",
+  "blossoms": "victory/blossoms.webp",
+  "pennant": "victory/pennant.webp"
+ },
  "maps": {
   "map-L1c-wide": "map-L1c-wide.webp",
   "map-L1c-layered": "map-L1c-layered.webp",

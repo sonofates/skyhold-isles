@@ -533,6 +533,8 @@ export class FeelFx {
     return h;
   }
 
+  get bestCleanStreak(): number { return this.clean.best; }
+
   private topCard: Rect | null = null;
 
   updateTopCard(info: Rect, buttons: Rect, card: Rect | null): void {
