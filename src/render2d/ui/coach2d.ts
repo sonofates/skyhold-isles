@@ -22,6 +22,10 @@ export interface CoachObs {
   /** The build ring is open on a free plot (pick a tower). */
   readonly buildRingOpen: boolean;
   readonly gold: number;
+  readonly canBuild?: boolean;
+  readonly tower?: string;
+  readonly previewing?: boolean;
+  readonly heroFirst?: boolean;
   /** Cheapest upgrade of a built tower (Infinity when none). */
   readonly cheapestUpgrade: number;
   readonly hasHero: boolean;
@@ -43,9 +47,17 @@ const PATIENCE_WAVES = 4;
  * first wave goes back to "build").
  */
 export function coachStep(prev: CoachStep, o: CoachObs): CoachStep {
-  let s = prev;
+  if (prev === 'done') return prev;
+  if (!o.towers) {
+    if (o.canBuild === false) {
+      if (!o.waves && o.hasHero && !o.heroMoves) return 'hero';
+      return 'wave'; // Wait for kills after the first horn.
+    }
+    return o.buildRingOpen ? 'pick' : 'build';
+  }
+  let s: CoachStep = o.heroFirst && (prev === 'hero' || prev === 'wave') ? 'wave' : prev;
   for (let guard = 0; guard < 8; guard++) {
-    const before = s;
+    const before: CoachStep = s;
     if (s === 'build' || s === 'pick') {
       s = o.towers >= 1 ? 'wave' : o.buildRingOpen ? 'pick' : 'build';
     } else if (s === 'wave') {
@@ -65,18 +77,21 @@ export function coachStep(prev: CoachStep, o: CoachObs): CoachStep {
 
 /** The tip's number (1-based) and text keys; the upgrade tip waits until the player can afford one. */
 export function coachText(step: CoachStep, o: CoachObs, touch: boolean): { n: number; title: MsgKey; text: MsgKey } | null {
+  const build = o.heroFirst ? 3 : 1;
   switch (step) {
     case 'build':
-      return { n: 1, title: 'coach.buildTitle', text: touch ? 'coach.build' : 'coach.buildMouse' };
+      return { n: build, title: 'coach.buildTitle', text: touch ? 'coach.build' : 'coach.buildMouse' };
     case 'pick':
-      return { n: 1, title: 'coach.pickTitle', text: touch ? 'coach.pick' : 'coach.pickMouse' };
+      if (o.previewing) return { n: build, title: 'coach.pickTitle', text: touch ? 'coach.confirm' : 'coach.confirmMouse' };
+      return { n: build, title: 'coach.pickTitle', text: touch ? 'coach.pick' : 'coach.pickMouse' };
     case 'wave':
+      if (o.waves > 0) return { n: 2, title: 'coach.goldTitle', text: 'coach.waitBuild' };
       // The map pans: tip 2 says so (audit #14), while the player waits to call the first wave.
       return { n: 2, title: 'coach.waveTitle', text: touch ? 'coach.wave' : 'coach.waveMouse' };
     case 'upgrade':
-      return o.gold >= o.cheapestUpgrade ? { n: 3, title: 'coach.upgradeTitle', text: touch ? 'coach.upgrade' : 'coach.upgradeMouse' } : { n: 3, title: 'coach.goldTitle', text: 'coach.gold' };
+      return o.gold >= o.cheapestUpgrade ? { n: o.heroFirst ? 4 : 3, title: 'coach.upgradeTitle', text: touch ? 'coach.upgrade' : 'coach.upgradeMouse' } : { n: o.heroFirst ? 4 : 3, title: 'coach.goldTitle', text: 'coach.gold' };
     case 'hero':
-      return { n: 4, title: 'coach.heroTitle', text: touch ? 'coach.hero' : 'coach.heroMouse' };
+      return { n: o.heroFirst ? 1 : 4, title: 'coach.heroTitle', text: touch ? 'coach.hero' : 'coach.heroMouse' };
     case 'meteor':
       return o.meteorReady ? { n: 5, title: 'coach.meteorTitle', text: touch ? 'coach.meteor' : 'coach.meteorMouse' } : null;
     default:
@@ -229,12 +244,12 @@ export function mountCoach(touch: boolean, heroName: string, landmarks: () => Re
         card.style.display = wantShown ? '' : 'none';
       }
       if (msg) {
-        const k = `${step}|${msg.text}`;
+        const k = `${step}|${msg.text}|${o.tower}`;
         if (k !== key) {
           key = k;
           count.textContent = `${msg.n}/${COACH_TOTAL}`;
           title.textContent = t(msg.title, { hero: heroName });
-          text.textContent = t(msg.text, { hero: heroName });
+          text.textContent = t(msg.text, { hero: heroName, tower: o.tower ?? '' });
           card.classList.remove('pop');
           void card.offsetWidth;
           card.classList.add('pop');

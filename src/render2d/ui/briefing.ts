@@ -20,6 +20,7 @@
 import type { ChallengeId } from '../../data/challenges.ts';
 import { DIFFICULTIES, DIFFICULTY_IDS, type DifficultyId } from '../../data/difficulty.ts';
 import type { WorkshopRanks } from '../../data/workshop.ts';
+import { getTowerTierStats } from '../../data/towers.ts';
 import { STAR_RULES } from '../../data/stars.ts';
 import { challengeDesc, challengeName, difficultyName, islandName, islandSubtitle } from '../../i18n/data.ts';
 import { lower, t, type MsgKey } from '../../i18n/index.ts';
@@ -158,6 +159,7 @@ export function showBriefing(
       el('div', 'pu-brief-row pu-brief-hint pu-ink-soft', { 'data-testid': 'brief2d-modes-hint', title: t('brief.modesLocked') }, glyph('lock'), t('brief.modesLockedShort')),
     );
   }
+  const openingTip = lvl.id === 'l1c' ? info.querySelector('.pu-brief-tactic') : null;
   const thumbBox = medal(thumb, 'calc(var(--s) * 14)', st.frontier && st.unlocked);
   thumbBox.classList.add('pu-brief-medal');
   thumbBox.title = islandSubtitle(lvl);
@@ -241,6 +243,8 @@ export function showBriefing(
     // The gold the run will really start with (Workshop, the chosen challenges, difficulty).
     const runChallenges = endless || !DIFFICULTIES[shown].allowsChallenges ? [] : [...chosen];
     const startGold = briefingStartGold2D(lvl.startingGold, modes.workshop ?? {}, runChallenges, shown);
+    if (openingTip) openingTip.replaceChildren(glyph('map'),
+      t(startGold < getTowerTierStats('archer', 1).upgradeCost ? 'brief.heroFirst' : 'brief.tactic.l1c'));
     const goldDiff = startGold - lvl.startingGold;
     goldText.textContent =
       goldDiff === 0

@@ -14,10 +14,10 @@ import { autoplayHooks, benchHooks } from './benchScene.ts';
 import { codexEnemyUrl, mountCodex2D } from './codex2d.ts';
 import { specPortraitUrl } from './specArt.ts';
 import { t } from '../i18n/index.ts';
-import { heroName, islandName, islandWaveTitle } from '../i18n/data.ts';
+import { heroName, islandName, islandWaveTitle, towerName } from '../i18n/data.ts';
 import { AimOverlay, aimHooks, meleeHooks, towersHooks, zooHooks, ZooLabels, type AimSceneState, type MeleeSceneState } from './debugScenes.ts';
 import { ENEMY_DEFS, ENEMY_TYPES } from '../data/enemies.ts';
-import { getTowerTierStats } from '../data/towers.ts';
+import { ALL_TOWER_TYPES, getTowerTierStats } from '../data/towers.ts';
 import type { EnemyType } from '../core/types.ts';
 import { enemyArtKeys, flyingOnlyEnemyArtKeys, waveWindowEnemyTypes } from './enemyArtSet.ts';
 import { FrameStats } from './frameStats.ts';
@@ -493,6 +493,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   let hudLayoutGen = 0;
   let calloutFor: ((waveIndex: number) => import('./ui/waveBanner2d.ts').WaveCallout) | null = null;
   let coachPlot = -1;
+  let coachHeroFirst = false;
   let settingsRef: Settings2D | null = null;
   let gameRef: Game2D | null = null;
   let codexWasPaused = false;
@@ -1177,7 +1178,16 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         if (tw.tier < 3) cheapest = Math.min(cheapest, getTowerTierStats(tw.type, (tw.tier + 1) as 2 | 3).upgradeCost);
       }
       const meteor = game.getAbilityState('meteor');
+      const plot = game.buildRingOpen ? game.ring.plot : coachPlot;
+      const preview = game.buildRingOpen ? game.ring.preview?.type : undefined;
+      const affordable = w.towers.length ? undefined : ALL_TOWER_TYPES.find(type => w.canPlaceTowerAt(plot, 0, type));
+      if (!w.towers.length && !affordable && !game.buildRingOpen) coachHeroFirst = true;
+      const choice = preview ?? affordable;
       const obs = {
+        canBuild: !!affordable,
+        heroFirst: coachHeroFirst,
+        tower: choice && towerName(choice),
+        previewing: !!preview,
         towers: w.towers.length,
         maxTier,
         waves: w.waveSystem.state === 'preFirstWave' ? 0 : w.waveSystem.currentWaveOneBased,
@@ -1205,11 +1215,9 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       let target: { x: number; y: number; dir?: 'down' | 'left' | 'right' | 'up' } | null = null;
       if (step === 'build' && coachPlot >= 0) target = game.plotScreen(coachPlot);
       else if (step === 'pick') {
-        // "The Archer is a good start": the arrow marks the Archer token in the ring (audit #11),
-        // from outside the ring (above a top token, below a bottom one).
-        const tk = game.buildTokenScreen('archer');
+        const tk = choice && game.buildTokenScreen(choice);
         if (tk) target = tk.below ? { x: tk.x, y: tk.y + tk.r, dir: 'up' } : { x: tk.x, y: tk.y - tk.r };
-      } else if (step === 'wave' && game.hud.hornVisible) target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
+      } else if (step === 'wave' && !obs.waves && game.hud.hornVisible) target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
       else if (step === 'upgrade' && w.towers[0] && !game.ringOpen) {
         // Opening a ring can pan the first tower away. Prefer a visible, affordable upgrade.
         for (const tower of w.towers) {

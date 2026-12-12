@@ -154,6 +154,20 @@ describe('gate keep-outs', () => {
 
 describe('first-play coach (l1c)', () => {
   const o0: CoachObs = { towers: 0, maxTier: 0, waves: 0, buildRingOpen: false, gold: 200, cheapestUpgrade: Infinity, hasHero: true, heroMoves: 0, meteorReady: false, meteors: 0 };
+  it('opens with the hero on a zero-gold run and resumes building only when affordable', () => {
+    const hard = { ...o0, heroFirst: true, canBuild: false, gold: 0 };
+    expect(coachStep('build', hard)).toBe('hero');
+    const moved = { ...hard, heroMoves: 1 };
+    expect(coachStep('hero', moved)).toBe('wave');
+    const waiting = { ...moved, waves: 1 };
+    expect(coachStep('wave', waiting)).toBe('wave');
+    expect(coachText('wave', waiting, true)?.text).toBe('coach.waitBuild');
+    const ready = { ...waiting, gold: 100, canBuild: true };
+    expect(coachStep('wave', ready)).toBe('build');
+    expect(coachStep('build', { ...ready, buildRingOpen: true })).toBe('pick');
+    expect(coachText('pick', { ...ready, previewing: true, tower: 'Cannon' }, true)?.text).toBe('coach.confirm');
+    expect(coachStep('pick', { ...ready, towers: 1 })).toBe('upgrade');
+  });
   it('walks build → pick → wave → upgrade → hero → meteor → done from what the player does', () => {
     let s = coachStep('build', o0);
     expect(s).toBe('build');
