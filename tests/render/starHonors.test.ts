@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProgressData } from '../../src/core/types.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { starWallet } from '../../src/game/progression.ts';
-import { keepPlacement, starHonors } from '../../src/render2d/starHonors.ts';
+import { bannerPlacement, keepPlacement, starHonors } from '../../src/render2d/starHonors.ts';
 
 describe('lifetime star honours', () => {
   it.each([[0, 0], [34, 0], [35, 1], [59, 1], [60, 2], [89, 2], [90, 3], [165, 3]])('applies the thresholds at %i', (earned, n) => {
@@ -37,6 +37,22 @@ describe('lifetime star honours', () => {
       expect(pos.y).toBeGreaterThan(y);
       expect(pos.y).toBeLessThan(y + h);
       expect(pos.depth).toBeGreaterThan(gate.front!.baseY);
+      const layout = level.layout2d!;
+      for (const roof of [false, true]) {
+        const flag = bannerPlacement(layout, pos, roof);
+        expect(flag, level.id).not.toBeNull();
+        if (!flag) continue;
+        const r = layout.plotRadius * layout.pxPerUnit;
+        const left = flag.x - flag.size * (flag.flip ? 0.68 : 0.1);
+        const top = flag.y - 0.94 * flag.size;
+        for (const plot of layout.plots) {
+          const px = plot.x * layout.pxPerUnit + layout.imageSize[0] / 2;
+          const py = plot.z * layout.pxPerUnit + layout.imageSize[1] / 2;
+          const dx = Math.max(0, left - px, px - left - 0.78 * flag.size);
+          const dy = Math.max(0, top - py, py - flag.y);
+          expect(Math.hypot(dx, dy), level.id).toBeGreaterThan(r);
+        }
+      }
     }
   });
 });

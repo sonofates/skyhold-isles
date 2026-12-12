@@ -11,7 +11,7 @@ const problems = [];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const only = arg('only');
 const run = id => !only || only.includes(id);
-const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+let page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 page.on('pageerror', error => problems.push(error.message));
 const wait = (ms = 650) => page.waitForTimeout(ms);
 const shot = name => page.screenshot({ path: out + '/' + name + '.jpg', type: 'jpeg', quality: 90 });
@@ -21,7 +21,7 @@ const open = async (level, lang = 'tr', numbers = true, earned = 0) => {
   await wait();
 };
 const state = () => page.evaluate(() => window.__p0.state());
-await page.addInitScript(() => {
+const seedFixture = () => {
   // One isolated Playwright context. Do not carry a completed run's XP, level
   // or newly earned unlocks into the control run or the old-save fixtures.
   if (location.pathname !== '/2d.html') return;
@@ -38,7 +38,8 @@ await page.addInitScript(() => {
     }));
   }
   localStorage.setItem('skyhold_isles_settings_v1', JSON.stringify({ damageNumbers: location.hash !== '#numbers=0' }));
-});
+};
+await page.addInitScript(seedFixture);
 try {
   if (run('4')) {
     await open('i54');
@@ -217,6 +218,26 @@ try {
         assert.equal((await state()).end.seal, false);
       }
     }
+
+    // The 90th star arrives on the board just won, even without reloading.
+    await page.close();
+    page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    page.on('pageerror', error => problems.push(error.message));
+    await page.addInitScript(seedFixture);
+    await page.goto(base + '/2d.html?level=i29&hero=bran&desktop=1&earned=89&lang=tr');
+    await page.waitForFunction(() => !!window.__p0?.state && !document.getElementById('boot'), null, { timeout: 90000 });
+    await wait(1500);
+    await shot('i29-desktop');
+    await page.evaluate(() => window.__p0.forceEnd('won'));
+    await page.waitForFunction(() => !!window.__p0.state().end?.seal, null, { timeout: 20000 });
+    await wait(3100);
+    const skip = page.locator('[data-testid$="-skip"]').first();
+    if (await skip.isVisible()) await skip.click();
+    await wait(2100);
+    const stars = await page.evaluate(() => JSON.parse(localStorage.getItem('skyhold_isles_progress2d_v1')).progress.bestStars.reduce((sum, n) => sum + n, 0));
+    console.log('desktop i29', { stars, seal: (await state()).end.seal });
+    assert.equal(stars, 90);
+    await shot('victory-desktop');
   }
   assert.deepEqual(problems, []);
 } finally {

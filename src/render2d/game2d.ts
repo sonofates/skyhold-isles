@@ -606,7 +606,7 @@ export class Game2D {
   }
 
   applyStarHonors(earned: number): void {
-    this.gates.dressKeep(this.layers.actors, this.level.layout2d?.gates ?? [], this.level.id, this.art, earned);
+    this.gates.dressKeep(this.layers.actors, this.level.layout2d!, this.level.id, this.art, earned);
     if (starHonors(earned).seal) this.end.enableVictorySeal();
   }
 

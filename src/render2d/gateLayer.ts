@@ -1,6 +1,7 @@
 import { Sprite, type Container, type Texture } from 'pixi.js';
 import { tryTexture, type LoadedArt } from './assets2d.ts';
-import { keepPlacement, starHonors } from './starHonors.ts';
+import type { Level2DLayout } from '../data/levels/types.ts';
+import { bannerPlacement, keepPlacement, starHonors } from './starHonors.ts';
 import { frontPlacement, type Level2DGate } from '../data/levels2d/gates.ts';
 
 /**
@@ -17,13 +18,16 @@ export class GateLayer {
 
   /** Decorations share the keep's depth, independent of map resolution swaps.
    * A newly crossed threshold can also be applied to the current victory scene. */
-  dressKeep(actors: Container, gates: readonly Level2DGate[], id: string, art: LoadedArt, earned: number): void {
+  dressKeep(actors: Container, layout: Level2DLayout, id: string, art: LoadedArt, earned: number): void {
     const unlocked = starHonors(earned);
-    const site = keepPlacement(id, gates.find(g => g.role === 'goal'));
+    if (!unlocked.royal) return;
+    const site = keepPlacement(id, layout.gates?.find(g => g.role === 'goal'));
     if (!site) return;
     for (const key of ['royal', 'roof'] as const) {
       const file = art.manifest.victory?.[key];
       if (!file || !unlocked[key]) continue;
+      const placement = key === 'roof' ? site : bannerPlacement(layout, site, unlocked.roof);
+      if (!placement) continue;
       let sprite = this.honors.get(key);
       if (!sprite) {
         sprite = new Sprite();
@@ -32,23 +36,17 @@ export class GateLayer {
         sprite.zIndex = site.depth + (key === 'royal' ? 0.01 : 0);
         this.honors.set(key, sprite);
         actors.addChild(sprite);
-        const target = sprite;
-        void tryTexture(art.baseUrl + file, true).then(texture => {
-          if (!texture || target.destroyed) return;
-          target.texture = texture;
-          const size = key === 'roof' ? site.size : Math.max(65, site.size * 1.25);
-          target.setSize(size, size);
-          if (key === 'royal' && site.flip) target.scale.x *= -1;
-          target.visible = true;
-        });
       }
-      if (key === 'roof') {
-        sprite.anchor.set(0.5, 0.89);
-        sprite.position.set(site.x, site.y);
-      } else {
-        sprite.anchor.set(0.26, 0.94);
-        sprite.position.set(site.x, unlocked.roof ? site.y - site.size * 0.77 : site.pole);
-      }
+      const target = sprite;
+      target.anchor.set(key === 'roof' ? 0.5 : 0.26, key === 'roof' ? 0.89 : 0.94);
+      target.position.set(placement.x, placement.y);
+      void tryTexture(art.baseUrl + file, true).then(texture => {
+        if (!texture || target.destroyed) return;
+        target.texture = texture;
+        const scale = placement.size / texture.width;
+        target.scale.set(key === 'royal' && placement.flip ? -scale : scale, scale);
+        target.visible = true;
+      });
     }
   }
 

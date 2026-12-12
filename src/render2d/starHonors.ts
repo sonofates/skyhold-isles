@@ -1,3 +1,4 @@
+import type { Level2DLayout } from '../data/levels/types.ts';
 import type { Level2DGate } from '../data/levels2d/gates.ts';
 
 /** Read-only unlocks. The workshop and battle both pass starWallet(progress).earned. */
@@ -52,5 +53,35 @@ export function keepPlacement(id: string, gate?: Level2DGate) {
     flip: roof[0] > 50 || id === 'i09',
     pole: id === 'i22' || id === 'i54' ? y + h * 0.4 : y + 3,
     depth: gate.front.baseY + 0.01,
+    rect: gate.front.rect,
   };
+}
+
+/** Try both directions on the turret, then mount the banner on the main keep.
+ * Test the opaque extent of the flag and pole against each plot in map pixels. */
+export function bannerPlacement(layout: Level2DLayout, site: NonNullable<ReturnType<typeof keepPlacement>>, roof: boolean) {
+  const [x, y, w, h] = site.rect;
+  const size = Math.max(65, site.size * 1.25);
+  const left = site.x > x + w / 2;
+  const mounts = [
+    { x: site.x, y: roof ? site.y - site.size * 0.77 : site.pole, size, left: site.flip },
+    ...[0.25, 0.4, 0.57].map(height => {
+      const across = height === 0.25 ? 0.7 : 0.8;
+      return { x: x + w * (left ? 1 - across : across), y: y + h * height, size: size * 0.8, left };
+    }),
+  ];
+  const ppu = layout.pxPerUnit;
+  for (const mount of mounts) {
+    for (const flip of [mount.left, !mount.left]) {
+      const cx = mount.x + (flip ? -0.29 : 0.29) * mount.size;
+      const cy = mount.y - 0.47 * mount.size;
+      const clear = layout.plots.every(plot => {
+        const dx = Math.abs(plot.x * ppu + layout.imageSize[0] / 2 - cx);
+        const dy = Math.abs(plot.z * ppu + layout.imageSize[1] / 2 - cy);
+        return Math.hypot(Math.max(0, dx - 0.39 * mount.size), Math.max(0, dy - 0.47 * mount.size)) > layout.plotRadius * ppu;
+      });
+      if (clear) return { x: mount.x, y: mount.y, size: mount.size, flip };
+    }
+  }
+  return null;
 }
