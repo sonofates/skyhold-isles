@@ -75,11 +75,11 @@ Chromium dokunma emülasyonu, 844×390, tek tarayıcı. İki ayrı çalıştırm
 | Yayla Hisarı · Çözülme | [TR](codex-qa/tr-i03-rematch.jpg) | [EN](codex-qa/en-i03-rematch.jpg) |
 | Zümrüt Basamaklar · Durgun Hava | [TR](codex-qa/tr-i04-rematch.jpg) | [EN](codex-qa/en-i04-rematch.jpg) |
 
-## Açık doğrulamalar ve onay bekleyen öneriler
+## Açık doğrulamalar ve sonraki pilotlar
 
 Fiziksel telefon ve Steam istemcisi bu çalışmaya dahil değildi. İlk hava dalgasından önce ek kapsama sağlayan arsayı yardımsız bulma hedefi 10 yeni oyuncuda en az 8 kişi. Bu deney ve ikinci denemede taktiğin etkisi gerçek oyuncularla ölçülmeli.
 
-Aşağıdaki dört öneri uygulanmadı. Her biri için önce ürün onayı gerekiyor.
+Bu dört pilot sonraki çalışmada uygulandı. [Sonuçları ve oyun içi görüntüleri aç](codex-qa-pilots-4-7.md). Aşağıdaki tablo ilk planı gösteriyor.
 
 | Pilot | İlk deneme ve başarı ölçüsü | Görsel ihtiyacı |
 | --- | --- | --- |
