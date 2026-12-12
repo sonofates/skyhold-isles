@@ -103,6 +103,26 @@ export function fillAirGaps(marks: readonly RouteMark[], path: CompiledPath, spa
   return extra.length ? marks.concat(extra) : marks;
 }
 
+export type AirState = 'gap' | 'held' | 'added';
+export type PlanningMark = RouteMark & { readonly coverage?: AirState };
+
+/** Split at every range boundary. A preview never takes credit for an already held stretch. */
+export function airPlan(marks: readonly RouteMark[], path: CompiledPath, built: readonly AirSpan[],
+  preview: readonly AirSpan[]): readonly PlanningMark[] {
+  const cuts = [...new Set([0, path.totalLength, ...[...built, ...preview].flatMap(s => [s.start, s.end])])].sort((a, b) => a - b);
+  const inside = (spans: readonly AirSpan[], d: number) => spans.some(s => s.start <= d && s.end >= d);
+  const coverage = (d: number): AirState => inside(built, d) ? 'held' : inside(preview, d) ? 'added' : 'gap';
+  const stretches: (AirSpan & { kind: AirState })[] = [];
+  for (let i = 1; i < cuts.length; i++) {
+    const start = cuts[i - 1], end = cuts[i], kind = coverage((start + end) / 2);
+    const prev = stretches.at(-1);
+    if (prev?.kind === kind) prev.end = end;
+    else stretches.push({ start, end, kind });
+  }
+  const filled = fillAirGaps(marks, path, stretches.filter(s => s.kind !== 'gap'));
+  return filled.map(m => m.air ? { ...m, coverage: coverage(path.totalLength - m.remaining) } : m);
+}
+
 /** Choose a first archer by actual road length in reach, rewarding early contact on both lanes.
  * Counting editor vertices instead favoured the densely traced bend at the castle. */
 export function openingPlot(plots: readonly WorldPoint[], routes: Routes): number {

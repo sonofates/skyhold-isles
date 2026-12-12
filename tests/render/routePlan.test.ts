@@ -6,7 +6,7 @@ import { getTowerTierStats } from '../../src/data/towers.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import { CompiledPath } from '../../src/sim/path.ts';
-import { airSpans, coversRoute, fillAirGaps, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
+import { airPlan, airSpans, coversRoute, fillAirGaps, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
 
 const walker: WaveGroupDef = { enemyType: 'grunt', count: 5, spawnInterval: 1, startDelay: 0 };
 const second = { ...walker, lane: 1 };
@@ -77,6 +77,24 @@ describe('route preview', () => {
     expect(airSpans(road(0), { x: 10, z: 0 }, 'archer', 4, 1)).toEqual([
       { start: 6, end: 9 }, { start: 11, end: 14 },
     ]);
+  });
+
+  it('distinguishes existing and additional reach on the first flight wave, including a narrow extension', () => {
+    const level = LEVELS_2D.find(l => l.id === 'l1c')!;
+    const world = new SimWorld(level, new EventBus());
+    const path = world.flightPath;
+    const base = waveRoutes(level.waves[4].groups, world);
+    const plots = level.layout2d!.plots;
+    const spans = plots.map(p => airSpans(path, p, 'archer'));
+    const held = spans.find(s => s.length)!;
+    const future = spans.find(s => s.some(a => a.start > held[0].end || a.end < held[0].start))!;
+    expect(future).toBeDefined();
+    const plan = airPlan(base, path, held, future);
+    expect(new Set(plan.filter(m => m.air).map(m => m.coverage))).toEqual(new Set(['gap', 'held', 'added']));
+    expect(airPlan(base, path, held, held).some(m => m.coverage === 'added')).toBe(false);
+    const tiny = airPlan(base, path, [{ start: 1, end: 4 }], [{ start: 3, end: 4.01 }]);
+    expect(tiny.some(m => m.coverage === 'added')).toBe(true);
+    expect(airPlan(base, path, [], []).filter(m => m.air).every(m => m.coverage === 'gap')).toBe(true);
   });
 
   it('recommends a real Meadow Crossing plot with Archer coverage on both roads', () => {
