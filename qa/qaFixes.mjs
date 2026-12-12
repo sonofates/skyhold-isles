@@ -82,6 +82,38 @@ try {
     assert.ok(Math.abs(selected.x - cannon.x) < 2);
     assert.match(await page.locator('[data-testid="coach2d-card"] .pu-coach-text').textContent(), lang === 'tr' ? /Top/ : /Cannon/);
     console.log(lang, 'hero → horn → affordable build → cannon', selected);
+    await open('l1c&coach=1');
+    assert.equal((await state()).gold, 200);
+    await tap(await step('build'));
+    const archer = await step('pick');
+    const tesla = (await state()).ring.tokens[3];
+    await tap(tesla);
+    const arrow = await step('pick');
+    assert.notDeepEqual(arrow, archer);
+    assert.ok(Math.abs(arrow.x - tesla.x) < 2);
+    assert.match(await page.getByTestId('coach2d-card').textContent(), /Tesla/);
+    await shot('normal-tesla');
+
+    // Refuse only the actual progress slot, then retry via the visible parchment.
+    await page.evaluate(() => {
+      localStorage.setItem('skyhold_isles_story2d_seen_v1', JSON.stringify(['l1c:outro']));
+      const write = Storage.prototype.setItem;
+      window.restoreStorage = () => { Storage.prototype.setItem = write; };
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && key === 'skyhold_isles_progress2d_v1') throw new DOMException('Full', 'QuotaExceededError');
+        write.call(this, key, value);
+      };
+      window.__p0.forceEnd('won');
+    });
+    const pending = page.getByTestId('pending-run');
+    await pending.waitFor({ timeout: 15000 });
+    await shot('save-pending');
+    await page.evaluate(() => window.restoreStorage());
+    await pending.locator('button.pu-plank').tap();
+    await pending.waitFor({ state: 'hidden', timeout: 8000 });
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('skyhold_isles_progress2d_v1')).progress);
+    assert.ok(saved.bestStars[0] > 0 && saved.unlockedLevelIndex >= 1);
+    console.log(lang, 'normal Tesla and save retry passed');
     await page.close();
   }
   assert.deepEqual(problems, []);
