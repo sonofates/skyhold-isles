@@ -2,7 +2,7 @@
 
 **12 Aralık 2026** · `codex/qa-fixes` · Başlangıç `526b6a0e`
 
-**Güncel durum** · [Son kontroller, Android boyutu, düzeltilen menü ve yeni görev tablosu](codex-qa-son-kontroller.md)
+**Güncel durum** · [Yayın incelemesi sonrasındaki altı düzeltme](codex-qa-kapanis.md) · [Android boyutu, menü ve görev tablosu](codex-qa-son-kontroller.md)
 
 **İlk turun sonucu** — 2.912 test geçti, 2 beklenen hata var, atlanan test yok. İki derleme de geçti. Üç denge simülasyonunun çıktıları başlangıç sürümüyle bayt bayt aynı. 55 adadaki 110 meydan okumanın her biri Normal’de tek başına kazanıldı. [Görev sonuçlarını aç](codex-qa/gorevler.csv).
 
