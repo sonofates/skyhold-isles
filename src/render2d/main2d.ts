@@ -3,7 +3,6 @@ import './ui/fredokaTr.css';
 // The painted DOM kit stays in the entry stylesheet (as before the battle split) so its cascade
 // order ahead of every screen's own CSS is unchanged.
 import './ui/paintedUi.css';
-import { LEVELS_2D } from '../data/levels2d/index.ts';
 import { t } from '../i18n/index.ts';
 import { isDesktopShell, setPresence } from '../platform/desktopShell.ts';
 import { loadSettings } from '../platform/storage.ts';
@@ -64,7 +63,7 @@ async function runTitleScreen(q: URLSearchParams, title: typeof import('./ui/tit
       // as it was (no fade-in over the title's loading bar, audit #17).
       const back = q.get('titleopen') === 'settings' && !settingsReopened;
       settingsReopened = true;
-      void import('./ui/metaScreens.ts').then(({ openSettings }) => {
+      void Promise.all([import('./ui/metaScreens.ts'), import('../data/levels2d/index.ts')]).then(([{ openSettings }, { LEVELS_2D }]) => {
         const sheet = openSettings({ levels: LEVELS_2D, onChange: () => undefined, onClose, reloadTo: '?title=1&titleopen=settings' });
         if (back) sheet.overlay.classList.add('pu-instant');
       });

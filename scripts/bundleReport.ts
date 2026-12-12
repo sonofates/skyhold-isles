@@ -9,6 +9,7 @@
  * and the biggest modules of the initial set (so a regression names its culprit).
  *
  * Usage: `npm run perf:bundle` (writes nothing into the repo; `--json` prints a machine summary,
+ * `--check` verifies chunk sizes and lazy imports on the actual generated bundle,
  * `--out=DIR` keeps the build somewhere else, default a temp dir that is deleted afterwards).
  */
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -113,9 +114,21 @@ function report(bundle: Bundle): void {
   mods.sort((a, b) => b[1] - a[1]);
   const big = Object.entries(bundle)
     .filter(([f]) => f.endsWith('.js'))
-    .map(([f, o]) => [f, o.type === 'chunk' ? o.code.length : 0] as const)
+    .map(([f, o]) => [f, o.type === 'chunk' ? Buffer.byteLength(o.code) : 0] as const)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 12);
+  if (args.includes('--check')) {
+    const violations = big.filter(([, bytes]) => bytes > 500_000).map(([file, bytes]) => file + ' (' + bytes + ' bytes)');
+    for (const [file, out] of Object.entries(bundle)) {
+      if (out.type !== 'chunk') continue;
+      for (const id of Object.keys(out.modules)) {
+        if (initial.has(file) && id.endsWith('/data/levels2d/index.ts')) violations.push('Campaign in boot: ' + file);
+        if (map.has(file) && id.includes('/node_modules/pixi.js/')) violations.push('Pixi on map: ' + file);
+        if (battle.has(file) && /\/render2d\/(benchScene|abScene|debugScenes)\.ts$/.test(id)) violations.push('QA scene in battle: ' + file);
+      }
+    }
+    if (violations.length) throw new Error('Bundle check failed: ' + [...new Set(violations)].join(', '));
+  }
   if (asJson) {
     const order = (set: Set<string>): string[] => [...set].sort();
     const paths = { initial: order(initial), map: order(map), battle: order(battle) };

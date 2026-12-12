@@ -89,16 +89,18 @@ export default defineConfig(({ mode }) => {
           slice2d: resolve(ROOT, '2d.html'),
         },
         output: {
-          // three.js (~60% of the JS) changes far less often than game code: its own chunk downloads in
-          // parallel with the app chunk and stays cached across deploys. Pixi likewise (2D only).
-          // Vite's dynamic-import helper gets its own tiny chunk at a higher priority: Pixi's own
-          // lazy imports depend on it, and as a plain `manualChunks` name it was pulled into `pixi`
-          // with them, so the 2D title / world map downloaded all of Pixi just to lazy-load a screen.
+          // Match only the named modules. Pulling their dependencies into the same group
+          // would make the 2D title load renderer code through Vite's preload helper.
+          // Leave Pixi's WebGL, WebGPU and canvas backends as separate on-demand imports.
           codeSplitting: {
+            includeDependenciesRecursively: false,
             groups: [
               { name: 'preload', test: /vite\/preload-helper/, priority: 3 },
-              { name: 'three', test: /\/node_modules\/three\//, priority: 2 },
-              { name: 'pixi', test: /\/node_modules\/(pixi\.js|@pixi)\//, priority: 1 },
+              { name: 'three-core', test: /\/three\/build\/three\.core\.js$/, priority: 2 },
+              { name: 'three', test: /\/node_modules\/three\//, priority: 1 },
+              { name: 'effects', test: /\/node_modules\/(postprocessing|n8ao)\// },
+              { name: 'sim', test: /\/src\/sim\// },
+              { name: 'battle-ui', test: /\/src\/render2d\/(hud|buildRing|uiKit|endPanel|hudText|qaText)\.ts$/ },
             ],
           },
         },

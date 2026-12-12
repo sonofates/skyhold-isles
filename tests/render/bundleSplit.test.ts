@@ -60,6 +60,15 @@ describe('2d.html first paint stays light (bundle split)', () => {
     expect(main).not.toMatch(/^import [^;]*'\.\/battle2d\.ts'/m);
   });
 
+  it('loads the campaign and QA scenes only when needed', () => {
+    const boot = staticClosure(join(ROOT, 'src/render2d/main2d.ts'));
+    expect(boot.has(join(ROOT, 'src/data/levels2d/index.ts'))).toBe(false);
+    const battle = staticClosure(join(ROOT, 'src/render2d/battle2d.ts'));
+    for (const scene of ['benchScene', 'debugScenes', 'abScene']) {
+      expect(battle.has(join(ROOT, 'src/render2d/' + scene + '.ts'))).toBe(false);
+    }
+  });
+
   it("Vite's preload helper is kept out of the vendor chunks", () => {
     const cfg = readFileSync(join(ROOT, 'vite.config.ts'), 'utf8');
     expect(cfg).toMatch(/name: 'preload', test: \/vite\\\/preload-helper\/, priority: 3/);

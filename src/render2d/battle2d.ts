@@ -7,16 +7,14 @@ import { Application, isWebGLSupported, UPDATE_PRIORITY } from 'pixi.js';
 import { getLevelById, LEVELS_2D } from '../data/levels2d/index.ts';
 import { storyPressureCount } from '../data/levels/types.ts';
 import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
-import { AbScene } from './abScene.ts';
 import { artCheckSummary, mountArtCheck } from './artCheck.ts';
 import { changeMapVariant, loadArt } from './assets2d.ts';
 import { starWallet } from '../game/progression.ts';
-import { autoplayHooks, benchHooks } from './benchScene.ts';
 import { codexEnemyUrl, mountCodex2D } from './codex2d.ts';
 import { specPortraitUrl } from './specArt.ts';
 import { t } from '../i18n/index.ts';
 import { heroName, islandName, islandWaveTitle, towerName } from '../i18n/data.ts';
-import { AimOverlay, aimHooks, meleeHooks, towersHooks, zooHooks, ZooLabels, type AimSceneState, type MeleeSceneState } from './debugScenes.ts';
+import type { AimSceneState, MeleeSceneState } from './debugScenes.ts';
 import { ENEMY_DEFS, ENEMY_TYPES } from '../data/enemies.ts';
 import { ALL_TOWER_TYPES, getTowerTierStats } from '../data/towers.ts';
 import type { EnemyType } from '../core/types.ts';
@@ -416,6 +414,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   const rendererName = (app.renderer as unknown as { name?: string }).name ?? 'unknown';
 
   if (ab) {
+    const { AbScene } = await import('./abScene.ts');
     const scene = new AbScene(app, art, level);
     const onResize = (): void => {
       scene.resize(app.screen.width, app.screen.height);
@@ -436,13 +435,13 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   let hooks: Game2DHooks = {};
   let aimState: AimSceneState | null = null;
   let meleeState: MeleeSceneState | null = null;
-  if (bench > 0) hooks = benchHooks(bench);
+  if (bench > 0) hooks = (await import('./benchScene.ts')).benchHooks(bench);
   else if (q.get('melee') === '1') {
     meleeState = { towerId: -1, rally: null, lane: 0, spawned: 0 };
     const types = (q.get('types') ?? 'grunt,brute,golem,mite')
       .split(',')
       .filter((t): t is EnemyType => (ENEMY_TYPES as readonly string[]).includes(t));
-    hooks = meleeHooks(
+    hooks = (await import('./debugScenes.ts')).meleeHooks(
       {
         tier: Math.max(1, Math.min(3, Number(q.get('tier') ?? 3) || 3)),
         types: types.length > 0 ? types : ['grunt'],
@@ -458,15 +457,15 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     const only = (q.get('types') ?? '')
       .split(',')
       .filter((t): t is EnemyType => (ENEMY_TYPES as readonly string[]).includes(t));
-    hooks = zooHooks(only.length > 0 ? only : undefined);
+    hooks = (await import('./debugScenes.ts')).zooHooks(only.length > 0 ? only : undefined);
   }
   else if (q.get('towers') === 'aim') {
     const type = (['archer', 'cannon', 'ballista', 'mortar'] as const).find((x) => x === q.get('type')) ?? 'cannon';
     const tier = Math.max(1, Math.min(3, Number(q.get('tier') ?? 1) || 1));
     aimState = { type, tier, plot: -1, sectors: [], current: -1, since: 0 };
-    hooks = aimHooks(type, tier, aimState, Math.max(0.5, Number(q.get('hold') ?? 1.6) || 1.6));
-  } else if (q.get('towers') === '1') hooks = towersHooks(Math.max(0, Math.min(3, Number(q.get('tier') ?? 0) || 0)) || null);
-  else if (q.get('autoplay') === '1') hooks = autoplayHooks(level.scriptedBuildOrder ?? []);
+    hooks = (await import('./debugScenes.ts')).aimHooks(type, tier, aimState, Math.max(0.5, Number(q.get('hold') ?? 1.6) || 1.6));
+  } else if (q.get('towers') === '1') hooks = (await import('./debugScenes.ts')).towersHooks(Math.max(0, Math.min(3, Number(q.get('tier') ?? 0) || 0)) || null);
+  else if (q.get('autoplay') === '1') hooks = (await import('./benchScene.ts')).autoplayHooks(level.scriptedBuildOrder ?? []);
   // End panel: Next Isle = the following island on the world map route (only when it is open, or
   // this run just won it open), World Map = back to the map. Plain play records wins in the 2D save
   // and shows the island's after-battle story once; QA / debug scenes record nothing.
@@ -1120,8 +1119,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       });
     }
   }
-  const zooLabels = q.get('zoo') === '1' ? new ZooLabels(game) : null;
-  const aimOverlay = aimState && q.get('overlay') !== '0' ? new AimOverlay(game) : null;
+  const zooLabels = q.get('zoo') === '1' ? new (await import('./debugScenes.ts')).ZooLabels(game) : null;
+  const aimOverlay = aimState && q.get('overlay') !== '0' ? new (await import('./debugScenes.ts')).AimOverlay(game) : null;
   const manual = meleeState !== null && q.get('manual') === '1';
   if (meleeState) {
     const ms = meleeState;
