@@ -2,7 +2,9 @@
 
 **12 Aralık 2026** · `codex/qa-fixes` · Başlangıç `526b6a0e`
 
-**Sonuç** — 2.912 test geçti, 2 beklenen hata var, atlanan test yok. İki derleme de geçti. Üç denge simülasyonunun çıktıları başlangıç sürümüyle bayt bayt aynı. 55 adadaki 110 meydan okumanın her biri Normal’de tek başına kazanıldı. [Görev sonuçlarını aç](codex-qa/gorevler.csv).
+**Güncel durum** · [Son kontroller, Android boyutu, düzeltilen menü ve yeni görev tablosu](codex-qa-son-kontroller.md)
+
+**İlk turun sonucu** — 2.912 test geçti, 2 beklenen hata var, atlanan test yok. İki derleme de geçti. Üç denge simülasyonunun çıktıları başlangıç sürümüyle bayt bayt aynı. 55 adadaki 110 meydan okumanın her biri Normal’de tek başına kazanıldı. [Görev sonuçlarını aç](codex-qa/gorevler.csv).
 
 Codex Desktop’ın yönettiği ayrı çalışma ağacında ilk on ada yamasını 18 dosyayla birlikte ilk commit olarak aldım (`e4c3dc2a`). Ana çalışma klasöründeki değişiklikleri korudum. Canlı sürüme yayın, birleştirme veya ücretli üretim yapılmadı.
 
@@ -37,7 +39,7 @@ Hermes’te ağır işlemleri `sky-heavy` altında sırayla çalıştırdım. Te
 | `sim:balance` | Greedy 71/71, zayıf bot 6/71 |
 | `sim:difficulty` | Kolay, Normal, Zor sırasıyla kampanya botu 55, 55, 23 ada kazandı. Zayıf bot 43, 5, 3 ve donanımsız bot 53, 6, 0 adayı geçti. |
 | `sim:items` | Normal’de eşya kuşağıyla iki profilde 55/55. Seçili kuşakla zayıf bot Normal’de 5’ten 14’e, kampanya botu Zor’da 23’ten 40’a çıktı. |
-| Web ve masaüstü | İki Vite derlemesi de geçti. Tam hikâye WebP sayısı webde 0, masaüstünde 37. Büyük paket uyarıları sürüyor. |
+| Web ve masaüstü | İki Vite derlemesi de geçti. Tam hikâye WebP sayısı webde 0, masaüstünde 37. Bu ilk derlemedeki büyük paket uyarıları [son turda giderildi](codex-qa-son-kontroller.md). |
 
 Başlangıç, Faz 1 ve son sürüm için aynı sonucu veren simülasyon günlüklerinin SHA-256 değerleri aşağıda.
 
@@ -49,11 +51,11 @@ Başlangıç, Faz 1 ve son sürüm için aynı sonucu veren simülasyon günlük
 
 **Görev testi** — `node --import tsx scripts/qaChallengeSweep.ts` her adanın iki kuralını ayrı koşuyor. Normal zorluk, 20. seviye kahraman, 165 yıldızlık atölye bütçesi, eşya yok. 109 koşuda Bran, yalnızca i03 Çözülme’de Wren kullanıldı. Bran’ın sabit dizilimi bu kuralda kaybetti. Wren aynı dizilimle 10 canla bitirdi. İlk zaferden hemen sonra veya iki kural aynı anda açıkken kazanılabilirlik bu testin dışında.
 
-**Öncelikli oyuncu testi** — i44 ve i48’de İnce Kese, i53’te Durgun Hava yalnızca bir canla tamamlandı. İlk oyuncu testlerine bu üç görevden başlanmasını öneriyorum.
+**İlk tarama** — i44 ve i48’de İnce Kese, i53’te Durgun Hava yalnızca bir canla tamamlandı. [Son taramada](codex-son/gorevler.csv) üç görev değişti. Yeni görevlerde sırasıyla 7, 10 ve 4 can kaldı.
 
 ## Telefon görüntüleri
 
-Chromium dokunma emülasyonu, 844×390, tek tarayıcı. İki ayrı çalıştırmada `python3 qa/withPreview.py --port=4693 node qa/qaFixes.mjs --workers=1` ve aynı komutla `qa/qaPilots.mjs` kullanıldı. i03’te açık inşa menüsü dalga etiketinin bir kısmını örtüyor. Menü kapanınca etiket yeniden görünüyor.
+Chromium dokunma emülasyonu, 844×390, tek tarayıcı. İki ayrı çalıştırmada `python3 qa/withPreview.py --port=4693 node qa/qaFixes.mjs --workers=1` ve aynı komutla `qa/qaPilots.mjs` kullanıldı. Bu ilk görüntülerde i03’te açık inşa menüsü dalga etiketinin bir kısmını örtüyordu. [Düzeltilmiş menüyü aç](codex-son/tr-844-ring.jpg).
 
 | Sahne | Türkçe | İngilizce |
 | --- | --- | --- |

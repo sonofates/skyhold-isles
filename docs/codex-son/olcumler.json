@@ -1,0 +1,221 @@
+{
+  "before": "f9aa3613",
+  "after": "e1669b91",
+  "jsAndCssBytes": {
+    "before": {
+      "initial (2d.html static)": {
+        "js": 736294,
+        "css": 63106,
+        "jsGz": 200744,
+        "cssGz": 12696,
+        "files": 5
+      },
+      "title + world map": {
+        "js": 966115,
+        "css": 125285,
+        "jsGz": 286200,
+        "cssGz": 28022,
+        "files": 35
+      },
+      "battle": {
+        "js": 2281704,
+        "css": 110170,
+        "jsGz": 683215,
+        "cssGz": 24257,
+        "files": 27
+      },
+      "total emitted": {
+        "js": 3999623,
+        "css": 269252,
+        "jsGz": 1242666,
+        "cssGz": 57333,
+        "files": 180
+      }
+    },
+    "after": {
+      "initial (2d.html static)": {
+        "js": 541634,
+        "css": 63106,
+        "jsGz": 146736,
+        "cssGz": 12696,
+        "files": 6
+      },
+      "title + world map": {
+        "js": 966619,
+        "css": 125285,
+        "jsGz": 286813,
+        "cssGz": 28022,
+        "files": 38
+      },
+      "battle": {
+        "js": 2072211,
+        "css": 110170,
+        "jsGz": 635494,
+        "cssGz": 24257,
+        "files": 45
+      },
+      "total emitted": {
+        "js": 4011044,
+        "css": 269252,
+        "jsGz": 1259948,
+        "cssGz": 57333,
+        "files": 209
+      }
+    }
+  },
+  "browserBench": {
+    "host": "Linux, Chromium SwiftShader",
+    "viewport": [
+      915,
+      412
+    ],
+    "dpr": 2.6,
+    "seconds": 15,
+    "before": {
+      "browser": "159.0.8154.6",
+      "cpuRate": 1,
+      "audio": true,
+      "query": "?bench=150&level=i16&endless=1&wave=20",
+      "samples": 622,
+      "wave": 20,
+      "towers": 26,
+      "enemies": 149,
+      "fps": 41.607299338430565,
+      "frameMs": [
+        16.700000000000728,
+        50.099999999998545,
+        66.70000000000073
+      ],
+      "drawCalls": [
+        6,
+        26
+      ],
+      "tier": "low",
+      "canvas": [
+        595,
+        268
+      ],
+      "particles": {
+        "capacity": 360,
+        "active": 59,
+        "peak": 64,
+        "spawned": 2965,
+        "dropped": 1403
+      }
+    },
+    "after": {
+      "browser": "159.0.8154.6",
+      "cpuRate": 1,
+      "audio": true,
+      "query": "?bench=150&level=i16&endless=1&wave=20",
+      "samples": 618,
+      "wave": 20,
+      "towers": 26,
+      "enemies": 149,
+      "fps": 41.155826080007465,
+      "frameMs": [
+        16.700000000000728,
+        50,
+        66.70000000000073
+      ],
+      "drawCalls": [
+        6,
+        26
+      ],
+      "tier": "low",
+      "canvas": [
+        595,
+        268
+      ],
+      "particles": {
+        "capacity": 360,
+        "active": 63,
+        "peak": 64,
+        "spawned": 2989,
+        "dropped": 1384
+      }
+    },
+    "afterCpu2x": {
+      "browser": "159.0.8154.6",
+      "cpuRate": 2,
+      "audio": true,
+      "query": "?bench=150&level=i16&endless=1&wave=20",
+      "samples": 596,
+      "wave": 20,
+      "towers": 26,
+      "enemies": 150,
+      "fps": 39.73492273024255,
+      "frameMs": [
+        16.700000000000728,
+        50.100000000000364,
+        83.40000000000146
+      ],
+      "drawCalls": [
+        6,
+        26
+      ],
+      "tier": "low",
+      "canvas": [
+        595,
+        268
+      ],
+      "particles": {
+        "capacity": 360,
+        "active": 51,
+        "peak": 64,
+        "spawned": 2801,
+        "dropped": 1295
+      }
+    }
+  },
+  "androidCopyBytes": {
+    "dist/art2d": 304014107,
+    "android/app/src/main/assets/public/art2d": 211609987
+  },
+  "buildFiles": {
+    "dist": [
+      {
+        "name": "main-DODcisRg.js",
+        "bytes": 472133
+      },
+      {
+        "name": "battle2d-Coeu75cQ.js",
+        "bytes": 458000
+      },
+      {
+        "name": "codexData-CgdDZaI_.js",
+        "bytes": 440125
+      },
+      {
+        "name": "three-DgBXYW6Y.js",
+        "bytes": 403272
+      },
+      {
+        "name": "effects-EZ3Sf_dq.js",
+        "bytes": 319129
+      }
+    ],
+    "desktop-dist": [
+      {
+        "name": "main-DODcisRg.js",
+        "bytes": 472133
+      },
+      {
+        "name": "battle2d-DlZRWLi3.js",
+        "bytes": 458000
+      },
+      {
+        "name": "codexData-CgdDZaI_.js",
+        "bytes": 440125
+      },
+      {
+        "name": "three-DgBXYW6Y.js",
+        "bytes": 403272
+      },
+      {
+        "name": "effects-EZ3Sf_dq.js",
+        "bytes": 319129
+      }
+    ]
+  }
+}

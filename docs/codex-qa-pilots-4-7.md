@@ -60,7 +60,7 @@ Hermes’te kontrolleri `sky-heavy` ile sırayla çalıştırdım. Yerel dal ve 
 | --- | --- |
 | TypeScript ve ESLint | Geçti |
 | Vitest | 246 dosyada 2.930 test geçti, 2 beklenen hata, 0 atlanan |
-| Web ve masaüstü derlemeleri | İkisi de geçti. Tam hikâyeye ait WebP sayıları sırasıyla 0 ve 37. Büyük paket uyarısı sürüyor. |
+| Web ve masaüstü derlemeleri | İkisi de geçti. Tam hikâyeye ait WebP sayıları sırasıyla 0 ve 37. Bu derlemedeki boyut uyarısı [son turda giderildi](codex-qa-son-kontroller.md). |
 | Denge, zorluk ve eşya simülasyonları | Üç simülasyonun çıktıları da başlangıç sürümü `526b6a0e` ile bayt bayt aynı. Sonrasında yalnızca sancak yerleşimi, tarayıcı senaryosu ve yerleşim testi güncellendi. [Günlüklerin SHA-256 değerleri](codex-qa-fixes.md) korunuyor. |
 | Çizimler | ImageGen ile altı şeffaf WebP, toplam 47.212 bayt. Ham dosyalar yerelde kaldı. Flow ve Omni kullanılmadı. |
 
