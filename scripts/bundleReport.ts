@@ -12,7 +12,7 @@
  * `--check` verifies chunk sizes and lazy imports on the actual generated bundle,
  * `--out=DIR` keeps the build somewhere else, default a temp dir that is deleted afterwards).
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -52,13 +52,11 @@ function closure(bundle: Bundle, roots: string[]): Set<string> {
   return seen;
 }
 
-function sizeOf(bundle: Bundle, files: Iterable<string>): Sizes {
+function sizeOf(emitted: ReadonlyMap<string, Buffer>, files: Iterable<string>): Sizes {
   const s: Sizes = { js: 0, css: 0, jsGz: 0, cssGz: 0, files: 0 };
   for (const f of files) {
-    const out = bundle[f];
-    if (!out) continue;
-    const code = out.type === 'chunk' ? out.code : out.source;
-    const buf = typeof code === 'string' ? Buffer.from(code) : Buffer.from(code);
+    const buf = emitted.get(f);
+    if (!buf) continue;
     if (f.endsWith('.js')) {
       s.js += buf.length;
       s.jsGz += gzipSync(buf).length;
@@ -92,17 +90,19 @@ function entryFor(bundle: Bundle, html: string): string {
 const ROOT = process.cwd() + '/';
 const kb = (n: number): string => `${(n / 1024).toFixed(1)} kB`;
 
-function report(bundle: Bundle): void {
+function report(bundle: Bundle, dir: string): void {
   const entry = entryFor(bundle, '2d.html');
   const initial = closure(bundle, [entry]);
   const map = closure(bundle, [entry, ...chunksFor(bundle, ['/render2d/ui/titleScreen.ts', '/render2d/ui/worldMap.ts'])]);
   const battle = closure(bundle, [entry, ...chunksFor(bundle, ['/render2d/game2d.ts', '/render2d/ui/battleHud.ts'])]);
   const all = Object.keys(bundle).filter((f) => f.endsWith('.js') || f.endsWith('.css'));
+  // Preload helpers and other late transformations can change the bytes after generateBundle.
+  const emitted = new Map(all.map(f => [f, readFileSync(join(dir, f))]));
   const rows: [string, Sizes][] = [
-    ['initial (2d.html static)', sizeOf(bundle, initial)],
-    ['title + world map', sizeOf(bundle, map)],
-    ['battle', sizeOf(bundle, battle)],
-    ['total emitted', sizeOf(bundle, all)],
+    ['initial (2d.html static)', sizeOf(emitted, initial)],
+    ['title + world map', sizeOf(emitted, map)],
+    ['battle', sizeOf(emitted, battle)],
+    ['total emitted', sizeOf(emitted, all)],
   ];
   // Biggest source modules of the initial set (rendered, pre-minify-ish lengths per module).
   const mods: [string, number][] = [];
@@ -112,9 +112,9 @@ function report(bundle: Bundle): void {
     for (const [id, m] of Object.entries(out.modules)) mods.push([id.startsWith(ROOT) ? id.slice(ROOT.length) : id, m.renderedLength]);
   }
   mods.sort((a, b) => b[1] - a[1]);
-  const big = Object.entries(bundle)
+  const big = [...emitted]
     .filter(([f]) => f.endsWith('.js'))
-    .map(([f, o]) => [f, o.type === 'chunk' ? Buffer.byteLength(o.code) : 0] as const)
+    .map(([f, buf]) => [f, buf.length] as const)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 12);
   if (args.includes('--check')) {
@@ -158,8 +158,9 @@ function reporter(): Plugin {
   return {
     name: 'skyhold-bundle-report',
     apply: 'build',
-    generateBundle(_o, bundle) {
-      report(bundle);
+    writeBundle({ dir }, bundle) {
+      if (!dir) throw new Error('Bundle report requires an output directory');
+      report(bundle, dir);
     },
   };
 }
