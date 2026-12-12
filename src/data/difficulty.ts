@@ -14,6 +14,11 @@ import { combineRunModifiers, type RunModifierPatch, type RunModifiers } from '.
  */
 export type DifficultyId = 'easy' | 'normal' | 'hard';
 
+/** Apply the island-specific Hard adjustment exactly once, after run modifiers. */
+export function islandEnemyHp(id: DifficultyId, base: number, hardHp?: number): number {
+  return base * (id === 'hard' && hardHp !== undefined && Number.isFinite(hardHp) && hardHp > 0 ? hardHp : 1);
+}
+
 export const DIFFICULTY_IDS: readonly DifficultyId[] = ['easy', 'normal', 'hard'];
 
 export const DEFAULT_DIFFICULTY: DifficultyId = 'normal';

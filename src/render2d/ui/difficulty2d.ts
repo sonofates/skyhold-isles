@@ -4,7 +4,7 @@
  * src/data/difficulty.ts), and the emblems (sprout / sword / skull) used by the briefing selector,
  * the HUD badge, the end panel, the world-map Hard ribbon and the Logbook.
  */
-import { DEFAULT_DIFFICULTY, DIFFICULTIES, parseDifficulty, type DifficultyId } from '../../data/difficulty.ts';
+import { islandEnemyHp, DEFAULT_DIFFICULTY, DIFFICULTIES, parseDifficulty, type DifficultyId } from '../../data/difficulty.ts';
 import { t, type MsgKey } from '../../i18n/index.ts';
 import { DIFFICULTY_EMBLEMS } from './difficultyEmblems.ts';
 import './difficulty2d.css';
@@ -43,11 +43,12 @@ const pct = (mul: number): number => Math.round(Math.abs(1 - mul) * 100);
  * One line for the selector: the patch's rules and the reward, e.g. "Foes −25% health · −8% speed ·
  * +25% gold · +5 lives · max 1★". Normal: "The isle as it was built · up to 3★".
  */
-export function difficultyRuleText(id: DifficultyId): string {
+export function difficultyRuleText(id: DifficultyId, hardHp?: number): string {
   if (id === 'normal') return t('diff.normalDesc');
   const p = DIFFICULTIES[id].patch;
   const parts: string[] = [];
-  if (p.enemyHpMul !== undefined && pct(p.enemyHpMul) > 0) parts.push(t(p.enemyHpMul > 1 ? 'diff.hpUp' : 'diff.hpDown', { n: pct(p.enemyHpMul) }));
+  const hp = islandEnemyHp(id, p.enemyHpMul ?? 1, hardHp);
+  if (pct(hp) > 0) parts.push(t(hp > 1 ? 'diff.hpUp' : 'diff.hpDown', { n: pct(hp) }));
   if (p.enemySpeedMul !== undefined && pct(p.enemySpeedMul) > 0) parts.push(t(p.enemySpeedMul > 1 ? 'diff.speedUp' : 'diff.speedDown', { n: pct(p.enemySpeedMul) }));
   // Starting gold: the percentage and Hard's flat cut together ("starting gold −13% −250").
   const flat = Math.round(p.startGoldBonus ?? 0);

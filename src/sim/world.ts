@@ -9,7 +9,7 @@ import { championLevel } from '../data/champions.ts';
 import { HERO_MAX_LEVEL, isHeroId } from '../data/heroes.ts';
 import type { LevelDef } from '../data/levels/index.ts';
 import { NEUTRAL_RUN_MODIFIERS, runStartingGold, type RunModifiers } from '../data/runModifiers.ts';
-import { starsAwarded } from '../data/difficulty.ts';
+import { islandEnemyHp, starsAwarded } from '../data/difficulty.ts';
 import { computeStarsForLivesLost, type Difficulty } from '../data/stars.ts';
 import { defaultTargetingFor, getTowerTierStats, specializationsFor, towerStats, TOWER_DEFS, type PurchasedSpecialization } from '../data/towers.ts';
 import { towerUnlockedOn } from '../data/towerUnlock.ts';
@@ -183,9 +183,7 @@ export class SimWorld {
     this.level = level;
     this.events = events;
     this.mods = mods;
-    const hardHp = level.hardEnemyHpMul;
-    this.enemyHpMul = mods.enemyHpMul *
-      (mods.marketDifficulty === 'hard' && hardHp !== undefined && Number.isFinite(hardHp) && hardHp > 0 ? hardHp : 1);
+    this.enemyHpMul = islandEnemyHp(mods.marketDifficulty, mods.enemyHpMul, level.hardEnemyHpMul);
     this.grid = new MapGrid(level);
 
     const layout = level.layout2d;

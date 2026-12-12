@@ -75,7 +75,7 @@ export function hardRibbon(testid?: string): HTMLSpanElement {
 }
 
 /** One selector option: emblem seal, name and the best result on it (stars, or a check on Easy). */
-function difficultyOption(id: DifficultyId, best: number): HTMLButtonElement {
+function difficultyOption(id: DifficultyId, best: number, hardHp?: number): HTMLButtonElement {
   const b = el('button', `pu-diff-opt ${id}`, { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-testid': `brief2d-diff-${id}` });
   const name = difficultyLabel(id);
   const won = best > 0;
@@ -86,7 +86,7 @@ function difficultyOption(id: DifficultyId, best: number): HTMLButtonElement {
     : null;
   b.append(difficultySeal(id), el('span', 'pu-diff-name pu-letter', {}, name));
   if (mark) b.append(mark);
-  b.title = `${difficultyRuleText(id)}${t('common.sep')}${won ? t('diff.best', { d: name }) : t('diff.notWon', { d: name })}`;
+  b.title = `${difficultyRuleText(id, hardHp)}${t('common.sep')}${won ? t('diff.best', { d: name }) : t('diff.notWon', { d: name })}`;
   return b;
 }
 
@@ -180,7 +180,7 @@ export function showBriefing(
   if (st.unlocked) {
     const row = el('div', 'pu-diff-row');
     for (const id of DIFFICULTY_IDS) {
-      const b = difficultyOption(id, st.diffStars[id] ?? 0);
+      const b = difficultyOption(id, st.diffStars[id] ?? 0, lvl.hardEnemyHpMul);
       diffOpts.push({ id, b });
       row.append(b);
     }
@@ -253,7 +253,7 @@ export function showBriefing(
     goldRec.dataset.diff = goldDiff === 0 ? 'normal' : shown;
     if (diffDesc) {
       // Normal is the island as designed: no rule line (its rule is the plank's tooltip).
-      diffDesc.textContent = endless ? t('diff.normalOnly') : shown === 'normal' ? '' : difficultyRuleText(shown);
+      diffDesc.textContent = endless ? t('diff.normalOnly') : shown === 'normal' ? '' : difficultyRuleText(shown, lvl.hardEnemyHpMul);
       diffDesc.hidden = diffDesc.textContent === '';
       diffDesc.title = shown === 'easy' ? t('diff.easyNoChallenges') : '';
     }
