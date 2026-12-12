@@ -1307,6 +1307,7 @@ export class Game2D {
         (itemMode) => hudDock(w, h, this.insets, { ...dockOpts, itemMode }),
         shapes,
         firstSpawn,
+        this.insets,
       );
       this.cameraLimits = phonePlaced.limits;
       placed = phonePlaced;

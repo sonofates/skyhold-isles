@@ -25,7 +25,7 @@ import { dockPieces, type HornSpot, type HudDock } from './hudDock.ts';
 import { pointAlong } from './lanePath.ts';
 import { PAN_SLOP } from './mapPan.ts';
 import { playfieldShapes } from './playfield.ts';
-import type { Rect } from './uiLayout.ts';
+import { hudButtonsLayout, NO_INSETS, type Insets, type Rect } from './uiLayout.ts';
 
 /** Short-edge threshold (css px) below which a non-desktop touch device uses the phone camera. */
 export const PHONE_CAM_MAX_SHORT_SIDE = 600;
@@ -236,6 +236,7 @@ export function phoneCameraFit(
   dockFor: (mode: 'row' | 'pouch') => HudDock,
   shapes: HardShapes,
   firstSpawnPx?: { readonly x: number; readonly y: number },
+  insets: Insets = NO_INSETS,
 ): PhoneCameraFitResult {
   const [iw, ih] = layout.imageSize;
   const k = layout.pxPerUnit;
@@ -264,6 +265,54 @@ export function phoneCameraFit(
   const hiY = Math.min(pan.maxY, screenH - padY - Math.max(spawn.y, goalY) * scale);
   if (loY <= hiY) oy = Math.min(hiY, Math.max(loY, oy));
 
+  // Shift only a conflicted opening. Keep the zoom and the painting edges fixed.
+  // Reserve both horn homes: the cave search already rejects plots, but may fall back.
+  const row = dockFor('row');
+  const hb = hudButtonsLayout(screenW, screenH, insets);
+  const controls = [
+    { x: hb.speedX, y: hb.y, r: hb.r * 1.1 },
+    { x: hb.pauseX, y: hb.y, r: hb.r * 1.1 },
+    ...[row.horn, ...(row.hornAlt ? [row.hornAlt.horn] : [])].map(h => ({ ...h, r: h.r * 1.15 })),
+  ];
+  const pads = layout.plots.map(p => ({ x: (p.x * k + iw / 2) * scale, y: (p.z * k + ih / 2) * scale }));
+  const conflicts = (p: { x: number; y: number }, x: number, y: number, gap: number) => controls.some(c =>
+    (p.x + x - c.x) ** 2 + (p.y + y - c.y) ** 2 <= (c.r + gap) ** 2);
+  // Moving a blocked plot off the screen or underneath the Guide would only hide the problem.
+  const blocked = pads.filter(p => p.x + ox >= 0 && p.y + oy >= 0 && p.x + ox <= screenW &&
+    p.y + oy <= screenH && conflicts(p, ox, oy, 0));
+  const visible = (x: number, y: number) => pads.reduce((count, p) =>
+    count + Number(p.x + x >= 0 && p.y + y >= 0 && p.x + x <= screenW && p.y + y <= screenH), 0);
+  const minimum = Math.min(visible(ox, oy), Math.ceil(pads.length * 0.7));
+  const safe = (x: number, y: number, gap: number) => !pads.some(p => conflicts(p, x, y, gap)) &&
+    visible(x, y) >= minimum &&
+    blocked.every(p => {
+      const px = p.x + x, py = p.y + y;
+      const edge = Math.min(px, py, screenW - px, screenH - py);
+      if (gap && px > row.banner.x - 8 && py >= row.banner.y - 12) return false;
+      if (gap && px > row.buttons.x - 8 && py < row.buttons.h + 7) return false;
+      return edge >= Math.max(2, gap) && [hb.codexX, hb.settingsX].every(cx =>
+        Math.hypot(px - cx, py - hb.y) > hb.r + gap);
+    });
+  if (screenW > screenH && !safe(ox, oy, 2)) {
+    const xMin = Math.max(pan.minX, -Math.min(spawn.x, goalX) * scale);
+    const xMax = Math.min(pan.maxX, screenW - Math.max(spawn.x, goalX) * scale);
+    const yMin = Math.max(pan.minY, -Math.min(spawn.y, goalY) * scale);
+    const yMax = Math.min(pan.maxY, screenH - Math.max(spawn.y, goalY) * scale);
+    // Sample small concentric rings from the authored framing, preferring breathing room.
+    search: for (const gap of [8, 4, 0]) {
+      for (let d = 4; d <= 108; d += 4) {
+        for (let i = 0; i < 24; i++) {
+          const x = Math.max(xMin, Math.min(xMax, ox + d * Math.cos(i * Math.PI / 12)));
+          const y = Math.max(yMin, Math.min(yMax, oy + d * Math.sin(i * Math.PI / 12)));
+          if (xMin > xMax || yMin > yMax || !safe(x, y, gap)) continue;
+          ox = x;
+          oy = y;
+          break search;
+        }
+      }
+    }
+  }
+
   const baseFit = fitAt(screenW, screenH, iw, ih, scale, ox, oy);
   const baseFullFit: FullBleedFit = {
     ...baseFit,
@@ -273,7 +322,7 @@ export function phoneCameraFit(
     clearButInfo: false,
   };
 
-  const rowDock = arrangeDockAtFit(dockFor('row'), baseFullFit, shapes);
+  const rowDock = arrangeDockAtFit(row, baseFullFit, shapes);
   let dock = rowDock;
   if (rowDock.items.n > 0 && rowDock.items.mode !== 'pouch') {
     const pouchDock = arrangeDockAtFit(dockFor('pouch'), baseFullFit, shapes);

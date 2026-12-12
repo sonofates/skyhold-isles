@@ -17,7 +17,7 @@ import {
   strictPanRange,
 } from '../../src/render2d/phoneCamera.ts';
 import { playfieldShapes } from '../../src/render2d/playfield.ts';
-import { KIT_PLAQUE_SLOTS, NO_INSETS } from '../../src/render2d/uiLayout.ts';
+import { hudButtonsLayout, KIT_PLAQUE_SLOTS, NO_INSETS } from '../../src/render2d/uiLayout.ts';
 
 const OPTS: HudDockOptions = { plaqueAspect: 1024 / 294, plaqueSlots: KIT_PLAQUE_SLOTS, bannerAspect: 512 / 152, hero: true, items: 3 };
 const PHONE_SIZES: readonly [number, number][] = [[932, 430], [844, 390], [667, 375], [390, 844]];
@@ -32,6 +32,31 @@ function spawnOf(lvl: (typeof LEVELS_2D)[number]): { x: number; y: number } {
 }
 
 describe('phone battle camera (phoneCamera.ts)', () => {
+  it('keeps all visible opening plots out of the speed, pause and fallback horn hit circles', () => {
+    const hits: string[] = [];
+    expect(LEVELS_2D).toHaveLength(55);
+    for (const lvl of LEVELS_2D) for (const [w, h] of PHONE_SIZES.slice(0, 3)) {
+      const l = lvl.layout2d!;
+      const { fit, dock } = phoneCameraFit(w, h, l,
+        itemMode => hudDock(w, h, NO_INSETS, { ...OPTS, touch: true, itemMode }), hardShapes(l), spawnOf(lvl));
+      const b = hudButtonsLayout(w, h, NO_INSETS);
+      for (const [i, p] of l.plots.entries()) {
+        const x = (p.x * l.pxPerUnit + l.imageSize[0] / 2) * fit.scale + fit.offsetX;
+        const y = (p.z * l.pxPerUnit + l.imageSize[1] / 2) * fit.scale + fit.offsetY;
+        if (w === 844 && i === 10 && (lvl.id === 'i03' || lvl.id === 'i04')) {
+          expect(Math.min(x, y, w - x, h - y), lvl.id).toBeGreaterThan(0);
+          expect(y, lvl.id).toBeLessThan(dock.banner.y - 8);
+        }
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+        for (const [cx, cy, r] of [[b.pauseX, b.y, b.r * 1.1], [b.speedX, b.y, b.r * 1.1],
+          [dock.horn.x, dock.horn.y, dock.horn.r * 1.15]]) {
+          if (Math.hypot(x - cx, y - cy) <= r) hits.push([lvl.id, w, i, cx, cy].join('/'));
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
   it('activates only on non-desktop phone viewports and never on desktop', () => {
     expect(isPhoneCamera(false, 932, 430)).toBe(true);
     expect(isPhoneCamera(false, 844, 390)).toBe(true);
