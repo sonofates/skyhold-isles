@@ -95,7 +95,7 @@ export class PlotLayer {
    * `state(i)`: what stands on plot i. `hover` / `selected`: plot index or -1. `dim`: nothing is
    * affordable (free plots grey out).
    */
-  sync(state: (i: number) => PlotState, hover: number, selected: number, dim: boolean, dt: number): void {
+  sync(state: (i: number) => PlotState, hover: number, selected: number, dim: boolean, dt: number, quiet = false): void {
     this.time += dt;
     let visible = 0;
     const pulse = 0.5 + 0.5 * Math.sin(this.time * 4.2);
@@ -112,6 +112,10 @@ export class PlotLayer {
       const free = st === 'free';
       const sel = i === selected;
       const hov = !sel && i === hover && free;
+      // Keep free sites available during a fight, but let units stand out over the scenery.
+      const fade = quiet && free && !sel && !hov;
+      v.sprite.alpha = fade ? 0.68 : 1;
+      v.shadow.alpha = fade ? 0.24 : 0.42;
       const tint = free && dim && !sel ? DIM_TINT : 0xffffff;
       if (v.lastTint !== tint) {
         v.lastTint = tint;

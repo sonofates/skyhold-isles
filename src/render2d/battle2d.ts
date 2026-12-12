@@ -45,6 +45,9 @@ import { applyPageGraphics, showError } from './bootShared2d.ts';
 import type { AbilityBar2D } from './ui/abilityBar2d.ts';
 import type { AbilityId } from '../core/types.ts';
 import { mapAnimLayer } from './mapAnimLayer.ts';
+import { RouteLayer } from './routeLayer.ts';
+import { openingPlot } from './routePlan.ts';
+import { dressOpeningIsland, isOpeningIsland } from './openingScenery.ts';
 import { mapLifeLayer } from './mapLifeLayer.ts';
 import { loadIslandTables } from './islandTable.ts';
 import type { MapView } from './mapView.ts';
@@ -698,6 +701,9 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   watchMap(game.map, game.gates, onUploadGrace);
   const ambient = mapAnimLayer(game.map.world, level.id, art.baseUrl, onUploadGrace);
   const life = mapLifeLayer(game.map.world, game.map, game.layers, level.id, art.baseUrl);
+  const opening = isOpeningIsland(level.id);
+  if (opening) dressOpeningIsland(level.id, game.layers.groundFx, game.tex.shadow);
+  const routes = opening && plainPlay ? new RouteLayer(game) : null;
   draws?.take();
   // Settings → Graphics: frame-rate cap, FPS chip, and live re-apply while a run is open.
   const fpsChip = mountFpsCounter();
@@ -922,17 +928,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       const hero = game.world.hero;
       // The caves / castle: the card keeps off them when it has to leave its home spot.
       coach = coachMod.mountCoach(!desktop || isTouchDevice(), hero ? heroName(hero.heroId).split(' ')[0] : '', gateRects);
-      // Suggested first plot: the one with the most road within reach of an archer.
-      const lay = level.layout2d!;
-      let best = -1;
-      lay.plots.forEach((p, i) => {
-        let n = 0;
-        for (const path of lay.paths) for (const r of path) if (Math.hypot(r.x - p.x, r.z - p.z) < 4.5) n++;
-        if (best === -1 || n > best) {
-          best = n;
-          coachPlot = i;
-        }
-      });
+      coachPlot = openingPlot(level.layout2d!.plots, game.world);
     }
     // Tier-IV specializations are bought in the build ring (two taps, game.specializeTower); its
     // branch tip's "(i) Compare" row opens the side-by-side card as optional detail. The gate pauses while the
@@ -1029,6 +1025,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           const cacheKey = `${w.level.id}|${ws.isEndless ? 1 : 0}|${idx}`;
           if (laneCache?.key !== cacheKey) {
             const def = idx < w.level.waves.length ? w.level.waves[idx] : ws.isEndless ? buildEndlessWaveDef(idx, w.level) : null;
+            routes?.prepare(def?.groups ?? []);
             laneCache = {
               key: cacheKey,
               entries: def ? laneMod.waveEntranceCounts(def.groups, lay.paths, lay.flightPath, (ty) => Boolean(ENEMY_DEFS[ty as EnemyType]?.flying)) : [],
@@ -1088,6 +1085,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           marks = lanePlaceCache.marks;
         }
         laneMarks.update(marks);
+        routes?.update(!!nextPv && !ws.isEndless && (ws.state === 'preFirstWave' || ws.state === 'betweenWaves'), app.ticker.deltaMS / 1000, gfx.reducedMotion);
       }
     };
     syncHudDom();
@@ -1211,15 +1209,30 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         // from outside the ring (above a top token, below a bottom one).
         const tk = game.buildTokenScreen('archer');
         if (tk) target = tk.below ? { x: tk.x, y: tk.y + tk.r, dir: 'up' } : { x: tk.x, y: tk.y - tk.r };
-      } else if (step === 'wave') target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
+      } else if (step === 'wave' && game.hud.hornVisible) target = { x: game.hud.hornPosition.x, y: game.hud.hornPosition.y - game.hud.hornRadius };
       else if (step === 'upgrade' && w.towers[0] && !game.ringOpen) {
-        const p = game.plotScreen(w.towers[0].col);
-        target = { x: p.x, y: p.y - 40 };
+        // Opening a ring can pan the first tower away. Prefer a visible, affordable upgrade.
+        for (const tower of w.towers) {
+          if (tower.tier !== 1 || getTowerTierStats(tower.type, 2).upgradeCost > w.gold) continue;
+          const p = game.plotScreen(tower.col);
+          const visible = p.x > 24 && p.x < app.screen.width - 24 && p.y > 48 && p.y < app.screen.height - 24;
+          if (!target || visible) target = p.y < 98 ? { x: p.x, y: p.y + 12, dir: 'up' } : { x: p.x, y: p.y - 40 };
+          if (visible) break;
+        }
       } else if (step === 'hero' && !game.heroSelected) {
         // The hero's head (its HP bar; scales with the map: phones draw the hero smaller). The
         // arrow's tip already floats a little above its target.
         target = game.heroHeadScreen();
       } else if (step === 'meteor' && !abilities?.aiming) target = rectTop('[data-testid="ab2d-meteor"]');
+      // Point along the edge if the player has panned away. Never take control of their camera.
+      if (target && (step === 'build' || step === 'upgrade' || step === 'hero')) {
+        const { width, height } = app.screen;
+        if (target.x < 12 || target.x > width - 12) {
+          const left = target.x < 12;
+          target = { x: left ? 12 : width - 12, y: Math.max(92, Math.min(height - 86, target.y)), dir: left ? 'left' : 'right' };
+        } else if (target.y < 24) target = { x: target.x, y: 24, dir: 'up' };
+        else if (target.y > height - 18) target = { x: target.x, y: height - 18, dir: 'down' };
+      }
       // (While the meteor is being aimed the arrow goes: the button is pressed and the aim hint sits
       // right there — audit #12.)
       // Hidden under the pause menu too (the card and its arrow cluttered it on phones).

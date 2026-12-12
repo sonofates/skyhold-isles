@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { ENEMY_DEFS } from '../../src/data/enemies.ts';
+import type { WaveGroupDef } from '../../src/data/levels/types.ts';
+import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
+import { getTowerTierStats } from '../../src/data/towers.ts';
+import { EventBus } from '../../src/core/eventBus.ts';
+import { SimWorld } from '../../src/sim/world.ts';
+import { CompiledPath } from '../../src/sim/path.ts';
+import { coversRoute, openingPlot, waveRoutes, type RouteMark, type Routes } from '../../src/render2d/routePlan.ts';
+
+const walker: WaveGroupDef = { enemyType: 'grunt', count: 5, spawnInterval: 1, startDelay: 0 };
+const second = { ...walker, lane: 1 };
+const flyer: WaveGroupDef = { ...second, enemyType: 'flyer' };
+
+// Both roads converge at x=10. The flight path overlaps their shared tail.
+const road = (z: number) => CompiledPath.fromWorld([{ x: 0, z }, { x: 10, z: 0 }, { x: 20, z: 0 }], 0, false);
+const routes: Routes = { groundPath: road(-6), extraGroundPaths: [road(6)], flightPath: road(0) };
+
+describe('route preview', () => {
+  it('uses the actual ground lane and sends flyers to the air route even with a lane hint', () => {
+    const marks = waveRoutes([second, flyer], routes);
+    const air = marks.filter(m => m.air);
+    const ground = marks.filter(m => !m.air);
+    expect(air.length).toBeGreaterThan(0);
+    expect(air.every(m => m.z === 0)).toBe(true);
+    expect(ground.some(m => m.z > 2)).toBe(true);
+    expect(ground.every(m => m.z >= 0)).toBe(true);
+    // Identical coordinates near the keep must not erase the airborne threat.
+    expect(air[0].x).toBeCloseTo(ground[0].x);
+  });
+
+  it('draws each active lane once, then shares the marks after the merge', () => {
+    const single = waveRoutes([walker], routes);
+    expect(waveRoutes([walker, walker, { ...flyer, count: 0 }], routes)).toEqual(single);
+    expect(waveRoutes([{ ...walker, count: 0 }], routes)).toEqual([]);
+    const both = waveRoutes([walker, second], routes);
+    expect(both.some(m => m.z < -2)).toBe(true);
+    expect(both.some(m => m.z > 2)).toBe(true);
+    const tail = single.filter(m => m.x > 10);
+    expect(tail.length).toBeGreaterThan(1);
+    expect(both.filter(m => m.x > 10)).toEqual(tail);
+  });
+
+  it('marks only the attack annulus including both boundaries', () => {
+    const mark: RouteMark = { x: 0, z: 0, angle: 0, remaining: 4, air: false };
+    const { range, minRange } = getTowerTierStats('mortar', 1);
+    const mortar = (z: number) => coversRoute(mark, { x: 0, z }, 'mortar');
+    expect(mortar(minRange - 0.01)).toBe(false);
+    expect(mortar(minRange)).toBe(true);
+    expect(mortar(range)).toBe(true);
+    expect(mortar(range + 0.01)).toBe(false);
+    const plot = { x: 2, z: 1 };
+    expect(coversRoute(mark, plot, 'barracks')).toBe(false);
+    expect(coversRoute(mark, plot, 'beacon')).toBe(false);
+    expect(coversRoute(mark, plot, 'cannon')).toBe(true);
+    expect(coversRoute({ ...mark, air: true }, plot, 'cannon')).toBe(false);
+    expect(coversRoute({ ...mark, air: true }, plot, 'archer')).toBe(true);
+  });
+
+  it('recommends a real Meadow Crossing plot with Archer coverage on both roads', () => {
+    const level = LEVELS_2D.find(l => l.id === 'l1c')!;
+    const world = new SimWorld(level, new EventBus());
+    const plots = level.layout2d!.plots;
+    const site = plots[openingPlot(plots, world)];
+    expect(site).toBeDefined();
+    expect(world.extraGroundPaths).toHaveLength(1);
+    for (const lane of [walker, second]) {
+      const marks = waveRoutes([lane], world);
+      expect(marks.some(m => coversRoute(m, site, 'archer')), String(lane.lane ?? 0)).toBe(true);
+    }
+  });
+
+  it.each(['l1c', 'i01', 'i02', 'i03', 'i04', 'i05', 'i06', 'i07', 'i08', 'i09'])(
+    'matches every assembled wave on %s, including mixed air and ground formations',
+    id => {
+      const level = LEVELS_2D.find(l => l.id === id)!;
+      const world = new SimWorld(level, new EventBus());
+      expect(level.waves.length).toBeGreaterThan(0);
+      for (const [i, wave] of level.waves.entries()) {
+        const label = `${id} wave ${i + 1}`;
+        const marks = waveRoutes(wave.groups, world);
+        const active = wave.groups.filter(g => g.count > 0);
+        expect(marks.length, label).toBeGreaterThan(0);
+        expect(marks.some(m => m.air), label).toBe(active.some(g => ENEMY_DEFS[g.enemyType].flying));
+        expect(marks.some(m => !m.air), label).toBe(active.some(g => !ENEMY_DEFS[g.enemyType].flying));
+        expect(marks.every(m => m.remaining > 0 && [m.x, m.z, m.angle, m.remaining].every(Number.isFinite)), label).toBe(true);
+      }
+    },
+  );
+});

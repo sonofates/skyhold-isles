@@ -213,7 +213,7 @@ if (Capacitor.isNativePlatform()) {
   };
 }
 
-function tryTexture(url: string, mips = false): Promise<Texture | null> {
+export function tryTexture(url: string, mips = false): Promise<Texture | null> {
   const cacheKey = mips ? `${url}#mips` : url;
   let p = textureCache.get(cacheKey);
   if (!p) {

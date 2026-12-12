@@ -35,6 +35,27 @@ function island(over: Partial<IslandState> = {}): IslandState {
   };
 }
 
+// Check the assembled campaign, including trimmed waves and rhythm insertions, even without a DOM.
+describe('first-clear tactics match the playable islands', () => {
+  it('the tutorial roads share a stretch before the keep', () => {
+    const [a, b] = LEVELS_2D.find(l => l.id === 'l1c')!.layout2d!.paths;
+    expect(a.slice(-2)).toEqual(b.slice(-2));
+  });
+
+  it.each([
+    ['i01', 'brute'], ['i02', 'boss'], ['i03', 'splitter'], ['i04', 'flyer'],
+    ['i05', 'flyer'], ['i06', 'boss'], ['i07', 'runner'], ['i08', 'healer'],
+  ] as const)('%s includes the threat in its advice (%s)', (id, foe) => {
+    const level = LEVELS_2D.find(l => l.id === id)!;
+    expect(level.waves.some(w => w.groups.some(g => g.enemyType === foe && g.count > 0))).toBe(true);
+  });
+
+  it('two bosses appear together in the chapter finale', () => {
+    const last = LEVELS_2D.find(l => l.id === 'i09')!.waves.at(-1)!;
+    expect(last.groups.filter(g => g.enemyType === 'boss').reduce((n, g) => n + g.count, 0)).toBe(2);
+  });
+});
+
 describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
   beforeAll(async () => {
     const win = new WindowCtor!() as unknown as Window & typeof globalThis;
@@ -92,6 +113,37 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     expect(belt.update).toHaveBeenLastCalledWith('normal', false);
   });
 
+  it.each(['en', 'tr'] as const)('%s shows a distinct tactic before each opening win and stops at chapter two', async locale => {
+    const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
+    const { setLocale } = await import('../../src/i18n/index.ts');
+    const seen = new Set<string>();
+    setLocale(locale);
+    try {
+      for (const level of LEVELS_2D.slice(0, 11)) {
+        const sheet = showBriefing(island({ level }), null, null, { challenges: [], endless: false }, () => undefined);
+        try {
+          const tip = sheet.body.querySelector('[data-testid="brief2d-tactic"]');
+          if (level.id === 'i10') {
+            expect(tip).toBeNull();
+            continue;
+          }
+          const text = tip?.textContent?.trim() ?? '';
+          expect(text, level.id).not.toBe('');
+          expect(text).not.toContain('brief.tactic.');
+          if (level.id === 'l1c') expect(text).toContain(locale === 'en' ? 'Archer' : 'Okçu');
+          seen.add(text);
+          expect(sheet.body.querySelector('.pu-brief-goal')).not.toBeNull();
+          expect(sheet.body.querySelector('[data-testid="brief2d-modes-hint"]')).not.toBeNull();
+        } finally {
+          sheet.close();
+        }
+      }
+      expect(seen.size).toBe(10);
+    } finally {
+      setLocale('en');
+    }
+  });
+
   it('Hard shows its rule line; Normal hides it again', async () => {
     const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
     const belt = fakeBelt();
@@ -111,6 +163,7 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     const onPlay = vi.fn();
     showBriefing(island({ clears: 2, bestLives: 14 }), null, null, { challenges: [], endless: true, difficulty: 'hard' }, onPlay, fakeHero(), belt);
     expect(q('brief2d-modes-hint')).toBeNull();
+    expect(q('brief2d-tactic')).toBeNull();
     expect(q('brief2d-loadout')).not.toBeNull();
     q('brief2d-endless')!.click();
     expect(belt.update).toHaveBeenLastCalledWith('normal', true);
@@ -142,6 +195,7 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     const { showBriefing } = await import('../../src/render2d/ui/briefing.ts');
     showBriefing(island({ unlocked: false }), LEVELS_2D[2], null, { challenges: [], endless: false }, () => undefined, fakeHero(), undefined);
     expect(q('brief2d-loadout')).toBeNull();
+    expect(q('brief2d-tactic')).toBeNull();
     expect((q('brief2d-play') as HTMLButtonElement).disabled).toBe(true);
   });
 });

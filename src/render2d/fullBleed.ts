@@ -548,7 +548,95 @@ export function fullBleedFitItems(screenW: number, screenH: number, layout: Leve
     const pouch = fullBleedFit(screenW, screenH, layout, dockFor('pouch'), shapes);
     if (dockCost(shapes, row) > dockCost(shapes, pouch)) base = pouch;
   }
-  return fitClearOfPlots(screenW, screenH, layout, dockFor, shapes, base);
+  const clear = fitClearOfPlots(screenW, screenH, layout, dockFor, shapes, base);
+  return frameOpeningGates(screenW, screenH, layout, shapes, clear);
+}
+
+/**
+ * On the opening islands the bottom row of plots can push a cave off the opposite edge
+ * (especially the tutorial, where the wave card also sits in front of the first cave).
+ * Try a few offsets aligned to the painted gates, rather than running a second pan grid.
+ * The phone camera has its own fit. Retain the original desktop fit unless we can show
+ * the entries and goal, keep the plots clear and cover no more gameplay with the HUD.
+ */
+function frameOpeningGates(w: number, h: number, layout: Level2DLayout, shapes: HardShapes, base: FullBleedResult): FullBleedResult {
+  if (w < 960 || h < 600 || !/^map-(L1c|i0[1-9])-layered$/.test(layout.image)) return base;
+  const fronts = (layout.gates ?? []).flatMap((g) => g.front ? [g.front.rect] : []);
+  if (!fronts.length || !layout.entrances.length) return base;
+  const [iw, ih] = layout.imageSize;
+  const mouths = [...layout.entrances, layout.goal].map((p) => ({
+    x: iw / 2 + p.x * layout.pxPerUnit, y: ih / 2 + p.z * layout.pxPerUnit, r: shapes.roadR,
+  }));
+  const loss = (fit: FitLike, pieces: Rect[]): number => {
+    const { scale: k, offsetX: x, offsetY: y } = fit;
+    // Keep a full road width around each spawn and the goal, even when the back of a rock crops.
+    if (mouths.some((p) => x + k * (p.x - p.r) < 0 || x + k * (p.x + p.r) > w ||
+      y + k * (p.y - p.r) < 0 || y + k * (p.y + p.r) > h) || coveredPlotIndices(mouths, fit, pieces).length) return Infinity;
+    let clipped = 0;
+    for (const [gx, gy, gw, gh] of fronts) {
+      clipped += Math.max(0, -x - gx * k, x + (gx + gw) * k - w) + Math.max(0, -y - gy * k, y + (gy + gh) * k - h);
+    }
+    return clipped;
+  };
+  const dock = base.dock;
+  const before = loss(base.fit, Object.values(dockPieces(dock)));
+  // A fully framed cave can still lead into a hidden bend (Highland Citadel and Grand Skyhold).
+  const roadUnderButtons = (fit: FitLike) => hardOverlaps(shapes, fit, dock.buttons).some((hit) => hit.kind === 'road');
+  const obstructed = roadUnderButtons(base.fit);
+  if (before === 0 && !obstructed) return base;
+  const cost = dockCost(shapes, base);
+  const cover = Math.max(w / iw, h / ih);
+  const left = Math.min(...fronts.map(([x]) => x));
+  const right = Math.max(...fronts.map(([x, , width]) => x + width));
+  const bottom = Math.max(...shapes.plots.map((p) => p.y + p.r));
+  const belowInfo = dock.info.y + dock.info.h + HARD_MARGIN;
+  const aboveTray = dock.tray.y - HARD_MARGIN - 1;
+  const top = mouths[0].y - shapes.roadR;
+  const plotsOnly = { ...shapes, roads: [], gates: [] };
+  let best = base;
+  let bestScore = Infinity;
+  for (const k of [base.fit.scale, cover, aboveTray / bottom, (aboveTray - belowInfo) / (bottom - top)]) {
+    if (k < cover * 0.86 || k > base.fit.scale) continue;
+    const xs = [base.fit.offsetX, (w - iw * k) / 2, -left * k, w - right * k,
+      dock.info.x + dock.info.w + HARD_MARGIN - (mouths[0].x - shapes.roadR) * k];
+    const ys = [base.fit.offsetY, 0, h - ih * k, aboveTray - bottom * k, belowInfo - top * k];
+    for (const x of xs) for (const y of ys) {
+      const f = fitAt(w, h, iw, ih, k, x, y);
+      // MapView mirrors narrow strips. Keep that reach well inside its desktop limits.
+      const mx = f.bandLeft + f.bandRight;
+      const my = f.bandTop + f.bandBottom;
+      if (mx > w * 0.05 || my > h * 0.15) continue;
+      if (shapes.plots.some((p) => x + k * (p.x - p.r) < -1 || x + k * (p.x + p.r) > w + 1 ||
+        y + k * (p.y - p.r) < -1 || y + k * (p.y + p.r) > h + 1)) continue;
+      const [lo, hi] = dock.trayRange;
+      const hb = dock.hornBox;
+      const end = hb.y + hb.h > dock.tray.y ? Math.min(hi, hb.x - dock.gap - dock.tray.w) : hi;
+      const tx = slideX(plotsOnly, f, dock.tray, lo, end, HARD_MARGIN);
+      if (tx === null) continue;
+      const next = { ...dock, tray: { ...dock.tray, x: tx } };
+      const pieces = dockPieces(next);
+      const rects = Object.values(pieces);
+      if (coveredPlotIndices(shapes.plots, f, rects, HARD_MARGIN).length) continue;
+      const clipped = loss(f, rects);
+      if (!Number.isFinite(clipped) || clipped > before) continue;
+      if (clipped === before && (!obstructed || roadUnderButtons(f))) continue;
+      const covered = Object.entries(pieces).filter(([, r]) => hardOverlaps(shapes, f, r, true).length);
+      const fit = { ...f, shrink: k / cover, coverage: coverageOf(w, h, f), clear: !covered.length, clearButInfo: covered.every(([name]) => name === 'info') };
+      const nextCost = dockCost(shapes, { ...base, fit, dock: next });
+      if (nextCost > cost || (clipped === before && nextCost === cost)) continue;
+      const score = clipped + mx + my + (base.fit.scale - k) * ih + nextCost * HARD_MARGIN;
+      if (score >= bestScore) continue;
+      bestScore = score;
+      best = { ...base, fit, dock: next };
+    }
+  }
+  if (best === base) return base;
+  const { scale, offsetX, offsetY } = best.fit;
+  const pan = reachRange(panRange(w, h, iw, ih, scale), best.dock, shapes, scale, w, h, iw, ih);
+  return { ...best, pan: {
+    minX: Math.min(pan.minX, offsetX), maxX: Math.max(pan.maxX, offsetX),
+    minY: Math.min(pan.minY, offsetY), maxY: Math.max(pan.maxY, offsetY),
+  } };
 }
 
 export function fullBleedFit(screenW: number, screenH: number, layout: Level2DLayout, dock: HudDock, shapes: HardShapes = hardShapes(layout)): FullBleedResult {

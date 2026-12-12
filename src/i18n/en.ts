@@ -175,6 +175,16 @@ export const EN = {
   'diff.lbHard': '{n} on Hard',
 
   // --- briefing card -------------------------------------------------------------------------
+  'brief.tactic.l1c': 'Build an Archer where the roads meet.',
+  'brief.tactic.i01': 'Pierce the Brutes’ armor with a Ballista.',
+  'brief.tactic.i02': 'Use Overcharge to break boss stuns.',
+  'brief.tactic.i03': 'Blast the splitters’ spawn with a Cannon.',
+  'brief.tactic.i04': 'Put an Archer mid-map to catch flyers.',
+  'brief.tactic.i05': 'Chain Tesla bolts through the flock.',
+  'brief.tactic.i06': 'Drop a Meteor when the boss calls guards.',
+  'brief.tactic.i07': 'Slow runners on the bridge with Frost.',
+  'brief.tactic.i08': 'Use a Mortar to reach the healers.',
+  'brief.tactic.i09': 'Set targeting to Strongest for both bosses.',
   'brief.waves': { one: '{n} wave', other: '{n} waves' },
   'brief.startGold': '{g} gold',
   'brief.startGoldDelta': '{g} gold ({delta})',

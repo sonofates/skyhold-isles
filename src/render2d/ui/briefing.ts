@@ -3,7 +3,7 @@
  * kept short and quiet:
  * - the island's column: its vignette in a medallion (the flavour line is the medallion's tooltip),
  *   one line of tier + waves, one line of best stars + the 3-star goal, then either the records
- *   (won isle) or a short lock note (challenges and Endless open after the first win);
+ *   (won isle) or a first-clear tactic where available and a short lock note;
  * - the loadout row under it (open isles): the hero chip (portrait → hero picker, round skill-tree
  *   button) and the three belt slots (any slot → belt picker; the per-item cap is the tooltip);
  * - the run modes column (island challenges and Endless, once the isle has been won);
@@ -22,7 +22,7 @@ import { DIFFICULTIES, DIFFICULTY_IDS, type DifficultyId } from '../../data/diff
 import type { WorkshopRanks } from '../../data/workshop.ts';
 import { STAR_RULES } from '../../data/stars.ts';
 import { challengeDesc, challengeName, difficultyName, islandName, islandSubtitle } from '../../i18n/data.ts';
-import { lower, t } from '../../i18n/index.ts';
+import { lower, t, type MsgKey } from '../../i18n/index.ts';
 import { storyPressureCount, type LevelDef } from '../../data/levels/types.ts';
 import { el, gemUrl, glyph, img, KIT, medal, openSheet, plank, sealBadge, starsRow, watchScrollEdges, type Sheet } from './dom.ts';
 import { endlessRecordText, tierColour } from './modeBits.ts';
@@ -31,6 +31,20 @@ import { ruleSeal } from './metaScreens.ts';
 import type { IslandState } from './progress2d.ts';
 import { difficultyLabel, difficultyRuleText, difficultySeal } from './difficulty2d.ts';
 import type { BeltChip } from './marketBelt.ts';
+
+/** First-clear advice follows the island id even if the campaign order changes. */
+const FIRST_CLEAR_TACTICS = new Map<string, MsgKey>([
+  ['l1c', 'brief.tactic.l1c'],
+  ['i01', 'brief.tactic.i01'],
+  ['i02', 'brief.tactic.i02'],
+  ['i03', 'brief.tactic.i03'],
+  ['i04', 'brief.tactic.i04'],
+  ['i05', 'brief.tactic.i05'],
+  ['i06', 'brief.tactic.i06'],
+  ['i07', 'brief.tactic.i07'],
+  ['i08', 'brief.tactic.i08'],
+  ['i09', 'brief.tactic.i09'],
+]);
 
 export interface RunChoice {
   readonly challenges: ChallengeId[];
@@ -136,6 +150,10 @@ export function showBriefing(
       ),
     );
   } else if (st.unlocked) {
+    const tactic = FIRST_CLEAR_TACTICS.get(lvl.id);
+    if (tactic) {
+      info.append(el('div', 'pu-brief-row pu-brief-hint pu-brief-tactic pu-ink', { 'data-testid': 'brief2d-tactic' }, glyph('map'), t(tactic)));
+    }
     info.append(
       el('div', 'pu-brief-row pu-brief-hint pu-ink-soft', { 'data-testid': 'brief2d-modes-hint', title: t('brief.modesLocked') }, glyph('lock'), t('brief.modesLockedShort')),
     );

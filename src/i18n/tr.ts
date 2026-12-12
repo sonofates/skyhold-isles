@@ -183,6 +183,16 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'diff.lbHard': 'Zor modda {n}',
 
   // --- briefing card -------------------------------------------------------------------------
+  'brief.tactic.l1c': 'Yolların birleştiği yere Okçu kur.',
+  'brief.tactic.i01': 'Zorbaların zırhını Balista ile del.',
+  'brief.tactic.i02': 'Kuleler sersemleyince Aşırı Şarj kullan.',
+  'brief.tactic.i03': 'Bölünenlerin yavrularını topa tut.',
+  'brief.tactic.i04': 'Uçanlar için ortaya bir Okçu kur.',
+  'brief.tactic.i05': 'Uçan sürüyü Tesla ile zincirleme vur.',
+  'brief.tactic.i06': 'Muhafızlar gelince Meteor indir.',
+  'brief.tactic.i07': 'Köprüdeki koşucuları Ayaz ile yavaşlat.',
+  'brief.tactic.i08': 'Gerideki şifacılara Havan ile ulaş.',
+  'brief.tactic.i09': 'İki elebaşı için hedefi “En güçlü” yap.',
   'brief.waves': '{n} dalga',
   'brief.startGold': '{g} altın',
   'brief.startGoldDelta': '{g} altın ({delta})',

@@ -8,7 +8,7 @@ import { fitWidth, hasKit, inkText, kit, setInkSize } from './uiKit.ts';
 export const HUD_MIN_FONT = 12;
 import { hudDock, type HudDock, type HudDockOptions } from './hudDock.ts';
 import type { QaTextItem } from './qaText.ts';
-import { hornStackText, type HornLabelSize, type HornPlacement } from './hornSpot.ts';
+import { hornStackText, rectsTouch, type HornLabelSize, type HornPlacement } from './hornSpot.ts';
 import { HUD_MIN_TOUCH, hudButtonsLayout, KIT_PLAQUE_SLOTS, NO_INSETS, plateCentreY, uiScale, type Insets, type PlaqueSlots, type Rect } from './uiLayout.ts';
 
 /**
@@ -92,6 +92,7 @@ export class Hud {
   private readonly waveText = paintedText(26, 'center');
   private readonly pauseBtn: RoundButton;
   private readonly speedBtn: RoundButton;
+  private readonly hornGroup = new Container();
   private readonly horn: Sprite;
   private readonly hornLabel = paintedText(20, 'right', '#ffe27a');
   /** Countdown ring round the horn and its seconds under it (between waves). */
@@ -162,6 +163,7 @@ export class Hud {
     } else this.plate = new Graphics();
     this.plate.visible = false;
     this.pauseDim.visible = false;
+    this.hornGroup.addChild(this.hornRing, this.horn, this.hornLabel, this.hornSecs);
     this.root.addChild(
       this.pauseDim,
       this.plaque,
@@ -173,10 +175,7 @@ export class Hud {
       this.waveText,
       this.pauseBtn.root,
       this.speedBtn.root,
-      this.hornRing,
-      this.horn,
-      this.hornLabel,
-      this.hornSecs,
+      this.hornGroup,
       this.plate,
       this.centre,
       this.sub,
@@ -496,6 +495,16 @@ export class Hud {
     else this.hornSecs.scale.set(1);
   }
 
+  /** The tower menu takes priority when it covers the horn or its label. Keep the countdown
+   * running underneath, so dismissing the menu reveals the current bonus and time immediately. */
+  syncHornVisibility(menu: { box: Rect; tooltip: Rect | null } | null): void {
+    this.hornGroup.visible = !menu || (!rectsTouch(this.hornBox, menu.box, 6) && (!menu.tooltip || !rectsTouch(this.hornBox, menu.tooltip, 6)));
+  }
+
+  get hornVisible(): boolean {
+    return this.hornGroup.visible;
+  }
+
   /** Horn radius (css px), for things anchored to it (next-wave card). */
   get hornRadius(): number {
     return this.hornR;
@@ -505,7 +514,7 @@ export class Hud {
     const near = (cx: number, cy: number, r: number): boolean => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
     if (near(this.pauseBtn.root.x, this.pauseBtn.root.y, this.pauseBtn.r * 1.1)) return 'pause';
     if (near(this.speedBtn.root.x, this.speedBtn.root.y, this.speedBtn.r * 1.1)) return 'speed';
-    if (near(this.hornX, this.hornY, this.hornR * 1.15)) return 'horn';
+    if (this.hornVisible && near(this.hornX, this.hornY, this.hornR * 1.15)) return 'horn';
     return null;
   }
 

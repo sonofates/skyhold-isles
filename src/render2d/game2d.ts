@@ -58,6 +58,7 @@ import { Hud, type HudState } from './hud.ts';
 import { HEIGHT_TO_SCREEN, WorldLayers } from './layers.ts';
 import { MapView } from './mapView.ts';
 import { PlotLayer, type PlotState } from './plotLayer.ts';
+import { isOpeningIsland } from './openingScenery.ts';
 import { createProcTextures, type ProcTextures } from './procTextures.ts';
 import { prefetchSpecPortraits } from './specArt.ts';
 import { ProjectileLayer } from './projectileLayer.ts';
@@ -1415,7 +1416,9 @@ export class Game2D {
         }
       }
     }
-    this.plots.sync(this.plotStateFn, this.hoverPlot, this.ring.isOpen ? this.ring.plot : -1, world.gold < this.minCost, dtSec);
+    const phase = world.waveSystem.state;
+    const quietPlots = isOpeningIsland(this.level.id) && (phase === 'spawning' || phase === 'clearing' || phase === 'allSpawned');
+    this.plots.sync(this.plotStateFn, this.hoverPlot, this.ring.isOpen ? this.ring.plot : -1, world.gold < this.minCost, dtSec, quietPlots);
     if (this.hoverTowerId !== -1 && (this.ring.isOpen || this.heroSel || this.replayCursor || !world.getTowerById(this.hoverTowerId))) this.setHoverTower(-1);
     this.melee.update(world.soldierSystem, world.enemyPool, alpha, simDt);
     this.enemies.syncPool(world.enemyPool, alpha, simDt);
@@ -1571,6 +1574,7 @@ export class Game2D {
       audio.sound.playCountdownTick(count);
     }
     this.placeHorn(false);
+    this.syncMenuHorn();
     this.hud.update(s as HudState, dtSec);
     return over;
   }
@@ -1921,7 +1925,7 @@ export class Game2D {
     }
     // Canvas HUD buttons: the horn (call the wave), pause and speed.
     const r = this.hud.rects();
-    if (this.world.outcome === 'ongoing') points.push(this.hud.hornPosition);
+    if (this.world.outcome === 'ongoing' && this.hud.hornVisible) points.push(this.hud.hornPosition);
     for (const k of ['pause', 'speed'] as const) if (r[k].w > 1) points.push({ x: r[k].x + r[k].w / 2, y: r[k].y + r[k].h / 2 });
     return { mode: 'snap', points };
   }
@@ -1936,12 +1940,18 @@ export class Game2D {
     return { x: this.map.screenX(this.map.pxX(c.roadX)), y: this.map.screenY(this.map.pxY(c.roadZ)) };
   }
 
+  /** Include the closing animation. The horn can also move as the camera follows a plot. */
+  private syncMenuHorn(): void {
+    this.hud.syncHornVisibility(this.ring.root.visible ? this.ring.layoutInfo : null);
+  }
+
   /**
    * Phone camera: a ring that had to move far off its plot (a plot near the top edge on a short
    * screen, the tray in the way) leaves the player guessing which plot it is for. The map glides by
    * the same drift (clamped to the pan range), so the plot slides in under its ring.
    */
   private followRing(): void {
+    this.syncMenuHorn(); // Disable an obscured hit target before the next frame.
     if (!this.phoneCamera) return;
     const d = this.ring.drift;
     if (Math.hypot(d.dx, d.dy) <= this.ring.tokenRadius) return;
@@ -2520,6 +2530,7 @@ export class Game2D {
       },
       enemyPx: this.enemyPx(),
       horn: this.hud.hornPosition,
+      hornVisible: this.hud.hornVisible,
       hornScore: this.hornScore,
       /** 'cave' = beside the next wave's cave, 'dock' = at its dock corner (no clear spot by the cave). */
       hornSpot: this.hud.hornSpot,
