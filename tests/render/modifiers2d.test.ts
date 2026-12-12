@@ -512,6 +512,10 @@ describe('modes2d pure UI helpers', () => {
     expect(islandStates(after)[i].mastered).toBe(true);
     expect(availableChallenges(id, after).find(c => c.id === replacement)?.completed).toBe(false);
     expect(earnedBadges(level, [kept, retired, replacement])).toBe(2);
+    expect(earnedBadges(level, [kept, retired])).toBe(2);
+    expect(earnedBadges(level, [kept, replacement])).toBe(2);
+    expect(earnedBadges(level, [retired, retired])).toBe(1);
+    expect(earnedBadges(level, [retired, replacement])).toBe(1);
     after.challengeClears[i] = [retired, replacement];
     expect(islandStates(after)[i].mastered).toBe(false);
     after.challengeClears[i] = [kept, replacement];

@@ -231,11 +231,11 @@ export function masteryChallenges(level: LevelDef, done: readonly string[]): rea
   return retiredPairs(level).find(pair => pair.every(id => done.includes(id))) ?? challengesForLevel(level);
 }
 
-/** Count current and retired awards against the same two logbook slots. */
+/** The logbook tracks the best single pair, just like mastery. Keep every historical award on disk. */
 export function earnedBadges(level: LevelDef, done: readonly string[]): number {
   const offered = challengesForLevel(level);
-  const valid = new Set([...offered, ...legacyChallenges(level)]);
-  return Math.min(offered.length, [...valid].filter(id => done.includes(id)).length);
+  const matches = (pair: readonly ChallengeId[]) => pair.filter(id => done.includes(id)).length;
+  return Math.min(offered.length, Math.max(matches(offered), ...retiredPairs(level).map(matches)));
 }
 
 /**
