@@ -15,6 +15,10 @@
 import type { Msg, MsgKey } from './en.ts';
 
 export const TR: { readonly [K in MsgKey]: Msg } = {
+  'ring.addsAir': 'Altın + yeni alanı, mavi nokta mevcut savunmayı gösterir.',
+  'ring.sharedAir': 'Bu kısım zaten korunuyor.',
+  'ring.outsideAir': 'Hava yolu menzil dışında.',
+  'ring.groundOnly': 'Uçanlara saldıramaz.',
   'save.pending': 'Kayıt bekliyor',
   'save.wait': 'Ödüllerin bekliyor. Çıkmadan önce cihazında yer açıp tekrar dene.',
   'save.retryRun': 'Yeniden kaydet',
@@ -416,8 +420,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'coach.buildMouse': 'Yolun yanındaki taş halkalardan birine tıkla.',
   'coach.pickTitle': 'Bir kule seç',
   'brief.heroFirst': 'Kahramanını yol ayrımına gönder, sonra boruyu çal.',
-  'coach.pick': 'Öneri: {tower}. İstediğin kuleye iki kez dokunarak kur.',
-  'coach.pickMouse': 'Öneri: {tower}. İstediğin kuleye iki kez tıklayarak kur.',
+  'coach.pick': '{tower} ile başlayabilirsin. Kurmak için iki kez dokun.',
+  'coach.pickMouse': '{tower} ile başlayabilirsin. Kurmak için iki kez tıkla.',
   'coach.confirm': 'Seçimin {tower}. Kurmak için tekrar dokun.',
   'coach.confirmMouse': 'Seçimin {tower}. Kurmak için tekrar tıkla.',
   'coach.waitBuild': 'Kahramanın her düşmanı durdurduğunda altın kazanırsın. İlk kulen için biriktir.',

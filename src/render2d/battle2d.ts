@@ -1284,7 +1284,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       // In the dock's info slot: a tapped foe's card has it first, the next-wave card waits for it.
       const dk = game.dock;
       const unit = uiUnit(app.screen.width, app.screen.height);
-      newFoeToast.update(t.deltaMS / 1000, game.end.visible || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
+      newFoeToast.update(t.deltaMS / 1000, game.end.visible || game.buildRingOpen || sheetOpen || storyOpen || !!foeCard?.isShown, dk.info, Math.min(dk.info.w, unit * 30));
     }
     livesWarn?.update(game.world.lives, game.world.startingLives, !game.end.visible && !storyOpen && game.world.outcome === 'ongoing');
     syncHudDom?.();

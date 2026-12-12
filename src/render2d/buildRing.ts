@@ -1055,6 +1055,15 @@ export class BuildRing {
     this.showTip(i);
   }
 
+  private airHint: MsgKey | null = null;
+
+  /** Keep the same price, stats and confirmation action even if the route is under the ring. */
+  setAirHint(key: MsgKey | null): void {
+    if (this.airHint === key) return;
+    this.airHint = key;
+    if (this.isOpen && this.mode === 'build') this.showTip(this.selected >= 0 ? this.selected : this.hovered);
+  }
+
   private showTip(i: number): void {
     const t = i >= 0 ? this.tokens[i] : null;
     if (!t || !t.tip) {
@@ -1076,7 +1085,7 @@ export class BuildRing {
     else
       c.hint =
         kind === 'build' || kind === 'upgrade' || kind === 'sell' || kind === 'spec' || kind === 'ability' ? this.hint(kind) : '';
-    this.placeTip(c);
+    this.placeTip(this.airHint && kind === 'build' && !t.banned && !c.desc ? { ...c, desc: msg(this.airHint) } : c);
   }
 
   private placeTip(c: TipContent): void {

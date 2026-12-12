@@ -105,7 +105,11 @@ export class RouteLayer {
   update(show: boolean, dt: number, reducedMotion: boolean): void {
     const { ring, map, stepper } = this.game;
     this.root.visible = show && !this.game.heroSelected && !stepper.paused;
-    if (!this.root.visible) return;
+    if (!this.root.visible || !this.hasAir) {
+      ring.setAirHint(null);
+      this.previewKey = '';
+      if (!this.root.visible) return;
+    }
     const preview = ring.isOpen && ring.mode === 'build' ? ring.preview : null;
     const plot = preview && TOWER_DEFS[preview.type].role === 'attack' ? map.layout.plots[ring.plot] : null;
     if (this.hasAir) {
@@ -120,7 +124,12 @@ export class RouteLayer {
           return airSpans(flightPath, map.layout.plots[t.col], t.type, attackReach(t, stats.range), stats.minRange);
         });
         const future = plot && preview ? airSpans(flightPath, plot, preview.type) : [];
-        this.place(airPlan(this.base, flightPath, built, future));
+        const plan = airPlan(this.base, flightPath, built, future);
+        this.place(plan);
+        ring.setAirHint(!preview ? null :
+          !plot || !TOWER_DEFS[preview.type].hitsFlyers ? 'ring.groundOnly' :
+          !future.length ? 'ring.outsideAir' :
+          plan.some(m => m.coverage === 'added') ? 'ring.addsAir' : 'ring.sharedAir');
       }
     }
     const pulse = !reducedMotion && this.game.qualityTier !== 'low';
