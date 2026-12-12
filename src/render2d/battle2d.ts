@@ -10,6 +10,7 @@ import { buildEndlessWaveDef } from '../sim/waveSystem.ts';
 import { AbScene } from './abScene.ts';
 import { artCheckSummary, mountArtCheck } from './artCheck.ts';
 import { changeMapVariant, loadArt } from './assets2d.ts';
+import { starWallet } from '../game/progression.ts';
 import { autoplayHooks, benchHooks } from './benchScene.ts';
 import { codexEnemyUrl, mountCodex2D } from './codex2d.ts';
 import { specPortraitUrl } from './specArt.ts';
@@ -599,6 +600,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
           heroXpEarned: w.heroSystem.runXp,
         });
         endingDue = result.campaignComplete === true;
+        if (won) gameRef?.applyStarHonors(starWallet(loadProgress2D()).earned);
         // Feats this run completed: cards over the board (the Logbook lists them all).
         void import('./ui/featToast2d.ts').then((m) => m.showNewFeats(progressBefore, loadProgress2D(), LEVELS_2D));
         // Sky Crystals the win paid (Market): "+n" with the crystal on the board.
@@ -673,6 +675,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   bootPhase('game-hooks');
   const game = new Game2D(app, art, level, hooks);
   gameRef = game;
+  if (plainPlay) game.applyStarHonors(starWallet(progress2d).earned);
   setPresence('battle', islandName(level));
   if (run.runConfig.endless) game.hud.setEndless(level.waves.length);
   if (q.get('end') === 'won' || q.get('end') === 'lost') {

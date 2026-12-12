@@ -45,6 +45,7 @@ import {
 } from './renderResolution.ts';
 import { defeatTip, LeakLog } from './defeatTip.ts';
 import { BuildRing, type RingAction } from './buildRing.ts';
+import { starHonors } from './starHonors.ts';
 import { IslandHonors } from './islandHonors.ts';
 import { DamageNumbers2D } from './damageNumbers2d.ts';
 import { EndPanel, endStars } from './endPanel.ts';
@@ -225,6 +226,7 @@ export class Game2D {
     return this.lensMuzzlePt;
   };
   private readonly honors: IslandHonors;
+  private lastCleanBest = 0;
   readonly damageNumbers: DamageNumbers2D;
   /** "+N" gold rising from fallen foes. */
   readonly goldPops: GoldPops2D;
@@ -416,7 +418,7 @@ export class Game2D {
     this.map = new MapView(art.map.texture, level.layout2d);
     this.layers = new WorldLayers(this.map.world);
     this.gates = new GateLayer(this.layers.actors, level.layout2d.gates ?? [], art.map.overlays);
-    this.honors = new IslandHonors(this.layers.groundFx, level.id, art.baseUrl);
+    this.honors = new IslandHonors(this.layers.groundFx, level.id, art);
     this.rangeDisc = new Sprite(this.tex.rangeDisc);
     this.rangeDisc.anchor.set(0.5);
     this.rangeDisc.visible = false;
@@ -601,6 +603,11 @@ export class Game2D {
   /** Replay progress 0..1 (by sim tick), 0 in live play. */
   get replayProgress(): number {
     return this.replayCursor ? this.replayCursor.progress(this.ticks) : 0;
+  }
+
+  applyStarHonors(earned: number): void {
+    this.gates.dressKeep(this.layers.actors, this.level.layout2d?.gates ?? [], this.level.id, this.art, earned);
+    if (starHonors(earned).seal) this.end.enableVictorySeal();
   }
 
   /** The HUD numbers as last synced (countdown, early bonus, …). */
@@ -1495,6 +1502,7 @@ export class Game2D {
           this.replayHero = this.liveHero;
         }
         this.liveEndWorld = world;
+        this.lastCleanBest = this.feel.bestCleanStreak;
         this.endShown = true;
         this.closeRing();
         const won = world.outcome === 'won';
@@ -1536,6 +1544,8 @@ export class Game2D {
     this.endShown = true;
     this.closeRing();
     this.setHeroSelected(false);
+    this.honors.reset();
+    this.honors.update(this.lastCleanBest, 1, true);
     if (this.lastEnd) this.end.restore(this.lastEnd);
     this.hooks.onEndPanel?.(true);
   }
@@ -2622,6 +2632,7 @@ export class Game2D {
       shake: { offsetX: this.shake.offsetX, offsetY: this.shake.offsetY, triggers: this.shake.triggers, strength: feelPrefsNow().shakeStrength },
       feel: this.feel.debug(),
       honors: this.honors.debug(),
+      keepHonors: this.gates.visibleHonors,
       uiTicks: this.uiTicks.count,
       countTicks: this.countTicks.fired,
       countdown: Math.round(this.hudState.countdown * 100) / 100,

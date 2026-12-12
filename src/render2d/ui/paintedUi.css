@@ -1589,6 +1589,32 @@
 }
 
 /* Workshop */
+.pu-ws-honors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  gap: 8px;
+  margin-top: max(10px, var(--s));
+  font-size: max(13px, calc(var(--s) * 1.25));
+  line-height: 1.22;
+}
+
+.pu-ws-honors > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pu-ws-honors img {
+  width: clamp(36px, calc(4.5 * var(--s)), 64px);
+  height: auto;
+}
+
+.pu-ws-honors .waiting img {
+  filter: sepia(0.85) saturate(0.5);
+  opacity: 0.78;
+}
+
 .pu-ws-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -637,6 +637,11 @@ export const EN = {
 
   // --- workshop ------------------------------------------------------------------------------
   'ws.title': 'Workshop',
+  'ws.royal': 'Star banner',
+  'ws.roof': 'Turquoise roof',
+  'ws.seal': 'Victory seal',
+  'ws.wearing': 'Equipped',
+  'ws.needed': '{n}★ to go',
   'ws.refundArmed': 'Sure? Refund {n}★',
   'ws.refundAll': 'Refund all',
   'ws.toSpend': 'to spend',

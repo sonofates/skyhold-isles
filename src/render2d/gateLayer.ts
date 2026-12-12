@@ -1,4 +1,6 @@
 import { Sprite, type Container, type Texture } from 'pixi.js';
+import { tryTexture, type LoadedArt } from './assets2d.ts';
+import { keepPlacement, starHonors } from './starHonors.ts';
 import { frontPlacement, type Level2DGate } from '../data/levels2d/gates.ts';
 
 /**
@@ -10,6 +12,49 @@ import { frontPlacement, type Level2DGate } from '../data/levels2d/gates.ts';
  */
 export class GateLayer {
   readonly sprites: Sprite[] = [];
+
+  private readonly honors = new Map<string, Sprite>();
+
+  /** Decorations share the keep's depth, independent of map resolution swaps.
+   * A newly crossed threshold can also be applied to the current victory scene. */
+  dressKeep(actors: Container, gates: readonly Level2DGate[], id: string, art: LoadedArt, earned: number): void {
+    const unlocked = starHonors(earned);
+    const site = keepPlacement(id, gates.find(g => g.role === 'goal'));
+    if (!site) return;
+    for (const key of ['royal', 'roof'] as const) {
+      const file = art.manifest.victory?.[key];
+      if (!file || !unlocked[key]) continue;
+      let sprite = this.honors.get(key);
+      if (!sprite) {
+        sprite = new Sprite();
+        sprite.visible = false;
+        sprite.eventMode = 'none';
+        sprite.zIndex = site.depth + (key === 'royal' ? 0.01 : 0);
+        this.honors.set(key, sprite);
+        actors.addChild(sprite);
+        const target = sprite;
+        void tryTexture(art.baseUrl + file, true).then(texture => {
+          if (!texture || target.destroyed) return;
+          target.texture = texture;
+          const size = key === 'roof' ? site.size : Math.max(65, site.size * 1.25);
+          target.setSize(size, size);
+          if (key === 'royal' && site.flip) target.scale.x *= -1;
+          target.visible = true;
+        });
+      }
+      if (key === 'roof') {
+        sprite.anchor.set(0.5, 0.89);
+        sprite.position.set(site.x, site.y);
+      } else {
+        sprite.anchor.set(0.26, 0.94);
+        sprite.position.set(site.x, unlocked.roof ? site.y - site.size * 0.77 : site.pole);
+      }
+    }
+  }
+
+  get visibleHonors(): string[] {
+    return Array.from(this.honors).filter(([, sprite]) => sprite.visible).map(([key]) => key);
+  }
 
   private readonly artBySprite = new Map<Sprite, string>();
 

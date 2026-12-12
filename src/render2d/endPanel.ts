@@ -1,6 +1,6 @@
 import { Assets, Container, Graphics, Sprite, Texture, type Text } from 'pixi.js';
 import { t, type MsgKey } from '../i18n/index.ts';
-import type { LoadedArt } from './assets2d.ts';
+import { tryTexture, type LoadedArt } from './assets2d.ts';
 import { paintedText, setFontSize, setText } from './hudText.ts';
 import { easeOutBack, easeOutCubic, fitWidth, INK_SOFT, inkText, kit, paintedUiTexture, setInkSize } from './uiKit.ts';
 import { END_FRAME, endBoardFit, endButtonR, endHeroRoom, endLayout, NO_INSETS, type EndDiffSpot, type EndLayout, type Insets, type Rect } from './uiLayout.ts';
@@ -167,6 +167,7 @@ export class EndPanel {
   /** Difficulty tag under the ribbon: parchment pill, wax seal, name. */
   private readonly diffTag = new Container();
   private readonly diffPill = new Graphics();
+  private readonly victorySeal = new Sprite(Texture.EMPTY);
   private readonly diffSeal = new Sprite(Texture.EMPTY);
   private readonly diffText = inkText(18, 'left', '#4a2a12', '700');
   private readonly buttons: Btn[] = [];
@@ -244,7 +245,9 @@ export class EndPanel {
     this.heroLvl.anchor.set(0, 0.5);
     this.heroRow.addChild(this.heroRing, this.heroBurst, this.heroPort, this.heroBar, this.heroText, this.heroLvl);
     this.heroRow.visible = false;
-    this.board.addChild(this.heroRow);
+    this.victorySeal.anchor.set(0.5);
+    this.victorySeal.visible = false;
+    this.board.addChild(this.heroRow, this.victorySeal);
     this.root.addChild(this.dim, this.board);
     this.root.visible = false;
     this.loadPaintedIcons();
@@ -312,7 +315,25 @@ export class EndPanel {
     return this.heroRow.visible ? this.hero : null;
   }
 
+  enableVictorySeal(): void {
+    const file = this.art.manifest.victory?.seal;
+    if (!file || this.victorySeal.texture !== Texture.EMPTY) return;
+    void tryTexture(this.art.baseUrl + file, true).then(texture => {
+      if (!texture || this.victorySeal.destroyed) return;
+      this.victorySeal.texture = texture;
+      this.victorySeal.visible = !!this.summary?.won;
+      if (this.lay) this.placeSeal(this.lay.panel);
+    });
+  }
+
+  private placeSeal(p: Rect): void {
+    this.victorySeal.position.set(p.x + p.w * 0.88, p.y + p.h * 0.24);
+    const size = Math.min(p.h * 0.19, p.w * 0.15);
+    this.victorySeal.setSize(size, size);
+  }
+
   show(s: EndSummary): void {
+    this.victorySeal.visible = s.won && this.victorySeal.texture !== Texture.EMPTY;
     this.summary = s;
     this.note = null;
     this.hero = null;
@@ -422,6 +443,7 @@ export class EndPanel {
     this.lay = L;
     this.dim.clear().rect(0, 0, w, h).fill({ color: 0x1a1006, alpha: 0.55 });
     const P = L.panel;
+    if (this.victorySeal.visible) this.placeSeal(P);
     // The board scales around its centre for the pop-in.
     this.board.pivot.set(P.x + P.w / 2, P.y + P.h / 2);
     this.board.position.set(P.x + P.w / 2, P.y + P.h / 2);
@@ -798,6 +820,7 @@ export class EndPanel {
     panel: Rect | null;
     buttons: { action: EndAction; x: number; y: number; r: number }[];
     stars: number;
+    seal: boolean;
     tip?: EndSummary['tip'];
     note: { title: string; line1: string; caption: string } | null;
     /** Buttons drawn with their painted icon (texture loaded), the rest use the Graphics glyph. */
@@ -810,6 +833,7 @@ export class EndPanel {
       panel: this.lay.panel,
       buttons: this.buttons.filter((b) => b.root.visible).map((b) => ({ action: b.action, x: b.root.x, y: b.root.y, r: b.r })),
       stars: this.summary?.stars ?? 0,
+      seal: this.victorySeal.visible,
       tip: this.summary?.tip,
       note: this.note ? { title: this.title.text, line1: this.line1.text, caption: this.caption.text } : null,
       painted: this.buttons.filter((b) => b.root.visible && b.icon.visible).map((b) => b.action),

@@ -25,7 +25,8 @@ import type { ShakeStrength } from '../fx/feelPrefs.ts';
 import { branchName, challengeDesc, challengeName, difficultyName, featDesc, featName, islandName, upgradeName, upgradeRankText } from '../../i18n/data.ts';
 import { getLocale, LANGUAGE_NAMES, LOCALES, pct, setLocale, shortDate, t, type Locale, type MsgKey } from '../../i18n/index.ts';
 import { reapplyLocaleSetting, saveLocaleSetting } from '../../i18n/localeSetting.ts';
-import { el, glyph, img, KIT, medal, openSheet, plank, sealBadge, slider, starsRow, toggle, type Sheet } from './dom.ts';
+import { STAR_HONORS } from '../starHonors.ts';
+import { ART, el, glyph, img, KIT, medal, openSheet, plank, sealBadge, slider, starsRow, toggle, type Sheet } from './dom.ts';
 import { displayEndlessRecordWave, endlessRecordText, tierColour } from './modeBits.ts';
 import { difficultyWinsOf } from '../../data/difficulty.ts';
 import { difficultySeal } from './difficulty2d.ts';
@@ -86,7 +87,16 @@ export function openWorkshop(ctx: MetaContext): Sheet {
       {},
       wallet.earned === 0 ? t('ws.footEmpty') : t('ws.foot', { spent: wallet.spent, total: workshopTotalCost(), earned: wallet.earned }),
     );
-    sheet.body.append(head, cols, foot);
+    const honors = el('div', 'pu-ws-honors pu-ink', { 'data-testid': 'ws2d-honors' });
+    for (const { art, stars, name } of STAR_HONORS) {
+      const earned = wallet.earned >= stars;
+      const row = el('div', earned ? 'earned' : 'waiting', { 'data-art': art },
+        img(ART + 'victory/' + art + '.webp'),
+        el('div', '', {}, el('strong', '', {}, t(name)), el('div', 'pu-ink-soft', {},
+          earned ? t('ws.wearing') : t('ws.needed', { n: stars - wallet.earned }))));
+      honors.append(row);
+    }
+    sheet.body.append(head, cols, foot, honors);
     restoreFocus();
   };
   const commit = (): void => {

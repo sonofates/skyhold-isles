@@ -3,7 +3,10 @@
  "victory": {
   "daisies": "victory/daisies.webp",
   "blossoms": "victory/blossoms.webp",
-  "pennant": "victory/pennant.webp"
+  "pennant": "victory/pennant.webp",
+  "royal": "victory/royal.webp",
+  "roof": "victory/roof.webp",
+  "seal": "victory/seal.webp"
  },
  "maps": {
   "map-L1c-wide": "map-L1c-wide.webp",

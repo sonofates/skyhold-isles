@@ -643,6 +643,11 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
 
   // --- workshop ------------------------------------------------------------------------------
   'ws.title': 'Atölye',
+  'ws.royal': 'Yıldız sancağı',
+  'ws.roof': 'Turkuaz çatı',
+  'ws.seal': 'Zafer mührü',
+  'ws.wearing': 'Kuşanıldı',
+  'ws.needed': '{n}★ kaldı',
   'ws.refundArmed': 'Emin misin? {n}★ iade',
   'ws.refundAll': 'Hepsini iade et',
   'ws.toSpend': 'harcanabilir',
