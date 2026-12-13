@@ -11,5 +11,8 @@ export function loadHudFonts(): Promise<unknown> {
     document.fonts.load(`700 32px ${HUD_FONT}`, 'Aa'), // i18n-ignore (font probe)
     document.fonts.load(`700 32px ${HUD_FONT}`, 'ğşıİçöüĞŞÇÖÜ'),
     document.fonts.load(`600 32px ${HUD_FONT}`, 'ğşıİçöüĞŞÇÖÜ'),
+    // WebKit may resolve the stack after loading only the first family.
+    document.fonts.load('700 32px "Fredoka TR"', 'şŞğĞİ'),
+    document.fonts.load('600 32px "Fredoka TR"', 'şŞğĞİ'),
   ]).catch(() => undefined);
 }

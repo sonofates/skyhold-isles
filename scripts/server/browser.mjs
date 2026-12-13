@@ -85,7 +85,7 @@ async function checkTurkishFont(page, selector) {
     const misses = [];
     for (const weight of [400, 500, 600, 700]) {
       const prefix = weight + ' 100px ';
-      const fonts = await globalThis.document.fonts.load(prefix + family, 'ŞşĞğİSsGgI');
+      const fonts = await globalThis.document.fonts.load(prefix + '"Fredoka TR"', 'şŞğĞİ');
       if (!fonts.some((face) => face.family.includes('Fredoka TR'))) misses.push(weight);
       // Compare against the actual companion face. Chromium rounds the variable
       // base and static accented advances independently at some weights.
@@ -119,6 +119,13 @@ try {
   await shot(player, 'picker');
   await player.locator('nav a').nth(1).click();
   await player.waitForSelector('#stage[data-ready]');
+  // Even an English game needs both faces for Turkish names in the first frame.
+  const loaded = await player.evaluate(() =>
+    Array.from(globalThis.document.fonts)
+      .filter((f) => f.family.includes('Fredoka TR') && f.status === 'loaded')
+      .map((f) => f.weight.split(' ')[0]),
+  );
+  assert.ok(loaded.includes('600') && loaded.includes('700'));
   await player.waitForTimeout(600);
   await player.mouse.click(517, 400);
   await player.waitForTimeout(500);
