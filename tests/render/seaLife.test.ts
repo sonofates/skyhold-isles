@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { worldMapLayout } from '../../src/render2d/ui/mapLayout.ts';
 import {
   advanceClock,
@@ -16,7 +16,7 @@ import {
   whaleSpot,
   type SeaInputs,
 } from '../../src/render2d/ui/seaMotion.ts';
-import { frameRect, guessFrames, parseStrip, seaSpriteRefs, seaTextureUrl } from '../../src/render2d/ui/seaSprites.ts';
+import { frameRect, guessFrames, loadSeaSprites, parseStrip, seaSpriteRefs, seaTextureUrl } from '../../src/render2d/ui/seaSprites.ts';
 import { SEA_FRAGMENT_SHADER, tileNoise } from '../../src/render2d/ui/seaWater.ts';
 import { NO_INSETS } from '../../src/render2d/uiLayout.ts';
 
@@ -198,6 +198,29 @@ describe('sea: painted sprites from the manifest', () => {
     const r = seaSpriteRefs({ paintedUi: { 'sea-gull': 'ui/sea/gull.webp', 'sea/whale': 'ui/sea/whale.webp', 'sea-cloud-shadow': 'ui/sea/cs.webp', 'sea-texture': 'ui/sea-v2.webp' } });
     expect(Object.keys(r).sort()).toEqual(['cloudShadow', 'gull', 'whale']);
     expect(seaTextureUrl({ paintedUi: { 'sea-texture': 'ui/sea-v2.webp' } }, false)).toBe('/art2d/ui/sea-v2.webp');
+  });
+
+  it('loads wide foam paintings whole without probing for animation metadata', async () => {
+    const fetch = vi.fn().mockResolvedValue({ ok: false });
+    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('Image', class {
+      naturalWidth = 192;
+      naturalHeight = 32;
+      onload?: () => void;
+      set src(_url: string) { this.onload?.(); }
+    });
+    try {
+      const foam = [1, 2, 3].map((i) => `ui/sea/foam-${i}.webp`);
+      const sprites = await loadSeaSprites({ paintedUi: { sea: { foam, gull: 'ui/sea/gull.webp' } } });
+      expect(fetch.mock.calls).toEqual([['/art2d/ui/sea/gull.json']]);
+      expect(sprites.foam).toHaveLength(3);
+      for (const sprite of sprites.foam ?? []) {
+        expect(sprite.info).toMatchObject({ count: 1, frameW: 192, frameH: 32 });
+      }
+      expect(sprites.gull?.[0].info.count).toBe(6);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('strip json in the animation strips format', () => {

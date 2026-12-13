@@ -10,7 +10,7 @@
  * - flat keys `sea-gull` / `sea/gull` / `sea-cloud-shadow` are read too.
  * Strip json follows the animation strips (public/art2d/anim/*.json):
  * `{ frameW, frameH, count, cols, fps, anchor?, image? }`; `frames: [{x,y,w,h} | {frame:{…}}]` works too.
- * An image without json is cut only when it is a row of ≥ 3 square frames (clouds never are).
+ * An image without json is cut only when it is a row of ≥ 3 square frames (except clouds and foam).
  * When a key is missing the map draws its stand-in, so the paintings replace them with no code change.
  */
 
@@ -132,8 +132,8 @@ export function seaTextureUrl(manifest: unknown, small: boolean, base = '/art2d/
   return resolve(path ?? (small ? 'ui/sea@0.5x.webp' : 'ui/sea.webp'), base);
 }
 
-/** Keys whose paintings are never strips (a wide cloud is just a wide cloud). */
-const STILL_KEYS: ReadonlySet<SeaSpriteKey> = new Set(['cloud', 'cloudShadow']);
+/** Keys whose paintings are never strips (clouds and foam move as a whole). */
+const STILL_KEYS: ReadonlySet<SeaSpriteKey> = new Set(['cloud', 'cloudShadow', 'foam']);
 
 /**
  * Frames of an unlabelled image: a row of square frames (width an exact multiple of the height,
@@ -147,7 +147,7 @@ export function guessFrames(imgW: number, imgH: number): number {
 
 /**
  * Frame layout of a sprite: the json (or inline fields) when given, else `guessFrames` (`still` =
- * never cut: clouds).
+ * never cut clouds or foam).
  */
 export function parseStrip(raw: Partial<StripInfo> | null, imgW: number, imgH: number, fps: number, still = false): StripInfo {
   const r = raw ?? {};
