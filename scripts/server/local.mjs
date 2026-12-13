@@ -12,12 +12,14 @@ export async function localPool() {
     const {
       rows: [db],
     } = await admin.query(
-      "select current_database() db,inet_server_addr()::text ip,to_regclass('skyhold.attempts') existing",
+      "select current_database() db,inet_server_addr()::text ip,to_regclass('skyhold.attempts') existing,to_regclass('skyhold.invite_names') labels",
     );
     assert.equal(db.db, 'skyhold_test');
     assert.match(db.ip, /^127\.0\.0\.1/);
     if (!db.existing)
       await admin.query(await readFile('supabase/migrations/20261214000100_skyhold.sql', 'utf8'));
+    if (!db.labels)
+      await admin.query(await readFile('supabase/migrations/20261214000200_invite_names.sql', 'utf8'));
   } finally {
     await admin.end();
   }

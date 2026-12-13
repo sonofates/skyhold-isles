@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { log } from 'node:console';
 const { Request } = globalThis;
+import { details } from '../../src/server/challenges.ts';
 import { serve } from '../../.challenge/handler.mjs';
 import { GET } from '../../api/challenge.js';
 import { localPool, secret } from './local.mjs';
@@ -96,7 +97,20 @@ try {
   db = await localPool();
   const lookup = 'invite&code=' + a.code;
   assert.equal((await guest(lookup)).attempts, 0);
-  const resume = await guest('start', { code: a.code }, 201);
+  const edit = { code: a.code, displayName: 'Özgür' };
+  await guest('share', edit, 404);
+  await owner('share', { ...edit, locale: 'en' }, 400);
+  await owner('share', { ...edit, displayName: 42 }, 400);
+  await owner('share', { ...edit, displayName: '---' }, 400);
+  const [alias, same] = await Promise.all([owner('share', edit), owner('share', edit)]);
+  assert.deepEqual(alias, same);
+  assert.notEqual(alias.code, a.code);
+  assert.equal(alias.locale, 'tr');
+  assert.equal((await details(db, alias.code)).displayName, 'Özgür');
+  assert.equal((await details(db, a.code)).displayName, 'Emre');
+  assert.equal((await owner('share', { ...edit, displayName: '' })).displayName, 'Kaptan');
+  assert.equal((await owner('share', { ...edit, displayName: 'Emre' })).code, a.code);
+  const resume = await guest('start', { code: alias.code }, 201);
   assert.ok([15, 20, 25, 30].includes(a.seconds));
   assert.equal(resume.handoff.tick, summary.totalTicks - a.seconds * 60);
   const row = (
@@ -127,6 +141,8 @@ try {
   assert.equal(loss.result.stateHash, continued.summary.stateHash);
   if (loss.code) assert.notEqual(loss.code, a.code);
   assert.equal((await guest(lookup)).attempts, 1);
+  assert.equal((await guest('invite&code=' + alias.code)).attempts, 1);
+  log('Named links preserve creator, locale, snapshot and shared counts');
   const winning = await guest('start', { island: 'l1c' }, 201);
   const win = play(winning, true);
   const receipt = await guest('score&attempt=' + winning.attempt, win.body);
@@ -155,6 +171,7 @@ try {
   for (const [op, body, limit] of [
     ['start', {}, 30],
     ['score', {}, 20],
+    ['share', {}, 40],
     ['invite', undefined, 120],
     ['play', undefined, 120],
     ['image', undefined, 60],
@@ -168,6 +185,7 @@ try {
   log('All IP quotas enforced across distinct identities');
   for (const [op, body, limit] of [
     ['start', {}, 12],
+    ['share', {}, 15],
     ['invite', undefined, 60],
     ['play', undefined, 60],
     ['image', undefined, 20],

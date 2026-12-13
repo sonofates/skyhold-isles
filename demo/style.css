@@ -42,8 +42,7 @@ progress {
   align-items: center;
   flex-direction: column;
   justify-content: center;
-  background:
-    linear-gradient(#17445920, #18324244 45%, #132d43bb),
+  background: linear-gradient(#17445920, #18324244 45%, #132d43bb),
     url('/art2d/ui/title/keyart.webp') center/cover fixed;
 }
 .logo {
@@ -71,9 +70,7 @@ nav {
   border-radius: 32px;
   background: linear-gradient(#10384abb, #09233ad9);
   border: 2px solid #f9d68e99;
-  box-shadow:
-    inset 0 2px #fff2,
-    0 8px 30px #18223355;
+  box-shadow: inset 0 2px #fff2, 0 8px 30px #18223355;
 }
 nav a {
   position: relative;
@@ -131,9 +128,7 @@ button {
   color: #482513;
   border: 3px solid #602f1d;
   border-radius: 24px;
-  box-shadow:
-    inset 0 3px #fff7ba,
-    0 4px #77371f;
+  box-shadow: inset 0 3px #fff7ba, 0 4px #77371f;
   padding: 0.5em 1.3em;
   font-weight: 620;
 }
@@ -203,9 +198,7 @@ button {
 }
 .rescue-page,
 dialog.rescue-card::backdrop {
-  background:
-    linear-gradient(#0934484d, #0b2948b0),
-    url('/art2d/ui/title/keyart.webp') center/cover;
+  background: linear-gradient(#0934484d, #0b2948b0), url('/art2d/ui/title/keyart.webp') center/cover;
 }
 .rescue-page {
   min-height: 100dvh;
@@ -226,11 +219,7 @@ dialog.rescue-card::backdrop {
   background: radial-gradient(ellipse at 14% 20%, #266f75, #123b53 55%, #0b283f);
   border: 3px solid #edc06f;
   border-radius: 34px;
-  box-shadow:
-    inset 0 0 0 5px #0b3148,
-    inset 0 0 0 6px #deb77766,
-    0 8px 0 #4d2c26,
-    0 22px 54px #03172788;
+  box-shadow: inset 0 0 0 5px #0b3148, inset 0 0 0 6px #deb77766, 0 8px 0 #4d2c26, 0 22px 54px #03172788;
   padding: clamp(22px, 4vw, 46px);
   font-size: clamp(17px, 1.8vw, 22px);
 }
@@ -387,29 +376,28 @@ section.rescue-card .islet {
     margin-top: 0.1em;
   }
 }
-@media (min-width: 681px) and (min-height: 531px) {
-  [data-service] #select {
-    padding: 1.6vh 3vw;
-  }
-  [data-service] .logo {
-    height: clamp(90px, 19dvh, 195px);
-  }
-}
 .nickname {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding: 5px 6px 5px 16px;
+  width: min(100%, 364px);
+  margin: 0 auto;
+  padding: 4px 5px 4px 14px;
+  gap: 8px;
+  background: #0b293e;
+  border: 1px solid #e6bd71;
   border-radius: 26px;
-  color: #ffefc6;
-  background: #10374ceb;
-  border: 1px solid #ecc46c;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 540;
 }
+.nickname label {
+  flex: none;
+  color: #ffdf96;
+}
 .nickname input {
-  width: clamp(108px, 38vw, 176px);
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  min-height: 38px;
   font: inherit;
   color: #162f43;
   background: #fff1cd;
@@ -419,6 +407,34 @@ section.rescue-card .islet {
 }
 .nickname input::placeholder {
   color: #715642;
+}
+.nickname .apply {
+  cursor: pointer;
+  background: #ffd472;
+  color: #321f26;
+  border: 0;
+  border-radius: 22px;
+  font: inherit;
+  min-height: 40px;
+  padding: 0 12px;
+  font-weight: 650;
+}
+.nickname .apply:disabled,
+.sharing.editing {
+  opacity: 0.52;
+}
+.rescue-card .nickname + .status {
+  margin: 0.4em auto;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  dialog.rescue-card[open]:has(.nickname) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    padding: 12px 16px;
+  }
+  .rescue-card:has(.nickname) h1 {
+    margin: 0.12em auto;
+  }
 }
 #totals:not([hidden]) {
   display: flex;
@@ -453,9 +469,7 @@ section.rescue-card .islet {
   color: #052d25;
   font-weight: 650;
   border: 3px solid #103b33;
-  box-shadow:
-    inset 0 2px #aeffcf,
-    0 4px #072d24;
+  box-shadow: inset 0 2px #aeffcf, 0 4px #072d24;
   margin: 4px;
 }
 .rescue-card .whatsapp:hover {

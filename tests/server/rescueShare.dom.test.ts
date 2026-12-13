@@ -43,3 +43,24 @@ it('uses a short public display name and localised fallback', () => {
   expect(shareProfile('en', 'A'.repeat(40)).displayName.length).toBe(20);
   expect(shareProfile('en', '<Emre>\n').displayName).toBe('Emre');
 });
+
+it.each([
+  ['Emre', 'Emre’nin'],
+  ['Çağrı', 'Çağrı’nın'],
+  ['İpek', 'İpek’in'],
+  ['Cem', 'Cem’in'],
+  ['Oğuz', 'Oğuz’un'],
+  ['Özgür', 'Özgür’ün'],
+  ['Ebru', 'Ebru’nun'],
+  ['Gökçe', 'Gökçe’nin'],
+  ['Öykü', 'Öykü’nün'],
+  ['Su', 'Su’yun'],
+  ['Barış', 'Barış’ın'],
+  ['', 'Kaptan’ın'],
+])('inflects the public name %s', (name, expected) => {
+  expect(islandOwner(shareProfile('tr', name))).toBe(expected + ' adası');
+});
+
+it('uses Kaptan for a blank English name too', () => {
+  expect(islandOwner(shareProfile('en', '  '))).toBe('Kaptan’s island');
+});

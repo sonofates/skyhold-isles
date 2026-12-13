@@ -8,7 +8,7 @@ import { mountAbilityBar2D, abilityArtFiles, type AbilityBar2D } from '../src/re
 import { mapAnimLayer } from '../src/render2d/mapAnimLayer.ts';
 import { mapLifeLayer } from '../src/render2d/mapLifeLayer.ts';
 import { getLevelById, LEVELS_2D } from '../src/data/levels2d/index.ts';
-import { start, ready, results, nameField, type Attempt } from './rescue.ts';
+import { start, ready, results, type Attempt } from './rescue.ts';
 import { restoreRescue } from '../src/sim/rescue.ts';
 import { REVISION } from '../src/challenge/setup.ts';
 import { setupFor } from '../src/challenge/setup.ts';
@@ -32,7 +32,6 @@ function menu() {
   select.hidden = false;
   const heading = select.querySelector('h1')!;
   heading.textContent = tr ? 'Adanı seç' : 'Choose your island';
-  if (document.documentElement.hasAttribute('data-service')) heading.after(nameField(tr));
   const list = select.querySelector('nav')!;
   for (const [index, level] of LEVELS_2D.entries()) {
     const link = document.createElement('a');

@@ -4,7 +4,7 @@ import { getLevelById } from '../data/levels2d/index.ts';
 import { isDemoIsland, type DemoIsland } from '../challenge/ids.ts';
 import { setupFor, REVISION } from '../challenge/setup.ts';
 import type { RescueSnapshot } from '../sim/rescue.ts';
-import { shareProfile, type ShareProfile } from '../challenge/profile.ts';
+import { publicName, shareProfile, type ShareProfile } from '../challenge/profile.ts';
 import { chooseRescue, type Scene } from './rescueSolver.ts';
 import { verifyBattle, type ChallengeRules } from './verifyBattle.ts';
 
@@ -35,7 +35,7 @@ export async function start(db: Pool, player: string, body: unknown) {
     typeof body !== 'object' ||
     Array.isArray(body) ||
     Object.keys(body).some((k) => !['island', 'code', 'locale', 'displayName'].includes(k)) ||
-    Object.hasOwn(body,'island') === Object.hasOwn(body,'code')
+    Object.hasOwn(body, 'island') === Object.hasOwn(body, 'code')
   )
     throw new Problem(400, 'start');
   const locale = 'locale' in body ? body.locale : 'en';
@@ -51,7 +51,7 @@ export async function start(db: Pool, player: string, body: unknown) {
     island = body.island;
     seed = randomBytes(4).readUInt32BE();
   } else if ('code' in body && typeof body.code === 'string') {
-    invite = checkCode(body.code);
+    invite = (await resolveLink(db, checkCode(body.code))).invite;
     const {
       rows: [row],
     } = await db.query<Session>('select island,seed,handoff,revision from skyhold.invites where code=$1', [
@@ -70,7 +70,64 @@ export async function start(db: Pool, player: string, body: unknown) {
   return { attempt, revision: REVISION, island, seed, handoff, locale, displayName };
 }
 
+async function resolveLink(db: Pool, code: string) {
+  const {
+    rows: [alias],
+  } = await db.query<{ invite: string; displayName: string }>(
+    'select invite,display_name as "displayName" from skyhold.invite_names where code=$1',
+    [code],
+  );
+  return alias ?? { invite: code, displayName: null };
+}
+
+// Only the creator of an already verified rescue may issue a named link.
+// Never edit a shared URL or copy a snapshot when the player changes the name.
+export async function personalize(db: Pool, player: string, body: unknown) {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    !('code' in body) ||
+    typeof body.code !== 'string' ||
+    !('displayName' in body) ||
+    typeof body.displayName !== 'string' ||
+    body.displayName.length > 80 ||
+    Object.keys(body).length !== 2
+  )
+    throw new Problem(400, 'share');
+  if (body.displayName.trim() && !publicName(body.displayName)) throw new Problem(400, 'profile');
+  const code = checkCode(body.code);
+  const {
+    rows: [original],
+  } = await db.query<ShareProfile>(
+    `select i.locale, i.display_name as "displayName" from skyhold.invites i
+     join skyhold.scores s on s.rescue=i.code
+     join skyhold.attempts a on a.id=s.attempt
+     where i.code=$1 and a.player=$2 and i.revision=$3`,
+    [code, player, REVISION],
+  );
+  if (!original) throw new Problem(404, 'invite');
+  const profile = shareProfile(original.locale, body.displayName);
+  if (profile.displayName === original.displayName) return { code, ...profile };
+  const {
+    rows: [created],
+  } = await db.query<{ code: string }>(
+    `insert into skyhold.invite_names(code,invite,display_name)
+     values($1,$2,$3) on conflict(invite,display_name) do nothing returning code`,
+    [randomBytes(12).toString('base64url'), code, profile.displayName],
+  );
+  if (created) return { ...created, ...profile };
+  // A separate statement sees the committed winning insert on concurrent retries.
+  const {
+    rows: [prior],
+  } = await db.query<{ code: string }>(
+    'select code from skyhold.invite_names where invite=$1 and display_name=$2',
+    [code, profile.displayName],
+  );
+  return { ...prior, ...profile };
+}
+
 export async function details(db: Pool, code: string) {
+  const link = await resolveLink(db, code);
   const {
     rows: [row],
   } = await db.query<
@@ -88,10 +145,10 @@ export async function details(db: Pool, code: string) {
      left join skyhold.attempts a on a.invite=i.code
      left join skyhold.scores s on s.attempt=a.id
      where i.code=$1 and i.revision=$2 group by i.code`,
-    [code, REVISION],
+    [link.invite, REVISION],
   );
   if (!row || !isDemoIsland(row.island)) throw new Problem(404, 'invite');
-  return { code, ...row };
+  return { code, ...row, displayName: link.displayName ?? row.displayName };
 }
 
 export async function submit(db: Pool, player: string, attempt: string | null, body: unknown) {

@@ -115,7 +115,7 @@ async function receipt(page) {
 try {
   player = await open(1100, 650);
   await player.goto(origin + '/2d.html', { waitUntil: 'networkidle' });
-  await player.fill('.nickname input', 'Emre');
+  assert.equal(await player.locator('.nickname').count(), 0);
   await shot(player, 'picker');
   await player.locator('nav a').nth(1).click();
   await player.waitForSelector('#stage[data-ready]');
@@ -139,10 +139,24 @@ try {
   await shot(player, 'battle');
   const result = await receipt(player);
   assert.equal(result.result.outcome, 'lost');
+  const name = player.getByLabel('Your name?', { exact: true });
+  assert.equal(await name.inputValue(), '');
+  await name.fill('---');
+  assert.ok(await player.locator('.nickname .apply').isDisabled());
+  await name.fill('Emre');
+  const change = player.waitForResponse((r) => r.url().includes('op=share'));
+  await player.locator('.nickname .apply').click();
+  const named = await (await change).json();
+  await player.waitForSelector('.nickname .apply', { state: 'hidden' });
+  assert.equal(
+    await player.evaluate(() => globalThis.localStorage.getItem('skyhold.publicNickname')),
+    'Emre',
+  );
+  assert.notEqual(named.code, result.code);
   await shot(player, 'loss');
   await player.locator('.sharing button').filter({ hasText: 'Copy link' }).click();
   const url = await player.evaluate(() => globalThis.navigator.clipboard.readText());
-  assert.equal(url, origin + '/play/' + result.code);
+  assert.equal(url, origin + '/play/' + named.code);
   const wa = new URL(await player.locator('a.whatsapp').getAttribute('href'));
   assert.equal(wa.origin, 'https://wa.me');
   assert.ok(wa.searchParams.get('text').includes('Emre’s island'));
@@ -187,9 +201,17 @@ try {
   await checkTurkishFont(friend, 'dialog .story');
   await shot(friend, 'loss-mobile');
   assert.ok((await friend.locator('.story').innerText()).includes('Kalen düştü.'));
+  const field = friend.getByLabel('Adın?', { exact: true });
+  await field.fill('Çağrı');
+  await shot(friend, 'editing');
+  assert.equal(await friend.locator('.sharing').evaluate((e) => e.inert), true);
+  await field.press('Enter');
+  await friend.waitForSelector('.nickname .apply', { state: 'hidden' });
+  await shot(friend, 'named-tr');
   await friend.getByText('Paylaş', { exact: true }).click();
   const share = await friend.evaluate(() => globalThis.shared);
-  assert.ok(share.title && share.text.includes('Kaptan') && share.url === origin + '/play/' + newResult.code);
+  assert.ok(share.title && share.text.includes('Çağrı’nın adası') && share.url.startsWith(origin + '/play/'));
+  assert.notEqual(share.url, origin + '/play/' + newResult.code);
   assert.ok(
     new URL(await friend.locator('.whatsapp').getAttribute('href')).searchParams
       .get('text')
@@ -204,6 +226,7 @@ try {
   assert.equal(await player.locator('.counts').innerText(), 'İlk kurtaran sen ol!');
   await checkTurkishFont(player, '.eyebrow');
   log('Turkish type verified on mobile loss and invitation at 400, 500, 600 and 700');
+  assert.ok((await player.title()).includes('Çağrı’nın adası'));
   await shot(player, 'invite-tr');
   const trImage = await player.locator('[property="og:image"]').getAttribute('content');
   const trData = await (await player.request.get(trImage + '?lang=en')).body();
@@ -220,6 +243,11 @@ try {
     result.result.stateHash,
     newResult.result.stateHash,
   );
+  await field.fill('');
+  await friend.locator('.nickname .apply').click();
+  await friend.waitForSelector('.nickname .apply', { state: 'hidden' });
+  assert.equal(await friend.locator('.status').innerText(), 'Kaptan’ın adası');
+  assert.equal(await friend.evaluate(() => globalThis.localStorage.getItem('skyhold.publicNickname')), null);
   assert.deepEqual([...issues], []);
 } finally {
   log('browser issues', [...issues].slice(0, 6));

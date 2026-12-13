@@ -3,7 +3,7 @@ import { REVISION } from '../src/challenge/setup.ts';
 import type { RescueSnapshot } from '../src/sim/rescue.ts';
 import type { SimReplayLog } from '../src/sim/replay.ts';
 
-import { islandOwner, shareProfile, type ShareProfile } from '../src/challenge/profile.ts';
+import { islandOwner, publicName, shareProfile, type ShareProfile } from '../src/challenge/profile.ts';
 
 const nameKey = 'skyhold.publicNickname';
 function nickname() {
@@ -13,22 +13,13 @@ function nickname() {
     return '';
   }
 }
-export function nameField(tr: boolean) {
-  const label = element('label', 'nickname', tr ? 'Kartta görünecek ad' : 'Name on your card');
-  const input = element('input', '');
-  input.maxLength = 20;
-  input.autocomplete = 'off';
-  input.placeholder = tr ? 'Kaptan' : 'Captain';
-  input.value = nickname();
-  input.oninput = () => {
-    try {
-      localStorage.setItem(nameKey, input.value);
-    } catch {
-      /* Offline storage is optional. */
-    }
-  };
-  label.append(input);
-  return label;
+function remember(value: string) {
+  try {
+    if (value) localStorage.setItem(nameKey, value);
+    else localStorage.removeItem(nameKey);
+  } catch {
+    // A private tab may disable persistence. The current share still works.
+  }
 }
 export interface Attempt extends ShareProfile {
   attempt: string;
@@ -131,8 +122,8 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
       ? 'Ada kurtuldu!'
       : 'Island saved!'
     : tr
-      ? 'Bu adayı kurtar'
-      : 'Rescue this island';
+    ? 'Bu adayı kurtar'
+    : 'Rescue this island';
   const wave = tr ? log.summary.waveReached + '. dalga' : 'Wave ' + log.summary.waveReached;
   const lead = won
     ? tr
@@ -141,8 +132,8 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         (log.summary.stars === 1 ? ' star · ' : ' stars · ') +
         lifeCount(log.summary.lives)
     : tr
-      ? 'Kalen düştü. Farklı bir dizilim dene.'
-      : 'Your keep fell. Try a different defense.';
+    ? 'Kalen düştü. Farklı bir dizilim dene.'
+    : 'Your keep fell. Try a different defense.';
   const copyLead = element('p', '', lead);
   const heading = title(won ? headline : tr ? 'Yenilgi' : 'Defeat');
   story.append(element('div', 'eyebrow', name + ' · ' + wave), heading, copyLead, state, controls, actions);
@@ -157,8 +148,90 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     state.textContent = tr ? 'Çevrimdışı oyun · Skor kaydedilmedi.' : 'Offline play · Score not saved.';
     return;
   }
-  const owner = islandOwner(run);
-  function share(code: string, seconds: number) {
+  const profile = run;
+  function share(original: string, seconds: number) {
+    heading.textContent = headline;
+    copyLead.textContent = tr
+      ? 'Kalen düştü. Son ' + seconds + ' saniyeyi bir arkadaşın oynasın.'
+      : 'Your keep fell. Give a friend the last ' + seconds + ' seconds.';
+    const editor = element('form', 'nickname');
+    const label = element('label', '', tr ? 'Adın?' : 'Your name?');
+    const input = element('input', '');
+    input.id = 'share-name';
+    label.htmlFor = input.id;
+    input.maxLength = 20;
+    input.autocomplete = 'off';
+    input.enterKeyHint = 'done';
+    input.placeholder = tr ? 'İsteğe bağlı' : 'Optional';
+    input.value = nickname();
+    const save = element('button', 'apply', tr ? 'Tamam' : 'Save');
+    save.type = 'submit';
+    save.hidden = true;
+    editor.append(label, input, save);
+    story.insertBefore(editor, state);
+
+    let saved = input.value;
+    let current = profile.displayName;
+    let sending = false;
+    const sync = () => {
+      const dirty = input.value !== saved;
+      save.hidden = !dirty;
+      controls.inert = dirty;
+      controls.classList.toggle('editing', dirty);
+      const invalid = dirty && !!input.value.trim() && !publicName(input.value);
+      save.disabled = invalid;
+      if (invalid) {
+        state.textContent = tr ? 'Adında harf veya rakam kullan.' : 'Include a letter or number.';
+        return;
+      }
+      state.textContent = islandOwner(
+        dirty ? shareProfile(profile.locale, input.value) : { locale: profile.locale, displayName: current },
+      );
+    };
+    input.oninput = sync;
+    editor.onsubmit = async (e) => {
+      e.preventDefault();
+      if (sending || save.disabled || input.value === saved) return;
+      sending = true;
+      input.readOnly = true;
+      save.disabled = true;
+      state.textContent = tr ? 'Bağlantı hazırlanıyor…' : 'Preparing link…';
+      try {
+        const next = shareProfile(profile.locale, input.value);
+        const result =
+          next.displayName === profile.displayName
+            ? { code: original, ...next }
+            : await request('share', { code: original, displayName: input.value });
+        if (
+          !valid(result.code) ||
+          result.displayName !== next.displayName ||
+          result.locale !== profile.locale
+        )
+          throw Error('share');
+        current = result.displayName;
+        saved = input.value.trim() ? current : '';
+        remember(saved);
+        input.value = saved;
+        sync();
+        renderLinks(result.code, seconds, islandOwner(result));
+        input.blur();
+        controls.querySelector<HTMLElement>('button,a')?.focus({ preventScroll: true });
+      } catch {
+        state.textContent = tr ? 'Ad kaydedilemedi. Tekrar dene.' : 'Could not save the name. Try again.';
+      } finally {
+        sending = false;
+        input.readOnly = false;
+        save.disabled = false;
+      }
+    };
+    sync();
+    renderLinks(original, seconds, islandOwner(profile));
+  }
+
+  // All share controls get the same immutable URL. No asynchronous work
+  // before navigator.share, so the tap still has transient user activation.
+  function renderLinks(code: string, seconds: number, owner: string) {
+    controls.replaceChildren();
     const text = tr
       ? owner + ' · ' + name + '. Kale düşmeden ' + seconds + ' saniye önce devral. Kurtarabilir misin?'
       : owner +
@@ -167,10 +240,6 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         '. Take command ' +
         seconds +
         ' seconds before the keep falls. Can you save it?';
-    heading.textContent = headline;
-    copyLead.textContent = tr
-      ? 'Kalen düştü. Son ' + seconds + ' saniyeyi bir arkadaşın oynasın.'
-      : 'Your keep fell. Give a friend the last ' + seconds + ' seconds.';
     const url = location.origin + '/play/' + code;
     const link = element('input', 'link');
     link.value = url;
@@ -232,7 +301,6 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         state.textContent = tr ? 'Kurtarma yolu bulunamadı.' : 'No winning route found.';
       } else {
         if (!valid(receipt.code) || ![15, 20, 25, 30].includes(receipt.seconds)) throw Error('receipt');
-        state.textContent = owner;
         share(receipt.code, receipt.seconds);
       }
     } catch (e) {
@@ -242,12 +310,12 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
           ? 'Savaş doğrulanamadı.'
           : 'Battle could not be verified.'
         : e instanceof Error && e.message === '429'
-          ? tr
-            ? 'Bir dakika sonra tekrar dene.'
-            : 'Try again in a minute.'
-          : tr
-            ? 'Sonuç kaydedilemedi.'
-            : 'Could not save this result.';
+        ? tr
+          ? 'Bir dakika sonra tekrar dene.'
+          : 'Try again in a minute.'
+        : tr
+        ? 'Sonuç kaydedilemedi.'
+        : 'Could not save this result.';
       if (!failed) controls.append(button(tr ? 'Yeniden gönder' : 'Submit again', verify, 'back'));
     }
   };

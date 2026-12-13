@@ -5,11 +5,12 @@ import { URL } from 'node:url';
 import process from 'node:process';
 import { landing, card } from './social.ts';
 import { Pool } from 'pg';
-import { checkCode, details, Problem, start, submit } from './challenges.ts';
+import { checkCode, details, personalize, Problem, start, submit } from './challenges.ts';
 
 const limits = {
   start: [30, 12],
   score: [20, 6],
+  share: [40, 15],
   invite: [120, 60],
   play: [120, 60],
   image: [60, 20],
@@ -82,7 +83,7 @@ export async function serve(request: Request, db: Pool, secret: string, address:
     const url = new URL(request.url);
     const query = url.searchParams;
     const path = /^\/(play|og)\/([\w-]{16})(?:\.jpg)?$/.exec(url.pathname);
-    const op = path ? (path[1] === 'play' ? 'play' : 'image') : (query.get('op') ?? '');
+    const op = path ? (path[1] === 'play' ? 'play' : 'image') : query.get('op') ?? '';
     const route: Route = Object.hasOwn(limits, op) ? (op as Route) : 'invalid';
     const user = playerFor(request, secret);
     if (user.cookie) headers.set('set-cookie', user.cookie);
@@ -92,6 +93,8 @@ export async function serve(request: Request, db: Pool, secret: string, address:
     switch (route) {
       case 'start':
         return json(await start(db, player, await payload(request, url)), 201);
+      case 'share':
+        return json(await personalize(db, player, await payload(request, url)));
       case 'score':
         return json(await submit(db, player, query.get('attempt'), await payload(request, url)));
       case 'play':
