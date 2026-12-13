@@ -1,0 +1,203 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: 'Fredoka Variable', system-ui, sans-serif;
+  color: #fffbdb;
+  background: #113e51;
+  --ink: #321f26;
+  --rim: #f2bc5e;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: radial-gradient(ellipse at top, #338ba3, #163849);
+  font-size: clamp(22px, 4vw, 44px);
+  font-weight: 600;
+}
+canvas {
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+progress {
+  width: min(60vw, 340px);
+  height: 16px;
+  accent-color: #fbce55;
+}
+#select {
+  min-height: 100dvh;
+  padding: 3vh 4vw 6vh;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    linear-gradient(#17445920, #18324244 45%, #132d43bb),
+    url('/art2d/ui/title/keyart.webp') center/cover fixed;
+}
+.logo {
+  width: min(440px, 52vw);
+  height: clamp(94px, 24dvh, 230px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 4px #1223358c);
+}
+h1 {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  font-size: clamp(22px, 3.4vw, 36px);
+  margin: 0.1em auto 0.5em;
+  text-align: center;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px #35222b;
+  text-shadow: 0 4px 0 #231928;
+}
+nav {
+  width: min(1090px, 95vw);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 8px;
+  padding: 14px 20px 24px;
+  border-radius: 32px;
+  background: linear-gradient(#10384abb, #09233ad9);
+  border: 2px solid #f9d68e99;
+  box-shadow:
+    inset 0 2px #fff2,
+    0 8px 30px #18223355;
+}
+nav a {
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  color: #fff1c7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 1.04;
+  font-size: clamp(13px, 1.48vw, 21px);
+  font-weight: 580;
+  border-radius: 20px;
+  transition: background 0.2s;
+}
+nav img {
+  width: 96%;
+  height: clamp(74px, 18dvh, 165px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 3px #142032a8);
+  transition: transform 0.2s;
+}
+nav b {
+  position: absolute;
+  top: 10%;
+  left: 7%;
+  border-radius: 50%;
+  width: 1.7em;
+  line-height: 1.55;
+  background: #703e27;
+  border: 2px solid #ffcf75;
+  box-shadow: 0 2px 0 #341922;
+}
+nav span {
+  padding: 0 3px;
+  min-height: 2.1em;
+  text-shadow: 0 2px 1px #211622;
+}
+nav a:hover,
+nav a:focus-visible {
+  background: #b4f6ff22;
+  color: #ffe385;
+}
+nav a:is(:hover, :focus-visible) img {
+  transform: translateY(-5px);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+#stage > button,
+.gold {
+  background: linear-gradient(#ffe587, #efa939);
+  color: #482513;
+  border: 3px solid #602f1d;
+  border-radius: 24px;
+  box-shadow:
+    inset 0 3px #fff7ba,
+    0 4px #77371f;
+  padding: 0.5em 1.3em;
+  font-weight: 620;
+}
+:focus-visible {
+  outline: 3px solid #fff6ad;
+  outline-offset: 3px;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #select {
+    padding-top: 1vh;
+  }
+  .logo {
+    height: 16dvh;
+    width: 68vw;
+  }
+  nav {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 9px;
+    gap: 5px;
+  }
+  nav img {
+    height: clamp(68px, 10.6dvh, 102px);
+  }
+  nav span {
+    min-height: 1.2em;
+  }
+  nav a {
+    font-size: 15px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #select {
+    padding: 2vh;
+  }
+  .logo {
+    height: 18dvh;
+  }
+  h1 {
+    font-size: 19px;
+    margin: 0 auto 6px;
+  }
+  nav {
+    gap: 5px;
+    padding: 6px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  nav img {
+    height: 21dvh;
+    min-height: 53px;
+  }
+  nav span {
+    min-height: 1.2em;
+  }
+}
+@media (max-width: 430px) and (orientation: portrait) {
+  .pu-abilities.tray {
+    transform: scale(min(0.84, calc((100vw - 136px) / 290px)));
+    transform-origin: left center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav img {
+    transition: none !important;
+  }
+}

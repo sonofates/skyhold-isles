@@ -76,3 +76,7 @@ android/local.properties
 ios/App/Pods/
 ios/App/build/
 ios/DerivedData/
+
+# Standalone web demo
+dist-demo/
+.demo-stage-*/
