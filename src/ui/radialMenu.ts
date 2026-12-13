@@ -1,6 +1,6 @@
 import './radialMenu.css';
 import type { TargetingMode, TowerType } from '../core/types.ts';
-import { effectiveFireRate, getTowerTierStats, TOWER_DEFS, TOWER_TYPES } from '../data/towers.ts';
+import { shotsPerMinute, getTowerTierStats, TOWER_DEFS, TOWER_TYPES } from '../data/towers.ts';
 import type { GameSession } from '../platform/gameSession.ts';
 import { readSafeArea, type Insets } from '../platform/safeArea.ts';
 import type { RenderWorld } from '../render/renderWorld.ts';
@@ -479,11 +479,11 @@ export class RadialMenu {
     const st = getTowerTierStats(tower.type, tower.tier);
     const chips: Array<[string, string]> = [
       [String(st.damage), 'DMG'],
-      // Shots per second as the sim fires them (whole-tick reloads), with this tower's Beacon haste and
+      // Shots per minute as the sim fires them (whole-tick reloads), with this tower's Beacon haste and
       // its family's Workshop rank.
       [
-        effectiveFireRate(st.fireRate, 1 + tower.auraRate, this.session.simWorld.combatSystem.towerRateMul[tower.type] ?? 1).toFixed(2),
-        '/s',
+        shotsPerMinute(st.fireRate, 1 + tower.auraRate, this.session.simWorld.combatSystem.towerRateMul[tower.type] ?? 1).toString(),
+        '/min',
       ],
       [st.range.toFixed(1), 'RNG'],
     ];

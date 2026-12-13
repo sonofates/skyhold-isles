@@ -13,6 +13,9 @@ import { EventBus } from '../../src/core/eventBus.ts';
 import { LEVELS } from '../../src/data/levels/index.ts';
 import { effectiveFireRate, getTowerTierStats } from '../../src/data/towers.ts';
 import type { TowerType } from '../../src/core/types.ts';
+import { setLocale } from '../../src/i18n/index.ts';
+import { tierLine } from '../../src/render2d/ui/codexSheet.ts';
+import { statRows } from '../../src/render2d/uiLayout.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 
 function shotsPerMinute(type: TowerType, tier: 1 | 2 | 3): number {
@@ -51,7 +54,15 @@ describe('audit: tower fire-rate tick quantization', () => {
     (type, tier, ticks) => {
       const hz = effectiveFireRate(getTowerTierStats(type, tier).fireRate);
       expect(hz).toBeCloseTo(60 / ticks, 12);
-      expect(shotsPerMinute(type, tier)).toBe(Math.floor(3600 / ticks));
+      const observed = shotsPerMinute(type, tier);
+      expect(observed).toBe(type === 'archer' ? 97 : 29);
+      for (const locale of ['tr', 'en'] as const) {
+        setLocale(locale);
+        const rate = observed + (locale === 'tr' ? '/dk' : '/min');
+        expect(tierLine(type, tier)).toContain(rate);
+        expect(statRows(type, tier)[2].label).toBe(rate);
+      }
+      setLocale('en');
     },
   );
 

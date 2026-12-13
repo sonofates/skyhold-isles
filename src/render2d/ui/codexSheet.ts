@@ -72,7 +72,7 @@ const SPEED_KEY: Record<ReturnType<typeof speedClass>, MsgKey> = {
 };
 
 /**
- * Localised tier line, e.g. "18 dmg · 1.1/s · range 6" (shots per second as the sim fires them, with the
+ * Localised tier line, e.g. "18 dmg · 65/min · range 6" (shots per minute as the sim fires them, with the
  * family's Workshop fire-rate rank `workshopMul`).
  */
 export function tierLine(type: TowerType, tier: 1 | 2 | 3, workshopMul = 1): string {

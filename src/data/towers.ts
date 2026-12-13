@@ -776,6 +776,17 @@ export function getTowerTierStats(type: TowerType, tier: 1 | 2 | 3): TowerTierSt
  * saves no tick (docs/audit-logic.md U15), and this says so.
  */
 export function effectiveFireRate(fireRate: number, speedMul = 1, workshopMul = 1): number {
+  const ticks = reloadTicks(fireRate, speedMul, workshopMul);
+  return ticks ? 1 / (ticks * BALANCE.fixedDt) : 0;
+}
+
+/** Complete reloads over one minute of continuous fire, excluding the opening shot. */
+export function shotsPerMinute(fireRate: number, speedMul = 1, workshopMul = 1): number {
+  const ticks = reloadTicks(fireRate, speedMul, workshopMul);
+  return ticks ? Math.floor(Math.round(60 / BALANCE.fixedDt) / ticks) : 0;
+}
+
+function reloadTicks(fireRate: number, speedMul: number, workshopMul: number): number {
   if (!(fireRate > 0) || !(speedMul > 0) || !Number.isFinite(fireRate)) return 0;
   const dt = BALANCE.fixedDt;
   // Same float steps as CombatSystem (dt × multipliers, clamped subtraction), so exact multiples match.
@@ -786,7 +797,7 @@ export function effectiveFireRate(fireRate: number, speedMul = 1, workshopMul = 
     cd = Math.max(0, cd - step);
     ticks++;
   }
-  return 1 / (ticks * dt);
+  return ticks;
 }
 
 /** Every fire rate an attack tower (of `types`, default all) can have (tiers I–III and the tier-IV branches). */

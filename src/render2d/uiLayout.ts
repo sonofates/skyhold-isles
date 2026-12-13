@@ -6,7 +6,7 @@
 import { towerRole } from '../i18n/data.ts';
 import { t } from '../i18n/index.ts';
 import type { TowerType } from '../core/types.ts';
-import { getTowerTierStats, TOWER_DEFS, type TowerTierStats } from '../data/towers.ts';
+import { effectiveFireRate, shotsPerMinute, getTowerTierStats, TOWER_DEFS, type TowerTierStats } from '../data/towers.ts';
 import type { Level2DGate } from '../data/levels2d/gates.ts';
 import { screenGrowth } from './uiGrowth.ts';
 
@@ -450,7 +450,7 @@ export function statRowsFor(type: TowerType, s: TowerTierStats): StatRow[] {
   return [
     { label: t('stat.damage'), pips: pipsFor(s.damage, DMG_STEPS) },
     { label: t('stat.range'), pips: pipsFor(s.range, RANGE_STEPS) },
-    { label: t('stat.speed'), pips: pipsFor(s.fireRate, RATE_STEPS) },
+    { label: t('codex.tier.rate', { n: shotsPerMinute(s.fireRate) }), pips: pipsFor(effectiveFireRate(s.fireRate), RATE_STEPS) },
   ];
 }
 

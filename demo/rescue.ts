@@ -111,8 +111,8 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
       ? log.summary.stars + ' yıldız · ' + log.summary.lives + ' can'
       : log.summary.stars + (log.summary.stars === 1 ? ' star · ' : ' stars · ') + lifeCount(log.summary.lives)
     : tr
-      ? 'Kalem düştü. Son 15 saniyeyi sen oynar mısın?'
-      : 'My keep fell. Can you turn the last 15 seconds around?';
+      ? 'Kalen düştü. Son 15 saniyeyi sen oynar mısın?'
+      : 'Your keep fell. Can you turn the last 15 seconds around?';
   const copyLead = element('p', '', lead);
   if (!run && !won)
     copyLead.textContent = tr

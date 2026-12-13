@@ -1,7 +1,7 @@
 import type { EnemyType, TowerType } from '../../core/types.ts';
 import { CHAPTER4_ENEMY_DEFS, CHAPTER5_ENEMY_DEFS, CHAPTER6_ENEMY_DEFS, CHAPTER_ENEMY_DEFS, type ChapterEnemyType, ELITE_MODIFIERS, ENEMY_DEFS, ENEMY_TYPES } from '../../data/enemies.ts';
 import {
-  effectiveFireRate,
+  shotsPerMinute,
   effectiveRateGainRange,
   getTowerTierStats,
   specializationsFor,
@@ -355,7 +355,7 @@ function tierSummary(type: TowerType, tier: 1 | 2 | 3): string {
     parts.push(`aura ${s.range}`);
     return parts.join(' · ');
   }
-  const parts = [`${s.damage} dmg`, `${Math.round(effectiveFireRate(s.fireRate) * 100) / 100}/s`, `range ${s.range}`];
+  const parts = [`${s.damage} dmg`, `${shotsPerMinute(s.fireRate)}/min`, `range ${s.range}`];
   if (s.splashRadius > 0) parts.push(`splash ${s.splashRadius}`);
   if (s.slowRatio > 0) parts.push(`slow ${pct(s.slowRatio)}`);
   if (s.chainCount > 0) parts.push(`${s.chainCount} jumps`);
