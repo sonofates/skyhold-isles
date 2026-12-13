@@ -74,12 +74,16 @@ export function landing(info: Invite, origin: string) {
 </html>`;
 }
 
+// Fredoka's Latin and Latin Extended subsets lack ş Ş ğ Ğ İ. Use the same
+// companion face as the HUD instead of a platform-dependent system fallback.
+export const cardFont = (size: number) => '700 ' + size + 'px Fredoka, FredokaTR';
 let registered = false;
 export async function card(info: Invite) {
   const { createCanvas, loadImage, GlobalFonts } = await import('@napi-rs/canvas');
   if (!registered) {
     GlobalFonts.register(decode('latin'), 'Fredoka');
     GlobalFonts.register(decode('ext'), 'Fredoka');
+    if (!GlobalFonts.register(decode('tr'), 'FredokaTR')) throw Error('Missing Fredoka TR');
     registered = true;
   }
   const { scene, island: id } = info;
@@ -175,9 +179,9 @@ export async function card(info: Invite) {
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   const text = (value: string, line: number, size: number, color: string, start = 62, limit = 496) => {
-    ctx.font = '700 ' + size + 'px Fredoka';
+    ctx.font = cardFont(size);
     const fitted = Math.min(size, Math.floor((size * limit) / Math.max(1, ctx.measureText(value).width)));
-    if (fitted < size) ctx.font = '700 ' + fitted + 'px Fredoka';
+    if (fitted < size) ctx.font = cardFont(fitted);
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#172038';
     ctx.fillStyle = color;

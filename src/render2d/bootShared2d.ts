@@ -1,6 +1,6 @@
 import type { GameSettings } from '../core/types.ts';
 import { initLocale, t } from '../i18n/index.ts';
-import { HUD_FONT } from './hudFont.ts';
+import { loadHudFonts } from './hudFont.ts';
 import { setGraphicsPrefs } from './renderResolution.ts';
 import { graphicsEngineState, type GraphicsEngineState, type GraphicsSettings } from './ui/graphicsSettings.ts';
 import { setBootText } from './ui/transition2d.ts';
@@ -30,11 +30,7 @@ export function bootLocale(): Promise<unknown> {
   initLocale();
   document.title = t('page.title');
   setBootText(t('boot.loading'));
-  return Promise.all([
-    document.fonts.load(`700 32px ${HUD_FONT}`, 'Aa'), // i18n-ignore (font probe)
-    document.fonts.load(`700 32px ${HUD_FONT}`, 'ğşıİçöüĞŞÇÖÜ'),
-    document.fonts.load(`600 32px ${HUD_FONT}`, 'ğşıİçöüĞŞÇÖÜ'),
-  ]).catch(() => undefined);
+  return loadHudFonts();
 }
 
 /**

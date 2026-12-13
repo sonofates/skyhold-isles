@@ -1,4 +1,5 @@
 import '@fontsource-variable/fredoka';
+import './render2d/ui/fredokaTr.css';
 import './style.css';
 import { SoundManager } from './audio/soundManager.ts';
 import { LEVELS } from './data/levels/index.ts';

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { log } from 'node:console';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { loadImage } from '@napi-rs/canvas';
-import { card, landing } from '../../.challenge/handler.mjs';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { card, cardFont, landing } from '../../.challenge/handler.mjs';
 import { DEMO_IDS } from '../../src/challenge/ids.ts';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { setupFor } from '../../src/challenge/setup.ts';
@@ -50,5 +50,17 @@ for (const id of DEMO_IDS) {
     await writeFile('qa-out/cards/' + id + '-' + locale + '.jpg', jpeg);
   }
 }
+// Check the actual registered canvas stack. Each companion glyph is built from
+// the base letter plus a mark and must keep that letter's advance width.
+const ctx = createCanvas(200, 200).getContext('2d');
+ctx.font = cardFont(100);
+for (const [accent, base] of ['şs', 'ŞS', 'ğg', 'ĞG', 'İI']) {
+  const a = ctx.measureText(accent);
+  const b = ctx.measureText(base);
+  assert.ok(Math.abs(a.width - b.width) < 0.1, 'Wrong OG font for ' + accent);
+  const mark = 'şŞ'.includes(accent) ? 'actualBoundingBoxDescent' : 'actualBoundingBoxAscent';
+  assert.ok(a[mark] > b[mark], 'Missing mark for ' + accent);
+}
+log('OG Turkish glyphs verified: ş Ş ğ Ğ İ');
 log(sizes.length + ' JPEG cards 1200x630', Math.min(...sizes), 'to', Math.max(...sizes), 'bytes');
 assert.ok(Math.max(...sizes) < 250000);

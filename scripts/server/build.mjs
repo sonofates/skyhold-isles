@@ -13,6 +13,7 @@ const card = {
   logo: ui('title/logo'),
   latin: font('latin'),
   ext: font('latin-ext'),
+  tr: asset('public/fonts/fredoka-tr-700.otf'),
   heart: image(art.ui.heart),
   gold: image(art.ui.gold),
 };
@@ -33,7 +34,7 @@ await build({
   stdin: {
     resolveDir: '.',
     contents:
-      "export {handle,serve} from './src/server/gateway.ts'; export {card,landing} from './src/server/social.ts';",
+      "export {handle,serve} from './src/server/gateway.ts'; export {card,cardFont,landing} from './src/server/social.ts';",
   },
   outfile: '.challenge/handler.mjs',
   platform: 'node',

@@ -19,6 +19,7 @@ const mimes = {
   '.html': 'text/html',
   '.css': 'text/css',
   '.woff2': 'font/woff2',
+  '.otf': 'font/otf',
 };
 const root = resolve('dist-demo');
 const server = createServer(async (req, res) => {
@@ -77,6 +78,31 @@ async function open(width, height) {
   return page;
 }
 const shot = (page, key) => page.screenshot({ path: 'qa-out/' + key + '.jpg', quality: 86, timeout: 8000 });
+async function checkTurkishFont(page, selector) {
+  const results = await page.locator(selector).evaluate(async (el) => {
+    const family = globalThis.getComputedStyle(el).fontFamily;
+    const ctx = globalThis.document.createElement('canvas').getContext('2d');
+    const misses = [];
+    for (const weight of [400, 500, 600, 700]) {
+      const prefix = weight + ' 100px ';
+      const fonts = await globalThis.document.fonts.load(prefix + family, 'ŞşĞğİSsGgI');
+      if (!fonts.some((face) => face.family.includes('Fredoka TR'))) misses.push(weight);
+      // Compare against the actual companion face. Chromium rounds the variable
+      // base and static accented advances independently at some weights.
+      const raster = (font, ch) => {
+        ctx.clearRect(0, 0, 140, 140);
+        ctx.font = prefix + font;
+        ctx.fillText(ch, 10, 105);
+        return ctx.canvas.toDataURL();
+      };
+      for (const ch of 'şŞğĞİ') {
+        if (raster(family, ch) !== raster('"Fredoka TR"', ch)) misses.push(weight + ch);
+      }
+    }
+    return misses;
+  });
+  assert.deepEqual(results, [], 'Turkish font fallback in ' + selector);
+}
 let player, friend;
 async function receipt(page) {
   const r = await page.waitForResponse((r) => r.url().includes('?op=score&'), { timeout: 210000 });
@@ -151,6 +177,7 @@ try {
   const newResult = await submitted;
   assert.notEqual(newResult.code, result.code);
   assert.equal(newResult.result.stateHash, result.result.stateHash);
+  await checkTurkishFont(friend, 'dialog .story');
   await shot(friend, 'loss-mobile');
   assert.ok((await friend.locator('.story').innerText()).includes('Kalen düştü.'));
   await friend.getByText('Paylaş', { exact: true }).click();
@@ -168,6 +195,8 @@ try {
   await player.goto(share.url, { waitUntil: 'networkidle' });
   assert.equal(await player.locator('html').getAttribute('lang'), 'tr');
   assert.equal(await player.locator('.counts').innerText(), 'İlk kurtaran sen ol!');
+  await checkTurkishFont(player, '.eyebrow');
+  log('Turkish type verified on mobile loss and invitation at 400, 500, 600 and 700');
   await shot(player, 'invite-tr');
   const trImage = await player.locator('[property="og:image"]').getAttribute('content');
   const trData = await (await player.request.get(trImage + '?lang=en')).body();

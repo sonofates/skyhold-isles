@@ -305,6 +305,11 @@ const forbidden = modules.filter((p) =>
   ),
 );
 assert.deepEqual(forbidden, [], 'Unexpected demo modules ' + forbidden.join(','));
+mkdirSync(stage + '/fonts');
+for (const weight of [400, 500, 600, 700]) {
+  const file = '/fonts/fredoka-tr-' + weight + '.otf';
+  copyFileSync('public' + file, stage + file);
+}
 mkdirSync(stage + '/art2d');
 writeFileSync(stage + '/art2d/manifest.json', json(art));
 for (const f of files) {

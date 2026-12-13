@@ -21,7 +21,7 @@ html.is-touch.has-radial .tower-panel {
   --rm-sky: var(--gx-sky, #4fb3d9);
   --rm-sky-lo: var(--gx-sky-lo, #2a7da3);
   --rm-green: var(--gx-green, #6fbf45);
-  --rm-display: var(--gx-display, 'Fredoka Variable', 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif);
+  --rm-display: var(--gx-display, 'Fredoka Variable', 'Fredoka TR', 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif);
   position: absolute;
   inset: 0;
   z-index: 30;

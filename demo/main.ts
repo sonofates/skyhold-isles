@@ -16,6 +16,8 @@ import { DEMO_IDS, isDemoIsland, type DemoIsland } from '../src/challenge/ids.ts
 import { initLocale, getLocale } from '../src/i18n/index.ts';
 import { islandName } from '../src/i18n/data.ts';
 import '@fontsource-variable/fredoka';
+import '../src/render2d/ui/fredokaTr.css';
+import { loadHudFonts } from '../src/render2d/hudFont.ts';
 import './style.css';
 
 initLocale();
@@ -59,6 +61,7 @@ function fail(text: string) {
 async function play(id: DemoIsland, run: Attempt | null) {
   const level = getLevelById(id)!;
   const next = DEMO_IDS[DEMO_IDS.indexOf(id) + 1];
+  const fonts = loadHudFonts();
   const app = new Application();
   const progress = document.querySelector('progress')!;
   document.querySelector('#loading')!.textContent = islandName(level);
@@ -83,6 +86,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
     (manifest) => enemyArtKeys(manifest, runEnemyTypes(level)),
     { lazyTowerUpgrades: true, skipUnusedEnemyFronts: true },
   );
+  await fonts;
   root.replaceChildren(app.canvas);
   const setup = setupFor(id, run?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
   let hero: HeroHud2D | null = null;
