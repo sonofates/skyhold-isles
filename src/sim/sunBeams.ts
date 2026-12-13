@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import { sunBeamRamp, TOWER_DEFS, towerStats, type TowerTierStats } from '../data/towers.ts';
@@ -11,9 +12,9 @@ export { releaseSunBeams } from './entities.ts';
 const _beamCandidates: number[] = [];
 
 function shortestAngleDiff(from: number, to: number): number {
-  let diff = (to - from) % (Math.PI * 2);
-  if (diff > Math.PI) diff -= Math.PI * 2;
-  if (diff < -Math.PI) diff += Math.PI * 2;
+  let diff = (to - from) % (dm.PI * 2);
+  if (diff > dm.PI) diff -= dm.PI * 2;
+  if (diff < -dm.PI) diff += dm.PI * 2;
   return diff;
 }
 
@@ -72,13 +73,13 @@ export class SunBeamSystem {
     const hitsFlyers = TOWER_DEFS[tower.type].hitsFlyers;
     const reach = attackReach(tower, stats.range);
     const reachSq = reach * reach;
-    const slots = Math.max(1, Math.floor(stats.beamTargets ?? 1));
+    const slots = dm.max(1, dm.floor(stats.beamTargets ?? 1));
     while (beam.uids.length < slots) {
       beam.uids.push(0);
       beam.poolIdx.push(-1);
       beam.times.push(0);
     }
-    if (beam.flareTimer > 0) beam.flareTimer = Math.max(0, beam.flareTimer - dt);
+    if (beam.flareTimer > 0) beam.flareTimer = dm.max(0, beam.flareTimer - dt);
 
     let primary = this.beamFoe(tower, beam, 0, reachSq, hitsFlyers);
     if (primary) {
@@ -120,10 +121,10 @@ export class SunBeamSystem {
       tower.yaw += dt * 0.35;
       return;
     }
-    tower.targetYaw = Math.atan2(primary.x - tower.x, primary.z - tower.z);
+    tower.targetYaw = dm.atan2(primary.x - tower.x, primary.z - tower.z);
     const diff = shortestAngleDiff(tower.yaw, tower.targetYaw);
     const maxStep = turnSpeed * dt;
-    tower.yaw = Math.abs(diff) <= maxStep ? tower.targetYaw : tower.yaw + Math.sign(diff) * maxStep;
+    tower.yaw = dm.abs(diff) <= maxStep ? tower.targetYaw : tower.yaw + dm.sign(diff) * maxStep;
 
     if (tower.cooldownTimer > 0) return;
     tower.cooldownTimer = 1 / stats.fireRate;
@@ -139,7 +140,7 @@ export class SunBeamSystem {
       const full = max > 0 && ramp >= max;
       const searing = full && stats.beamSearing === true;
       const dmg = stats.damage * (1 + ramp);
-      const res = this.enemySystem.applyDamage(e, searing ? dmg : dmg + Math.min(e.armor, pierce), searing);
+      const res = this.enemySystem.applyDamage(e, searing ? dmg : dmg + dm.min(e.armor, pierce), searing);
       tower.totalDamageDealt += res.actualDamage;
       if (res.killed) tower.kills++;
       if (this.generation() !== gen) return;
@@ -194,7 +195,7 @@ export class SunBeamSystem {
       const dx = e.x - cx;
       const dz = e.z - cz;
       if (dx * dx + dz * dz > radius * radius) continue;
-      const res = this.enemySystem.applyDamage(e, (stats.flareDamage ?? 0) + Math.min(e.armor, pierce));
+      const res = this.enemySystem.applyDamage(e, (stats.flareDamage ?? 0) + dm.min(e.armor, pierce));
       tower.totalDamageDealt += res.actualDamage;
       if (res.killed) tower.kills++;
       hits++;

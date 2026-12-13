@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { GridCoord, Vec3 } from '../core/types.ts';
 import { BALANCE } from '../data/balance.ts';
 import type { WorldPoint } from '../data/levels/index.ts';
@@ -86,14 +87,14 @@ export class CompiledPath {
 
         const dx1 = curr.x - prev.x;
         const dz1 = curr.z - prev.z;
-        const len1 = Math.hypot(dx1, dz1) || 1;
+        const len1 = dm.hypot(dx1, dz1) || 1;
 
         const dx2 = next.x - curr.x;
         const dz2 = next.z - curr.z;
-        const len2 = Math.hypot(dx2, dz2) || 1;
+        const len2 = dm.hypot(dx2, dz2) || 1;
 
-        const b1 = Math.min(bevelDist, len1 * 0.42);
-        const b2 = Math.min(bevelDist, len2 * 0.42);
+        const b1 = dm.min(bevelDist, len1 * 0.42);
+        const b2 = dm.min(bevelDist, len2 * 0.42);
 
         const pIn = {
           x: curr.x - (dx1 / len1) * b1,
@@ -132,7 +133,7 @@ export class CompiledPath {
       const p = smoothed[i];
       if (i > 0) {
         const prev = smoothed[i - 1];
-        cum += Math.hypot(p.x - prev.x, p.z - prev.z);
+        cum += dm.hypot(p.x - prev.x, p.z - prev.z);
       }
       this.points[i] = { x: p.x, y: p.y, z: p.z, cumDist: cum };
       this.xs[i] = p.x;
@@ -142,7 +143,7 @@ export class CompiledPath {
     }
     this.totalLength = cum;
 
-    const segCount = Math.max(0, n - 1);
+    const segCount = dm.max(0, n - 1);
     this.segCount = segCount;
     this.segLens = new Float64Array(segCount);
     this.segYaws = new Float64Array(segCount);
@@ -159,11 +160,11 @@ export class CompiledPath {
       this.segAby[i] = aby;
       this.segAbz[i] = abz;
       this.segLenSq[i] = abx * abx + abz * abz;
-      this.segLens[i] = Math.max(0.0001, this.cumDists[i + 1] - this.cumDists[i]);
-      this.segYaws[i] = Math.atan2(abx, abz);
+      this.segLens[i] = dm.max(0.0001, this.cumDists[i + 1] - this.cumDists[i]);
+      this.segYaws[i] = dm.atan2(abx, abz);
     }
 
-    const chunkCount = Math.ceil(segCount / NEAREST_CHUNK_SIZE);
+    const chunkCount = dm.ceil(segCount / NEAREST_CHUNK_SIZE);
     this.chunkCount = chunkCount;
     this.chunkMinX = new Float64Array(chunkCount);
     this.chunkMaxX = new Float64Array(chunkCount);
@@ -172,7 +173,7 @@ export class CompiledPath {
 
     for (let c = 0; c < chunkCount; c++) {
       const start = c * NEAREST_CHUNK_SIZE;
-      const end = Math.min(segCount, start + NEAREST_CHUNK_SIZE);
+      const end = dm.min(segCount, start + NEAREST_CHUNK_SIZE);
       let minX = Infinity;
       let maxX = -Infinity;
       let minZ = Infinity;

@@ -1,3 +1,4 @@
+import * as dm from '../../sim/dmath.ts';
 import { BALANCE } from '../balance.ts';
 import type { Level2DLayout, WorldPoint } from '../levels/types.ts';
 import { parseGate, type Level2DGate } from './gates.ts';
@@ -85,7 +86,7 @@ export function parseLevel2D(json: Level2DJson): Level2DLayout {
     if (path.length < 2) throw new Level2DError(`path ${i} needs at least 2 points`);
     const pts = path.map((p, j) => pt(p, `path ${i} point ${j}`));
     const last = pts[pts.length - 1];
-    if (Math.hypot(last.x - goal.x, last.z - goal.z) > 0.05) {
+    if (dm.hypot(last.x - goal.x, last.z - goal.z) > 0.05) {
       throw new Level2DError(`path ${i} does not end at the goal`);
     }
     return pts;
@@ -131,7 +132,7 @@ export function defaultFlightPath(start: WorldPoint, goal: WorldPoint): WorldPoi
   const mz = (start.z + goal.z) / 2;
   const dx = goal.x - start.x;
   const dz = goal.z - start.z;
-  const len = Math.hypot(dx, dz) || 1;
+  const len = dm.hypot(dx, dz) || 1;
   // Unit normal pointing toward the world origin (map centre).
   let nx = -dz / len;
   let nz = dx / len;
@@ -154,8 +155,8 @@ export function defaultFlightPath(start: WorldPoint, goal: WorldPoint): WorldPoi
 
 /** Tile-grid size that covers the map (the grid stays all-empty on plot levels). */
 export function gridSizeFor(layout: Level2DLayout): { cols: number; rows: number; layout: string[] } {
-  const cols = Math.ceil(layout.imageSize[0] / layout.pxPerUnit / BALANCE.tileSize);
-  const rows = Math.ceil(layout.imageSize[1] / layout.pxPerUnit / BALANCE.tileSize);
+  const cols = dm.ceil(layout.imageSize[0] / layout.pxPerUnit / BALANCE.tileSize);
+  const rows = dm.ceil(layout.imageSize[1] / layout.pxPerUnit / BALANCE.tileSize);
   const row = new Array<string>(cols).fill('~').join(' ');
   return { cols, rows, layout: new Array<string>(rows).fill(row) };
 }

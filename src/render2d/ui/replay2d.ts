@@ -13,6 +13,7 @@
 import type { ItemCounts, ItemId } from '../../data/market.ts';
 import type { HeroSkillSlot, TargetingMode, TowerType } from '../../core/types.ts';
 import type { SimWorld } from '../../sim/world.ts';
+import { computeSimStateHash, type StampedSimCommand } from '../../sim/replay.ts';
 import { castMeteor2D, castOvercharge2D } from './abilities2d.ts';
 
 /** One player command, as the UI gives it to the sim. */
@@ -44,6 +45,7 @@ export interface RecordedCommand {
 
 /** What the run ended with — the replay checks it reproduced the same result. */
 export interface RunFingerprint {
+  readonly stateHash: string;
   readonly outcome: 'won' | 'lost' | 'ongoing';
   readonly tick: number;
   readonly gold: number;
@@ -54,6 +56,8 @@ export interface RunFingerprint {
 }
 
 export interface RunReplay {
+  /** Accepted commands only, unlike the local viewer’s UI inputs. */
+  readonly inputs: readonly StampedSimCommand[];
   readonly itemBelt?: ItemCounts;
   readonly levelId: string;
   readonly commands: readonly RecordedCommand[];
@@ -106,6 +110,7 @@ export function isSimCommand(c: RunCommand): boolean {
 
 export function runFingerprint(world: SimWorld, tick: number): RunFingerprint {
   return {
+    stateHash: computeSimStateHash(world),
     outcome: world.outcome,
     tick,
     gold: world.gold,
@@ -117,7 +122,8 @@ export function runFingerprint(world: SimWorld, tick: number): RunFingerprint {
 }
 
 export function sameFingerprint(a: RunFingerprint, b: RunFingerprint): boolean {
-  return a.outcome === b.outcome && a.tick === b.tick && a.gold === b.gold && a.lives === b.lives && a.wave === b.wave && a.kills === b.kills && a.towers === b.towers;
+  return !!a.stateHash && a.stateHash === b.stateHash &&
+    a.outcome === b.outcome && a.tick === b.tick && a.gold === b.gold && a.lives === b.lives && a.wave === b.wave && a.kills === b.kills && a.towers === b.towers;
 }
 
 /** Collects the commands of the run being played. */
@@ -138,7 +144,11 @@ export class RunRecorder {
   }
 
   finish(world: SimWorld, tick: number): RunReplay {
-    return { levelId: this.levelId, itemBelt: world.itemSystem.initial, commands: this.commands.slice(), endTick: tick, end: runFingerprint(world, tick) };
+    return {
+      levelId: this.levelId, itemBelt: world.itemSystem.initial, commands: this.commands.slice(),
+      inputs: world.getRecordedCommands().map(({ tick, seq, command }) => ({ tick, seq, command: { ...command } })),
+      endTick: tick, end: runFingerprint(world, tick),
+    };
   }
 }
 

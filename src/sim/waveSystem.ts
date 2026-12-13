@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { EnemyType } from '../core/types.ts';
 import { BALANCE } from '../data/balance.ts';
@@ -56,8 +57,8 @@ export function computeEarlyCallBonus(
   if (!Number.isFinite(remainingCountdownSec) || remainingCountdownSec <= 0) {
     return 0;
   }
-  const ratio = Math.min(1, remainingCountdownSec / BALANCE.interWaveCountdownSec);
-  return Math.max(1, Math.round(ratio * BALANCE.earlyWaveBonusMaxGold));
+  const ratio = dm.min(1, remainingCountdownSec / BALANCE.interWaveCountdownSec);
+  return dm.max(1, dm.round(ratio * BALANCE.earlyWaveBonusMaxGold));
 }
 
 /** Endless spotlight rotation (one pair per endless wave, cycling). */
@@ -186,45 +187,45 @@ const ENDLESS_SPOTLIGHT_TUNING: Partial<
  * Deterministically generates an escalating wave definition for Endless Mode beyond `level.waves`.
  */
 export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef {
-  const rawOffset = Number.isFinite(waveIndex) ? Math.floor(waveIndex) - level.waves.length : 0;
-  const offset = Math.max(0, rawOffset);
-  const scaleFactor = 1 + Math.max(0, storyPressureCount(level) - 10) * 0.05;
+  const rawOffset = Number.isFinite(waveIndex) ? dm.floor(waveIndex) - level.waves.length : 0;
+  const offset = dm.max(0, rawOffset);
+  const scaleFactor = 1 + dm.max(0, storyPressureCount(level) - 10) * 0.05;
 
   const groups: WaveGroupDef[] = [
     {
       enemyType: 'grunt',
-      count: Math.min(36, Math.round((9 + offset * 1.8) * scaleFactor) + (offset % 3 === 0 ? 4 : 0)),
-      spawnInterval: Math.max(0.18, +(0.58 - offset * 0.025).toFixed(2)),
+      count: dm.min(36, dm.round((9 + offset * 1.8) * scaleFactor) + (offset % 3 === 0 ? 4 : 0)),
+      spawnInterval: dm.max(0.18, +(0.58 - offset * 0.025).toFixed(2)),
       startDelay: 0,
     },
     {
       enemyType: 'runner',
-      count: Math.min(36, Math.round((7 + offset * 1.6) * scaleFactor) + (offset % 3 === 1 ? 5 : 0)),
-      spawnInterval: Math.max(0.18, +(0.42 - offset * 0.02).toFixed(2)),
+      count: dm.min(36, dm.round((7 + offset * 1.6) * scaleFactor) + (offset % 3 === 1 ? 5 : 0)),
+      spawnInterval: dm.max(0.18, +(0.42 - offset * 0.02).toFixed(2)),
       startDelay: 0.8,
     },
     {
       enemyType: 'splitter',
-      count: Math.min(24, Math.round((3 + offset * 1.1) * scaleFactor)),
-      spawnInterval: Math.max(0.18, +(0.72 - offset * 0.025).toFixed(2)),
+      count: dm.min(24, dm.round((3 + offset * 1.1) * scaleFactor)),
+      spawnInterval: dm.max(0.18, +(0.72 - offset * 0.025).toFixed(2)),
       startDelay: 1.4,
     },
     {
       enemyType: 'flyer',
-      count: Math.min(34, Math.round((6 + offset * 1.5) * scaleFactor) + (offset % 2 === 1 ? 3 : 0)),
-      spawnInterval: Math.max(0.18, +(0.54 - offset * 0.022).toFixed(2)),
+      count: dm.min(34, dm.round((6 + offset * 1.5) * scaleFactor) + (offset % 2 === 1 ? 3 : 0)),
+      spawnInterval: dm.max(0.18, +(0.54 - offset * 0.022).toFixed(2)),
       startDelay: 1.8,
     },
     {
       enemyType: 'brute',
-      count: Math.min(26, Math.round((4 + offset * 1.0) * scaleFactor) + (offset % 3 === 2 ? 3 : 0)),
-      spawnInterval: Math.max(0.18, +(0.88 - offset * 0.035).toFixed(2)),
+      count: dm.min(26, dm.round((4 + offset * 1.0) * scaleFactor) + (offset % 3 === 2 ? 3 : 0)),
+      spawnInterval: dm.max(0.18, +(0.88 - offset * 0.035).toFixed(2)),
       startDelay: 2.0,
     },
     {
       enemyType: 'healer',
-      count: Math.min(12, Math.round((2 + offset * 0.55) * scaleFactor)),
-      spawnInterval: Math.max(0.18, +(1.2 - offset * 0.045).toFixed(2)),
+      count: dm.min(12, dm.round((2 + offset * 0.55) * scaleFactor)),
+      spawnInterval: dm.max(0.18, +(1.2 - offset * 0.045).toFixed(2)),
       startDelay: 2.6,
     },
   ];
@@ -250,8 +251,8 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
     if (!tuning) continue;
     groups.push({
       enemyType: type,
-      count: Math.min(tuning.max, Math.round((tuning.base + offset * tuning.perWave) * scaleFactor)),
-      spawnInterval: Math.max(0.18, +(tuning.interval - offset * 0.02).toFixed(2)),
+      count: dm.min(tuning.max, dm.round((tuning.base + offset * tuning.perWave) * scaleFactor)),
+      spawnInterval: dm.max(0.18, +(tuning.interval - offset * 0.02).toFixed(2)),
       startDelay: 1.0 + k * 1.1,
       // From the 4th endless wave on, the lead spotlight group arrives Empowered.
       elite: offset >= 3 && k === 0 && type !== 'mite',
@@ -262,7 +263,7 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
   const spotlightEnd = groups.length;
 
   if ((offset + 1) % 5 === 0) {
-    const bossTier = Math.floor(offset / 5);
+    const bossTier = dm.floor(offset / 5);
     // Every second boss wave brings a Tempest Colossus (the Glacier Warden on chapter-four
     // islands, the Eclipse Sovereign on chapter-five ones) to lead the Dreadnoughts.
     if ((offset + 1) % 10 === 0) {
@@ -271,8 +272,8 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
     }
     groups.push({
       enemyType: 'boss',
-      count: Math.min(12, (offset + 1) % 10 === 0 ? bossTier : 1 + bossTier),
-      spawnInterval: Math.max(0.18, +(2.4 - bossTier * 0.25).toFixed(2)),
+      count: dm.min(12, (offset + 1) % 10 === 0 ? bossTier : 1 + bossTier),
+      spawnInterval: dm.max(0.18, +(2.4 - bossTier * 0.25).toFixed(2)),
       startDelay: 3.2,
     });
   }
@@ -297,9 +298,9 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
     }
     const budget = BALANCE.pools.maxEnemies;
     if (mutWorst > budget && mutWorst > baseWorst) {
-      const f = Math.max(0, budget - baseWorst) / (mutWorst - baseWorst);
+      const f = dm.max(0, budget - baseWorst) / (mutWorst - baseWorst);
       for (let i = 0; i < groups.length; i++) {
-        counts[i] = groups[i].count + Math.floor((counts[i] - groups[i].count) * f);
+        counts[i] = groups[i].count + dm.floor((counts[i] - groups[i].count) * f);
       }
     }
     mutatedGroups = groups.map((g, i) => {
@@ -322,9 +323,9 @@ export function buildEndlessWaveDef(waveIndex: number, level: LevelDef): WaveDef
       : mutatedGroups;
 
   const lastStoryBonus = level.waves[level.waves.length - 1]?.clearBonus ?? 40;
-  const clearBonus = Math.min(
+  const clearBonus = dm.min(
     10_000,
-    Math.round(Math.max(40, lastStoryBonus * 0.75) + offset * 5 + ((offset + 1) % 5 === 0 ? 25 : 0)),
+    dm.round(dm.max(40, lastStoryBonus * 0.75) + offset * 5 + ((offset + 1) % 5 === 0 ? 25 : 0)),
   );
 
   return { groups: lanedGroups, clearBonus };
@@ -427,21 +428,21 @@ export class WaveSystem {
 
   get totalWaves(): number {
     if (this.endlessMode) {
-      return Math.max(this.level.waves.length, this.currentWaveIndex + 1);
+      return dm.max(this.level.waves.length, this.currentWaveIndex + 1);
     }
     return this.level.waves.length;
   }
 
   get currentWaveOneBased(): number {
-    return Math.max(0, this.currentWaveIndex + 1);
+    return dm.max(0, this.currentWaveIndex + 1);
   }
 
   /** Combat rewards/scaling follow the authored pressure curve, not added build pauses. */
   get currentCombatWaveOneBased(): number {
     const index = this.currentWaveIndex;
-    if (index < this.level.waves.length) return Math.max(1, (this.level.waves[index]?.rhythm?.pressureIndex ?? index) + 1);
+    if (index < this.level.waves.length) return dm.max(1, (this.level.waves[index]?.rhythm?.pressureIndex ?? index) + 1);
     const last = this.level.waves.length - 1;
-    return Math.max(1, (this.level.waves[last]?.rhythm?.pressureIndex ?? last) + index - last + 1);
+    return dm.max(1, (this.level.waves[last]?.rhythm?.pressureIndex ?? last) + index - last + 1);
   }
 
   /**
@@ -487,7 +488,7 @@ export class WaveSystem {
   private beginCountdown(manualSec: number, autoSec: number): void {
     if (this.autoWave) {
       this.interWaveTimer = autoSec;
-      this.autoShortenedBy = Math.max(0, manualSec - autoSec);
+      this.autoShortenedBy = dm.max(0, manualSec - autoSec);
     } else {
       this.interWaveTimer = manualSec;
       this.autoShortenedBy = 0;
@@ -518,12 +519,12 @@ export class WaveSystem {
       return 1;
     }
     const step = this.currentWaveIndex - this.level.waves.length + 1;
-    return Math.max(0.32, 1 / (1 + step * 0.14));
+    return dm.max(0.32, 1 / (1 + step * 0.14));
   }
 
   enterEndlessMode(): number {
     this.endlessMode = true;
-    this.currentWaveIndex = Math.max(this.currentWaveIndex, this.level.waves.length - 1);
+    this.currentWaveIndex = dm.max(this.currentWaveIndex, this.level.waves.length - 1);
     this.pendingClearBonus = 0;
     this.pendingClearedWaves = 0;
     this.currentWaveClearBonus = 0;
@@ -545,7 +546,7 @@ export class WaveSystem {
   /** Transitions the wave state cleanly to `'finished'` when a story run is forced-won. */
   markFinished(): void {
     this.skipGen++;
-    this.currentWaveIndex = Math.max(this.currentWaveIndex, this.level.waves.length - 1);
+    this.currentWaveIndex = dm.max(this.currentWaveIndex, this.level.waves.length - 1);
     this.pendingClearBonus = 0;
     this.pendingClearedWaves = 0;
     this.currentWaveClearBonus = 0;
@@ -584,10 +585,10 @@ export class WaveSystem {
   getEarlyCallBonus(): number {
     const mul = this.currentWaveIndex + 1 < this.level.waves.length ? this.storyEarlyCallScale : 1;
     if (this.state === 'betweenWaves') {
-      return Math.round(computeEarlyCallBonus(this.interWaveTimer, false) * mul);
+      return dm.round(computeEarlyCallBonus(this.interWaveTimer, false) * mul);
     }
     if (this.state === 'clearing' || (this.endlessMode && this.state === 'allSpawned')) {
-      return Math.round(computeEarlyCallBonus(BALANCE.interWaveCountdownSec, true) * mul);
+      return dm.round(computeEarlyCallBonus(BALANCE.interWaveCountdownSec, true) * mul);
     }
     return 0;
   }
@@ -678,11 +679,11 @@ export class WaveSystem {
   skipToWave(waveOneBased: number): boolean {
     if (this.totalWaves <= 0 && !this.endlessMode) return false;
     this.skipGen++;
-    const safeOneBased = Number.isFinite(waveOneBased) ? Math.floor(waveOneBased) : 1;
-    const requestedIdx = Math.max(0, safeOneBased - 1);
+    const safeOneBased = Number.isFinite(waveOneBased) ? dm.floor(waveOneBased) : 1;
+    const requestedIdx = dm.max(0, safeOneBased - 1);
     const clampedIdx = this.endlessMode
-      ? Math.min(10_000, requestedIdx)
-      : Math.min(this.level.waves.length - 1, requestedIdx);
+      ? dm.min(10_000, requestedIdx)
+      : dm.min(this.level.waves.length - 1, requestedIdx);
     this.pendingClearBonus = 0;
     this.pendingClearedWaves = 0;
     this.interWaveTimer = 0;
@@ -695,12 +696,12 @@ export class WaveSystem {
   private computeStoryWaveHpScale(waveIndex: number): number {
     const base = this.level.enemyHpScale ?? 1;
     const growth = this.level.waveHpGrowth ?? 0;
-    const w = Math.max(0, this.level.waves[waveIndex]?.rhythm?.pressureIndex ?? waveIndex);
+    const w = dm.max(0, this.level.waves[waveIndex]?.rhythm?.pressureIndex ?? waveIndex);
     const linear = base * (1 + w * growth);
     if (w <= 5) {
       return linear;
     }
-    return linear * Math.pow(1.032, w - 5);
+    return linear * dm.powInt(1.032, w - 5);
   }
 
   getCurrentWaveHpScale(): number {
@@ -708,11 +709,11 @@ export class WaveSystem {
     if (this.currentWaveIndex < storyCount) {
       return this.computeStoryWaveHpScale(this.currentWaveIndex);
     }
-    const finalStoryIndex = Math.max(0, storyCount - 1);
+    const finalStoryIndex = dm.max(0, storyCount - 1);
     const finalStoryScale = this.computeStoryWaveHpScale(finalStoryIndex);
-    const offset = Math.max(0, this.currentWaveIndex - storyCount);
+    const offset = dm.max(0, this.currentWaveIndex - storyCount);
     // Cap endless HP scaling so extreme debug/endless wave skips never overflow IEEE-754 double to Infinity.
-    return Math.min(1e12, finalStoryScale * Math.pow(1.22, Math.min(120, offset + 1)));
+    return dm.min(1e12, finalStoryScale * dm.powInt(1.22, dm.min(120, offset + 1)));
   }
 
   update(
@@ -785,7 +786,7 @@ export class WaveSystem {
         const gen = this.skipGen;
         const completedWaveIndex = this.currentWaveIndex;
         const bonus = this.pendingClearBonus;
-        const clearedWaves = Math.max(1, this.pendingClearedWaves);
+        const clearedWaves = dm.max(1, this.pendingClearedWaves);
         this.pendingClearBonus = 0;
         this.pendingClearedWaves = 0;
         this.state = 'betweenWaves';
@@ -809,7 +810,7 @@ export class WaveSystem {
         const gen = this.skipGen;
         const completedWaveIndex = this.currentWaveIndex;
         const bonus = this.pendingClearBonus;
-        const clearedWaves = Math.max(1, this.pendingClearedWaves);
+        const clearedWaves = dm.max(1, this.pendingClearedWaves);
         this.pendingClearBonus = 0;
         this.pendingClearedWaves = 0;
         const wasEndless = this.endlessMode;

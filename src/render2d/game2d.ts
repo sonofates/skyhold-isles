@@ -759,6 +759,7 @@ export class Game2D {
         heroLevel: heroCfg?.level,
         heroSkills: heroCfg?.skills,
         seed: heroCfg?.seed,
+        recordCommands: !replay,
         itemBelt: replay ? replay.itemBelt : this.hooks.itemBelt?.(),
         spendItem: replay ? undefined : this.hooks.spendItem,
       },

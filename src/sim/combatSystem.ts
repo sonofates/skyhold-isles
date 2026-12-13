@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType, Vec3 } from '../core/types.ts';
@@ -20,7 +21,7 @@ const VEIL_RANGE_CUT = (() => {
 /** Seconds between Beacon aura pulse effects. */
 export const BEACON_PULSE_INTERVAL = 2.6;
 
-const INITIAL_CAND_CAP = Math.max(512, BALANCE.pools.maxEnemies);
+const INITIAL_CAND_CAP = dm.max(512, BALANCE.pools.maxEnemies);
 let _chainCandidates = new Int32Array(INITIAL_CAND_CAP);
 let _volleyCandidates = new Int32Array(INITIAL_CAND_CAP);
 let _stepTowerIds = new Int32Array(64);
@@ -45,7 +46,7 @@ function ensureVolleyScratch(cap: number): void {
   }
 }
 
-const TWO_PI = Math.PI * 2;
+const TWO_PI = dm.PI * 2;
 const ROLE_ATTACK = 0;
 const ROLE_BARRACKS = 1;
 const ROLE_SUPPORT = 2;
@@ -284,7 +285,7 @@ export class CombatSystem {
       const t = towers[i];
       const veilLeft = t.veilTimer ?? 0;
       if (veilLeft <= 0 && eclipse <= 0 && !t.rangeCut) continue;
-      if (veilLeft > 0) t.veilTimer = Math.max(0, veilLeft - dt);
+      if (veilLeft > 0) t.veilTimer = dm.max(0, veilLeft - dt);
       const tid = this.ensureTowerCached(t);
       const isAttack =
         tid >= 0
@@ -305,7 +306,7 @@ export class CombatSystem {
 
   update(dt: number, towers: TowerEntity[], fireRateMultiplier = 1): void {
     const turnSpeed = 12.0;
-    const rateMult = Math.max(0.01, fireRateMultiplier);
+    const rateMult = dm.max(0.01, fireRateMultiplier);
     const gen = this.resetGen;
 
     this.applyBeaconAuras(towers);
@@ -314,7 +315,7 @@ export class CombatSystem {
 
     const stepCount = towers.length;
     if (_stepTowerIds.length < stepCount) {
-      _stepTowerIds = new Int32Array(Math.max(stepCount, _stepTowerIds.length * 2));
+      _stepTowerIds = new Int32Array(dm.max(stepCount, _stepTowerIds.length * 2));
     }
     for (let i = 0; i < stepCount; i++) {
       _stepTowerIds[i] = towers[i].id;
@@ -343,21 +344,21 @@ export class CombatSystem {
       tower.prevYaw = tower.yaw;
 
       if (tower.recoil > 0) {
-        tower.recoil = Math.max(0, tower.recoil - dt * 5.0);
+        tower.recoil = dm.max(0, tower.recoil - dt * 5.0);
       }
       if (tower.popAnimTimer > 0) {
-        tower.popAnimTimer = Math.max(0, tower.popAnimTimer - dt);
+        tower.popAnimTimer = dm.max(0, tower.popAnimTimer - dt);
       }
       if ((tower.overhaulTimer ?? 0) > 0) {
-        tower.overhaulTimer = Math.max(0, (tower.overhaulTimer ?? 0) - dt);
+        tower.overhaulTimer = dm.max(0, (tower.overhaulTimer ?? 0) - dt);
         if (tower.overhaulTimer === 0) tower.overhaulRateBonus = 0;
       }
       if (tower.stunTimer > 0) {
-        tower.stunTimer = Math.max(0, tower.stunTimer - dt);
+        tower.stunTimer = dm.max(0, tower.stunTimer - dt);
       }
       if ((tower.frostLockTimer ?? 0) > 0) {
         // The ice block never outlasts the stun it shows (cleanses thaw both).
-        tower.frostLockTimer = Math.min(Math.max(0, (tower.frostLockTimer ?? 0) - dt), tower.stunTimer);
+        tower.frostLockTimer = dm.min(dm.max(0, (tower.frostLockTimer ?? 0) - dt), tower.stunTimer);
       }
       if (tower.stunTimer > 0) {
         // A stunned Sun Lens drops its beams; the heat builds again from zero.
@@ -418,7 +419,7 @@ export class CombatSystem {
           tower.auraRate +
           (tower.heroRateBonus ?? 0) +
           ((tower.overhaulTimer ?? 0) > 0 ? (tower.overhaulRateBonus ?? 0) : 0);
-        tower.cooldownTimer = Math.max(
+        tower.cooldownTimer = dm.max(
           0,
           tower.cooldownTimer -
             dt * rateMult * supportRate * towerTypeRateMul * (1 - (tower.frostSlow ?? 0)),
@@ -443,15 +444,15 @@ export class CombatSystem {
       const target = spatialHash.pickTargetFromBuf(tower.targetingMode, enemyItems, hitsFlyers);
 
       if (target) {
-        const targetYaw = Math.atan2(target.x - tower.x, target.z - tower.z);
+        const targetYaw = dm.atan2(target.x - tower.x, target.z - tower.z);
         tower.targetYaw = targetYaw;
         let diff = (targetYaw - tower.yaw) % TWO_PI;
-        if (diff > Math.PI) diff -= TWO_PI;
-        if (diff < -Math.PI) diff += TWO_PI;
-        if (Math.abs(diff) <= maxStep) {
+        if (diff > dm.PI) diff -= TWO_PI;
+        if (diff < -dm.PI) diff += TWO_PI;
+        if (dm.abs(diff) <= maxStep) {
           tower.yaw = targetYaw;
         } else {
-          tower.yaw += Math.sign(diff) * maxStep;
+          tower.yaw += dm.sign(diff) * maxStep;
         }
 
         if (tower.cooldownTimer <= 0) {
@@ -541,7 +542,7 @@ export class CombatSystem {
         const e = this.enemyPool.items[idx];
         if (!e.active || e.hp <= 0 || e.burrowed) continue;
         if (e.flying && !def.hitsFlyers) continue;
-        if (Math.hypot(e.x - tower.x, e.z - tower.z) > range) continue;
+        if (dm.hypot(e.x - tower.x, e.z - tower.z) > range) continue;
         const dx = e.x - primary.x;
         const dz = e.z - primary.z;
         const dSq = dx * dx + dz * dz;
@@ -551,7 +552,7 @@ export class CombatSystem {
         }
       }
       if (best) _volleyStamp[best.poolIndex] = vStamp;
-      const lateral = (n % 2 === 0 ? 1 : -1) * 0.2 * (1 + Math.floor(n / 2));
+      const lateral = (n % 2 === 0 ? 1 : -1) * 0.2 * (1 + dm.floor(n / 2));
       this.projectileSystem.spawnProjectile(
         tower,
         best ?? primary,
@@ -583,7 +584,7 @@ export class CombatSystem {
 
     let current: EnemyEntity | null = initialTarget;
     let currentDamage = stats.damage * (overload ? (stats.overloadDamage ?? 1) : 1);
-    const maxJumps = Math.max(1, stats.chainCount + (overload ? (stats.overloadChain ?? 0) : 0));
+    const maxJumps = dm.max(1, stats.chainCount + (overload ? (stats.overloadChain ?? 0) : 0));
 
     for (let jump = 0; jump < maxJumps && current !== null; jump++) {
       _hitStamp[current.poolIndex] = hStamp;
@@ -596,7 +597,7 @@ export class CombatSystem {
       }
 
       // Tesla chains are shield breakers (Sledge Warden shields take 2x).
-      const res = this.enemySystem.applyDamageFast(current, Math.round(currentDamage), false, true);
+      const res = this.enemySystem.applyDamageFast(current, dm.round(currentDamage), false, true);
       tower.totalDamageDealt += res.actualDamage;
       if (res.killed) tower.kills++;
       if (this.resetGen !== gen) return;

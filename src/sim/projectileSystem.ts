@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { TowerType } from '../core/types.ts';
@@ -8,7 +9,7 @@ import type { EnemyEntity, ProjectileEntity, TowerEntity } from './entities.ts';
 import type { EnemySystem } from './enemySystem.ts';
 import type { SpatialHashGrid } from './spatialHash.ts';
 
-const INITIAL_PROJ_CAND_CAP = Math.max(512, BALANCE.pools.maxEnemies);
+const INITIAL_PROJ_CAND_CAP = dm.max(512, BALANCE.pools.maxEnemies);
 let _burnCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
 let _splashCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
 let _pierceCandidates = new Int32Array(INITIAL_PROJ_CAND_CAP);
@@ -252,7 +253,7 @@ export class ProjectileSystem {
     if (lateral !== 0) {
       const ax = target.x - tower.x;
       const az = target.z - tower.z;
-      const al = Math.hypot(ax, az);
+      const al = dm.hypot(ax, az);
       if (al > 0.0001) {
         sx += (-az / al) * lateral;
         sz += (ax / al) * lateral;
@@ -265,11 +266,11 @@ export class ProjectileSystem {
     if (parabolic) {
       // Lead the target along its waypoint path so lobbed shells land where it
       // will be at impact time instead of where it was when the shell left.
-      const lead = this.predictImpactPoint(target, sx, sz, Math.max(1, stats.projectileSpeed));
+      const lead = this.predictImpactPoint(target, sx, sz, dm.max(1, stats.projectileSpeed));
       tx = lead.x;
       tz = lead.z;
     }
-    const dist = Math.hypot(tx - sx, tz - sz);
+    const dist = dm.hypot(tx - sx, tz - sz);
 
     p.towerType = tower.type;
     p.towerId = tower.id;
@@ -282,7 +283,7 @@ export class ProjectileSystem {
     p.slowDuration = stats.slowDuration;
     p.parabolic = parabolic;
     p.arcHeight = stats.parabolicArcHeight;
-    p.speed = Math.max(1, stats.projectileSpeed);
+    p.speed = dm.max(1, stats.projectileSpeed);
     p.armorPierce = stats.armorPierce ?? 0;
     p.pierceCount = stats.pierceCount ?? 0;
     p.pierceLength = stats.pierceLength ?? 0;
@@ -306,7 +307,7 @@ export class ProjectileSystem {
     p.endY = ty;
     p.endZ = tz;
     p.progress = 0;
-    p.duration = Math.max(0.06, dist / p.speed);
+    p.duration = dm.max(0.06, dist / p.speed);
 
     p.x = sx;
     p.y = sy;
@@ -314,7 +315,7 @@ export class ProjectileSystem {
     p.prevX = sx;
     p.prevY = sy;
     p.prevZ = sz;
-    p.yaw = Math.atan2(tx - sx, tz - sz);
+    p.yaw = dm.atan2(tx - sx, tz - sz);
     p.prevYaw = p.yaw;
 
     return p;
@@ -333,7 +334,7 @@ export class ProjectileSystem {
     if (lateral !== 0) {
       const ax = target.x - sx;
       const az = target.z - sz;
-      const al = Math.hypot(ax, az);
+      const al = dm.hypot(ax, az);
       if (al > 0.0001) {
         sx += (-az / al) * lateral;
         sz += (ax / al) * lateral;
@@ -342,7 +343,7 @@ export class ProjectileSystem {
     const tx = target.x;
     const ty = target.y + target.height * 0.55;
     const tz = target.z;
-    const dist = Math.hypot(tx - sx, tz - sz);
+    const dist = dm.hypot(tx - sx, tz - sz);
 
     p.towerType = params.style;
     p.towerId = 0;
@@ -355,7 +356,7 @@ export class ProjectileSystem {
     p.slowDuration = params.slowDuration;
     p.parabolic = false;
     p.arcHeight = 0;
-    p.speed = Math.max(1, params.speed);
+    p.speed = dm.max(1, params.speed);
     p.armorPierce = params.armorPierce;
     p.pierceCount = 0;
     p.pierceLength = 0;
@@ -379,7 +380,7 @@ export class ProjectileSystem {
     p.endY = ty;
     p.endZ = tz;
     p.progress = 0;
-    p.duration = Math.max(0.06, dist / p.speed);
+    p.duration = dm.max(0.06, dist / p.speed);
 
     p.x = sx;
     p.y = sy;
@@ -387,7 +388,7 @@ export class ProjectileSystem {
     p.prevX = sx;
     p.prevY = sy;
     p.prevZ = sz;
-    p.yaw = Math.atan2(tx - sx, tz - sz);
+    p.yaw = dm.atan2(tx - sx, tz - sz);
     p.prevYaw = p.yaw;
 
     return p;
@@ -412,15 +413,15 @@ export class ProjectileSystem {
     path.sample(target.dist, _leadVec);
     const baseX = _leadVec.x;
     const baseZ = _leadVec.z;
-    let t = Math.max(0.06, Math.hypot(target.x - sx, target.z - sz) / shellSpeed);
+    let t = dm.max(0.06, dm.hypot(target.x - sx, target.z - sz) / shellSpeed);
     let px = target.x;
     let pz = target.z;
     for (let i = 0; i < SHELL_LEAD_ITERATIONS; i++) {
-      const d = Math.min(target.totalDist, target.dist + effSpeed * t * SHELL_LEAD_FACTOR);
+      const d = dm.min(target.totalDist, target.dist + effSpeed * t * SHELL_LEAD_FACTOR);
       path.sample(d, _leadVec);
       px = target.x + (_leadVec.x - baseX);
       pz = target.z + (_leadVec.z - baseZ);
-      t = Math.max(0.06, Math.hypot(px - sx, pz - sz) / shellSpeed);
+      t = dm.max(0.06, dm.hypot(px - sx, pz - sz) / shellSpeed);
       _impactOut.x = px;
       _impactOut.z = pz;
     }
@@ -455,7 +456,7 @@ export class ProjectileSystem {
       }
 
       p.progress += dt / p.duration;
-      const t = Math.min(1, p.progress);
+      const t = dm.min(1, p.progress);
 
       const nx = p.startX + (p.endX - p.startX) * t;
       const nz = p.startZ + (p.endZ - p.startZ) * t;
@@ -467,7 +468,7 @@ export class ProjectileSystem {
       const dx = nx - p.x;
       const dz = nz - p.z;
       if (dx * dx + dz * dz > 0.00001) {
-        p.yaw = Math.atan2(dx, dz);
+        p.yaw = dm.atan2(dx, dz);
       }
       p.x = nx;
       p.y = ny;
@@ -511,7 +512,7 @@ export class ProjectileSystem {
     } else if (p.targetPoolIndex >= 0) {
       const target = this.enemyPool.items[p.targetPoolIndex];
       if (target.active && target.uid === p.targetUid && target.hp > 0 && !target.burrowed) {
-        const res = this.enemySystem.applyDamageFast(target, p.damage + Math.min(target.armor, p.armorPierce));
+        const res = this.enemySystem.applyDamageFast(target, p.damage + dm.min(target.armor, p.armorPierce));
         const actualDamage = res.actualDamage;
         const killed = res.killed;
         if (ENEMY_DEFS[target.type].isBoss === true && actualDamage > 0) hitBoss = true;
@@ -539,7 +540,7 @@ export class ProjectileSystem {
       if (pierceLen > 0) {
         const dx = p.endX - p.startX;
         const dz = p.endZ - p.startZ;
-        const l = Math.hypot(dx, dz);
+        const l = dm.hypot(dx, dz);
         if (l > 0.0001) pierce = { dx: dx / l, dz: dz / l, length: pierceLen };
       }
       this.events.emit('projectileImpact', {
@@ -590,8 +591,8 @@ export class ProjectileSystem {
       const dist = Math.sqrt(dSq);
       const falloff = computeSplashMultiplier(dist, radius, p.splashFalloffMin);
       const chill = brittle > 0 ? 1 + brittle * e.slowRatio : 1;
-      const dmg = Math.round(p.damage * damageScale * falloff * chill);
-      const pierce = p.armorPierce > 0 ? Math.min(e.armor, p.armorPierce) : 0;
+      const dmg = dm.round(p.damage * damageScale * falloff * chill);
+      const pierce = p.armorPierce > 0 ? dm.min(e.armor, p.armorPierce) : 0;
       // Mortar blasts are shield breakers (Sledge Warden shields take 2x).
       const res = this.enemySystem.applyDamageFast(e, dmg + pierce, false, p.towerType === 'mortar' && !p.fromHero);
       const actualDamage = res.actualDamage;
@@ -626,9 +627,9 @@ export class ProjectileSystem {
     const base = p.clusterSeed * 2.399963;
     for (let k = 0; k < n; k++) {
       if (this.resetGen !== gen) return;
-      const a = base + (k / n) * Math.PI * 2;
-      const bx = p.endX + Math.cos(a) * p.clusterOffset;
-      const bz = p.endZ + Math.sin(a) * p.clusterOffset;
+      const a = base + (k / n) * dm.PI * 2;
+      const bx = p.endX + dm.cos(a) * p.clusterOffset;
+      const bz = p.endZ + dm.sin(a) * p.clusterOffset;
       const boss = this.applySplash(p, sourceTower, hitsFlyers, bx, bz, p.clusterRadius, p.clusterDamage, 0, gen);
       if (this.resetGen !== gen) return;
       if (this.events.hasListeners('projectileImpact')) {
@@ -658,7 +659,7 @@ export class ProjectileSystem {
     let hitBoss = false;
     let dirX = p.endX - p.startX;
     let dirZ = p.endZ - p.startZ;
-    const dirLen = Math.hypot(dirX, dirZ);
+    const dirLen = dm.hypot(dirX, dirZ);
     if (dirLen < 0.0001) return false;
     dirX /= dirLen;
     dirZ /= dirLen;
@@ -675,7 +676,7 @@ export class ProjectileSystem {
       _pierceStampGen = 1;
     }
     const pStamp = _pierceStampGen;
-    const dmg = Math.round(p.damage * p.pierceFalloff);
+    const dmg = dm.round(p.damage * p.pierceFalloff);
     for (let n = 0; n < p.pierceCount; n++) {
       if (this.resetGen !== gen) return hitBoss;
       let best: EnemyEntity | null = null;
@@ -690,7 +691,7 @@ export class ProjectileSystem {
         const rz = e.z - primary.z;
         const along = rx * dirX + rz * dirZ;
         if (along < -0.2 || along > reach) continue;
-        const perp = Math.abs(rx * dirZ - rz * dirX);
+        const perp = dm.abs(rx * dirZ - rz * dirX);
         if (perp > PIERCE_HALF_WIDTH + e.radius * 0.6) continue;
         if (along < bestAlong) {
           bestAlong = along;
@@ -699,7 +700,7 @@ export class ProjectileSystem {
       }
       if (!best) break;
       _pierceStamp[best.poolIndex] = pStamp;
-      const res = this.enemySystem.applyDamageFast(best, dmg + Math.min(best.armor, p.armorPierce));
+      const res = this.enemySystem.applyDamageFast(best, dmg + dm.min(best.armor, p.armorPierce));
       const actualDamage = res.actualDamage;
       const killed = res.killed;
       if (ENEMY_DEFS[best.type].isBoss === true && actualDamage > 0) hitBoss = true;
@@ -728,6 +729,6 @@ export function computeSplashMultiplier(
   falloffMin: number,
 ): number {
   if (radius <= 0) return 1;
-  const t = Math.max(0, Math.min(1, distance / radius));
+  const t = dm.max(0, dm.min(1, distance / radius));
   return 1 - (1 - falloffMin) * t;
 }

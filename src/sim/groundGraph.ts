@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { Vec3 } from '../core/types.ts';
 import { HERO_RULES } from '../data/heroes.ts';
 import type { CompiledPath, NearestPointOut } from './path.ts';
@@ -100,16 +101,16 @@ export class GroundGraph {
     for (let lane = 0; lane < groundPaths.length; lane++) {
       const path = groundPaths[lane];
       if (path.totalLength <= 0) continue;
-      const steps = Math.max(1, Math.ceil(path.totalLength / SAMPLE_STEP));
+      const steps = dm.max(1, dm.ceil(path.totalLength / SAMPLE_STEP));
       let prevIdx = -1;
       for (let s = 0; s <= steps; s++) {
-        const d = Math.min(path.totalLength, (s / steps) * path.totalLength);
+        const d = dm.min(path.totalLength, (s / steps) * path.totalLength);
         path.sample(d, _v);
         const idx = nodes.length;
         nodes.push({ x: _v.x, z: _v.z, lane, edges: [] });
         if (prevIdx >= 0) {
           const prev = nodes[prevIdx];
-          const cost = Math.hypot(_v.x - prev.x, _v.z - prev.z);
+          const cost = dm.hypot(_v.x - prev.x, _v.z - prev.z);
           prev.edges.push({ to: idx, cost });
           nodes[idx].edges.push({ to: prevIdx, cost });
         }
@@ -145,7 +146,7 @@ export class GroundGraph {
       this.nodeX[i] = nodes[i].x;
       this.nodeZ[i] = nodes[i].z;
     }
-    const chunkCount = Math.ceil(nodeCount / NODE_CHUNK_SIZE);
+    const chunkCount = dm.ceil(nodeCount / NODE_CHUNK_SIZE);
     this.nodeChunkCount = chunkCount;
     this.nodeChunkMinX = new Float64Array(chunkCount);
     this.nodeChunkMaxX = new Float64Array(chunkCount);
@@ -153,7 +154,7 @@ export class GroundGraph {
     this.nodeChunkMaxZ = new Float64Array(chunkCount);
     for (let c = 0; c < chunkCount; c++) {
       const start = c * NODE_CHUNK_SIZE;
-      const end = Math.min(nodeCount, start + NODE_CHUNK_SIZE);
+      const end = dm.min(nodeCount, start + NODE_CHUNK_SIZE);
       let minX = Infinity;
       let maxX = -Infinity;
       let minZ = Infinity;
@@ -179,7 +180,7 @@ export class GroundGraph {
     this.walkDistBuf.fill(Infinity);
     this.walkVisitedBuf = new Uint8Array(nodeCount);
     this.walkTouched = new Int32Array(nodeCount);
-    const heapCap = Math.max(64, nodeCount * 4);
+    const heapCap = dm.max(64, nodeCount * 4);
     this.walkHeapNode = new Int32Array(heapCap);
     this.walkHeapDist = new Float64Array(heapCap);
     this.clampCacheX.fill(NaN);
@@ -190,11 +191,11 @@ export class GroundGraph {
   castleSpawnPoint(): { x: number; z: number; yaw: number } {
     const main = this.paths[0];
     if (!main || main.totalLength <= 0) return { x: 0, z: 0, yaw: 0 };
-    const dist = Math.max(0, main.totalLength - HERO_RULES.castleSpawnBackoff);
+    const dist = dm.max(0, main.totalLength - HERO_RULES.castleSpawnBackoff);
     const roadYaw = main.sample(dist, _v);
     // Face back down the road toward approaching enemies.
-    let yaw = roadYaw + Math.PI;
-    if (yaw > Math.PI) yaw -= Math.PI * 2;
+    let yaw = roadYaw + dm.PI;
+    if (yaw > dm.PI) yaw -= dm.PI * 2;
     return { x: _v.x, z: _v.z, yaw };
   }
 
@@ -300,7 +301,7 @@ export class GroundGraph {
       maxOffRoad === Infinity
         ? Infinity
         : Number.isFinite(maxOffRoad)
-          ? Math.max(0, maxOffRoad)
+          ? dm.max(0, maxOffRoad)
           : HERO_RULES.maxOffRoadDist;
     const offset = Math.sqrt(bestSq);
     if (!Number.isFinite(offset) || offset <= safeMaxOff || offset < 1e-9) {
@@ -408,7 +409,7 @@ export class GroundGraph {
     if (this.nodes.length === 0) return true;
     const ca = this.clampCore(ax, az, Infinity, this.walkClampPrev);
     const cb = this.clampCore(bx, bz, Infinity, this.walkClampCur);
-    if (ca.lane === cb.lane && Math.abs(ca.dist - cb.dist) <= maxGraphDist) {
+    if (ca.lane === cb.lane && dm.abs(ca.dist - cb.dist) <= maxGraphDist) {
       return true;
     }
     return this.areNodeIndicesLocallyConnected(
@@ -575,32 +576,32 @@ export class GroundGraph {
       maxOffRoad === Infinity
         ? Infinity
         : Number.isFinite(maxOffRoad)
-          ? Math.max(0, maxOffRoad)
+          ? dm.max(0, maxOffRoad)
           : HERO_RULES.maxOffRoadDist;
 
     const prev = this.clampToGroundOut(ax, az, Infinity, this.walkClampPrev);
-    if (safeMaxOff !== Infinity && (ax - prev.roadX) ** 2 + (az - prev.roadZ) ** 2 > (safeMaxOff + 1e-4) ** 2) {
+    if (safeMaxOff !== Infinity && dm.square(ax - prev.roadX) + dm.square(az - prev.roadZ) > dm.square(safeMaxOff + 1e-4)) {
       return false;
     }
 
-    const total = Math.hypot(bx - ax, bz - az);
+    const total = dm.hypot(bx - ax, bz - az);
     if (total < 1e-6) return true;
 
-    const steps = Math.max(1, Math.ceil(total / DIRECT_SAMPLE_STEP));
+    const steps = dm.max(1, dm.ceil(total / DIRECT_SAMPLE_STEP));
     const maxJumpSq = MAX_ROAD_JUMP * MAX_ROAD_JUMP;
-    const maxOffSq = safeMaxOff === Infinity ? Infinity : (safeMaxOff + 1e-4) ** 2;
-    const localGraphLimit = Math.max(7.5, total * 3.2);
+    const maxOffSq = safeMaxOff === Infinity ? Infinity : dm.square(safeMaxOff + 1e-4);
+    const localGraphLimit = dm.max(7.5, total * 3.2);
 
     for (let s = 1; s <= steps; s++) {
       const t = s / steps;
       const sx = ax + (bx - ax) * t;
       const sz = az + (bz - az) * t;
       const cur = this.clampToGroundOut(sx, sz, Infinity, this.walkClampCur);
-      if ((sx - cur.roadX) ** 2 + (sz - cur.roadZ) ** 2 > maxOffSq) {
+      if (dm.square(sx - cur.roadX) + dm.square(sz - cur.roadZ) > maxOffSq) {
         return false;
       }
       if (
-        (cur.roadX - prev.roadX) ** 2 + (cur.roadZ - prev.roadZ) ** 2 > maxJumpSq &&
+        dm.square(cur.roadX - prev.roadX) + dm.square(cur.roadZ - prev.roadZ) > maxJumpSq &&
         !this.areNodesLocallyConnected(prev.roadX, prev.roadZ, cur.roadX, cur.roadZ, localGraphLimit)
       ) {
         return false;
@@ -623,11 +624,11 @@ export class GroundGraph {
     if (safeMaxOff === Infinity) return Infinity;
     const ca = this.clampToGroundOut(ax, az, Infinity, this.segClampA);
     const cb = this.clampToGroundOut(bx, bz, Infinity, this.segClampB);
-    const offA = Math.hypot(ax - ca.roadX, az - ca.roadZ);
-    const offB = Math.hypot(bx - cb.roadX, bz - cb.roadZ);
-    const endpointMax = Math.max(offA, offB);
-    if (Math.min(offA, offB) < 0.02) return -1;
-    return Math.max(endpointMax, Math.min(safeMaxOff, endpointMax + 0.01));
+    const offA = dm.hypot(ax - ca.roadX, az - ca.roadZ);
+    const offB = dm.hypot(bx - cb.roadX, bz - cb.roadZ);
+    const endpointMax = dm.max(offA, offB);
+    if (dm.min(offA, offB) < 0.02) return -1;
+    return dm.max(endpointMax, dm.min(safeMaxOff, endpointMax + 0.01));
   }
 
   /**
@@ -647,7 +648,7 @@ export class GroundGraph {
       maxOffRoad === Infinity
         ? Infinity
         : Number.isFinite(maxOffRoad)
-          ? Math.max(0, maxOffRoad)
+          ? dm.max(0, maxOffRoad)
           : HERO_RULES.maxOffRoadDist;
     const clamped = this.clampToGroundOut(wantX, wantZ, safeMaxOff, this.findClampDest);
     let destX = clamped.x;
@@ -664,9 +665,9 @@ export class GroundGraph {
     const startX = Number.isFinite(fromX) && Number.isFinite(fromZ) ? fromX : fromClamp.x;
     const startZ = Number.isFinite(fromX) && Number.isFinite(fromZ) ? fromZ : fromClamp.z;
     const sameNeighborhood =
-      (fromClamp.lane === clamped.lane && Math.abs(fromClamp.dist - clamped.dist) <= 1.8) ||
-      Math.hypot(fromClamp.roadX - clamped.roadX, fromClamp.roadZ - clamped.roadZ) <= JUNCTION_DIST;
-    if (sameNeighborhood && Math.hypot(destX - startX, destZ - startZ) <= 1.4) {
+      (fromClamp.lane === clamped.lane && dm.abs(fromClamp.dist - clamped.dist) <= 1.8) ||
+      dm.hypot(fromClamp.roadX - clamped.roadX, fromClamp.roadZ - clamped.roadZ) <= JUNCTION_DIST;
+    if (sameNeighborhood && dm.hypot(destX - startX, destZ - startZ) <= 1.4) {
       out.push({ x: destX, z: destZ });
       return out;
     }
@@ -719,7 +720,7 @@ export class GroundGraph {
       let bestReachSq = Infinity;
       for (let i = 0; i < count; i++) {
         if (!Number.isFinite(this.distBuf[i])) continue;
-        const dSq = (this.nodes[i].x - targetX) ** 2 + (this.nodes[i].z - targetZ) ** 2;
+        const dSq = dm.square(this.nodes[i].x - targetX) + dm.square(this.nodes[i].z - targetZ);
         if (dSq < bestReachSq - 1e-9) {
           bestReachSq = dSq;
           bestReachIdx = i;
@@ -727,7 +728,7 @@ export class GroundGraph {
       }
       endIdx = bestReachIdx;
       const rn = this.nodes[endIdx];
-      const off = Math.hypot(targetX - rn.x, targetZ - rn.z);
+      const off = dm.hypot(targetX - rn.x, targetZ - rn.z);
       if (off <= safeMaxOff || off < 1e-9) {
         destX = targetX;
         destZ = targetZ;
@@ -778,11 +779,11 @@ export class GroundGraph {
 
     for (let i = 0; i < chain.length; i++) {
       const n = this.nodes[chain[i]];
-      if (Math.hypot(n.x - startX, n.z - startZ) < 0.05) continue;
+      if (dm.hypot(n.x - startX, n.z - startZ) < 0.05) continue;
       out.push({ x: n.x, z: n.z });
     }
     const prevWp = out[out.length - 1];
-    if (!prevWp || Math.hypot(destX - prevWp.x, destZ - prevWp.z) > 0.03) {
+    if (!prevWp || dm.hypot(destX - prevWp.x, destZ - prevWp.z) > 0.03) {
       out.push({ x: destX, z: destZ });
     }
     if (out.length === 0) out.push({ x: destX, z: destZ });
@@ -826,7 +827,7 @@ export function findMergePoint(groundPaths: readonly CompiledPath[]): GroundWayp
       const other = groundPaths[l];
       const nd = other.nearestDist(_v.x, _v.z);
       other.sample(nd, _v2);
-      if (Math.hypot(_v.x - _v2.x, _v.z - _v2.z) > 0.7) {
+      if (dm.hypot(_v.x - _v2.x, _v.z - _v2.z) > 0.7) {
         allClose = false;
         break;
       }
@@ -838,7 +839,7 @@ export function findMergePoint(groundPaths: readonly CompiledPath[]): GroundWayp
     }
   }
 
-  const anchorDist = Math.min(Math.max(0, main.totalLength - 1.5), earliestSharedDist + 0.8);
+  const anchorDist = dm.min(dm.max(0, main.totalLength - 1.5), earliestSharedDist + 0.8);
   main.sample(anchorDist, _v);
   return { x: _v.x, z: _v.z };
 }

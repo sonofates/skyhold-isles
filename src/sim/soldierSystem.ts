@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import { ITEMS } from '../data/market.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
@@ -109,8 +110,8 @@ function squadAllDead(squad: readonly SoldierEntity[]): boolean {
 function samplePathWithBackoff(path: CompiledPath, dist: number, out: Vec3): number {
   if (dist >= 0) return path.sample(dist, out);
   const yaw = path.sample(0, out);
-  out.x += Math.sin(yaw) * dist;
-  out.z += Math.cos(yaw) * dist;
+  out.x += dm.sin(yaw) * dist;
+  out.z += dm.cos(yaw) * dist;
   return yaw;
 }
 
@@ -204,9 +205,9 @@ export class SoldierSystem {
     this.wantOffX = new Float64Array(n);
     this.wantOffZ = new Float64Array(n);
     this.isBlockedSlot = new Uint8Array(n);
-    this.activeSpreadSlots = new Int32Array(Math.max(64, n));
+    this.activeSpreadSlots = new Int32Array(dm.max(64, n));
     this.inActiveSpread = new Uint8Array(n);
-    const cap = Math.max(64, n);
+    const cap = dm.max(64, n);
     this.blockedList = new Int32Array(cap);
     this.prevBlocked = new Int32Array(cap);
     this.prevBlockedUid = new Int32Array(cap);
@@ -242,9 +243,9 @@ export class SoldierSystem {
     let found = false;
     for (let lane = 0; lane < this.enemySystem.groundLaneCount; lane++) {
       const path = this.enemySystem.getPath(false, lane);
-      const n = Math.ceil(path.totalLength / step);
+      const n = dm.ceil(path.totalLength / step);
       for (let i = 0; i <= n; i++) {
-        const d = Math.min(path.totalLength, i * step);
+        const d = dm.min(path.totalLength, i * step);
         const yaw = path.sample(d, _v);
         const dx = _v.x - cx;
         const dz = _v.z - cz;
@@ -279,10 +280,10 @@ export class SoldierSystem {
   spawnCloudguard(road: RoadPoint, wave = 1): void {
     const base = getTowerTierStats('barracks', 1);
     const cg = ITEMS.cloudguard;
-    const w = Number.isFinite(wave) ? Math.max(1, Math.floor(wave)) : 1;
+    const w = Number.isFinite(wave) ? dm.max(1, dm.floor(wave)) : 1;
     const scale = 1 + (w - 1) * cg.waveScale;
-    const soldierHp = Math.round(cg.soldierHp * scale);
-    const soldierDamage = Math.round(cg.soldierDamage * scale);
+    const soldierHp = dm.round(cg.soldierHp * scale);
+    const soldierDamage = dm.round(cg.soldierDamage * scale);
     const stats = {
       ...base,
       damage: soldierDamage,
@@ -344,7 +345,7 @@ export class SoldierSystem {
 
   private static resolveSoldierHoldCap(stats: TowerTierStats): number {
     const raw = (stats as { soldierHoldCap?: unknown }).soldierHoldCap;
-    return typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 1;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 ? dm.floor(raw) : 1;
   }
 
   /**
@@ -358,7 +359,7 @@ export class SoldierSystem {
     const stats = getTowerTierStats(tower.type, tower.tier);
     b.stats = stats;
     const effRange = stats.range * (1 + tower.auraRange + (tower.heroRangeBonus ?? 0));
-    const rallyDistSq = (b.rallyX - b.x) ** 2 + (b.rallyZ - b.z) ** 2;
+    const rallyDistSq = dm.square(b.rallyX - b.x) + dm.square(b.rallyZ - b.z);
     let rallyReclamped = false;
     if (
       rallyDistSq > effRange * effRange + 1e-9 &&
@@ -369,7 +370,7 @@ export class SoldierSystem {
       b.rallyYaw = _rallyRoadPt.yaw;
       rallyReclamped = true;
     }
-    const count = Math.max(0, stats.soldierCount ?? b.squad.length);
+    const count = dm.max(0, stats.soldierCount ?? b.squad.length);
     while (b.squad.length > count) {
       const removed = b.squad.pop()!;
       const si = this.soldiers.indexOf(removed);
@@ -394,7 +395,7 @@ export class SoldierSystem {
       s.maxHp = stats.soldierHp ?? s.maxHp;
       s.hp = s.maxHp;
       s.holdCap = holdCap;
-      while (s.extraHoldPoolIndices.length > Math.max(0, holdCap - 1)) {
+      while (s.extraHoldPoolIndices.length > dm.max(0, holdCap - 1)) {
         const ep = s.extraHoldPoolIndices.pop()!;
         const eu = s.extraHoldUids.pop()!;
         this.decrementEnemyHold(ep, eu, true);
@@ -521,9 +522,9 @@ export class SoldierSystem {
   }
 
   private layoutPosts(b: BarracksState, count: number): void {
-    const form = SOLDIER_FORMATION[Math.min(count, SOLDIER_FORMATION.length - 1)] ?? [];
-    const ax = Math.sin(b.rallyYaw);
-    const az = Math.cos(b.rallyYaw);
+    const form = SOLDIER_FORMATION[dm.min(count, SOLDIER_FORMATION.length - 1)] ?? [];
+    const ax = dm.sin(b.rallyYaw);
+    const az = dm.cos(b.rallyYaw);
     // Across the road: the along vector turned 90°.
     const nx = az;
     const nz = -ax;
@@ -609,7 +610,7 @@ export class SoldierSystem {
     if (e.active && e.uid === uid && e.blockers > 0) {
       e.blockers--;
       if (emitNow && e.blockers === 0) {
-        this.blockedCount = Math.max(0, this.blockedCount - 1);
+        this.blockedCount = dm.max(0, this.blockedCount - 1);
         if (!this.heldByHero(e) && this.consumeBlockedTracking(e)) {
           this.emitBlock('enemyUnblocked', e);
         }
@@ -717,7 +718,7 @@ export class SoldierSystem {
     // 1. Timers, respawns, regeneration, engagement validation (snapshot barracks IDs for sellTower safety).
     const bCount1 = this.barracks.length;
     if (this.stepBarracksIds.length < bCount1) {
-      this.stepBarracksIds = new Int32Array(Math.max(bCount1, this.stepBarracksIds.length * 2));
+      this.stepBarracksIds = new Int32Array(dm.max(bCount1, this.stepBarracksIds.length * 2));
     }
     const stepBarracksIds = this.stepBarracksIds;
     for (let bi = 0; bi < bCount1; bi++) {
@@ -739,7 +740,7 @@ export class SoldierSystem {
         const s = b.squad[i];
         s.prevX = s.x;
         s.prevZ = s.z;
-        if (s.hitFlashTimer > 0) s.hitFlashTimer = Math.max(0, s.hitFlashTimer - dt);
+        if (s.hitFlashTimer > 0) s.hitFlashTimer = dm.max(0, s.hitFlashTimer - dt);
         if (s.state === 'dead') {
           if (!jammed && b.remainingSeconds === undefined) {
             s.respawnTimer -= dt * aura;
@@ -757,7 +758,7 @@ export class SoldierSystem {
           const ok =
             e !== null &&
             this.isHoldable(e) &&
-            Math.hypot(e.x - b.rallyX, e.z - b.rallyZ) <= R.leashRadius;
+            dm.hypot(e.x - b.rallyX, e.z - b.rallyZ) <= R.leashRadius;
           if (!ok) {
             this.release(s, false);
             s.state = 'walking';
@@ -772,7 +773,7 @@ export class SoldierSystem {
                 extra.active &&
                 extra.uid === eu &&
                 this.isHoldable(extra) &&
-                Math.hypot(extra.x - b.rallyX, extra.z - b.rallyZ) <= R.leashRadius &&
+                dm.hypot(extra.x - b.rallyX, extra.z - b.rallyZ) <= R.leashRadius &&
                 (extra === e ||
                   (extra.lane === e.lane &&
                     extra.dist <= e.dist + 0.35 &&
@@ -787,10 +788,10 @@ export class SoldierSystem {
             s.extraHoldUids.length = write;
           }
         } else if (s.state === 'idle' && s.sinceHurt >= R.regenDelay && s.hp < s.maxHp) {
-          s.hp = Math.min(s.maxHp, s.hp + s.maxHp * R.regenFrac * dt);
+          s.hp = dm.min(s.maxHp, s.hp + s.maxHp * R.regenFrac * dt);
         }
         if (s.state !== 'engaging' && s.state !== 'fighting') {
-          s.attackTimer = Math.max(0, s.attackTimer - dt);
+          s.attackTimer = dm.max(0, s.attackTimer - dt);
         }
       }
     }
@@ -865,7 +866,7 @@ export class SoldierSystem {
             if (contactWithout + spareOnCur < hold) continue;
             const needy = this.pickTarget(true);
             if (!needy) break;
-            const remainingSpare = Math.max(0, spareOnCur - Math.max(0, hold - contactWithout));
+            const remainingSpare = dm.max(0, spareOnCur - dm.max(0, hold - contactWithout));
             if (!this.canPeelOffExtraHolds(s, cur, needy, remainingSpare)) continue;
             if (this.claims[cur.poolIndex] > 0) this.claims[cur.poolIndex]--;
             this.claim(s, needy);
@@ -891,11 +892,11 @@ export class SoldierSystem {
           const contact = e.radius + R.radius;
           let dx = s.x - e.x;
           let dz = s.z - e.z;
-          let d = Math.hypot(dx, dz);
+          let d = dm.hypot(dx, dz);
           if (d < 1e-6) {
             dx = b.postX[s.slot] - e.x;
             dz = b.postZ[s.slot] - e.z;
-            d = Math.hypot(dx, dz);
+            d = dm.hypot(dx, dz);
             if (d < 1e-6) {
               dx = 0;
               dz = -1;
@@ -903,8 +904,8 @@ export class SoldierSystem {
             }
           }
           this.moveToward(s, e.x + (dx / d) * contact, e.z + (dz / d) * contact, dt);
-          const now = Math.hypot(s.x - e.x, s.z - e.z);
-          s.yaw = Math.atan2(e.x - s.x, e.z - s.z);
+          const now = dm.hypot(s.x - e.x, s.z - e.z);
+          s.yaw = dm.atan2(e.x - s.x, e.z - s.z);
           if (s.state === 'engaging' && now <= contact + 0.08) {
             s.state = 'fighting';
             if (s.attackTimer < 0.2) s.attackTimer = 0.2;
@@ -927,10 +928,10 @@ export class SoldierSystem {
       this.cachedRateMulRef = this.towerRateMul;
       this.cachedBarracksRateMul = this.towerRateMul.barracks ?? 1;
     }
-    const rate = Math.max(0.01, fireRateMultiplier);
+    const rate = dm.max(0.01, fireRateMultiplier);
     const bCount5 = this.barracks.length;
     if (this.stepBarracksIds.length < bCount5) {
-      this.stepBarracksIds = new Int32Array(Math.max(bCount5, this.stepBarracksIds.length * 2));
+      this.stepBarracksIds = new Int32Array(dm.max(bCount5, this.stepBarracksIds.length * 2));
     }
     const stepBarracksIds5 = this.stepBarracksIds;
     for (let bi = 0; bi < bCount5; bi++) {
@@ -939,7 +940,7 @@ export class SoldierSystem {
       if (this.barracksStatsRef[bi] !== b.stats) {
         const st = b.stats;
         this.barracksStatsRef[bi] = st;
-        this.barracksRate[bi] = Math.max(0.01, st.soldierRate ?? 1);
+        this.barracksRate[bi] = dm.max(0.01, st.soldierRate ?? 1);
         this.barracksDamage[bi] = st.soldierDamage ?? 0;
         this.barracksCleave[bi] = st.soldierCleave ?? 0;
       }
@@ -960,7 +961,7 @@ export class SoldierSystem {
       const swingRate =
         cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
           ? this.barracksRate[cacheIdx]
-          : Math.max(0.01, b.stats.soldierRate ?? 1);
+          : dm.max(0.01, b.stats.soldierRate ?? 1);
       const soldierDmg =
         cacheIdx >= 0 && this.barracksStatsRef[cacheIdx] === b.stats
           ? this.barracksDamage[cacheIdx]
@@ -997,14 +998,14 @@ export class SoldierSystem {
           s.attackTimer += 1 / swingRate;
           if (s.attackTimer <= 0) s.attackTimer = 1 / swingRate;
           s.swingArmed = false;
-          const baseDmg = Math.round(soldierDmg * s.damageMul);
+          const baseDmg = dm.round(soldierDmg * s.damageMul);
           this.strike(tower, s, e, baseDmg, false);
           if (this.abortedStep) return;
           if (s.state !== 'fighting') continue;
           if (soldierCleave > 0) {
             const other = this.cleaveTarget(e);
             if (other) {
-              this.strike(tower, s, other, Math.round(baseDmg * soldierCleave), true);
+              this.strike(tower, s, other, dm.round(baseDmg * soldierCleave), true);
               if (this.abortedStep) return;
               if (s.state !== 'fighting') continue;
             }
@@ -1074,7 +1075,7 @@ export class SoldierSystem {
           if (this.abortedStep) return;
           if (!e.active || e.hp <= 0 || e.blockers <= 0) continue;
         }
-        if (e.meleeTimer <= 0) e.meleeTimer = 0.5 / Math.max(0.01, m.rate);
+        if (e.meleeTimer <= 0) e.meleeTimer = 0.5 / dm.max(0.01, m.rate);
         this.enemyArmed[e.poolIndex] = 0;
       }
       if (m.rate <= 0 || m.damage <= 0) continue;
@@ -1085,7 +1086,7 @@ export class SoldierSystem {
         e.meleeTimer += 1 / m.rate;
         if (e.meleeTimer <= 0) e.meleeTimer = 1 / m.rate;
         this.enemyArmed[e.poolIndex] = 0;
-        const scale = Math.sqrt(Math.max(0.01, e.maxHp / ENEMY_DEFS[e.type].maxHp));
+        const scale = Math.sqrt(dm.max(0.01, e.maxHp / ENEMY_DEFS[e.type].maxHp));
         let first = this.getSoldierById(this.primary[e.poolIndex]);
         if (!first || !this.isSoldierHolding(first, e)) {
           first = null;
@@ -1217,7 +1218,7 @@ export class SoldierSystem {
 
     const candidates = this.candidates;
     const extraHoldOrder = this.extraHoldOrder;
-    const reach = Math.max(SOLDIER_RULES.engageRadius, (s.holdCap + 1) * BLOCK_QUEUE_SPACING + 0.4);
+    const reach = dm.max(SOLDIER_RULES.engageRadius, (s.holdCap + 1) * BLOCK_QUEUE_SPACING + 0.4);
     const qb = this.spatialHash.queryBuf;
     qb[0] = primary.x;
     qb[1] = primary.z;
@@ -1323,11 +1324,11 @@ export class SoldierSystem {
 
       const path = this.enemySystem.getPath(false, e.lane);
       path.sampleEntityPose(e, _spreadPose);
-      const targetDist = Math.min(e.dist, frontDist - rank * BLOCK_QUEUE_SPACING);
+      const targetDist = dm.min(e.dist, frontDist - rank * BLOCK_QUEUE_SPACING);
       const roadYaw = samplePathWithBackoff(path, targetDist, _v);
       const lateral = blockedLateralOffset(e.uid);
-      const wantX = _v.x + Math.cos(roadYaw) * lateral;
-      const wantZ = _v.z - Math.sin(roadYaw) * lateral;
+      const wantX = _v.x + dm.cos(roadYaw) * lateral;
+      const wantZ = _v.z - dm.sin(roadYaw) * lateral;
       this.wantOffX[idx] = wantX - _spreadPose.x;
       this.wantOffZ[idx] = wantZ - _spreadPose.z;
       this.isBlockedSlot[idx] = 1;
@@ -1339,7 +1340,7 @@ export class SoldierSystem {
 
     if (this.activeSpreadCount === 0) return false;
 
-    const ease = dt > 0 ? 1 - Math.exp(-dt * BLOCK_EASE_RATE) : 1;
+    const ease = dt > 0 ? 1 - dm.decay(dt * BLOCK_EASE_RATE) : 1;
     let anyOffset = false;
     let cellChanged = false;
     const spatialHash = this.spatialHash;
@@ -1386,7 +1387,7 @@ export class SoldierSystem {
 
       cx += (tx - cx) * ease;
       cz += (tz - cz) * ease;
-      if (Math.abs(tx - cx) < 1e-5 && Math.abs(tz - cz) < 1e-5) {
+      if (dm.abs(tx - cx) < 1e-5 && dm.abs(tz - cz) < 1e-5) {
         cx = tx;
         cz = tz;
       }
@@ -1515,7 +1516,7 @@ export class SoldierSystem {
         continue;
       }
       const contactWithout = this.inContact(extra) - this.holdUnitsOn(s, extra);
-      const needed = Math.max(0, ENEMY_MELEE[extra.type].holdCost - contactWithout);
+      const needed = dm.max(0, ENEMY_MELEE[extra.type].holdCost - contactWithout);
       if (needed === 0) continue;
       if (spare >= needed) {
         spare -= needed;
@@ -1557,7 +1558,7 @@ export class SoldierSystem {
   private isFree(b: BarracksState, s: SoldierEntity): boolean {
     if (s.state === 'idle') return true;
     if (s.state !== 'walking') return false;
-    return Math.hypot(s.x - b.rallyX, s.z - b.rallyZ) <= SOLDIER_RULES.leashRadius;
+    return dm.hypot(s.x - b.rallyX, s.z - b.rallyZ) <= SOLDIER_RULES.leashRadius;
   }
 
   /** Claim order: enemies that still need holding, then nearest to the goal, then oldest. */
@@ -1573,7 +1574,7 @@ export class SoldierSystem {
   private moveToward(s: SoldierEntity, tx: number, tz: number, dt: number): boolean {
     const dx = tx - s.x;
     const dz = tz - s.z;
-    const d = Math.hypot(dx, dz);
+    const d = dm.hypot(dx, dz);
     const step = SOLDIER_RULES.speed * dt;
     if (d <= step || d < 1e-6) {
       s.x = tx;
@@ -1582,7 +1583,7 @@ export class SoldierSystem {
     }
     s.x += (dx / d) * step;
     s.z += (dz / d) * step;
-    s.yaw = Math.atan2(dx, dz);
+    s.yaw = dm.atan2(dx, dz);
     return false;
   }
 
@@ -1654,8 +1655,8 @@ export class SoldierSystem {
   private hurt(s: SoldierEntity, e: EnemyEntity, raw: number): number {
     const stats = this.getBarracks(s.towerId)?.stats;
     const reducedRaw = e.heroDamageReduction > 0 ? raw * (1 - e.heroDamageReduction) : raw;
-    const damage = Math.max(1, Math.round(reducedRaw - ((stats?.soldierArmor ?? 0) + s.bonusArmor)));
-    s.hp = Math.max(0, s.hp - damage);
+    const damage = dm.max(1, dm.round(reducedRaw - ((stats?.soldierArmor ?? 0) + s.bonusArmor)));
+    s.hp = dm.max(0, s.hp - damage);
     s.hitFlashTimer = 0.12;
     s.sinceHurt = 0;
     const killedSoldier = s.hp <= 0;

@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { EnemyType } from '../core/types.ts';
@@ -13,7 +14,7 @@ import { SunspireFoes } from './sunspireFoes.ts';
 const _sampleVec = { x: 0, y: 0, z: 0 };
 const _samplePose = { x: 0, y: 0, z: 0, yaw: 0 };
 const _dmgOut = { actualDamage: 0, killed: false };
-let _healCandidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
+let _healCandidates = new Int32Array(dm.max(512, BALANCE.pools.maxEnemies));
 
 function ensureHealCandidates(cap: number): Int32Array {
   if (_healCandidates.length < cap) {
@@ -216,7 +217,7 @@ export class EnemySystem {
       scaleReward: (base) => this.scaleReward(base),
       insertHash: (e) => this.spatialHash.insert(e.poolIndex, e.x, e.z),
     });
-    this.pass2Actors = new Int32Array(Math.max(64, pool.items.length));
+    this.pass2Actors = new Int32Array(dm.max(64, pool.items.length));
     for (let i = 0; i < FROST_PATCH_CAP; i++) {
       this.frostPatches.push({ active: false, x: 0, z: 0, radius: 0, timeLeft: 0, duration: 0, rateMul: 1 });
     }
@@ -419,27 +420,27 @@ export class EnemySystem {
   /** Bounty a freshly spawned unit pays: base × the run / wave gold multipliers, at least 1. */
   scaleReward(base: number): number {
     const mul = this.rewardMulFn();
-    return Math.max(1, Math.round(base * (Number.isFinite(mul) ? mul : 1)));
+    return dm.max(1, dm.round(base * (Number.isFinite(mul) ? mul : 1)));
   }
 
   spawnEnemy(type: EnemyType, hpScale = 1, elite = false, lane = 0, groupHpScale = 1): EnemyEntity | null {
     const def = ENEMY_DEFS[type];
     const hpMul = elite ? ELITE_MODIFIERS.hpMul : 1;
     const validLane =
-      def.flying || lane < 0 || lane >= this.groundPaths.length ? 0 : Math.floor(lane);
+      def.flying || lane < 0 || lane >= this.groundPaths.length ? 0 : dm.floor(lane);
     const entity = this.initEnemyAt(
       type,
       validLane,
       0,
-      Math.round(def.maxHp * (hpScale * groupHpScale) * hpMul),
+      dm.round(def.maxHp * (hpScale * groupHpScale) * hpMul),
       def.speed,
-      elite ? Math.round(def.reward * ELITE_MODIFIERS.rewardMul) : def.reward,
+      elite ? dm.round(def.reward * ELITE_MODIFIERS.rewardMul) : def.reward,
       def.livesCost,
       elite ? ELITE_MODIFIERS.scaleMul : 1,
       false,
     );
     if (entity && type === 'carrier') {
-      entity.cargoHpScale = Math.round(def.maxHp * hpScale * hpMul) / def.maxHp;
+      entity.cargoHpScale = dm.round(def.maxHp * hpScale * hpMul) / def.maxHp;
     }
     if (entity && elite) {
       entity.elite = true;
@@ -482,15 +483,15 @@ export class EnemySystem {
       }
     }
     const landPath = this.groundPaths[lane];
-    const landDist = Math.max(0, Math.min(landPath.totalLength - DROP_GOAL_MARGIN, nearest));
-    const hp = Math.max(
+    const landDist = dm.max(0, dm.min(landPath.totalLength - DROP_GOAL_MARGIN, nearest));
+    const hp = dm.max(
       1,
-      Math.round(gruntDef.maxHp * (def.dropHpFrac ?? 0.6) * carrier.hpScale),
+      dm.round(gruntDef.maxHp * (def.dropHpFrac ?? 0.6) * carrier.hpScale),
     );
     let spawned = 0;
     for (let k = 0; k < count; k++) {
       // Spread raiders out behind the landing point so none spawns further ahead.
-      const dropDist = Math.max(0, landDist - k * 0.45);
+      const dropDist = dm.max(0, landDist - k * 0.45);
       const reward = this.scaleReward(2);
       const raider = this.initEnemyAt(
         'grunt',
@@ -540,7 +541,7 @@ export class EnemySystem {
   }
 
   private spawnSplitChild(parent: EnemyEntity, dist: number): EnemyEntity | null {
-    const maxHp = Math.max(18, Math.round(parent.maxHp * 0.34));
+    const maxHp = dm.max(18, dm.round(parent.maxHp * 0.34));
     const speed = parent.speed * 1.45;
     const reward = this.scaleReward(1);
     const child = this.initEnemyAt('runner', parent.lane, dist, maxHp, speed, reward, 1, 0.72, true);
@@ -582,8 +583,8 @@ export class EnemySystem {
 
     const def = ENEMY_DEFS[type];
     const path = this.getPath(def.flying, lane);
-    const totalDist = Math.max(0.01, path.totalLength);
-    const clampedDist = Math.max(0, Math.min(totalDist, dist));
+    const totalDist = dm.max(0.01, path.totalLength);
+    const clampedDist = dm.max(0, dm.min(totalDist, dist));
     const segIdx = path.sampleWithHint(clampedDist, 0, _samplePose);
 
     entity.uid = this.nextUid++;
@@ -618,7 +619,7 @@ export class EnemySystem {
     entity.slowRatio = 0;
     entity.hitFlashTimer = 0;
     entity.healTimer = def.healInterval ? def.healInterval * 0.65 : 0;
-    entity.walkPhase = (entity.uid * 1.37) % (Math.PI * 2);
+    entity.walkPhase = (entity.uid * 1.37) % (dm.PI * 2);
     entity.bossPulseTimer = type === 'boss' ? BOSS_PULSE_INITIAL_DELAY : 0;
     entity.bossSummonedEscorts = false;
     entity.scaleOverride = scaleOverride;
@@ -682,7 +683,7 @@ export class EnemySystem {
 
   /** Sledge Warden shield pool for a unit with `maxHp` (already wave / elite scaled). */
   private guardShieldOf(maxHp: number, frac: number): number {
-    return Math.max(1, Math.round(maxHp * frac));
+    return dm.max(1, dm.round(maxHp * frac));
   }
 
   /**
@@ -713,11 +714,11 @@ export class EnemySystem {
       _dmgOut.killed = false;
       return _dmgOut;
     }
-    let reduced = Math.round(
-      ignoreArmor ? rawDamage : Math.max(BALANCE.minArmorDamage, rawDamage - entity.armor),
+    let reduced = dm.round(
+      ignoreArmor ? rawDamage : dm.max(BALANCE.minArmorDamage, rawDamage - entity.armor),
     );
     if (entity.markTimer > 0 && entity.markVuln > 0) {
-      reduced = Math.max(1, Math.round(reduced * (1 + entity.markVuln)));
+      reduced = dm.max(1, dm.round(reduced * (1 + entity.markVuln)));
     }
     // Glasswing cap / Dune Wyrm coil guard (chapter six).
     if (entity.type === 'glasswing' || entity.type === 'dune_wyrm') reduced = this.sunspire.shapeDamage(entity, reduced);
@@ -727,9 +728,9 @@ export class EnemySystem {
     if (ability?.kind === 'guard') entity.abilityTimer = 0;
     if (entity.shield > 0) {
       const shieldMul = breaker && ability?.kind === 'guard' ? ability.breakerMul : 1;
-      const absorbed = Math.min(entity.shield, reduced * shieldMul);
+      const absorbed = dm.min(entity.shield, reduced * shieldMul);
       entity.shield -= absorbed;
-      reduced = Math.max(0, reduced - Math.ceil(absorbed / shieldMul));
+      reduced = dm.max(0, reduced - dm.ceil(absorbed / shieldMul));
       if (this.events.hasListeners('shieldAbsorb')) {
         this.events.emit('shieldAbsorb', {
           enemyId: entity.uid,
@@ -758,10 +759,10 @@ export class EnemySystem {
         return _dmgOut;
       }
     }
-    const actualDamage = Math.min(entity.hp, reduced);
+    const actualDamage = dm.min(entity.hp, reduced);
     entity.hp -= actualDamage;
     if (ability?.kind === 'ceramic' && actualDamage > 0) {
-      entity.armor = Math.max(0, entity.armor - ability.chip);
+      entity.armor = dm.max(0, entity.armor - ability.chip);
       entity.armorBreakTimer = ability.resetSec;
     }
     if (this.events.hasListeners('enemyHit')) {
@@ -815,24 +816,24 @@ export class EnemySystem {
           z: entity.z,
         });
       }
-      entity.armor = Math.min(entity.baseArmor, brittleArmor);
-      entity.armorBreakTimer = Math.max(
+      entity.armor = dm.min(entity.baseArmor, brittleArmor);
+      entity.armorBreakTimer = dm.max(
         entity.armorBreakTimer,
         ENEMY_DEFS[entity.type].brittleDuration ?? 2.5,
       );
     }
-    const combined = Math.min(BALANCE.maxSlowRatio, Math.max(entity.slowRatio, slowRatio));
+    const combined = dm.min(BALANCE.maxSlowRatio, dm.max(entity.slowRatio, slowRatio));
     // Stacking slightly increases slow up to cap
-    const stacked = Math.min(BALANCE.maxSlowRatio, entity.slowRatio + slowRatio * 0.5);
-    entity.slowRatio = Math.max(combined, stacked);
-    entity.slowTimer = Math.max(entity.slowTimer, duration);
+    const stacked = dm.min(BALANCE.maxSlowRatio, entity.slowRatio + slowRatio * 0.5);
+    entity.slowRatio = dm.max(combined, stacked);
+    entity.slowTimer = dm.max(entity.slowTimer, duration);
   }
 
   /** Stuns a surfaced ground foe (bosses take half stun duration; interrupts active hex channels). */
   applyStun(entity: EnemyEntity, duration: number): void {
     if (!entity.active || entity.hp <= 0 || entity.burrowed || duration <= 0) return;
     const eff = ENEMY_DEFS[entity.type].isBoss ? duration * 0.5 : duration;
-    entity.stunTimer = Math.max(entity.stunTimer, eff);
+    entity.stunTimer = dm.max(entity.stunTimer, eff);
     const ability = ENEMY_DEFS[entity.type].ability;
     if (ability?.kind === 'refrain' && entity.channelTimer > 0) {
       entity.channelTimer = 0;
@@ -847,8 +848,8 @@ export class EnemySystem {
   /** Marks an enemy so all hits deal `+(vuln * 100)%` extra post-armor damage for `duration` seconds. */
   applyMark(entity: EnemyEntity, vuln: number, duration: number): void {
     if (!entity.active || entity.hp <= 0 || entity.burrowed || vuln <= 0 || duration <= 0) return;
-    entity.markVuln = Math.max(entity.markVuln, vuln);
-    entity.markTimer = Math.max(entity.markTimer, duration);
+    entity.markVuln = dm.max(entity.markVuln, vuln);
+    entity.markTimer = dm.max(entity.markTimer, duration);
   }
 
   update(
@@ -862,7 +863,7 @@ export class EnemySystem {
     this.sunspire.refreshLinks();
     if (this.activeFrostPatchCount > 0 || this.frostPatches[0].active) this.tickFrostPatches(dt);
     if (this.eclipseTimer > 0) {
-      this.eclipseTimer = Math.max(0, this.eclipseTimer - dt);
+      this.eclipseTimer = dm.max(0, this.eclipseTimer - dt);
       if (this.eclipseTimer === 0) this.clearEclipse();
     }
     _packDeathCount = 0;
@@ -909,8 +910,8 @@ export class EnemySystem {
       }
       // Both hatchlings spawn at or behind the parent so a splitter killed next to the goal
       // cannot push a child past it (which would leak extra lives instantly).
-      this.spawnSplitChild(e, Math.max(0, e.dist - 0.35));
-      this.spawnSplitChild(e, Math.max(0, e.dist));
+      this.spawnSplitChild(e, dm.max(0, e.dist - 0.35));
+      this.spawnSplitChild(e, dm.max(0, e.dist));
     } else if (e.type === 'rimebeetle') {
       const rime = ENEMY_DEFS.rimebeetle.ability;
       if (rime?.kind === 'rime') {
@@ -954,14 +955,14 @@ export class EnemySystem {
     const ability = ENEMY_DEFS[e.type].ability;
     if (ability?.kind === 'momentum') {
       const interrupted = totalBlockers > 0 || stunMul === 0 || e.slowRatio > 0;
-      e.abilityTimer = interrupted ? 0 : Math.min(ability.runUpSec, e.abilityTimer + dt);
+      e.abilityTimer = interrupted ? 0 : dm.min(ability.runUpSec, e.abilityTimer + dt);
       return effectiveSpeed * (1 + (ability.speedBonus * e.abilityTimer) / ability.runUpSec);
     }
     if (ability?.kind === 'draft') {
       return effectiveSpeed * (1 + (ability.speedBonus * e.abilityTimer) / ability.coastSec);
     }
     if (ability?.kind === 'pack' && e.enrageStacks > 0) {
-      e.enrageTimer = Math.max(0, e.enrageTimer - dt);
+      e.enrageTimer = dm.max(0, e.enrageTimer - dt);
       if (e.enrageTimer === 0) e.enrageStacks = 0;
       else return effectiveSpeed * (1 + ability.speedBonus * e.enrageStacks);
     }
@@ -1131,7 +1132,7 @@ export class EnemySystem {
           if (ability?.kind === 'draft') {
             actor.abilityTimer = this.hasDraftLeader(actor, ability)
               ? ability.coastSec
-              : Math.max(0, actor.abilityTimer - dt);
+              : dm.max(0, actor.abilityTimer - dt);
           }
           break;
         }
@@ -1255,9 +1256,9 @@ export class EnemySystem {
     if (boss.bossPhase === 0 && boss.hp <= boss.maxHp * TEMPEST_T1) {
       boss.bossPhase = 1;
       boss.channelTimer = def.stormwallChannelSec ?? 1.3;
-      const selfShield = Math.round(boss.maxHp * (def.stormwallSelfFrac ?? 0.2));
-      boss.shield = Math.max(boss.shield, selfShield);
-      boss.shieldMax = Math.max(boss.shieldMax, boss.shield);
+      const selfShield = dm.round(boss.maxHp * (def.stormwallSelfFrac ?? 0.2));
+      boss.shield = dm.max(boss.shield, selfShield);
+      boss.shieldMax = dm.max(boss.shieldMax, boss.shield);
       const cands = ensureHealCandidates(this.spatialHash.capacity);
       const candCount = this.spatialHash.queryInto(boss.x, boss.z, radius, cands);
       const rSq = radius * radius;
@@ -1267,7 +1268,7 @@ export class EnemySystem {
         const dx = ally.x - boss.x;
         const dz = ally.z - boss.z;
         if (dx * dx + dz * dz > rSq) continue;
-        const amount = Math.round(ally.maxHp * (def.stormwallAllyFrac ?? 0.6));
+        const amount = dm.round(ally.maxHp * (def.stormwallAllyFrac ?? 0.6));
         if (ally.shield < amount) {
           ally.shield = amount;
           ally.shieldMax = amount;
@@ -1290,11 +1291,11 @@ export class EnemySystem {
       boss.channelTimer = 0;
       boss.abilityTimer = 1.2;
       const miteDef = ENEMY_DEFS.mite;
-      const miteHp = Math.max(1, Math.round(miteDef.maxHp * currentHpScale));
+      const miteHp = dm.max(1, dm.round(miteDef.maxHp * currentHpScale));
       const count = def.enrageSummonCount ?? 6;
       let spawned = 0;
       for (let k = 0; k < count; k++) {
-        const miteDist = Math.max(0, boss.dist - 0.9 - k * 0.32);
+        const miteDist = dm.max(0, boss.dist - 0.9 - k * 0.32);
         const miteReward = this.scaleReward(1);
         const mite = this.initEnemyAt(
           'mite',
@@ -1386,7 +1387,7 @@ export class EnemySystem {
     const full = this.guardShieldOf(e.maxHp, ability.shieldFrac);
     if (e.shield >= full) return;
     e.shield = full;
-    e.shieldMax = Math.max(e.shieldMax, full);
+    e.shieldMax = dm.max(e.shieldMax, full);
     if (this.events.hasListeners('guardShieldRestored')) {
       this.events.emit('guardShieldRestored', {
         enemyId: e.uid,
@@ -1418,8 +1419,8 @@ export class EnemySystem {
     if (towers && towers.length > 0) {
       frozen = this.nearestUnstunnedTower(boss, towers, Infinity);
       if (frozen) {
-        frozen.stunTimer = Math.max(frozen.stunTimer, ability.freezeSec);
-        frozen.frostLockTimer = Math.max(frozen.frostLockTimer ?? 0, ability.freezeSec);
+        frozen.stunTimer = dm.max(frozen.stunTimer, ability.freezeSec);
+        frozen.frostLockTimer = dm.max(frozen.frostLockTimer ?? 0, ability.freezeSec);
       }
     }
 
@@ -1446,10 +1447,10 @@ export class EnemySystem {
     }
 
     const beetle = ENEMY_DEFS.rimebeetle;
-    const hp = Math.max(1, Math.round(beetle.maxHp * currentHpScale));
+    const hp = dm.max(1, dm.round(beetle.maxHp * currentHpScale));
     let spawned = 0;
     for (let k = 0; k < ability.summonCount; k++) {
-      const childDist = Math.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP);
+      const childDist = dm.max(0, boss.dist - GLACIER_SUMMON_BACK - k * GLACIER_SUMMON_STEP);
       const childReward = this.scaleReward(GLACIER_SUMMON_REWARD);
       const child = this.initEnemyAt(
         'rimebeetle',
@@ -1525,7 +1526,7 @@ export class EnemySystem {
         const dx = mate.x - at.x;
         const dz = mate.z - at.z;
         if (dx * dx + dz * dz > rSq) continue;
-        mate.enrageStacks = Math.min(ability.maxStacks, mate.enrageStacks + 1);
+        mate.enrageStacks = dm.min(ability.maxStacks, mate.enrageStacks + 1);
         mate.enrageTimer = ability.enrageSec;
         count++;
       }
@@ -1557,7 +1558,7 @@ export class EnemySystem {
       if ((t.veilTimer ?? 0) > 0) continue;
       const role = TOWER_DEFS[t.type].role;
       if (role === 'barracks' || role === 'support') continue;
-      const d = Math.hypot(t.x - e.x, t.z - e.z);
+      const d = dm.hypot(t.x - e.x, t.z - e.z);
       if (d > ability.reach) continue;
       if (d < bestDist || (d === bestDist && best !== null && t.id < best.id)) {
         best = t;
@@ -1597,8 +1598,8 @@ export class EnemySystem {
     if (ability?.kind !== 'sovereign' || e.bossPhase >= 2) return false;
     if (e.bossPhase === 0 && e.hp <= e.maxHp * ability.eclipseAt) {
       e.bossPhase = 1;
-      this.eclipseTimer = Math.max(this.eclipseTimer, ability.eclipseSec);
-      this.eclipseDuration = Math.max(this.eclipseDuration, ability.eclipseSec);
+      this.eclipseTimer = dm.max(this.eclipseTimer, ability.eclipseSec);
+      this.eclipseDuration = dm.max(this.eclipseDuration, ability.eclipseSec);
       this.eclipseCut = ability.eclipseCut;
       this.events.emit('bossPhase', {
         enemyId: e.uid,
@@ -1634,9 +1635,9 @@ export class EnemySystem {
     this.pool.releaseAtActivePos(pos);
 
     const shade = ENEMY_DEFS.eclipse_shade;
-    const halfHp = Math.max(1, Math.round(Math.max(1, _sovereign.hp) * ability.splitHpFrac));
+    const halfHp = dm.max(1, dm.round(dm.max(1, _sovereign.hp) * ability.splitHpFrac));
     const halfSpeed = _sovereign.speed * (shade.speed / ENEMY_DEFS.eclipse_sovereign.speed);
-    const halfReward = Math.round(_sovereign.reward / 2);
+    const halfReward = dm.round(_sovereign.reward / 2);
     this.events.emit('bossPhase', {
       enemyId: _sovereign.uid,
       enemyType: 'eclipse_sovereign',
@@ -1648,7 +1649,7 @@ export class EnemySystem {
     });
     let halves = 0;
     for (let k = 0; k < 2; k++) {
-      const halfDist = Math.max(0, _sovereign.dist - k * SHADE_STEP);
+      const halfDist = dm.max(0, _sovereign.dist - k * SHADE_STEP);
       const half = this.initEnemyAt(
         'eclipse_shade',
         _sovereign.lane,
@@ -1697,10 +1698,10 @@ export class EnemySystem {
     });
 
     const hound = ENEMY_DEFS.duskhound;
-    const houndHp = Math.max(1, Math.round(hound.maxHp * currentHpScale));
+    const houndHp = dm.max(1, dm.round(hound.maxHp * currentHpScale));
     let summoned = 0;
     for (let k = 0; k < ability.summonCount; k++) {
-      const pupDist = Math.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP);
+      const pupDist = dm.max(0, _sovereign.dist - SOVEREIGN_SUMMON_BACK - k * SOVEREIGN_SUMMON_STEP);
       const pupReward = this.scaleReward(SOVEREIGN_SUMMON_REWARD);
       const pup = this.initEnemyAt(
         'duskhound',
@@ -1765,7 +1766,7 @@ export class EnemySystem {
       }
       e.hexTargetId = -1;
       e.abilityTimer = def.hexInterval ?? 5.5;
-      if (!target || Math.hypot(target.x - e.x, target.z - e.z) > radius * HEX_LEASH) {
+      if (!target || dm.hypot(target.x - e.x, target.z - e.z) > radius * HEX_LEASH) {
         target = towers ? this.nearestUnstunnedTower(e, towers, radius) : null;
       }
       if (!target) {
@@ -1773,7 +1774,7 @@ export class EnemySystem {
         return;
       }
       const duration = def.hexStunSec ?? 2.4;
-      target.stunTimer = Math.max(target.stunTimer, duration);
+      target.stunTimer = dm.max(target.stunTimer, duration);
       this.events.emit('towerHexed', {
         enemyId: e.uid,
         towerId: target.id,
@@ -1816,7 +1817,7 @@ export class EnemySystem {
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
       if (t.stunTimer > 0) continue;
-      const d = Math.hypot(t.x - e.x, t.z - e.z);
+      const d = dm.hypot(t.x - e.x, t.z - e.z);
       if (d > radius) continue;
       if (d < bestDist || (d === bestDist && best !== null && t.id < best.id)) {
         best = t;
@@ -1875,7 +1876,7 @@ export class EnemySystem {
       return;
     }
     e.abilityTimer += def.blinkInterval ?? 3.4;
-    const target = Math.min(e.totalDist - BLINK_GOAL_MARGIN, e.dist + (def.blinkDistance ?? 4.5));
+    const target = dm.min(e.totalDist - BLINK_GOAL_MARGIN, e.dist + (def.blinkDistance ?? 4.5));
     if (target <= e.dist + 0.25) return;
     const path = this.getPath(e.flying, e.lane);
     path.sample(e.dist, _blinkFrom);
@@ -1901,7 +1902,7 @@ export class EnemySystem {
     warden.abilityTimer -= dt;
     if (warden.abilityTimer > 0) return;
     warden.abilityTimer += WARDEN_INTERVAL;
-    const shieldAmount = Math.max(1, Math.round(WARDEN_SHIELD * this.hpScaleOf(warden)));
+    const shieldAmount = dm.max(1, dm.round(WARDEN_SHIELD * this.hpScaleOf(warden)));
     const cands = ensureHealCandidates(this.spatialHash.capacity);
     const qb = this.spatialHash.queryBuf;
     qb[0] = warden.x;
@@ -1949,7 +1950,7 @@ export class EnemySystem {
         const dx = ally.x - healer.x;
         const dz = ally.z - healer.z;
         if (dx * dx + dz * dz <= HEALER_RADIUS_SQ) {
-          ally.hp = Math.min(ally.maxHp, ally.hp + HEALER_AMOUNT);
+          ally.hp = dm.min(ally.maxHp, ally.hp + HEALER_AMOUNT);
           healedAny = true;
         }
       }
@@ -1973,11 +1974,11 @@ export class EnemySystem {
     if (!boss.bossSummonedEscorts && boss.hp <= boss.maxHp * 0.5) {
       boss.bossSummonedEscorts = true;
       const runnerDef = ENEMY_DEFS.runner;
-      const escortMaxHp = Math.max(1, Math.round(runnerDef.maxHp * (currentHpScale * 0.75)));
+      const escortMaxHp = dm.max(1, dm.round(runnerDef.maxHp * (currentHpScale * 0.75)));
       const offsets = [0.8, 1.5];
       let spawnedCount = 0;
       for (let k = 0; k < offsets.length; k++) {
-        const escortDist = Math.max(0, boss.dist - offsets[k]);
+        const escortDist = dm.max(0, boss.dist - offsets[k]);
         const escortReward = this.scaleReward(2);
         const escort = this.initEnemyAt(
           'runner',
@@ -2059,7 +2060,7 @@ export class EnemySystem {
 
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
-      const dist = Math.hypot(t.x - boss.x, t.z - boss.z);
+      const dist = dm.hypot(t.x - boss.x, t.z - boss.z);
       if (dist > pulseRadius) continue;
 
       const stunned = t.stunTimer > 0;

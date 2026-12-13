@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import { ItemSystem } from './itemSystem.ts';
 import { ITEMS, MARKET_RULES, type ItemCounts, type ItemId } from '../data/market.ts';
 import type { EventBus } from '../core/eventBus.ts';
@@ -99,7 +100,7 @@ function isValidTargetingMode(val: unknown): val is TargetingMode {
 }
 
 export function computeSellRefund(totalInvested: number): number {
-  return Math.round(totalInvested * BALANCE.sellRefundRatio);
+  return dm.round(totalInvested * BALANCE.sellRefundRatio);
 }
 
 /**
@@ -179,7 +180,7 @@ export class SimWorld {
     const opts = isRunModifiers(modsOrOptions) ? options : modsOrOptions;
     // Champion Host rewrites the story waves (a copy; the shared level data stays untouched).
     const level = mods.championWaves ? championLevel(baseLevel) : baseLevel;
-    this.itemSystem = new ItemSystem(opts?.itemBelt, opts?.spendItem, Math.min(mods.itemUseCap, MARKET_RULES.useCap[mods.marketDifficulty]));
+    this.itemSystem = new ItemSystem(opts?.itemBelt, opts?.spendItem, dm.min(mods.itemUseCap, MARKET_RULES.useCap[mods.marketDifficulty]));
     this.level = level;
     this.events = events;
     this.mods = mods;
@@ -252,7 +253,7 @@ export class SimWorld {
     const rawHeroLevel = opts?.heroLevel;
     const resolvedHeroLevel =
       typeof rawHeroLevel === 'number' && Number.isFinite(rawHeroLevel)
-        ? Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(rawHeroLevel)))
+        ? dm.max(1, dm.min(HERO_MAX_LEVEL, dm.floor(rawHeroLevel)))
         : 1;
     this.seed =
       typeof opts?.seed === 'number' && Number.isFinite(opts.seed)
@@ -298,9 +299,9 @@ export class SimWorld {
     this.gold = runStartingGold(level.startingGold, mods);
     const rawLives =
       mods.maxLives !== null && Number.isFinite(mods.maxLives)
-        ? Math.floor(mods.maxLives)
-        : BALANCE.startingLives + (Number.isFinite(mods.bonusLives) ? Math.round(mods.bonusLives) : 0);
-    this.startingLives = Math.max(1, Math.min(100_000, rawLives));
+        ? dm.floor(mods.maxLives)
+        : BALANCE.startingLives + (Number.isFinite(mods.bonusLives) ? dm.round(mods.bonusLives) : 0);
+    this.startingLives = dm.max(1, dm.min(100_000, rawLives));
     this.lives = this.startingLives;
   }
 
@@ -308,8 +309,8 @@ export class SimWorld {
   scaleWaveBonus(bonus: number): number {
     const mul = Number.isFinite(this.mods.waveBonusMul) ? this.mods.waveBonusMul : 1;
     if (mul === 1) return bonus;
-    const scaled = Math.round(bonus * mul);
-    return Number.isFinite(scaled) ? Math.max(0, Math.min(10_000_000, scaled)) : 0;
+    const scaled = dm.round(bonus * mul);
+    return Number.isFinite(scaled) ? dm.max(0, dm.min(10_000_000, scaled)) : 0;
   }
 
   /** Elapsed deterministic simulation time in seconds (`tick * BALANCE.fixedDt`). */
@@ -599,7 +600,7 @@ export class SimWorld {
       name: TOWER_DEFS[best.type].name,
       type: best.type,
       tier: best.tier,
-      damageDealt: Math.round(best.totalDamageDealt),
+      damageDealt: dm.round(best.totalDamageDealt),
       kills: best.kills,
     };
   }
@@ -730,7 +731,7 @@ export class SimWorld {
     this.outcome = 'lost';
     this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
     this.events.emit('gameLost', {
-      waveIndex: Math.max(0, this.waveSystem.currentWaveIndex),
+      waveIndex: dm.max(0, this.waveSystem.currentWaveIndex),
       endless: this.waveSystem.isEndless,
     });
   }
@@ -1074,7 +1075,7 @@ export class SimWorld {
     if (this.outcome !== 'ongoing') {
       if (leaked.blockers > 0) {
         leaked.blockers = 0;
-        this.soldierSystem.blockedCount = Math.max(0, this.soldierSystem.blockedCount - 1);
+        this.soldierSystem.blockedCount = dm.max(0, this.soldierSystem.blockedCount - 1);
       }
       leaked.heroBlockers = 0;
       leaked.heroDamageReduction = 0;
@@ -1083,7 +1084,7 @@ export class SimWorld {
     if (!this.waveSystem.isEndless && this.level.defeatOnStoryLeak?.includes(leaked.type)) {
       leaked.livesCost = this.lives;
     }
-    this.lives = Math.max(0, this.lives - leaked.livesCost);
+    this.lives = dm.max(0, this.lives - leaked.livesCost);
     const justLost = this.lives <= 0;
     if (justLost) {
       this.clearDefeatTransients();
@@ -1091,7 +1092,7 @@ export class SimWorld {
     } else if (leaked.blockers > 0 || leaked.heroBlockers > 0) {
       if (leaked.blockers > 0) {
         leaked.blockers = 0;
-        this.soldierSystem.blockedCount = Math.max(0, this.soldierSystem.blockedCount - 1);
+        this.soldierSystem.blockedCount = dm.max(0, this.soldierSystem.blockedCount - 1);
       }
       leaked.heroBlockers = 0;
       leaked.heroDamageReduction = 0;
@@ -1106,7 +1107,7 @@ export class SimWorld {
     this.events.emit('economyChanged', { gold: this.gold, lives: this.lives });
     if (justLost && this.outcome === 'lost') {
       this.events.emit('gameLost', {
-        waveIndex: Math.max(0, this.waveSystem.currentWaveIndex),
+        waveIndex: dm.max(0, this.waveSystem.currentWaveIndex),
         endless: this.waveSystem.isEndless,
       });
     }
@@ -1115,7 +1116,7 @@ export class SimWorld {
   private readonly onEnemyKilledFn = (killed: EnemyEntity): void => {
     if (killed.blockers > 0) {
       killed.blockers = 0;
-      this.soldierSystem.blockedCount = Math.max(0, this.soldierSystem.blockedCount - 1);
+      this.soldierSystem.blockedCount = dm.max(0, this.soldierSystem.blockedCount - 1);
     }
     killed.heroBlockers = 0;
     killed.heroDamageReduction = 0;

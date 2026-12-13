@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { TargetingMode } from '../core/types.ts';
 import { BALANCE } from '../data/balance.ts';
 import type { TowerTierStats } from '../data/towers.ts';
@@ -47,11 +48,11 @@ export class SpatialHashGrid {
     this.cellSize = BALANCE.spatialHashCellSize;
     this.invCellSize = 1 / this.cellSize;
     const pad = this.cellSize * 2;
-    const safeW = Number.isFinite(worldWidth) ? Math.max(0, worldWidth) : 0;
-    const safeD = Number.isFinite(worldDepth) ? Math.max(0, worldDepth) : 0;
-    const safeMax = Number.isFinite(maxEntities) ? Math.max(0, Math.floor(maxEntities)) : 0;
-    this.gridCols = Math.max(4, Math.ceil((safeW + pad * 2) * this.invCellSize));
-    this.gridRows = Math.max(4, Math.ceil((safeD + pad * 2) * this.invCellSize));
+    const safeW = Number.isFinite(worldWidth) ? dm.max(0, worldWidth) : 0;
+    const safeD = Number.isFinite(worldDepth) ? dm.max(0, worldDepth) : 0;
+    const safeMax = Number.isFinite(maxEntities) ? dm.max(0, dm.floor(maxEntities)) : 0;
+    this.gridCols = dm.max(4, dm.ceil((safeW + pad * 2) * this.invCellSize));
+    this.gridRows = dm.max(4, dm.ceil((safeD + pad * 2) * this.invCellSize));
     this.originX = -(this.gridCols * this.cellSize) * 0.5;
     this.originZ = -(this.gridRows * this.cellSize) * 0.5;
 
@@ -107,7 +108,7 @@ export class SpatialHashGrid {
         const rowBase = cz * cols;
         while (mask !== 0) {
           const lowBit = mask & -mask;
-          const cx = 31 - Math.clz32(lowBit);
+          const cx = 31 - dm.clz32(lowBit);
           const bucket = rowBase + cx;
           head[bucket] = -1;
           cellMaxProgress[bucket] = -Infinity;
@@ -145,12 +146,12 @@ export class SpatialHashGrid {
   }
 
   private cellCoordX(x: number): number {
-    const cx = Math.floor((x - this.originX) * this.invCellSize);
+    const cx = dm.floor((x - this.originX) * this.invCellSize);
     return cx < 0 ? 0 : cx >= this.gridCols ? this.gridCols - 1 : cx;
   }
 
   private cellCoordZ(z: number): number {
-    const cz = Math.floor((z - this.originZ) * this.invCellSize);
+    const cz = dm.floor((z - this.originZ) * this.invCellSize);
     return cz < 0 ? 0 : cz >= this.gridRows ? this.gridRows - 1 : cz;
   }
 
@@ -329,20 +330,20 @@ export class SpatialHashGrid {
     const cols = this.gridCols;
     const rows = this.gridRows;
 
-    let minCx = Math.floor((tx - maxR - ox) * inv);
+    let minCx = dm.floor((tx - maxR - ox) * inv);
     if (minCx < 0) minCx = 0;
     else if (minCx >= cols) minCx = cols - 1;
-    let maxCx = Math.floor((tx + maxR - ox) * inv);
+    let maxCx = dm.floor((tx + maxR - ox) * inv);
     if (maxCx < 0) maxCx = 0;
     else if (maxCx >= cols) maxCx = cols - 1;
     if (minCx < this.activeMinCx) minCx = this.activeMinCx;
     if (maxCx > this.activeMaxCx) maxCx = this.activeMaxCx;
     if (minCx > maxCx) return null;
 
-    let minCz = Math.floor((tz - maxR - oz) * inv);
+    let minCz = dm.floor((tz - maxR - oz) * inv);
     if (minCz < 0) minCz = 0;
     else if (minCz >= rows) minCz = rows - 1;
-    let maxCz = Math.floor((tz + maxR - oz) * inv);
+    let maxCz = dm.floor((tz + maxR - oz) * inv);
     if (maxCz < 0) maxCz = 0;
     else if (maxCz >= rows) maxCz = rows - 1;
     if (minCz < this.activeMinCz) minCz = this.activeMinCz;
@@ -415,7 +416,7 @@ export class SpatialHashGrid {
           if (remRSq < 0) continue;
           const rowBase = cz * cols;
           while (mask !== 0) {
-            const cx = 31 - Math.clz32(mask & -mask);
+            const cx = 31 - dm.clz32(mask & -mask);
             mask &= mask - 1;
             const b = rowBase + cx;
             const cMax = cellMax[b];
@@ -544,7 +545,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             const dx = posX[idx] - tx;
@@ -637,7 +638,7 @@ export class SpatialHashGrid {
         if (remRSq < 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           mask &= mask - 1;
           const b = rowBase + cx;
           if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
@@ -768,7 +769,7 @@ export class SpatialHashGrid {
         if (dzCellSq > limitSq + 1e-9) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           mask &= mask - 1;
           const b = rowBase + cx;
           if (skipFlyerCells && cellMaxGround[b] === -Infinity) continue;
@@ -884,7 +885,7 @@ export class SpatialHashGrid {
           if (remRSq < 0) continue;
           const rowBase = cz * cols;
           while (mask !== 0) {
-            const cx = 31 - Math.clz32(mask & -mask);
+            const cx = 31 - dm.clz32(mask & -mask);
             mask &= mask - 1;
             const b = rowBase + cx;
             const cMin = cellMin[b];
@@ -1013,7 +1014,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             const dx = posX[idx] - tx;
@@ -1076,16 +1077,16 @@ export class SpatialHashGrid {
     const cols = this.gridCols;
     const rows = this.gridRows;
 
-    let minCx = Math.floor((x - radius - ox) * inv);
+    let minCx = dm.floor((x - radius - ox) * inv);
     if (minCx < 0) minCx = 0;
     else if (minCx >= cols) minCx = cols - 1;
-    let maxCx = Math.floor((x + radius - ox) * inv);
+    let maxCx = dm.floor((x + radius - ox) * inv);
     if (maxCx < 0) maxCx = 0;
     else if (maxCx >= cols) maxCx = cols - 1;
-    let minCz = Math.floor((z - radius - oz) * inv);
+    let minCz = dm.floor((z - radius - oz) * inv);
     if (minCz < 0) minCz = 0;
     else if (minCz >= rows) minCz = rows - 1;
-    let maxCz = Math.floor((z + radius - oz) * inv);
+    let maxCz = dm.floor((z + radius - oz) * inv);
     if (maxCz < 0) maxCz = 0;
     else if (maxCz >= rows) maxCz = rows - 1;
 
@@ -1107,7 +1108,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out[count++] = idx;
@@ -1173,7 +1174,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             const dx = posX[idx] - x;
@@ -1241,7 +1242,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out[count++] = idx;
@@ -1298,7 +1299,7 @@ export class SpatialHashGrid {
         if (mask === 0) continue;
         const rowBase = cz * cols;
         while (mask !== 0) {
-          const cx = 31 - Math.clz32(mask & -mask);
+          const cx = 31 - dm.clz32(mask & -mask);
           let idx = head[rowBase + cx];
           while (idx !== -1) {
             out.push(idx);

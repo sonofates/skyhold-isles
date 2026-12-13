@@ -1,3 +1,5 @@
+import { battleHash, battleState } from './battleState.ts';
+import * as dm from './dmath.ts';
 import { ITEMS, ITEM_IDS, isItemId, type ItemCounts, type ItemId } from '../data/market.ts';
 import { cleanBelt } from './itemSystem.ts';
 import { EventBus } from '../core/eventBus.ts';
@@ -120,8 +122,7 @@ export interface SimReplayLog {
 const FNV_OFFSET_64 = 0xcbf29ce484222325n;
 const FNV_PRIME_64 = 0x100000001b3n;
 const MASK_64 = 0xffffffffffffffffn;
-const _hashF64 = new Float64Array(1);
-const _hashU32 = new Uint32Array(_hashF64.buffer);
+const _hashBits = new DataView(new ArrayBuffer(8));
 const _activeEnemyOrder: number[] = [];
 const _activeProjOrder: number[] = [];
 
@@ -137,9 +138,9 @@ class Fnv64 {
   }
 
   f64(v: number): void {
-    _hashF64[0] = v === 0 ? 0 : v;
-    this.u32(_hashU32[0]);
-    this.u32(_hashU32[1]);
+    _hashBits.setFloat64(0, v, true);
+    this.u32(_hashBits.getUint32(0, true));
+    this.u32(_hashBits.getUint32(4, true));
   }
 
   str(s: string): void {
@@ -164,6 +165,9 @@ class Fnv64 {
  * towers, barracks soldiers, hero/gizmos/fire-rings, active enemies, and active projectiles.
  */
 export function computeSimStateHash(world: SimWorld): string {
+  // The hot checkpoint path remains compact. At the actual battle boundary
+  // cover the complete restorable state, including unrounded coordinates.
+  if (world.outcome !== 'ongoing') return battleHash(battleState(world));
   const h = new Fnv64();
   h.str(world.level.id);
   h.u32(world.tick);
@@ -446,7 +450,7 @@ export function serializeSimReplay(replay: SimReplayLog): string {
   return JSON.stringify(replay);
 }
 
-function parseSimCommand(raw: unknown): SimCommand | null {
+export function parseSimCommand(raw: unknown): SimCommand | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const c = raw as Record<string, unknown>;
   switch (c.kind) {
@@ -466,8 +470,8 @@ function parseSimCommand(raw: unknown): SimCommand | null {
       }
       const mode = isTargetingMode(c.targetingMode) ? c.targetingMode : undefined;
       return mode
-        ? { kind: 'placeTower', col: Math.floor(c.col), row: Math.floor(c.row), towerType: c.towerType, targetingMode: mode }
-        : { kind: 'placeTower', col: Math.floor(c.col), row: Math.floor(c.row), towerType: c.towerType };
+        ? { kind: 'placeTower', col: dm.floor(c.col), row: dm.floor(c.row), towerType: c.towerType, targetingMode: mode }
+        : { kind: 'placeTower', col: dm.floor(c.col), row: dm.floor(c.row), towerType: c.towerType };
     }
     case 'placeTowerOnPlot': {
       if (typeof c.plotIndex !== 'number' || !Number.isFinite(c.plotIndex) || !isTowerType(c.towerType)) {
@@ -475,12 +479,12 @@ function parseSimCommand(raw: unknown): SimCommand | null {
       }
       const mode = isTargetingMode(c.targetingMode) ? c.targetingMode : undefined;
       return mode
-        ? { kind: 'placeTowerOnPlot', plotIndex: Math.floor(c.plotIndex), towerType: c.towerType, targetingMode: mode }
-        : { kind: 'placeTowerOnPlot', plotIndex: Math.floor(c.plotIndex), towerType: c.towerType };
+        ? { kind: 'placeTowerOnPlot', plotIndex: dm.floor(c.plotIndex), towerType: c.towerType, targetingMode: mode }
+        : { kind: 'placeTowerOnPlot', plotIndex: dm.floor(c.plotIndex), towerType: c.towerType };
     }
     case 'upgradeTower':
       return typeof c.towerId === 'number' && Number.isFinite(c.towerId)
-        ? { kind: 'upgradeTower', towerId: Math.floor(c.towerId) }
+        ? { kind: 'upgradeTower', towerId: dm.floor(c.towerId) }
         : null;
     case 'specializeTower':
       return typeof c.towerId === 'number' && Number.isSafeInteger(c.towerId) &&
@@ -492,11 +496,11 @@ function parseSimCommand(raw: unknown): SimCommand | null {
         ? { kind: 'buyTowerAbility', towerId: c.towerId, abilityId: c.abilityId } : null;
     case 'sellTower':
       return typeof c.towerId === 'number' && Number.isFinite(c.towerId)
-        ? { kind: 'sellTower', towerId: Math.floor(c.towerId) }
+        ? { kind: 'sellTower', towerId: dm.floor(c.towerId) }
         : null;
     case 'setTargeting':
       return typeof c.towerId === 'number' && Number.isFinite(c.towerId) && isTargetingMode(c.mode)
-        ? { kind: 'setTargeting', towerId: Math.floor(c.towerId), mode: c.mode }
+        ? { kind: 'setTargeting', towerId: dm.floor(c.towerId), mode: c.mode }
         : null;
     case 'setRally':
       return typeof c.towerId === 'number' &&
@@ -505,7 +509,7 @@ function parseSimCommand(raw: unknown): SimCommand | null {
         Number.isFinite(c.x) &&
         typeof c.z === 'number' &&
         Number.isFinite(c.z)
-        ? { kind: 'setRally', towerId: Math.floor(c.towerId), x: c.x, z: c.z }
+        ? { kind: 'setRally', towerId: dm.floor(c.towerId), x: c.x, z: c.z }
         : null;
     case 'moveHero':
       return typeof c.x === 'number' && Number.isFinite(c.x) && typeof c.z === 'number' && Number.isFinite(c.z)
@@ -568,7 +572,7 @@ function sanitizeReplayModifiers(raw: unknown): RunModifiers {
     bonusLives: optNum(r.bonusLives),
     maxLives:
       typeof r.maxLives === 'number' && Number.isFinite(r.maxLives) && r.maxLives >= 1
-        ? Math.floor(r.maxLives)
+        ? dm.floor(r.maxLives)
         : null,
     abilityCooldownMul: optNum(r.abilityCooldownMul),
     killGoldMul: optNum(r.killGoldMul),
@@ -615,7 +619,7 @@ export function parseSimReplay(input: unknown): SimReplayLog | null {
     const h = r.hero as Record<string, unknown>;
     if (!isHeroId(h.heroId)) return null;
     const level =
-      typeof h.level === 'number' && Number.isFinite(h.level) ? Math.max(1, Math.min(20, Math.floor(h.level))) : 1;
+      typeof h.level === 'number' && Number.isFinite(h.level) ? dm.max(1, dm.min(20, dm.floor(h.level))) : 1;
     const skills: string[] = [];
     if (Array.isArray(h.skills)) {
       const seen = new Set<string>();
@@ -637,10 +641,10 @@ export function parseSimReplay(input: unknown): SimReplayLog | null {
     if (!rawEntry || typeof rawEntry !== 'object' || Array.isArray(rawEntry)) return null;
     const entry = rawEntry as Record<string, unknown>;
     if (typeof entry.tick !== 'number' || !Number.isFinite(entry.tick) || entry.tick < 0) return null;
-    const seq = typeof entry.seq === 'number' && Number.isFinite(entry.seq) ? Math.max(0, Math.floor(entry.seq)) : i;
+    const seq = typeof entry.seq === 'number' && Number.isFinite(entry.seq) ? dm.max(0, dm.floor(entry.seq)) : i;
     const cmd = parseSimCommand(entry.command);
     if (!cmd) return null;
-    commands.push({ tick: Math.floor(entry.tick), seq, command: cmd });
+    commands.push({ tick: dm.floor(entry.tick), seq, command: cmd });
   }
   commands.sort((a, b) => a.tick - b.tick || a.seq - b.seq);
 
@@ -651,7 +655,7 @@ export function parseSimReplay(input: unknown): SimReplayLog | null {
   const lastCmdTick = commands.length > 0 ? commands[commands.length - 1].tick : 0;
   const totalTicks =
     typeof sumRaw.totalTicks === 'number' && Number.isFinite(sumRaw.totalTicks) && sumRaw.totalTicks >= 0
-      ? Math.max(lastCmdTick, Math.floor(sumRaw.totalTicks))
+      ? dm.max(lastCmdTick, dm.floor(sumRaw.totalTicks))
       : lastCmdTick;
   const outcome =
     sumRaw.outcome === 'won' || sumRaw.outcome === 'lost' || sumRaw.outcome === 'ongoing'
@@ -661,7 +665,7 @@ export function parseSimReplay(input: unknown): SimReplayLog | null {
   const stars: 0 | 1 | 2 | 3 =
     starsRaw === 1 || starsRaw === 2 || starsRaw === 3 ? starsRaw : 0;
   const intOr0 = (v: unknown): number =>
-    typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+    typeof v === 'number' && Number.isFinite(v) ? dm.max(0, dm.floor(v)) : 0;
 
   const modifiers = sanitizeReplayModifiers(r.modifiers);
   return {
@@ -676,7 +680,7 @@ export function parseSimReplay(input: unknown): SimReplayLog | null {
       totalTicks,
       outcome,
       lives: intOr0(sumRaw.lives),
-      startingLives: Math.max(1, intOr0(sumRaw.startingLives) || BALANCE.startingLives),
+      startingLives: dm.max(1, intOr0(sumRaw.startingLives) || BALANCE.startingLives),
       gold: intOr0(sumRaw.gold),
       stars,
       waveReached: intOr0(sumRaw.waveReached),
@@ -711,11 +715,11 @@ function normalizeReplayLog(replay: SimReplayLog): SimReplayLog {
   const commands = needsSort
     ? [...replay.commands].sort((a, b) => a.tick - b.tick || a.seq - b.seq)
     : replay.commands;
-  const lastCmdTick = commands.length > 0 ? Math.max(0, Math.floor(commands[commands.length - 1].tick)) : 0;
+  const lastCmdTick = commands.length > 0 ? dm.max(0, dm.floor(commands[commands.length - 1].tick)) : 0;
   const rawTotal = replay.summary.totalTicks;
   const safeTotal =
     typeof rawTotal === 'number' && Number.isFinite(rawTotal) && rawTotal >= 0
-      ? Math.max(lastCmdTick, Math.floor(rawTotal))
+      ? dm.max(lastCmdTick, dm.floor(rawTotal))
       : lastCmdTick;
   if (!needsSort && safeTotal === rawTotal) return replay;
   return {
@@ -754,7 +758,7 @@ export class SimReplayPlayer {
   /** Sets default replay speed (`0.25`..`8`) and returns the clamped multiplier. */
   setSpeed(speed: number): number {
     if (Number.isFinite(speed) && speed > 0) {
-      this.speed = Math.max(0.25, Math.min(8, speed));
+      this.speed = dm.max(0.25, dm.min(8, speed));
     }
     return this.speed;
   }
@@ -786,7 +790,7 @@ export class SimReplayPlayer {
 
   get progress(): number {
     if (this.totalTicks <= 0) return 1;
-    return Math.max(0, Math.min(1, this.world.tick / this.totalTicks));
+    return dm.max(0, dm.min(1, this.world.tick / this.totalTicks));
   }
 
   get finished(): boolean {
@@ -850,7 +854,7 @@ export class SimReplayPlayer {
   /** Advances replay by up to `count` fixed 60 Hz ticks, dispatching tick-stamped commands at exact boundaries. */
   stepTicks(count = 1): number {
     if (this.disposed) return 0;
-    const steps = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+    const steps = Number.isFinite(count) ? dm.max(0, dm.floor(count)) : 0;
     const gen = this.resetGen;
     let executed = 0;
     for (let i = 0; i < steps; i++) {
@@ -884,8 +888,8 @@ export class SimReplayPlayer {
     speedMultiplier = this.speed,
     paused = this.paused,
   ): { alpha: number; ticksExecuted: number; currentTick: number; finished: boolean } {
-    const safeDt = Number.isFinite(rawDt) ? Math.min(Math.max(0, rawDt), BALANCE.maxFrameDt) : 0;
-    const speed = Number.isFinite(speedMultiplier) ? Math.max(0, Math.min(8, speedMultiplier)) : 1;
+    const safeDt = Number.isFinite(rawDt) ? dm.min(dm.max(0, rawDt), BALANCE.maxFrameDt) : 0;
+    const speed = Number.isFinite(speedMultiplier) ? dm.max(0, dm.min(8, speedMultiplier)) : 1;
     let ticksExecuted = 0;
 
     if (!paused && !this.finished && speed > 0) {
@@ -911,7 +915,7 @@ export class SimReplayPlayer {
       if (this.accumulator > 0.25) this.accumulator = 0.25;
     }
 
-    const alpha = !this.finished ? Math.min(1, Math.max(0, this.accumulator / BALANCE.fixedDt)) : 0;
+    const alpha = !this.finished ? dm.min(1, dm.max(0, this.accumulator / BALANCE.fixedDt)) : 0;
     return {
       alpha,
       ticksExecuted,
@@ -926,7 +930,7 @@ export class SimReplayPlayer {
    */
   seekToTick(targetTick: number): void {
     const clamped = Number.isFinite(targetTick)
-      ? Math.max(0, Math.min(this.totalTicks, Math.floor(targetTick)))
+      ? dm.max(0, dm.min(this.totalTicks, dm.floor(targetTick)))
       : 0;
     this.accumulator = 0;
 
@@ -962,7 +966,7 @@ export class SimReplayPlayer {
     const expectedHash = this.replay.summary.stateHash;
     return {
       matchesOutcome: this.world.outcome === this.replay.summary.outcome,
-      matchesHash: expectedHash.length > 0 ? actualHash === expectedHash : true,
+      matchesHash: actualHash === expectedHash,
       actualOutcome: this.world.outcome,
       expectedOutcome: this.replay.summary.outcome,
       actualHash,

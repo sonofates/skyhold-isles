@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import { BALANCE } from '../data/balance.ts';
 import { parseLevelGrid, type LevelDef, type WorldPoint } from '../data/levels/index.ts';
 import type { GridCoord, TileType } from '../core/types.ts';
@@ -14,8 +15,8 @@ export function worldToGridCoord(x: number, z: number, cols: number, rows: numbe
   if (!Number.isFinite(x) || !Number.isFinite(z)) {
     return null;
   }
-  const col = Math.round(x / BALANCE.tileSize + (cols - 1) * 0.5);
-  const row = Math.round(z / BALANCE.tileSize + (rows - 1) * 0.5);
+  const col = dm.round(x / BALANCE.tileSize + (cols - 1) * 0.5);
+  const row = dm.round(z / BALANCE.tileSize + (rows - 1) * 0.5);
   if (col < 0 || col >= cols || row < 0 || row >= rows) {
     return null;
   }

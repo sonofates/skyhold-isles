@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import { SeededRng } from '../core/rng.ts';
@@ -158,22 +159,22 @@ export function hashHeroSeed(levelId: string, heroId: string, level: number): nu
   const s = `${levelId}:${heroId}:${level}`;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
+    h = dm.imul(h, 0x01000193);
   }
   return h >>> 0;
 }
 
 function angleCosBetween(ax: number, az: number, bx: number, bz: number): number {
-  const la = Math.hypot(ax, az);
-  const lb = Math.hypot(bx, bz);
+  const la = dm.hypot(ax, az);
+  const lb = dm.hypot(bx, bz);
   if (la < 1e-6 || lb < 1e-6) return 1;
   return (ax * bx + az * bz) / (la * lb);
 }
 
 function wrapYaw(rad: number): number {
   let y = rad;
-  while (y > Math.PI) y -= Math.PI * 2;
-  while (y < -Math.PI) y += Math.PI * 2;
+  while (y > dm.PI) y -= dm.PI * 2;
+  while (y < -dm.PI) y += dm.PI * 2;
   return y;
 }
 
@@ -294,7 +295,7 @@ export class HeroSystem {
     this.burnLeft = new Float64Array(n);
     this.burnDps = new Float64Array(n);
     this.burnUid = new Int32Array(n);
-    const candCap = Math.max(64, spatialHash.capacity);
+    const candCap = dm.max(64, spatialHash.capacity);
     this.fireRingTickCandidates = new Int32Array(candCap);
     this.periodicCandidates = new Int32Array(candCap);
     this.strikeCandidates = new Int32Array(candCap);
@@ -373,7 +374,7 @@ export class HeroSystem {
   /** Grants persistent hero XP during a run and emits `heroXpGained`. */
   grantXp(amount: number, source: 'kill' | 'wave' | 'victory', x?: number, z?: number): void {
     if (!this.hero || amount <= 0) return;
-    const gained = Math.floor(amount);
+    const gained = dm.floor(amount);
     if (gained <= 0) return;
     this.runXp += gained;
     if (this.events.hasListeners('heroXpGained')) {
@@ -395,7 +396,7 @@ export class HeroSystem {
 
   onWaveCleared(waveCount = 1): void {
     if (!this.hero) return;
-    const count = Number.isFinite(waveCount) ? Math.max(0, Math.floor(waveCount)) : 0;
+    const count = Number.isFinite(waveCount) ? dm.max(0, dm.floor(waveCount)) : 0;
     if (count <= 0) return;
     this.grantXp(HERO_XP_RULES.perWaveCleared * count, 'wave', this.hero.x, this.hero.z);
   }
@@ -529,11 +530,11 @@ export class HeroSystem {
     if (!h) return null;
     const def = HERO_DEFS[h.heroId];
     const alive = h.state !== 'dead' && h.hp > 0;
-    const hp = Math.ceil(h.hp);
+    const hp = dm.ceil(h.hp);
     const armor = h.stats.armor + (h.rallyBannerTimer > 0 ? h.stats.actives[1].armorBonus : 0);
     const respawnRemaining = h.state === 'dead' ? h.respawnTimer : 0;
     const invulnRemaining = alive ? h.invulnTimer : 0;
-    const totalDamageDealt = Math.round(h.totalDamageDealt);
+    const totalDamageDealt = dm.round(h.totalDamageDealt);
     const cd0 = h.skillCooldowns[0];
     const cd1 = h.skillCooldowns[1];
     const maxCd0 = h.stats.actives[0].cooldownSec;
@@ -641,7 +642,7 @@ export class HeroSystem {
     h.rallyZ = last.z;
     h.postX = last.x;
     h.postZ = last.z;
-    if (Math.hypot(last.x - h.x, last.z - h.z) > 1e-4) {
+    if (dm.hypot(last.x - h.x, last.z - h.z) > 1e-4) {
       h.state = 'moving';
     } else {
       h.x = last.x;
@@ -683,7 +684,7 @@ export class HeroSystem {
     }
 
     const total = main.totalLength;
-    const minBack = Math.min(HERO_RULES.respawnCastleClearance, total * 0.35);
+    const minBack = dm.min(HERO_RULES.respawnCastleClearance, total * 0.35);
 
     if (this.groundPaths.length >= 2) {
       let earliestSharedDist = total;
@@ -695,7 +696,7 @@ export class HeroSystem {
           const other = this.groundPaths[l];
           const nd = other.nearestDist(_respawnPtA.x, _respawnPtA.z);
           other.sample(nd, _respawnPtB);
-          if (Math.hypot(_respawnPtA.x - _respawnPtB.x, _respawnPtA.z - _respawnPtB.z) > 0.7) {
+          if (dm.hypot(_respawnPtA.x - _respawnPtB.x, _respawnPtA.z - _respawnPtB.z) > 0.7) {
             allClose = false;
             break;
           }
@@ -706,33 +707,33 @@ export class HeroSystem {
           break;
         }
       }
-      const anchorDist = Math.max(0, Math.min(total - minBack, earliestSharedDist + 0.8));
+      const anchorDist = dm.max(0, dm.min(total - minBack, earliestSharedDist + 0.8));
       const roadYaw = main.sample(anchorDist, _samplePt);
-      const mergeFallback = { x: _samplePt.x, z: _samplePt.z, yaw: wrapYaw(roadYaw + Math.PI) };
+      const mergeFallback = { x: _samplePt.x, z: _samplePt.z, yaw: wrapYaw(roadYaw + dm.PI) };
       this.fallbackRespawnCache = mergeFallback;
       return mergeFallback;
     }
 
     // Single-lane road: walk out from the castle side and pick the first bend/chokepoint outside the castle.
-    const maxBack = Math.min(18.0, total * 0.45);
-    const minTurnRad = (25 * Math.PI) / 180;
-    let chosenBack = Math.min(4.5, total * 0.35);
+    const maxBack = dm.min(18.0, total * 0.45);
+    const minTurnRad = (25 * dm.PI) / 180;
+    let chosenBack = dm.min(4.5, total * 0.35);
     for (let b = minBack; b <= maxBack; b += 0.25) {
       const d = total - b;
-      const y1 = main.sample(Math.max(0, d - 1.0), _respawnPtA);
-      const y2 = main.sample(Math.min(total, d + 1.0), _respawnPtB);
-      let diff = Math.abs(y2 - y1);
-      if (diff > Math.PI) diff = Math.PI * 2 - diff;
+      const y1 = main.sample(dm.max(0, d - 1.0), _respawnPtA);
+      const y2 = main.sample(dm.min(total, d + 1.0), _respawnPtB);
+      let diff = dm.abs(y2 - y1);
+      if (diff > dm.PI) diff = dm.PI * 2 - diff;
       if (diff >= minTurnRad) {
         let peakBack = b;
         let peakDiff = diff;
-        const limitBack = Math.min(maxBack, b + 2.0);
+        const limitBack = dm.min(maxBack, b + 2.0);
         for (let pb = b + 0.25; pb <= limitBack; pb += 0.25) {
           const pd = total - pb;
-          const py1 = main.sample(Math.max(0, pd - 1.0), _respawnPtA);
-          const py2 = main.sample(Math.min(total, pd + 1.0), _respawnPtB);
-          let pdiff = Math.abs(py2 - py1);
-          if (pdiff > Math.PI) pdiff = Math.PI * 2 - pdiff;
+          const py1 = main.sample(dm.max(0, pd - 1.0), _respawnPtA);
+          const py2 = main.sample(dm.min(total, pd + 1.0), _respawnPtB);
+          let pdiff = dm.abs(py2 - py1);
+          if (pdiff > dm.PI) pdiff = dm.PI * 2 - pdiff;
           if (pdiff > peakDiff + 1e-9) {
             peakDiff = pdiff;
             peakBack = pb;
@@ -743,9 +744,9 @@ export class HeroSystem {
       }
     }
 
-    const anchorDist = Math.max(0, Math.min(total - minBack, total - chosenBack));
+    const anchorDist = dm.max(0, dm.min(total - minBack, total - chosenBack));
     const roadYaw = main.sample(anchorDist, _samplePt);
-    const bendFallback = { x: _samplePt.x, z: _samplePt.z, yaw: wrapYaw(roadYaw + Math.PI) };
+    const bendFallback = { x: _samplePt.x, z: _samplePt.z, yaw: wrapYaw(roadYaw + dm.PI) };
     this.fallbackRespawnCache = bendFallback;
     return bendFallback;
   }
@@ -756,7 +757,7 @@ export class HeroSystem {
     for (let i = 0; i < activeCount; i++) {
       const e = this.pool.items[this.pool.getActiveIndex(i)];
       if (!e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
-      const d = Math.hypot(e.x - x, e.z - z);
+      const d = dm.hypot(e.x - x, e.z - z);
       const margin = d - (e.radius + HERO_RULES.respawnSafeClearance);
       if (margin < minMargin) minMargin = margin;
     }
@@ -787,7 +788,7 @@ export class HeroSystem {
     }
 
     const baseRoadYaw = path.sample(base.dist, _samplePt);
-    const baseYaw = wrapYaw(baseRoadYaw + Math.PI);
+    const baseYaw = wrapYaw(baseRoadYaw + dm.PI);
     const baseMargin = this.minEnemyMarginAt(base.x, base.z);
     if (baseMargin > 0) {
       return { x: base.x, z: base.z, yaw: baseYaw };
@@ -795,10 +796,10 @@ export class HeroSystem {
 
     const goalBackoff = h?.hasRallyPoint
       ? HERO_RULES.castleSpawnBackoff
-      : Math.min(1.5, path.totalLength * 0.25);
-    const maxDist = Math.max(base.dist, path.totalLength - goalBackoff);
+      : dm.min(1.5, path.totalLength * 0.25);
+    const maxDist = dm.max(base.dist, path.totalLength - goalBackoff);
     const maxEuclidSq = HERO_RULES.respawnRetreatRadius * HERO_RULES.respawnRetreatRadius;
-    const maxArc = Math.min(maxDist - base.dist, HERO_RULES.respawnRetreatRadius * 1.5);
+    const maxArc = dm.min(maxDist - base.dist, HERO_RULES.respawnRetreatRadius * 1.5);
     const STEP = 0.35;
 
     let bestMargin = baseMargin;
@@ -817,8 +818,8 @@ export class HeroSystem {
         const roadYaw = path.sample(d, _samplePt);
         const cx = _samplePt.x;
         const cz = _samplePt.z;
-        if ((cx - base.x) ** 2 + (cz - base.z) ** 2 > maxEuclidSq) continue;
-        const candYaw = wrapYaw(roadYaw + Math.PI);
+        if (dm.square(cx - base.x) + dm.square(cz - base.z) > maxEuclidSq) continue;
+        const candYaw = wrapYaw(roadYaw + dm.PI);
         const margin = this.minEnemyMarginAt(cx, cz);
         if (margin > 0) {
           return { x: cx, z: cz, yaw: candYaw };
@@ -868,13 +869,13 @@ export class HeroSystem {
         for (let i = 0; i < towers.length; i++) {
           const t = towers[i];
           if (TOWER_DEFS[t.type].role === 'support' && t.stunTimer <= 0) continue;
-          const dSq = (t.x - h.x) ** 2 + (t.z - h.z) ** 2;
+          const dSq = dm.square(t.x - h.x) + dm.square(t.z - h.z);
           if (dSq > maxRSq) continue;
           const stunned = t.stunTimer > 0;
           if (
             !bestTower ||
             (stunned && !bestStunned) ||
-            (stunned === bestStunned && (dSq < bestSq - 1e-6 || (Math.abs(dSq - bestSq) <= 1e-6 && t.id < bestTower.id)))
+            (stunned === bestStunned && (dSq < bestSq - 1e-6 || (dm.abs(dSq - bestSq) <= 1e-6 && t.id < bestTower.id)))
           ) {
             bestTower = t;
             bestStunned = stunned;
@@ -886,19 +887,19 @@ export class HeroSystem {
           tz = bestTower.z;
         }
       } else {
-        const auto = this.acquireRangedTarget(h.x, h.z, Math.max(act.range, h.stats.range), true);
+        const auto = this.acquireRangedTarget(h.x, h.z, dm.max(act.range, h.stats.range), true);
         if (auto) {
           tx = auto.x;
           tz = auto.z;
         } else {
-          tx = h.x + Math.sin(h.yaw) * Math.min(2.0, act.range);
-          tz = h.z + Math.cos(h.yaw) * Math.min(2.0, act.range);
+          tx = h.x + dm.sin(h.yaw) * dm.min(2.0, act.range);
+          tz = h.z + dm.cos(h.yaw) * dm.min(2.0, act.range);
         }
       }
       if (act.range > 0) {
         const dx = tx - h.x;
         const dz = tz - h.z;
-        const d = Math.hypot(dx, dz);
+        const d = dm.hypot(dx, dz);
         if (d > act.range && d > 1e-6) {
           tx = h.x + (dx / d) * act.range;
           tz = h.z + (dz / d) * act.range;
@@ -914,8 +915,8 @@ export class HeroSystem {
     if (!ok) return false;
     if (this.resetGen !== gen || h.hp <= 0) return true;
 
-    if (Math.hypot(tx - h.x, tz - h.z) > 0.05) {
-      h.yaw = Math.atan2(tx - h.x, tz - h.z);
+    if (dm.hypot(tx - h.x, tz - h.z) > 0.05) {
+      h.yaw = dm.atan2(tx - h.x, tz - h.z);
     }
     this.events.emit('heroSkillCast', {
       heroId: h.heroId,
@@ -960,23 +961,23 @@ export class HeroSystem {
         this.commitSkillCooldown(h, slot, act.cooldownSec, onCommitted);
         let dirX = tx - h.x;
         let dirZ = tz - h.z;
-        if (Math.hypot(dirX, dirZ) < 0.05) {
+        if (dm.hypot(dirX, dirZ) < 0.05) {
           const cur = this.currentMeleeTarget(h);
           if (cur) {
             dirX = cur.x - h.x;
             dirZ = cur.z - h.z;
           } else {
-            dirX = Math.sin(h.yaw);
-            dirZ = Math.cos(h.yaw);
+            dirX = dm.sin(h.yaw);
+            dirZ = dm.cos(h.yaw);
           }
         }
         const reach = act.radius;
-        const dirLen = Math.hypot(dirX, dirZ) || 1;
+        const dirLen = dm.hypot(dirX, dirZ) || 1;
         resolvedTarget.x = h.x + (dirX / dirLen) * (reach * 0.65);
         resolvedTarget.z = h.z + (dirZ / dirLen) * (reach * 0.65);
         this.spatialHash.query(h.x, h.z, reach + 0.8, skillCandidates);
         const rSq = (reach + 0.45) * (reach + 0.45);
-        const minCos = Math.cos((72 * Math.PI) / 180);
+        const minCos = dm.cos((72 * dm.PI) / 180);
         const slowAfter = act.extras.has('bashSlow');
         for (let i = 0; i < skillCandidates.length; i++) {
           if (this.resetGen !== gen) return true;
@@ -1017,7 +1018,7 @@ export class HeroSystem {
             x: tx,
             z: tz,
             radius: act.radius,
-            damage: Math.max(1, Math.round(act.damage * 0.45)),
+            damage: dm.max(1, dm.round(act.damage * 0.45)),
             slow,
             remainingSec: 0.35,
           });
@@ -1058,16 +1059,16 @@ export class HeroSystem {
         this.commitSkillCooldown(h, slot, act.cooldownSec, onCommitted);
         let dx = tx - h.x;
         let dz = tz - h.z;
-        let len = Math.hypot(dx, dz);
+        let len = dm.hypot(dx, dz);
         if (len < 0.05) {
-          dx = Math.sin(h.yaw);
-          dz = Math.cos(h.yaw);
+          dx = dm.sin(h.yaw);
+          dz = dm.cos(h.yaw);
           len = 1;
         }
         dx /= len;
         dz /= len;
         const dashLen = act.radius;
-        const halfWidth = Math.max(0.5, act.effect);
+        const halfWidth = dm.max(0.5, act.effect);
         const endX = h.x + dx * dashLen;
         const endZ = h.z + dz * dashLen;
         const midX = (h.x + endX) * 0.5;
@@ -1085,7 +1086,7 @@ export class HeroSystem {
           const rz = e.z - h.z;
           const along = rx * dx + rz * dz;
           if (along < -0.35 || along > dashLen + 0.35) continue;
-          const perp = Math.abs(rx * dz - rz * dx);
+          const perp = dm.abs(rx * dz - rz * dx);
           if (perp > halfWidth + e.radius) continue;
           hitSet.add(idx);
           if (shatter && e.shield > 0) {
@@ -1114,8 +1115,8 @@ export class HeroSystem {
             endX,
             endZ,
             ringAct.radius * 0.78,
-            Math.round(ringAct.damage * 0.42),
-            Math.round(ringAct.effect * 0.55),
+            dm.round(ringAct.damage * 0.42),
+            dm.round(ringAct.effect * 0.55),
             2.0,
             ringAct.extras.has('ringSlow'),
             fireRingScratch,
@@ -1148,7 +1149,7 @@ export class HeroSystem {
           cooldownTimer: 0.1,
           range: act.radius,
           damage: act.damage,
-          fireRate: Math.max(0.2, act.effect),
+          fireRate: dm.max(0.2, act.effect),
           splashRadius: act.extras.has('gizmoSplash') ? 1.15 : 0,
           boostTimer: 0,
           boostRate: 0,
@@ -1172,15 +1173,15 @@ export class HeroSystem {
           const t = chosen[i];
           t.stunTimer = 0;
           t.cooldownTimer = 0;
-          t.overhaulTimer = Math.max(t.overhaulTimer ?? 0, act.durationSec);
-          t.overhaulRateBonus = Math.max(t.overhaulRateBonus ?? 0, act.effect);
+          t.overhaulTimer = dm.max(t.overhaulTimer ?? 0, act.durationSec);
+          t.overhaulRateBonus = dm.max(t.overhaulRateBonus ?? 0, act.effect);
           if (TOWER_DEFS[t.type].role === 'barracks') {
             const b = this.soldierSystem.getBarracks(t.id);
             if (b) {
               for (let s = 0; s < b.squad.length; s++) {
                 const sol = b.squad[s];
-                if (sol.state === 'dead') sol.respawnTimer = Math.max(0, sol.respawnTimer - 4.0);
-                else sol.hp = Math.min(sol.maxHp, sol.hp + Math.round(sol.maxHp * 0.35));
+                if (sol.state === 'dead') sol.respawnTimer = dm.max(0, sol.respawnTimer - 4.0);
+                else sol.hp = dm.min(sol.maxHp, sol.hp + dm.round(sol.maxHp * 0.35));
               }
             }
           }
@@ -1199,7 +1200,7 @@ export class HeroSystem {
         this.commitSkillCooldown(h, slot, act.cooldownSec, onCommitted);
         this.spatialHash.query(tx, tz, act.radius, skillCandidates);
         const rSq = act.radius * act.radius;
-        const slowRatio = Math.min(0.75, act.effect);
+        const slowRatio = dm.min(0.75, act.effect);
         for (let i = 0; i < skillCandidates.length; i++) {
           if (this.resetGen !== gen) return true;
           const e = this.pool.items[skillCandidates[i]];
@@ -1243,7 +1244,7 @@ export class HeroSystem {
           hitSet.add(current.poolIndex);
           points.push({ x: current.x, y: current.y + current.height * 0.55, z: current.z });
           const bonusMul = brittle && current.slowRatio > 0 ? 1.3 : 1;
-          const res = this.enemySystem.applyDamage(current, Math.round(dmg * bonusMul), true);
+          const res = this.enemySystem.applyDamage(current, dm.round(dmg * bonusMul), true);
           h.totalDamageDealt += res.actualDamage;
           if (res.killed) h.kills++;
           if (this.resetGen !== gen) return true;
@@ -1258,8 +1259,8 @@ export class HeroSystem {
           for (let k = 0; k < skillCandidates.length; k++) {
             const cand = this.pool.items[skillCandidates[k]];
             if (!cand.active || cand.hp <= 0 || cand.burrowed || hitSet.has(cand.poolIndex)) continue;
-            const dSq = (cand.x - current.x) ** 2 + (cand.z - current.z) ** 2;
-            if (dSq <= maxRSq && (dSq < bestSq - 1e-9 || (Math.abs(dSq - bestSq) <= 1e-9 && nextTarget && cand.uid < nextTarget.uid))) {
+            const dSq = dm.square(cand.x - current.x) + dm.square(cand.z - current.z);
+            if (dSq <= maxRSq && (dSq < bestSq - 1e-9 || (dm.abs(dSq - bestSq) <= 1e-9 && nextTarget && cand.uid < nextTarget.uid))) {
               bestSq = dSq;
               nextTarget = cand;
             }
@@ -1290,9 +1291,9 @@ export class HeroSystem {
       if (this.resetGen !== gen) return;
       const e = this.pool.items[scratch[i]];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
-      const dSq = (e.x - cx) ** 2 + (e.z - cz) ** 2;
+      const dSq = dm.square(e.x - cx) + dm.square(e.z - cz);
       if (dSq > rSq) continue;
-      const res = this.enemySystem.applyDamage(e, damage + Math.min(e.armor, 2));
+      const res = this.enemySystem.applyDamage(e, damage + dm.min(e.armor, 2));
       h.totalDamageDealt += res.actualDamage;
       if (res.killed) h.kills++;
       if (this.resetGen !== gen) return;
@@ -1305,7 +1306,7 @@ export class HeroSystem {
   private isClearOfPlots(x: number, z: number): boolean {
     const plots = this.grid?.plots;
     if (!plots || plots.length === 0) return true;
-    const minSq = (this.grid.plotRadius * 1.28) ** 2;
+    const minSq = dm.square(this.grid.plotRadius * 1.28);
     for (let i = 0; i < plots.length; i++) {
       const dx = x - plots[i].x;
       const dz = z - plots[i].z;
@@ -1337,7 +1338,7 @@ export class HeroSystem {
       return _gizmoPlacementOut;
     }
 
-    const maxRSq = maxCastRange > 0 ? (maxCastRange + 0.35) ** 2 : Infinity;
+    const maxRSq = maxCastRange > 0 ? dm.square(maxCastRange + 0.35) : Infinity;
     let bestX = initial.roadX;
     let bestZ = initial.roadZ;
     let bestScore = Infinity;
@@ -1351,18 +1352,18 @@ export class HeroSystem {
         const d = baseDist + GIZMO_DIST_OFFSETS[di];
         if (d < 0 || d > path.totalLength) continue;
         const yaw = path.sample(d, _samplePt);
-        const nx = Math.cos(yaw);
-        const nz = -Math.sin(yaw);
+        const nx = dm.cos(yaw);
+        const nz = -dm.sin(yaw);
         for (let li = 0; li < GIZMO_LAT_OFFSETS.length; li++) {
           const lat = GIZMO_LAT_OFFSETS[li];
           const cx = _samplePt.x + nx * lat;
           const cz = _samplePt.z + nz * lat;
-          if ((cx - hx) ** 2 + (cz - hz) ** 2 > maxRSq) continue;
+          if (dm.square(cx - hx) + dm.square(cz - hz) > maxRSq) continue;
           if (!this.isClearOfPlots(cx, cz)) continue;
           // Prefer small distance from aimed point and slight spacing from already-active gizmos.
-          let penalty = (cx - tx) ** 2 + (cz - tz) ** 2;
+          let penalty = dm.square(cx - tx) + dm.square(cz - tz);
           for (let g = 0; g < this.gizmos.length; g++) {
-            if ((cx - this.gizmos[g].x) ** 2 + (cz - this.gizmos[g].z) ** 2 < 0.5 * 0.5) {
+            if (dm.square(cx - this.gizmos[g].x) + dm.square(cz - this.gizmos[g].z) < 0.5 * 0.5) {
               penalty += 4.0;
             }
           }
@@ -1400,7 +1401,7 @@ export class HeroSystem {
         if (this.resetGen !== gen) return;
         const e = this.pool.items[fireScratch[i]];
         if (!e.active || e.hp <= 0 || e.burrowed) continue;
-        if ((e.x - cx) ** 2 + (e.z - cz) ** 2 > rSq) continue;
+        if (dm.square(e.x - cx) + dm.square(e.z - cz) > rSq) continue;
         const res = this.enemySystem.applyDamage(e, burstDamage, true);
         h.totalDamageDealt += res.actualDamage;
         if (res.killed) h.kills++;
@@ -1439,8 +1440,8 @@ export class HeroSystem {
       this.burnLeft[idx] = durationSec;
       return;
     }
-    this.burnDps[idx] = Math.max(this.burnDps[idx], dps);
-    this.burnLeft[idx] = Math.max(this.burnLeft[idx], durationSec);
+    this.burnDps[idx] = dm.max(this.burnDps[idx], dps);
+    this.burnLeft[idx] = dm.max(this.burnLeft[idx], durationSec);
   }
 
   private fillPickedEnemies(cx: number, cz: number, r: number, preferStrongest: boolean): void {
@@ -1452,11 +1453,11 @@ export class HeroSystem {
     for (let i = 0; i < pickCandidates.length; i++) {
       const e = this.pool.items[pickCandidates[i]];
       if (!e.active || e.hp <= 0 || e.burrowed) continue;
-      if ((e.x - cx) ** 2 + (e.z - cz) ** 2 <= rSq) pickedEnemies.push(e);
+      if (dm.square(e.x - cx) + dm.square(e.z - cz) <= rSq) pickedEnemies.push(e);
     }
     for (let i = 1; i < pickedEnemies.length; i++) {
       const cur = pickedEnemies[i];
-      const dCur = (cur.x - cx) ** 2 + (cur.z - cz) ** 2;
+      const dCur = dm.square(cur.x - cx) + dm.square(cur.z - cz);
       let j = i - 1;
       while (j >= 0) {
         const prev = pickedEnemies[j];
@@ -1464,8 +1465,8 @@ export class HeroSystem {
         if (preferStrongest && cur.hp !== prev.hp) {
           cmp = prev.hp - cur.hp;
         } else {
-          const dPrev = (prev.x - cx) ** 2 + (prev.z - cz) ** 2;
-          cmp = Math.abs(dCur - dPrev) > 1e-6 ? dCur - dPrev : cur.uid - prev.uid;
+          const dPrev = dm.square(prev.x - cx) + dm.square(prev.z - cz);
+          cmp = dm.abs(dCur - dPrev) > 1e-6 ? dCur - dPrev : cur.uid - prev.uid;
         }
         if (cmp >= 0) break;
         pickedEnemies[j + 1] = prev;
@@ -1509,18 +1510,18 @@ export class HeroSystem {
     for (let i = 0; i < towers.length; i++) {
       const t = towers[i];
       if (TOWER_DEFS[t.type].role === 'support' && t.stunTimer <= 0) continue;
-      if ((t.x - hx) ** 2 + (t.z - hz) ** 2 <= rSq) {
+      if (dm.square(t.x - hx) + dm.square(t.z - hz) <= rSq) {
         pickedTowers.push(t);
       }
     }
     for (let i = 1; i < pickedTowers.length; i++) {
       const cur = pickedTowers[i];
-      const dCur = (cur.x - tx) ** 2 + (cur.z - tz) ** 2;
+      const dCur = dm.square(cur.x - tx) + dm.square(cur.z - tz);
       let j = i - 1;
       while (j >= 0) {
         const prev = pickedTowers[j];
-        const dPrev = (prev.x - tx) ** 2 + (prev.z - tz) ** 2;
-        const cmp = Math.abs(dCur - dPrev) > 1e-6 ? dCur - dPrev : cur.id - prev.id;
+        const dPrev = dm.square(prev.x - tx) + dm.square(prev.z - tz);
+        const cmp = dm.abs(dCur - dPrev) > 1e-6 ? dCur - dPrev : cur.id - prev.id;
         if (cmp >= 0) break;
         pickedTowers[j + 1] = prev;
         j--;
@@ -1628,32 +1629,32 @@ export class HeroSystem {
     for (let i = 0; i < soldiers.length; i++) {
       const s = soldiers[i];
       if (s.state === 'dead') continue;
-      if ((s.x - h.x) ** 2 + (s.z - h.z) ** 2 <= rSq) {
+      if (dm.square(s.x - h.x) + dm.square(s.z - h.z) <= rSq) {
         s.bonusArmor += act.armorBonus;
         s.damageMul *= 1 + act.effect;
         if (healPerSec > 0 && dt > 0 && s.hp < s.maxHp) {
-          s.hp = Math.min(s.maxHp, s.hp + healPerSec * dt);
+          s.hp = dm.min(s.maxHp, s.hp + healPerSec * dt);
         }
       }
     }
     if (healPerSec > 0 && dt > 0 && h.hp < h.maxHp) {
-      h.hp = Math.min(h.maxHp, h.hp + healPerSec * dt);
+      h.hp = dm.min(h.maxHp, h.hp + healPerSec * dt);
     }
   }
 
   private healNearbyAllies(h: HeroEntity, amount: number): void {
-    const r = Math.max(h.stats.passive.radius, 4.2);
+    const r = dm.max(h.stats.passive.radius, 4.2);
     const rSq = r * r;
     const soldiers = this.soldierSystem.soldiers;
     for (let i = 0; i < soldiers.length; i++) {
       const s = soldiers[i];
       if (s.state === 'dead' || s.hp >= s.maxHp) continue;
-      if ((s.x - h.x) ** 2 + (s.z - h.z) ** 2 <= rSq) {
-        s.hp = Math.min(s.maxHp, s.hp + amount);
+      if (dm.square(s.x - h.x) + dm.square(s.z - h.z) <= rSq) {
+        s.hp = dm.min(s.maxHp, s.hp + amount);
       }
     }
     if (h.hp < h.maxHp) {
-      h.hp = Math.min(h.maxHp, h.hp + amount * 0.5);
+      h.hp = dm.min(h.maxHp, h.hp + amount * 0.5);
     }
   }
 
@@ -1692,7 +1693,7 @@ export class HeroSystem {
         for (let k = 0; k < candCount; k++) {
           if (this.abortedStep) return;
           const e = this.pool.items[periodicCandidates[k]];
-          if (e.active && e.hp > 0 && !e.burrowed && (e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 <= rSq) {
+          if (e.active && e.hp > 0 && !e.burrowed && dm.square(e.x - ring.x) + dm.square(e.z - ring.z) <= rSq) {
             this.enemySystem.applySlow(e, ring.slowRatio, 0.6);
           }
         }
@@ -1709,7 +1710,7 @@ export class HeroSystem {
           if (this.burnUid[idx] !== e.uid || !e.active || e.hp <= 0) {
             this.burnLeft[idx] = 0;
           } else {
-            this.burnLeft[idx] = Math.max(0, this.burnLeft[idx] - dt);
+            this.burnLeft[idx] = dm.max(0, this.burnLeft[idx] - dt);
             if (this.burnLeft[idx] > 0) {
               anyFire = true;
               anyBurnLive = true;
@@ -1736,12 +1737,12 @@ export class HeroSystem {
           qb[2] = ring.radius;
           const candCount = this.spatialHash.queryIntoFromBuf(fireRingTickCandidates);
           const rSq = ring.radius * ring.radius;
-          const tickDmg = Math.max(1, Math.round(ring.dps * BURN_TICK_INTERVAL));
+          const tickDmg = dm.max(1, dm.round(ring.dps * BURN_TICK_INTERVAL));
           for (let k = 0; k < candCount; k++) {
             if (this.abortedStep) return;
             const e = this.pool.items[fireRingTickCandidates[k]];
             if (!e.active || e.hp <= 0 || e.burrowed) continue;
-            if ((e.x - ring.x) ** 2 + (e.z - ring.z) ** 2 > rSq) continue;
+            if (dm.square(e.x - ring.x) + dm.square(e.z - ring.z) > rSq) continue;
             const res = this.enemySystem.applyDamageFast(e, tickDmg, true);
             h.totalDamageDealt += res.actualDamage;
             if (res.killed) h.kills++;
@@ -1754,7 +1755,7 @@ export class HeroSystem {
             if (this.burnLeft[idx] <= 0) continue;
             const e = this.pool.items[idx];
             if (!e.active || e.hp <= 0 || e.burrowed || this.burnUid[idx] !== e.uid) continue;
-            const tickDmg = Math.max(1, Math.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
+            const tickDmg = dm.max(1, dm.round(this.burnDps[idx] * BURN_TICK_INTERVAL));
             const res = this.enemySystem.applyDamage(e, tickDmg, true);
             h.totalDamageDealt += res.actualDamage;
             if (res.killed) h.kills++;
@@ -1773,16 +1774,16 @@ export class HeroSystem {
         continue;
       }
       if (g.boostTimer > 0) {
-        g.boostTimer = Math.max(0, g.boostTimer - dt);
+        g.boostTimer = dm.max(0, g.boostTimer - dt);
         if (g.boostTimer === 0) g.boostRate = 0;
       }
       const rateMul = fireRateMultiplier * (1 + (g.boostTimer > 0 ? g.boostRate : 0));
       if (g.cooldownTimer > 0) {
-        g.cooldownTimer = Math.max(0, g.cooldownTimer - dt * rateMul);
+        g.cooldownTimer = dm.max(0, g.cooldownTimer - dt * rateMul);
       }
       const target = this.acquireRangedTarget(g.x, g.z, g.range, true);
       if (target) {
-        g.yaw = Math.atan2(target.x - g.x, target.z - g.z);
+        g.yaw = dm.atan2(target.x - g.x, target.z - g.z);
         if (g.cooldownTimer <= 0) {
           g.cooldownTimer = 1 / g.fireRate;
           const shot = this.heroShotScratch;
@@ -1846,17 +1847,17 @@ export class HeroSystem {
       const wp = h.waypoints[0];
       const dx = wp.x - h.x;
       const dz = wp.z - h.z;
-      const d = Math.hypot(dx, dz);
+      const d = dm.hypot(dx, dz);
       if (d <= remaining || d < 1e-6) {
         h.x = wp.x;
         h.z = wp.z;
         remaining -= d;
         h.waypoints.shift();
-        if (d > 1e-6) h.yaw = Math.atan2(dx, dz);
+        if (d > 1e-6) h.yaw = dm.atan2(dx, dz);
       } else {
         h.x += (dx / d) * remaining;
         h.z += (dz / d) * remaining;
-        h.yaw = Math.atan2(dx, dz);
+        h.yaw = dm.atan2(dx, dz);
         remaining = 0;
       }
     }
@@ -1873,7 +1874,7 @@ export class HeroSystem {
     const goalZ = clampedTarget.z;
     const dx = goalX - h.x;
     const dz = goalZ - h.z;
-    const d = Math.hypot(dx, dz);
+    const d = dm.hypot(dx, dz);
     const step = h.stats.moveSpeed * dt;
     if (d <= step || d < 1e-6) {
       h.x = goalX;
@@ -1889,7 +1890,7 @@ export class HeroSystem {
     h.x = clampedStep.x;
     h.z = clampedStep.z;
     if (movedDx * movedDx + movedDz * movedDz > 1e-10) {
-      h.yaw = Math.atan2(movedDx, movedDz);
+      h.yaw = dm.atan2(movedDx, movedDz);
     }
     return false;
   }
@@ -1946,7 +1947,7 @@ export class HeroSystem {
     // 2. Skill cooldowns, persistent ground fire / burns, and Tobb's active Gizmos.
     for (let s = 0; s < 2; s++) {
       if (h.skillCooldowns[s] > 0) {
-        h.skillCooldowns[s] = Math.max(0, h.skillCooldowns[s] - dt);
+        h.skillCooldowns[s] = dm.max(0, h.skillCooldowns[s] - dt);
       }
     }
     this.updatePeriodicEffects(dt, h);
@@ -1991,13 +1992,13 @@ export class HeroSystem {
     h.prevYaw = h.yaw;
     const invulnerable = h.invulnTimer > 0;
     if (h.invulnTimer > 0) {
-      h.invulnTimer = Math.max(0, h.invulnTimer - dt);
+      h.invulnTimer = dm.max(0, h.invulnTimer - dt);
       if (h.invulnTimer <= 1e-9) h.invulnTimer = 0;
     }
-    if (h.hitFlashTimer > 0) h.hitFlashTimer = Math.max(0, h.hitFlashTimer - dt);
+    if (h.hitFlashTimer > 0) h.hitFlashTimer = dm.max(0, h.hitFlashTimer - dt);
     h.sinceHurt += dt;
     if (h.rallyBannerTimer > 0) {
-      h.rallyBannerTimer = Math.max(0, h.rallyBannerTimer - dt);
+      h.rallyBannerTimer = dm.max(0, h.rallyBannerTimer - dt);
       if (h.rallyBannerTimer > 0) this.applyRallyAura(h, dt);
     }
 
@@ -2008,7 +2009,7 @@ export class HeroSystem {
       for (let i = 0; i < towers.length; i++) {
         const t = towers[i];
         if (TOWER_DEFS[t.type].role === 'support') continue;
-        if ((t.x - h.x) ** 2 + (t.z - h.z) ** 2 <= rSq) {
+        if (dm.square(t.x - h.x) + dm.square(t.z - h.z) <= rSq) {
           t.heroRateBonus = pas.power;
           t.heroRangeBonus = grantRange;
         }
@@ -2018,7 +2019,7 @@ export class HeroSystem {
       if (pas.extras.has('calmArmor')) {
         for (let i = 0; i < soldiers.length; i++) {
           const s = soldiers[i];
-          if (s.state !== 'dead' && (s.x - h.x) ** 2 + (s.z - h.z) ** 2 <= rSq) {
+          if (s.state !== 'dead' && dm.square(s.x - h.x) + dm.square(s.z - h.z) <= rSq) {
             s.bonusArmor += 2;
           }
         }
@@ -2028,20 +2029,20 @@ export class HeroSystem {
         this.calmHealTimer += 1.0;
         for (let i = 0; i < soldiers.length; i++) {
           const s = soldiers[i];
-          if (s.state !== 'dead' && s.hp < s.maxHp && (s.x - h.x) ** 2 + (s.z - h.z) ** 2 <= rSq) {
-            s.hp = Math.min(s.maxHp, s.hp + pas.power);
+          if (s.state !== 'dead' && s.hp < s.maxHp && dm.square(s.x - h.x) + dm.square(s.z - h.z) <= rSq) {
+            s.hp = dm.min(s.maxHp, s.hp + pas.power);
           }
         }
         if (h.hp < h.maxHp && h.sinceHurt >= 1.0) {
-          h.hp = Math.min(h.maxHp, h.hp + pas.power * 0.5);
+          h.hp = dm.min(h.maxHp, h.hp + pas.power * 0.5);
         }
       }
     }
 
     // 5. Player move order along the ground road graph.
-    const rateMul = Math.max(0.01, fireRateMultiplier);
+    const rateMul = dm.max(0.01, fireRateMultiplier);
     if (h.state === 'moving') {
-      h.attackTimer = Math.max(0, h.attackTimer - dt * rateMul);
+      h.attackTimer = dm.max(0, h.attackTimer - dt * rateMul);
       const arrived = this.stepAlongWaypoints(h, dt);
       if (arrived) {
         h.postX = h.x;
@@ -2073,7 +2074,7 @@ export class HeroSystem {
     const qb = this.groundGraph.queryBuf;
     for (let bi = 0; bi < barracks.length; bi++) {
       const b = barracks[bi];
-      if ((b.rallyX - h.postX) ** 2 + (b.rallyZ - h.postZ) ** 2 > rSq) continue;
+      if (dm.square(b.rallyX - h.postX) + dm.square(b.rallyZ - h.postZ) > rSq) continue;
       qb[0] = h.postX;
       qb[1] = h.postZ;
       qb[2] = b.rallyX;
@@ -2116,7 +2117,7 @@ export class HeroSystem {
     if (
       target !== null &&
       (!this.isHoldable(target) ||
-        Math.hypot(target.x - h.postX, target.z - h.postZ) > HERO_RULES.meleeLeashRadius ||
+        dm.hypot(target.x - h.postX, target.z - h.postZ) > HERO_RULES.meleeLeashRadius ||
         !this.canEngageMeleeTarget(h, target, 8.5))
     ) {
       target = null;
@@ -2158,7 +2159,7 @@ export class HeroSystem {
       for (let i = 0; i < holdCandCount; i++) {
         const e = items[holdCandidates[i]];
         if (!this.isHoldable(e)) continue;
-        const dPostSq = (e.x - h.postX) ** 2 + (e.z - h.postZ) ** 2;
+        const dPostSq = dm.square(e.x - h.postX) + dm.square(e.z - h.postZ);
         if (dPostSq > rSq) continue;
         const holdCost = e.holdCost;
         const unmet = holdCost - e.blockers;
@@ -2181,7 +2182,7 @@ export class HeroSystem {
         if (!this.canEngageMeleeTarget(h, e)) continue;
         if (unmet < 0) excessSoldierBlockers += -unmet;
         if (!needs || holdCost !== 1 || e.lane !== target.lane) continue;
-        if (dPostSq <= soldierEngageSq && (e.x - h.x) ** 2 + (e.z - h.z) ** 2 <= rSq) {
+        if (dPostSq <= soldierEngageSq && dm.square(e.x - h.x) + dm.square(e.z - h.z) <= rSq) {
           unmetSingleSlotInReach += unmet;
         } else {
           continue;
@@ -2216,7 +2217,7 @@ export class HeroSystem {
       const contact = target.radius + HERO_RULES.radius;
       let dx = h.x - target.x;
       let dz = h.z - target.z;
-      let d = Math.hypot(dx, dz);
+      let d = dm.hypot(dx, dz);
       if (h.state !== 'fighting' || this.holdFightGroundUid !== target.uid) {
         this.holdFightGroundUid = 0;
       }
@@ -2229,7 +2230,7 @@ export class HeroSystem {
         if (d < 1e-6) {
           dx = h.postX - target.x;
           dz = h.postZ - target.z;
-          d = Math.hypot(dx, dz);
+          d = dm.hypot(dx, dz);
           if (d < 1e-6) {
             dx = 0;
             dz = -1;
@@ -2238,9 +2239,9 @@ export class HeroSystem {
         }
         this.stepTowardPoint(h, target.x + (dx / d) * contact, target.z + (dz / d) * contact, dt);
       }
-      const nowDist = Math.hypot(h.x - target.x, h.z - target.z);
+      const nowDist = dm.hypot(h.x - target.x, h.z - target.z);
       if (nowDist > 0.05) {
-        h.yaw = Math.atan2(target.x - h.x, target.z - h.z);
+        h.yaw = dm.atan2(target.x - h.x, target.z - h.z);
       }
 
       if (h.state !== 'fighting' && nowDist <= contact + 0.08) {
@@ -2250,7 +2251,7 @@ export class HeroSystem {
           target.blockers >= target.holdCost &&
           this.soldierSystem.blockedCount >= 2 &&
           nowDist < contact - 0.25 &&
-          (target.x - target.prevX) ** 2 + (target.z - target.prevZ) ** 2 > 1e-6
+          dm.square(target.x - target.prevX) + dm.square(target.z - target.prevZ) > 1e-6
         ) {
           this.holdFightGroundUid = target.uid;
         }
@@ -2268,8 +2269,8 @@ export class HeroSystem {
           h.attackTimer += 1 / h.stats.attackSpeed;
           if (h.attackTimer <= 0) h.attackTimer = 1 / h.stats.attackSpeed;
           const rallyBonus = h.rallyBannerTimer > 0 ? 1 + h.stats.actives[1].effect * 0.55 : 1;
-          const baseDmg = Math.round(h.stats.damage * rallyBonus);
-          const pierce = Math.min(target.armor, h.stats.armorPierce);
+          const baseDmg = dm.round(h.stats.damage * rallyBonus);
+          const pierce = dm.min(target.armor, h.stats.armorPierce);
           const res = this.enemySystem.applyDamageFast(target, baseDmg + pierce);
           const actualDamage = res.actualDamage;
           h.totalDamageDealt += actualDamage;
@@ -2295,8 +2296,8 @@ export class HeroSystem {
           if (h.stats.cleave > 0) {
             const other = this.findCleaveTarget(target);
             if (other) {
-              const cleaveDmg = Math.max(1, Math.round(baseDmg * h.stats.cleave));
-              const cRes = this.enemySystem.applyDamageFast(other, cleaveDmg + Math.min(other.armor, h.stats.armorPierce));
+              const cleaveDmg = dm.max(1, dm.round(baseDmg * h.stats.cleave));
+              const cRes = this.enemySystem.applyDamageFast(other, cleaveDmg + dm.min(other.armor, h.stats.armorPierce));
               const cActual = cRes.actualDamage;
               h.totalDamageDealt += cActual;
               if (cRes.killed) h.kills++;
@@ -2320,14 +2321,14 @@ export class HeroSystem {
           }
         }
       } else {
-        h.attackTimer = Math.max(0, h.attackTimer - dt * rateMul);
+        h.attackTimer = dm.max(0, h.attackTimer - dt * rateMul);
       }
       return;
     }
 
     // Idle / returning to guard post along the walkable road graph.
-    h.attackTimer = Math.max(0, h.attackTimer - dt * rateMul);
-    const postDist = Math.hypot(h.postX - h.x, h.postZ - h.z);
+    h.attackTimer = dm.max(0, h.attackTimer - dt * rateMul);
+    const postDist = dm.hypot(h.postX - h.x, h.postZ - h.z);
     let postDisconnected = false;
     if (postDist <= 1.4 && h.waypoints.length === 0 && postDist > 1e-5) {
       const qb = this.groundGraph.queryBuf;
@@ -2352,7 +2353,7 @@ export class HeroSystem {
     if (atPost) {
       h.state = 'idle';
       if (h.sinceHurt >= HERO_RULES.regenDelay && h.hp < h.maxHp) {
-        h.hp = Math.min(h.maxHp, h.hp + h.maxHp * HERO_RULES.regenFrac * dt);
+        h.hp = dm.min(h.maxHp, h.hp + h.maxHp * HERO_RULES.regenFrac * dt);
       }
     }
   }
@@ -2365,8 +2366,8 @@ export class HeroSystem {
     isPrimary: boolean,
   ): number {
     const unmet = e.holdCost - e.blockers - e.heroBlockers;
-    const needed = isPrimary ? Math.max(1, unmet) : Math.max(0, unmet);
-    const give = Math.min(budget, needed);
+    const needed = isPrimary ? dm.max(1, unmet) : dm.max(0, unmet);
+    const give = dm.min(budget, needed);
     if (give <= 0) {
       void h;
       return budget;
@@ -2429,7 +2430,7 @@ export class HeroSystem {
       const cand = items[idx];
       if (cand === primary || !this.isHoldable(cand)) continue;
       if (cand.blockers + cand.heroBlockers >= cand.holdCost) continue;
-      const dHeroSq = (cand.x - h.x) ** 2 + (cand.z - h.z) ** 2;
+      const dHeroSq = dm.square(cand.x - h.x) + dm.square(cand.z - h.z);
       if (dHeroSq > engageSq) continue;
       extraHoldIndices[extraCount++] = idx;
     }
@@ -2479,7 +2480,7 @@ export class HeroSystem {
     for (let i = 0; i < candCount; i++) {
       const e = this.pool.items[cleaveCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.flying || e.burrowed) continue;
-      const dSq = (e.x - primary.x) ** 2 + (e.z - primary.z) ** 2;
+      const dSq = dm.square(e.x - primary.x) + dm.square(e.z - primary.z);
       if (dSq < bestSq || (dSq === bestSq && best !== null && e.uid < best.uid)) {
         bestSq = dSq;
         best = e;
@@ -2491,13 +2492,13 @@ export class HeroSystem {
   private updateRangedCombat(h: HeroEntity, dt: number, rateMul: number): void {
     h.state = 'idle';
     if (h.attackTimer > 0) {
-      h.attackTimer = Math.max(0, h.attackTimer - dt * rateMul);
+      h.attackTimer = dm.max(0, h.attackTimer - dt * rateMul);
     }
 
     const target = this.acquireRangedTarget(h.x, h.z, h.stats.range, h.stats.hitsFlyers);
     if (target) {
-      if (Math.hypot(target.x - h.x, target.z - h.z) > 0.05) {
-        h.yaw = Math.atan2(target.x - h.x, target.z - h.z);
+      if (dm.hypot(target.x - h.x, target.z - h.z) > 0.05) {
+        h.yaw = dm.atan2(target.x - h.x, target.z - h.z);
       }
       if (h.attackTimer <= 0) {
         h.attackTimer = 1 / h.stats.attackSpeed;
@@ -2513,7 +2514,7 @@ export class HeroSystem {
               ? pas.chance * 0.5
               : 0;
           if (chance > 0 && this.rng.chance(chance)) {
-            dmg = Math.round(dmg * (1 + pas.power));
+            dmg = dm.round(dmg * (1 + pas.power));
             crit = true;
           }
         }
@@ -2538,7 +2539,7 @@ export class HeroSystem {
         if (pas.extras.has('twinArrow') && h.shotCount % 3 === 0) {
           const second = this.findSecondRangedTarget(h, target) ?? target;
           shot.target = second;
-          shot.damage = Math.max(1, Math.round(h.stats.damage * 0.55));
+          shot.damage = dm.max(1, dm.round(h.stats.damage * 0.55));
           shot.splashRadius = 0;
           shot.slowRatio = 0;
           shot.slowDuration = 0;
@@ -2564,7 +2565,7 @@ export class HeroSystem {
     }
 
     if (h.sinceHurt >= HERO_RULES.regenDelay && h.hp < h.maxHp) {
-      h.hp = Math.min(h.maxHp, h.hp + h.maxHp * HERO_RULES.regenFrac * dt);
+      h.hp = dm.min(h.maxHp, h.hp + h.maxHp * HERO_RULES.regenFrac * dt);
     }
   }
 
@@ -2578,8 +2579,8 @@ export class HeroSystem {
       const e = this.pool.items[queryCandidates[i]];
       if (e === primary || !e.active || e.hp <= 0 || e.burrowed) continue;
       if (e.flying && !h.stats.hitsFlyers) continue;
-      if ((e.x - h.x) ** 2 + (e.z - h.z) ** 2 > maxRSq) continue;
-      const dSq = (e.x - primary.x) ** 2 + (e.z - primary.z) ** 2;
+      if (dm.square(e.x - h.x) + dm.square(e.z - h.z) > maxRSq) continue;
+      const dSq = dm.square(e.x - primary.x) + dm.square(e.z - primary.z);
       if (dSq < bestSq || (dSq === bestSq && best !== null && e.uid < best.uid)) {
         bestSq = dSq;
         best = e;
@@ -2644,7 +2645,7 @@ export class HeroSystem {
       const m = ENEMY_MELEE[e.type];
 
       if (e.heroMeleeTimer <= 0) {
-        e.heroMeleeTimer = 0.45 / Math.max(0.01, m.rate);
+        e.heroMeleeTimer = 0.45 / dm.max(0.01, m.rate);
       }
       const drain = 1 - e.slowRatio;
       e.heroMeleeTimer -= dt * drain;
@@ -2654,10 +2655,10 @@ export class HeroSystem {
       if (e.heroMeleeTimer <= 0) e.heroMeleeTimer = 1 / m.rate;
 
       const armor = h.stats.armor + (h.rallyBannerTimer > 0 ? h.stats.actives[1].armorBonus : 0);
-      const hpScale = Math.sqrt(Math.max(0.01, e.maxHp / ENEMY_DEFS[e.type].maxHp));
+      const hpScale = Math.sqrt(dm.max(0.01, e.maxHp / ENEMY_DEFS[e.type].maxHp));
       const raw = m.damage * hpScale * (1 - e.heroDamageReduction);
-      const damage = Math.max(1, Math.round(raw - armor));
-      h.hp = Math.max(0, h.hp - damage);
+      const damage = dm.max(1, dm.round(raw - armor));
+      h.hp = dm.max(0, h.hp - damage);
       h.sinceHurt = 0;
       h.hitFlashTimer = 0.12;
       const killedHero = h.hp <= 0;
@@ -2683,7 +2684,7 @@ export class HeroSystem {
           heroId: h.heroId,
           enemyId: e.uid,
           damage,
-          hp: Math.ceil(h.hp),
+          hp: dm.ceil(h.hp),
           maxHp: h.maxHp,
           x: h.x,
           z: h.z,

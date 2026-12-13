@@ -1,9 +1,37 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
+// Restrict access to the object itself so aliases, destructuring and computed
+// properties cannot smuggle native transcendental functions into a battle.
+const simMath = {
+  meta: { type: 'problem', schema: [], messages: { native: 'Use deterministic arithmetic from sim/dmath.ts.' } },
+  create(context) {
+    const report = node => context.report({ node, messageId: 'native' });
+    return {
+      Identifier(node) {
+        if (node.name === 'globalThis' || node.name === 'performance' || node.name === 'Date') {
+          report(node);
+        }
+        if (node.name !== 'Math') return;
+        const access = node.parent;
+        if (access.type !== 'MemberExpression' || access.computed || access.object !== node ||
+            access.property.name !== 'sqrt' || access.parent.type !== 'CallExpression' ||
+            access.parent.callee !== access) report(node);
+      },
+      BinaryExpression(node) { if (node.operator === '**') report(node); },
+      AssignmentExpression(node) { if (node.operator === '**=') report(node); },
+    };
+  },
+};
+
 export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ['src/sim/**/*.{js,mjs,ts,tsx}', 'src/data/levels2d/loader.ts'],
+    plugins: { simulation: { rules: { math: simMath } } },
+    rules: { 'simulation/math': 'error' },
+  },
   {
     ignores: ['dist/**', 'node_modules/**', 'release/**', 'android/**', 'ios/**', '.jdk/**', '.android-sdk/**', '.gradle-home/**'],
   },

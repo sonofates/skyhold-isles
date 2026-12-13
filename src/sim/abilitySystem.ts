@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import type { EventBus } from '../core/eventBus.ts';
 import type { ObjectPool } from '../core/pool.ts';
 import type { AbilityId } from '../core/types.ts';
@@ -25,7 +26,7 @@ const EMPTY_TOWER_IDS: readonly number[] = [];
 
 export class AbilitySystem {
   private readonly events: EventBus;
-  private meteorCandidates = new Int32Array(Math.max(512, BALANCE.pools.maxEnemies));
+  private meteorCandidates = new Int32Array(dm.max(512, BALANCE.pools.maxEnemies));
   private readonly cooldowns: Record<AbilityId, number> = {
     meteor: 0,
     overcharge: 0,
@@ -146,14 +147,14 @@ export class AbilitySystem {
     if (dt <= 0) return;
 
     if (this.overchargeRemaining > 0) {
-      this.overchargeRemaining = Math.max(0, this.overchargeRemaining - dt);
+      this.overchargeRemaining = dm.max(0, this.overchargeRemaining - dt);
     }
 
     if (isCombatActive) {
       for (let i = 0; i < ABILITY_IDS.length; i++) {
         const id = ABILITY_IDS[i];
         if (this.cooldowns[id] > 0) {
-          this.cooldowns[id] = Math.max(0, this.cooldowns[id] - dt);
+          this.cooldowns[id] = dm.max(0, this.cooldowns[id] - dt);
         }
       }
     }

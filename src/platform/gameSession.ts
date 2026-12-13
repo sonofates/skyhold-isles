@@ -14,7 +14,7 @@ import { LEVELS } from '../data/levels/index.ts';
 import { getTowerTierStats, TOWER_DEFS, TOWER_TYPES } from '../data/towers.ts';
 import type { RenderWorld } from '../render/renderWorld.ts';
 import { getTowerPickHeight } from '../render/towerPicking.ts';
-import { SimWorld } from '../sim/world.ts';
+import { SimWorld, type SimReplayLog } from '../sim/world.ts';
 import { STAR_REVEAL_DELAYS_MS } from '../ui/gameModals.ts';
 import type { GameOverlays } from '../ui/gameOverlays.ts';
 import type { ContentDirector } from '../ui/content/contentDirector.ts';
@@ -134,6 +134,7 @@ export class GameSession {
 
   events = new EventBus();
   simWorld: SimWorld;
+  lastBattle: SimReplayLog | null = null;
   readonly pendingDebugSpawns: Array<{ type: EnemyType; delay: number }> = [];
 
   private readonly renderWorld: RenderWorld;
@@ -1089,7 +1090,7 @@ export class GameSession {
     this.simWorld.dispose();
     this.events.clear();
     this.events = new EventBus();
-    this.simWorld = new SimWorld(level, this.events, this.buildRunModifiers(this.runConfig.challenges));
+    this.simWorld = new SimWorld(level, this.events, this.buildRunModifiers(this.runConfig.challenges), { recordCommands: true });
     if (this.runConfig.endless) this.simWorld.startEndlessFromStart();
     this.simWorld.setAutoWave(this.autoWaveEnabled);
     this.bindSimEvents(this.events);
@@ -1484,6 +1485,11 @@ export class GameSession {
     this.simClockSec += dt;
     stepPendingSpawns(this.pendingDebugSpawns, this.simWorld, dt);
     this.simWorld.fixedTick(dt);
+    this.captureFinishedBattle();
+  }
+
+  private captureFinishedBattle(): void {
+    if (this.simWorld.outcome !== 'ongoing') this.lastBattle = this.simWorld.exportReplay();
   }
 
   private syncTowerPanelAnchor(): void {

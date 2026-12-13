@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 import { computeMeteorDamage } from '../data/abilities.ts';
 import { ENEMY_DEFS } from '../data/enemies.ts';
 import { ITEMS, MARKET_RULES, isItemId, heartstoneCeiling, type ItemCounts, type ItemId } from '../data/market.ts';
@@ -6,17 +7,17 @@ import type { LevelDef } from '../data/levels/types.ts';
 import { worldToGridCoord } from './grid.ts';
 import type { SimWorld } from './world.ts';
 
-const MAX_USE_CAP = Math.max(MARKET_RULES.useCap.easy, MARKET_RULES.useCap.normal, MARKET_RULES.useCap.hard);
+const MAX_USE_CAP = dm.max(MARKET_RULES.useCap.easy, MARKET_RULES.useCap.normal, MARKET_RULES.useCap.hard);
 
 export function cleanBelt(raw: unknown, cap: number = MARKET_RULES.useCap.normal): ItemCounts {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const safeCap = typeof cap === 'number' && Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : MARKET_RULES.useCap.normal;
+  const safeCap = typeof cap === 'number' && Number.isFinite(cap) ? dm.max(0, dm.floor(cap)) : MARKET_RULES.useCap.normal;
   const result: ItemCounts = {};
   let slotsUsed = 0;
   for (const [id, count] of Object.entries(raw)) {
     if (slotsUsed >= MARKET_RULES.slots) break;
     if (isItemId(id) && Number.isSafeInteger(count) && count >= 0) {
-      result[id] = Math.min(MAX_USE_CAP, safeCap, count);
+      result[id] = dm.min(MAX_USE_CAP, safeCap, count);
       slotsUsed++;
     }
   }
@@ -27,8 +28,8 @@ function onMap(level: LevelDef, x: number, z: number): boolean {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
   const layout = level.layout2d;
   if (!layout) return worldToGridCoord(x, z, level.cols, level.rows) !== null;
-  return Math.abs(x) <= layout.imageSize[0] / (2 * layout.pxPerUnit) &&
-    Math.abs(z) <= layout.imageSize[1] / (2 * layout.pxPerUnit);
+  return dm.abs(x) <= layout.imageSize[0] / (2 * layout.pxPerUnit) &&
+    dm.abs(z) <= layout.imageSize[1] / (2 * layout.pxPerUnit);
 }
 
 function itemTargets(world: SimWorld, id: ItemId, x: number, z: number): EnemyEntity[] {
@@ -40,7 +41,7 @@ function itemTargets(world: SimWorld, id: ItemId, x: number, z: number): EnemyEn
     if (!e.active || e.hp <= 0) continue;
     if (id === 'galeBell') {
       if (e.dist > 0) targets.push(e);
-    } else if (!e.burrowed && Math.hypot(e.x - x, e.z - z) <= ITEMS[id].radius) {
+    } else if (!e.burrowed && dm.hypot(e.x - x, e.z - z) <= ITEMS[id].radius) {
       targets.push(e);
     }
   }
@@ -58,8 +59,8 @@ function crackBrittleOnFreeze(world: SimWorld, e: EnemyEntity, seconds: number):
       z: e.z,
     });
   }
-  e.armor = Math.min(e.baseArmor, brittleArmor);
-  e.armorBreakTimer = Math.max(e.armorBreakTimer, seconds, ENEMY_DEFS[e.type].brittleDuration ?? 2.5);
+  e.armor = dm.min(e.baseArmor, brittleArmor);
+  e.armorBreakTimer = dm.max(e.armorBreakTimer, seconds, ENEMY_DEFS[e.type].brittleDuration ?? 2.5);
 }
 
 export class ItemSystem {
@@ -81,7 +82,7 @@ export class ItemSystem {
   /** Further supplies become available as the keep takes damage. Healing preserves eligibility. */
   livesUntilNextUse(world: SimWorld): number {
     const lost = world.startingLives - world.lives + this.healed;
-    return Math.max(0, this.casts * MARKET_RULES.livesLostPerExtraUse[world.mods.marketDifficulty] - lost);
+    return dm.max(0, this.casts * MARKET_RULES.livesLostPerExtraUse[world.mods.marketDifficulty] - lost);
   }
 
   use(world: SimWorld, id: ItemId, x = NaN, z = NaN, onAccepted?: () => void): boolean {
@@ -108,7 +109,7 @@ export class ItemSystem {
     switch (id) {
       case 'emberPot': {
         const def = ITEMS.emberPot;
-        const damage = Math.round(computeMeteorDamage(wave) * def.meteorFraction);
+        const damage = dm.round(computeMeteorDamage(wave) * def.meteorFraction);
         for (const e of enemies) {
           if (!e.active || e.hp <= 0) continue;
           world.enemySystem.applyDamage(e, damage, true);
@@ -125,13 +126,13 @@ export class ItemSystem {
             if (ENEMY_DEFS[e.type].ability?.kind === 'momentum') e.abilityTimer = 0;
             crackBrittleOnFreeze(world, e, def.seconds);
             world.enemySystem.applyMark(e, def.markVuln, def.seconds);
-            e.slowRatio = Math.max(e.slowRatio, def.eliteSlow);
-            e.slowTimer = Math.max(e.slowTimer, def.seconds);
+            e.slowRatio = dm.max(e.slowRatio, def.eliteSlow);
+            e.slowTimer = dm.max(e.slowTimer, def.seconds);
           } else {
             world.enemySystem.applyStun(e, def.seconds);
             crackBrittleOnFreeze(world, e, def.seconds);
             world.enemySystem.applyMark(e, def.markVuln, def.seconds);
-            e.frozenTimer = Math.max(e.frozenTimer, def.seconds);
+            e.frozenTimer = dm.max(e.frozenTimer, def.seconds);
           }
           world.events.emit('enemyFrozen', { enemyId: e.uid, x: e.x, z: e.z, seconds: def.seconds, slowOnly });
         }
@@ -140,9 +141,9 @@ export class ItemSystem {
         for (const e of enemies) {
           if (!e.active || e.hp <= 0) continue;
           const maxPush = ENEMY_DEFS[e.type].isBoss ? ITEMS.galeBell.bossDistance : ITEMS.galeBell.distance;
-          const distance = Math.max(0, Math.min(e.dist, maxPush));
+          const distance = dm.max(0, dm.min(e.dist, maxPush));
           const fromX = e.x, fromZ = e.z;
-          e.dist = Math.max(0, e.dist - distance);
+          e.dist = dm.max(0, e.dist - distance);
           e.yaw = world.enemySystem.getPath(e.flying, e.lane).sample(e.dist, e);
           e.prevX = e.x; e.prevY = e.y; e.prevZ = e.z; e.prevYaw = e.yaw;
           world.events.emit('enemyPushed', { enemyId: e.uid, fromX, fromZ, x: e.x, z: e.z, distance });
@@ -159,7 +160,7 @@ export class ItemSystem {
         world.soldierSystem.spawnCloudguard(road, wave);
         break;
       case 'heartstone': {
-        const heal = Math.min(ITEMS.heartstone.lives, repairLimit - world.lives);
+        const heal = dm.min(ITEMS.heartstone.lives, repairLimit - world.lives);
         world.lives += heal;
         this.healed += heal;
         world.events.emit('economyChanged', { gold: world.gold, lives: world.lives });
@@ -167,7 +168,7 @@ export class ItemSystem {
       }
       case 'skyPurse': {
         const purse = ITEMS.skyPurse;
-        world.gold += Math.round(world.level.startingGold * purse.startingGoldFraction + wave * purse.goldPerWave);
+        world.gold += dm.round(world.level.startingGold * purse.startingGoldFraction + wave * purse.goldPerWave);
         world.events.emit('economyChanged', { gold: world.gold, lives: world.lives });
         break;
       }

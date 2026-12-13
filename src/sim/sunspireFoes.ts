@@ -1,3 +1,4 @@
+import * as dm from './dmath.ts';
 /**
  * Chapter six foes (Sunspire Dunes, i46–i54; docs/sky6/sky6-foes.md), kept apart from
  * enemySystem.ts, which calls in through a few small hooks:
@@ -93,9 +94,9 @@ export class SunspireFoes {
       'wyrm_coil',
       head.lane,
       dist,
-      Math.max(1, Math.round(def.maxHp * hpMul)),
+      dm.max(1, dm.round(def.maxHp * hpMul)),
       def.speed,
-      elite ? Math.round(def.reward * ELITE_MODIFIERS.rewardMul) : def.reward,
+      elite ? dm.round(def.reward * ELITE_MODIFIERS.rewardMul) : def.reward,
       def.livesCost,
       elite ? ELITE_MODIFIERS.scaleMul : 1,
       false,
@@ -195,14 +196,14 @@ export class SunspireFoes {
   /** Movement pass, after the step: a coil never walks past its limit (it waits, never backs up). */
   clampMove(e: EnemyEntity, prevDist: number): void {
     if (e.type === 'wyrm_coil' && e.linkUid > 0 && e.dist > e.linkLimit) {
-      e.dist = Math.max(prevDist, e.linkLimit);
+      e.dist = dm.max(prevDist, e.linkLimit);
     }
   }
 
   /** Movement pass, before the leak check: a Mirage's clock, and it fades at the goal instead of leaking. */
   afterMove(e: EnemyEntity, pos: number, dt: number): boolean {
     if (e.type !== 'mirage_double') return false;
-    e.abilityTimer = Math.max(0, e.abilityTimer - dt);
+    e.abilityTimer = dm.max(0, e.abilityTimer - dt);
     if (e.abilityTimer === 0 || e.dist >= e.totalDist - 0.05) {
       this.fade(e, pos, 'faded');
       return true;
@@ -244,7 +245,7 @@ export class SunspireFoes {
       'mirage_double',
       dancer.lane,
       at,
-      Math.max(1, Math.round(dancer.maxHp * ability.doubleHpFrac)),
+      dm.max(1, dm.round(dancer.maxHp * ability.doubleHpFrac)),
       dancer.speed,
       0,
       0,
@@ -280,7 +281,7 @@ export class SunspireFoes {
     let regrown = 0;
     if (e.linkedAlive < ability.coils) {
       const hpMul = e.maxHp / ENEMY_DEFS.dune_wyrm.maxHp;
-      const dist = Math.max(0, e.dist - ability.coilSpacing * (e.linkedAlive + 1));
+      const dist = dm.max(0, e.dist - ability.coilSpacing * (e.linkedAlive + 1));
       if (this.growCoil(e, e.linkIndex + 1, dist, hpMul, e.elite)) {
         e.linkIndex++;
         e.linkedAlive++;
@@ -289,13 +290,13 @@ export class SunspireFoes {
     }
     events.emit('wyrmMolt', { enemyId: e.uid, x: e.x, y: e.y + e.height * 0.5, z: e.z, regrown });
     const dancer = ENEMY_DEFS.mirage;
-    const hp = Math.max(1, Math.round(dancer.maxHp * currentHpScale));
+    const hp = dm.max(1, dm.round(dancer.maxHp * currentHpScale));
     let summoned = 0;
     for (let k = 0; k < ability.summonCount; k++) {
       const d = this.host.spawn(
         'mirage',
         e.lane,
-        Math.max(0, e.dist - WYRM_SUMMON_BACK - k * WYRM_SUMMON_STEP),
+        dm.max(0, e.dist - WYRM_SUMMON_BACK - k * WYRM_SUMMON_STEP),
         hp,
         dancer.speed,
         this.host.scaleReward(WYRM_SUMMON_REWARD),
@@ -315,14 +316,14 @@ export class SunspireFoes {
   shapeDamage(e: EnemyEntity, reduced: number): number {
     const ability = ENEMY_DEFS[e.type].ability;
     if (ability?.kind === 'glass') {
-      const cap = Math.max(1, Math.round(e.maxHp * ability.capFrac));
+      const cap = dm.max(1, dm.round(e.maxHp * ability.capFrac));
       if (reduced > cap) {
         this.host.events.emit('glassGlance', { enemyId: e.uid, x: e.x, y: e.y + e.height * 0.6, z: e.z, blocked: reduced - cap });
         return cap;
       }
     } else if (ability?.kind === 'wyrm' && e.linkedAlive > 0) {
-      const guard = Math.min(0.9, ability.coilGuard * e.linkedAlive);
-      return Math.max(1, Math.round(reduced * (1 - guard)));
+      const guard = dm.min(0.9, ability.coilGuard * e.linkedAlive);
+      return dm.max(1, dm.round(reduced * (1 - guard)));
     }
     return reduced;
   }
