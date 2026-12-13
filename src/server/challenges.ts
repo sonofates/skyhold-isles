@@ -1,0 +1,156 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import type { Pool } from 'pg';
+import { getLevelById } from '../data/levels2d/index.ts';
+import { isDemoIsland, type DemoIsland } from '../challenge/ids.ts';
+import { setupFor, REVISION } from '../challenge/setup.ts';
+import type { RescueSnapshot } from '../sim/rescue.ts';
+import { verifyBattle, type ChallengeRules } from './verifyBattle.ts';
+
+export class Problem extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function checkCode(code: string | null): string {
+  if (!code || !/^[\w-]{16}$/.test(code)) throw new Problem(404, 'invite');
+  return code;
+}
+
+interface Session {
+  island: DemoIsland;
+  seed: string;
+  revision: string;
+  handoff: RescueSnapshot | null;
+  invite: string | null;
+}
+
+export async function start(db: Pool, player: string, body: unknown) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 1)
+    throw new Problem(400, 'start');
+  const attempt = randomUUID();
+  let seed: number, island: DemoIsland;
+  let invite: string | null = null,
+    handoff: RescueSnapshot | null = null;
+  if ('island' in body && isDemoIsland(body.island)) {
+    island = body.island;
+    seed = randomBytes(4).readUInt32BE();
+  } else if ('code' in body && typeof body.code === 'string') {
+    invite = checkCode(body.code);
+    const {
+      rows: [row],
+    } = await db.query<Session>('select island,seed,handoff,revision from skyhold.invites where code=$1', [
+      invite,
+    ]);
+    if (!row) throw new Problem(404, 'invite');
+    if (row.revision !== REVISION || !isDemoIsland(row.island)) throw new Problem(409, 'revision');
+    island = row.island;
+    seed = Number(row.seed);
+    handoff = row.handoff;
+  } else throw new Problem(400, 'island');
+  await db.query(
+    'insert into skyhold.attempts(id,player,island,seed,revision,invite) values($1,$2,$3,$4,$5,$6)',
+    [attempt, player, island, seed, REVISION, invite],
+  );
+  return { attempt, revision: REVISION, island, seed, handoff };
+}
+
+export async function details(db: Pool, code: string) {
+  const {
+    rows: [row],
+  } = await db.query<{ island: DemoIsland; wave: number; attempts: number; wins: number }>(
+    `select i.island,i.wave,count(s.attempt)::int attempts,
+     count(*) filter(where s.outcome='won')::int wins from skyhold.invites i
+     left join skyhold.attempts a on a.invite=i.code
+     left join skyhold.scores s on s.attempt=a.id
+     where i.code=$1 and i.revision=$2 group by i.code`,
+    [code, REVISION],
+  );
+  if (!row || !isDemoIsland(row.island)) throw new Problem(404, 'invite');
+  return { code, ...row };
+}
+
+export async function submit(db: Pool, player: string, attempt: string | null, body: unknown) {
+  if (!attempt || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(attempt))
+    throw new Problem(400, 'attempt');
+  const {
+    rows: [a],
+  } = await db.query<Session>(
+    `select a.island,a.seed,a.revision,a.invite,i.handoff from skyhold.attempts a
+    left join skyhold.invites i on i.code=a.invite where a.id=$1 and a.player=$2`,
+    [attempt, player],
+  );
+  if (!a) throw new Problem(404, 'attempt');
+  if (a.revision !== REVISION || !isDemoIsland(a.island)) throw new Problem(409, 'revision');
+  const digest = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+  const previous = async () => {
+    const {
+      rows: [s],
+    } = await db.query('select digest,points,summary,rescue from skyhold.scores where attempt=$1', [attempt]);
+    if (!s) return null;
+    if (s.digest !== digest) throw new Problem(409, 'finished');
+    return { score: s.points, result: s.summary, code: s.rescue };
+  };
+  const prior = await previous();
+  if (prior) return prior;
+  const rules: ChallengeRules = {
+    revision: REVISION,
+    level: getLevelById(a.island)!,
+    setup: setupFor(a.island, Number(a.seed)),
+    handoff: a.handoff ?? undefined,
+    maxTick: 60 * 60 * 40,
+    maxInputs: 2000,
+    score: (r) => (r.outcome === 'won' ? r.stars * 100000 + r.lives * 1000 + Math.min(r.gold, 999) : 0),
+  };
+  const verified = verifyBattle(rules, body);
+  if (!verified.ok) throw new Problem(422, verified.reason);
+  const { result, score } = verified;
+  let code: string | null = null;
+  let snapshot: RescueSnapshot | undefined;
+  if (result.outcome === 'lost') {
+    code = a.invite ?? randomBytes(12).toString('base64url');
+    if (!a.invite) {
+      // Select a boundary using the server's own terminal tick. A second
+      // deterministic pass captures all entities before that tick's inputs.
+      const pass = verifyBattle({ ...rules, rescueTick: Math.max(0, result.totalTicks - 15 * 60) }, body);
+      if (!pass.ok || !pass.rescue) throw Error('Snapshot capture failed');
+      snapshot = pass.rescue;
+    }
+  }
+  const client = await db.connect();
+  try {
+    await client.query('begin');
+    if (snapshot)
+      await client.query(
+        'insert into skyhold.invites(code,island,revision,seed,handoff,wave) values($1,$2,$3,$4,$5,$6)',
+        [code, a.island, REVISION, a.seed, snapshot, result.waveReached],
+      );
+    // Concurrent duplicate submissions cannot create a second invite or score.
+    const saved = await client.query(
+      `insert into skyhold.scores(attempt,digest,outcome,points,summary,inputs,rescue)
+       values($1,$2,$3,$4,$5,$6,$7) on conflict(attempt) do nothing`,
+      [
+        attempt,
+        digest,
+        result.outcome,
+        score,
+        result,
+        JSON.stringify((body as { inputs: unknown[] }).inputs),
+        code,
+      ],
+    );
+    if (!saved.rowCount) {
+      await client.query('rollback');
+      return previous();
+    }
+    await client.query('commit');
+    return { score, result, code };
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
+}

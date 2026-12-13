@@ -33,7 +33,11 @@ assert.deepEqual(
   LEVELS_2D.slice(0, 10).map((l) => l.id),
   ids,
 );
-const levels = LEVELS_2D.slice(0, 10);
+const levels = LEVELS_2D.slice(0, 10).map((level) => ({
+  ...level,
+  scriptedBuildOrder: undefined,
+  weakBuildOrder: undefined,
+}));
 const towers = ['archer', 'cannon', 'tesla', 'frost', 'mortar', 'ballista', 'beacon', 'barracks'];
 const enemies = new Set(levels.flatMap((l) => l.waves.flatMap((w) => w.groups.map((g) => g.enemyType))));
 if (enemies.has('splitter') || enemies.has('boss')) enemies.add('runner');

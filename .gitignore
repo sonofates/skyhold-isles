@@ -80,3 +80,4 @@ ios/DerivedData/
 # Standalone web demo
 dist-demo/
 .demo-stage-*/
+.challenge/
