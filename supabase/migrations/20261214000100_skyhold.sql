@@ -19,6 +19,10 @@ create table skyhold.invites (
   revision text not null,
   seed bigint not null check(seed between 0 and 4294967295),
   handoff jsonb not null,
+  scene jsonb not null,
+  seconds integer not null check(seconds in (15,20,25,30)),
+  locale text not null check(locale in ('tr','en')),
+  display_name text not null check(char_length(display_name) between 1 and 20),
   wave integer not null,
   created_at timestamptz not null default now()
 );
@@ -26,6 +30,8 @@ create table skyhold.invites (
 create table skyhold.attempts (
   id uuid primary key,
   player text not null,
+  locale text not null check(locale in ('tr','en')),
+  display_name text not null check(char_length(display_name) between 1 and 20),
   island text not null,
   revision text not null,
   seed bigint not null check(seed between 0 and 4294967295),
@@ -43,6 +49,8 @@ create table skyhold.scores (
   summary jsonb not null,
   inputs jsonb not null,
   rescue text references skyhold.invites(code),
+  rescue_tick integer,
+  check ((rescue is null) = (rescue_tick is null)),
   created_at timestamptz not null default now()
 );
 create index on skyhold.scores (rescue) where rescue is not null;

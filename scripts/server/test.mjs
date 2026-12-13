@@ -75,7 +75,8 @@ try {
     guest = session();
   await owner('start', { island: 'i10' }, 400);
   await owner('start', { island: 'i01', seed: 1 }, 400);
-  const attempt = await owner('start', { island: 'l1c' }, 201);
+  await owner('start', { island: 'l1c', locale: 'xx' }, 400);
+  const attempt = await owner('start', { island: 'l1c', locale: 'tr', displayName: 'Emre' }, 201);
   const op = 'score&attempt=' + attempt.attempt;
   const { body, summary } = play(attempt);
   assert.equal(summary.outcome, 'lost');
@@ -96,15 +97,35 @@ try {
   const lookup = 'invite&code=' + a.code;
   assert.equal((await guest(lookup)).attempts, 0);
   const resume = await guest('start', { code: a.code }, 201);
-  assert.equal(resume.handoff.tick, summary.totalTicks - 900);
+  assert.ok([15, 20, 25, 30].includes(a.seconds));
+  assert.equal(resume.handoff.tick, summary.totalTicks - a.seconds * 60);
+  const row = (
+    await db.query(
+      'select i.scene,i.locale,i.display_name,s.rescue_tick from skyhold.scores s join skyhold.invites i on i.code=s.rescue where attempt=$1',
+      [attempt.attempt],
+    )
+  ).rows[0];
+  assert.equal(row.locale, 'tr');
+  assert.equal(row.display_name, 'Emre');
+  assert.equal(row.rescue_tick, resume.handoff.tick);
+  const restored = restoreRescue(
+    getLevelById(resume.island),
+    setupFor(resume.island, resume.seed),
+    resume.revision,
+    resume.handoff,
+  );
+  assert.equal(restored.gold, row.scene.gold);
+  assert.equal(restored.lives, row.scene.lives);
+  restored.dispose();
   assert.ok(resume.handoff.state.length > 1000);
   assert.equal((await guest(lookup)).attempts, 0);
   const continued = play(resume);
-  assert.equal(continued.summary.stateHash, summary.stateHash);
+  // Dropping the original post-handoff wave calls can change the outcome.
   const retry = 'score&attempt=' + resume.attempt;
   await guest(retry, { ...continued.body, handoff: resume.handoff }, 422);
   const loss = await guest(retry, continued.body);
-  assert.equal(loss.code, a.code);
+  assert.equal(loss.result.stateHash, continued.summary.stateHash);
+  if (loss.code) assert.notEqual(loss.code, a.code);
   assert.equal((await guest(lookup)).attempts, 1);
   const winning = await guest('start', { island: 'l1c' }, 201);
   const win = play(winning, true);
@@ -112,6 +133,25 @@ try {
   assert.equal(receipt.result.outcome, 'won');
   assert.ok(receipt.score > 0 && !receipt.code);
   log('Persistent full snapshot, resumption, verified counts and win', receipt.score);
+  const search = session();
+  const noLine = await search('start', { island: 'i06' }, 201);
+  const world = new SimWorld(getLevelById(noLine.island), new EventBus(), {
+    ...setupFor(noLine.island, noLine.seed),
+    recordCommands: true,
+  });
+  world.startNextWave();
+  while (world.outcome === 'ongoing' && world.tick < 10000) world.fixedTick(1 / 60);
+  const unwon = world.exportReplay();
+  world.dispose();
+  assert.equal(unwon.summary.outcome, 'lost');
+  const blocked = await search('score&attempt=' + noLine.attempt, {
+    revision: noLine.revision,
+    inputs: unwon.commands,
+    stateHash: unwon.summary.stateHash,
+  });
+  assert.equal(blocked.code, null);
+  assert.equal(blocked.seconds, null);
+  log('Unsolved loss saved without invite');
   for (const [op, body, limit] of [
     ['start', {}, 30],
     ['score', {}, 20],

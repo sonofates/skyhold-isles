@@ -72,7 +72,7 @@ function validate(inputs: unknown[], rules: ChallengeRules): StampedSimCommand[]
 
 /** Input is a decoded JSON body. A score, client-selected setup, snapshot or
  * finish time is never a valid submission. Stop only at the engine's outcome. */
-export function verifyBattle(rules: ChallengeRules, body: unknown): Verification {
+export function verifyBattle(rules: ChallengeRules, body: unknown, beforeInputs?: (world: SimWorld) => void): Verification {
   if (!record(body) || Object.keys(body).length !== 3 || !rules.revision || body.revision !== rules.revision ||
       !Array.isArray(body.inputs) || body.inputs.length > rules.maxInputs ||
       typeof body.stateHash !== 'string' || !/^[0-9a-f]{16}$/.test(body.stateHash) ||
@@ -90,6 +90,7 @@ export function verifyBattle(rules: ChallengeRules, body: unknown): Verification
     let spent = 0;
     let handoff: RescueSnapshot | undefined;
     while (w.outcome === 'ongoing' && w.tick < rules.maxTick) {
+      beforeInputs?.(w);
       if (rules.rescueTick === w.tick) handoff = captureRescue(w, rules.revision);
       while (n < inputs.length && inputs[n].tick === w.tick) {
         const { command } = inputs[n];
