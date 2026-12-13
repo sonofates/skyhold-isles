@@ -323,6 +323,10 @@ const connected =
 const html = read('demo/index.html').replace('<html ', connected ? '<html data-service ' : '<html ');
 for (const page of ['index', '2d']) writeFileSync(stage + '/' + page + '.html', html);
 copyFileSync('demo/counts.js', stage + '/counts.js');
+if (process.argv.includes('--preview')) {
+  const { renderSamples } = await import('../server/samples.mjs');
+  await renderSamples(stage, 'https://skyhold-isles-rescue-stage.vercel.app');
+}
 const paths = readdirSync(stage, { recursive: true }).filter((p) => typeof p === 'string');
 const leak =
   /(?:^|[^a-zA-Z0-9])i(?:[1-4][0-9]|5[0-4])(?:[^a-zA-Z0-9]|$)|(?:map-|island-)i[1-5]\d|Dune Wyrm|Eclipse Sovereign|Glacier Warden|Uzun Sefer|Long Voyage/;
