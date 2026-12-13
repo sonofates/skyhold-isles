@@ -1,20 +1,40 @@
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
+import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { DEMO_IDS } from '../../src/challenge/ids.ts';
 const asset = (path) => readFileSync(path).toString('base64');
 const ui = (path) => asset('public/art2d/ui/' + path + '.webp');
 const font = (name) =>
   asset('node_modules/@fontsource-variable/fredoka/files/fredoka-' + name + '-wght-normal.woff2');
+const art = JSON.parse(readFileSync('public/art2d/manifest.json', 'utf8'));
+const image = (path) => asset('public/art2d/' + path);
 const card = {
   sky: ui('title/keyart'),
   logo: ui('title/logo'),
   latin: font('latin'),
   ext: font('latin-ext'),
-  ...Object.fromEntries(DEMO_IDS.map((id) => [id, ui('island-' + id)])),
+  heart: image(art.ui.heart),
+  gold: image(art.ui.gold),
 };
+for (const id of DEMO_IDS) {
+  const layout = getLevelById(id).layout2d;
+  card[id] = image(art.maps[layout.image + '@1x'] ?? art.maps[layout.image]);
+  const front = layout.gates.find((g) => g.role === 'goal')?.front;
+  if (front) card[front.art] = image(art.overlays[front.art]);
+}
+for (const id of ['grunt', 'runner', 'splitter', 'brute', 'healer', 'flyer', 'boss'])
+  card[id] = image(art.enemies[art.enemyMap[id]].file);
+for (const id of ['archer', 'tesla', 'cannon', 'barracks', 'mortar', 'ballista', 'beacon', 'frost'])
+  art.towers[id].tiers.forEach((file, i) => {
+    card[id + (i + 1)] = image(file);
+  });
 await build({
   define: { __CARD__: JSON.stringify(card) },
-  entryPoints: ['src/server/gateway.ts'],
+  stdin: {
+    resolveDir: '.',
+    contents:
+      "export {handle,serve} from './src/server/gateway.ts'; export {card,landing} from './src/server/social.ts';",
+  },
   outfile: '.challenge/handler.mjs',
   platform: 'node',
   target: 'node22',

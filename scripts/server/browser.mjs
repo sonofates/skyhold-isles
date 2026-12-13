@@ -5,6 +5,7 @@ import { extname, resolve } from 'node:path';
 import { URL } from 'node:url';
 import { log } from 'node:console';
 import assert from 'node:assert/strict';
+import { loadImage } from '@napi-rs/canvas';
 import { chromium } from 'playwright';
 import { localPool, secret } from './local.mjs';
 import { serve } from '../../.challenge/handler.mjs';
@@ -81,16 +82,26 @@ async function receipt(page) {
   const r = await page.waitForResponse((r) => r.url().includes('?op=score&'), { timeout: 210000 });
   assert.ok(r.ok(), await r.text());
   const result = await r.json();
+  assert.ok(result.code, 'Expected a solved handoff');
   await page.waitForSelector('dialog .sharing button');
   return result;
 }
 try {
   player = await open(1100, 650);
-  await player.goto(origin + '/2d.html?level=i09');
+  await player.goto(origin + '/2d.html', { waitUntil: 'networkidle' });
+  await player.fill('.nickname input', 'Emre');
+  await shot(player, 'picker');
+  await player.locator('nav a').nth(1).click();
   await player.waitForSelector('#stage[data-ready]');
   await player.waitForTimeout(600);
-  await player.mouse.click(164, 425);
-  await player.mouse.click(1065, 35);
+  await player.mouse.click(517, 400);
+  await player.waitForTimeout(500);
+  await player.mouse.move(516, 333);
+  await player.waitForTimeout(500);
+  await shot(player, 'rate-archer');
+  await player.keyboard.press('Escape');
+  await player.keyboard.press('n');
+  await player.keyboard.press('3');
   await player.waitForTimeout(2000);
   await shot(player, 'battle');
   const result = await receipt(player);
@@ -99,36 +110,75 @@ try {
   await player.locator('.sharing button').filter({ hasText: 'Copy link' }).click();
   const url = await player.evaluate(() => globalThis.navigator.clipboard.readText());
   assert.equal(url, origin + '/play/' + result.code);
+  const wa = new URL(await player.locator('a.whatsapp').getAttribute('href'));
+  assert.equal(wa.origin, 'https://wa.me');
+  assert.ok(wa.searchParams.get('text').includes('Emre’s island'));
+  assert.ok(wa.searchParams.get('text').endsWith(url));
   await player.goto(url, { waitUntil: 'networkidle' });
   await shot(player, 'invite');
   const image = await player.locator('[property="og:image"]').getAttribute('content');
-  const data = await (await player.request.get(image)).body();
-  assert.equal(data.readUInt32BE(16), 1200);
-  assert.equal(data.readUInt32BE(20), 630);
-  await writeFile('qa-out/invite.png', data);
+  assert.ok(image.endsWith('.jpg'));
+  const og = await player.request.get(image + '?lang=tr');
+  const data = await og.body();
+  assert.equal(og.headers()['content-type'], 'image/jpeg');
+  assert.ok(data.length <= 300000);
+  const picture = await loadImage(data);
+  assert.deepEqual([picture.width, picture.height], [1200, 630]);
+  await writeFile('qa-out/card-en.jpg', data);
+  assert.ok((await player.title()).includes('Emre’s island'));
   friend = await open(390, 844);
-  await friend.goto(url, { waitUntil: 'networkidle' });
+  await friend.addInitScript(() => {
+    Object.defineProperty(globalThis.navigator, 'share', {
+      value: async (payload) => {
+        globalThis.shared = payload;
+      },
+    });
+  });
+  await friend.goto(url + '?lang=tr', { waitUntil: 'networkidle' });
   await shot(friend, 'invite-mobile');
-  assert.equal(await friend.locator('#attempts').innerText(), '0');
+  assert.equal(await friend.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await friend.locator('.counts').innerText(), 'Be the first to rescue it!');
+  assert.equal(await friend.locator('#totals').isVisible(), false);
   const issued = friend.waitForResponse((r) => r.url().includes('op=start'));
   await friend.locator('a.gold').click();
   const session = await (await issued).json();
-  assert.equal(session.handoff.tick, result.result.totalTicks - 900);
+  assert.equal(session.handoff.tick, result.result.totalTicks - result.seconds * 60);
   await friend.waitForSelector('dialog.takeover');
   await friend.waitForTimeout(800);
   await shot(friend, 'ready');
   const submitted = receipt(friend);
   await friend.locator('button.gold').click();
   const newResult = await submitted;
-  assert.equal(newResult.code, result.code);
+  assert.notEqual(newResult.code, result.code);
   assert.equal(newResult.result.stateHash, result.result.stateHash);
   await shot(friend, 'loss-mobile');
-  await player.waitForFunction(
-    () => globalThis.document.getElementById('attempts').textContent === '1',
-    undefined,
-    { timeout: 35000 },
+  assert.ok((await friend.locator('.story').innerText()).includes('Kalen düştü.'));
+  await friend.getByText('Paylaş', { exact: true }).click();
+  const share = await friend.evaluate(() => globalThis.shared);
+  assert.ok(share.title && share.text.includes('Kaptan') && share.url === origin + '/play/' + newResult.code);
+  assert.ok(
+    new URL(await friend.locator('.whatsapp').getAttribute('href')).searchParams
+      .get('text')
+      .includes(share.url),
   );
-  assert.equal(await player.locator('#wins').innerText(), '0');
+  const totals = await (
+    await player.request.get(origin + '/api/challenge?op=invite&code=' + result.code)
+  ).json();
+  assert.deepEqual(totals, { attempts: 1, wins: 0 });
+  await player.goto(share.url, { waitUntil: 'networkidle' });
+  assert.equal(await player.locator('html').getAttribute('lang'), 'tr');
+  assert.equal(await player.locator('.counts').innerText(), 'İlk kurtaran sen ol!');
+  await shot(player, 'invite-tr');
+  const trImage = await player.locator('[property="og:image"]').getAttribute('content');
+  const trData = await (await player.request.get(trImage + '?lang=en')).body();
+  assert.ok(trData.length <= 300000);
+  await writeFile('qa-out/card-tr.jpg', trData);
+  // Exercise a live threshold transition without creating artificial scores.
+  await player.route('**/api/challenge?op=invite*', (r) => r.fulfill({ json: { attempts: 10, wins: 1 } }));
+  await player.evaluate(() => globalThis.document.dispatchEvent(new globalThis.Event('visibilitychange')));
+  await player.waitForSelector('#totals:visible');
+  assert.equal(await player.locator('#attempts').innerText(), '10');
+  assert.equal(await player.locator('#first').isVisible(), false);
   log(
     'Verified copy, OG, mobile resumption, live counts',
     result.result.stateHash,

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test:og": "npm run build:api && node --import tsx scripts/server/cards.mjs",
     "test:rescue": "npm run build:api && npm run build:demo -- --local-api && node scripts/server/browser.mjs",
     "test:postgres": "npm run build:api && node --import tsx scripts/server/test.mjs",
     "build:api": "node --import tsx scripts/server/build.mjs",
@@ -17,7 +18,7 @@
     "preview": "vite preview",
     "lint": "eslint src tests scripts qa/bot demo api",
     "test": "vitest run",
-    "ci": "npm run lint && npm run build:api && npm run build:demo && CI=true vitest run",
+    "ci": "npm run lint && npm run test:og && npm run build:demo && CI=true vitest run",
     "test:determinism": "eslint src/sim src/data/levels2d/loader.ts && node --import tsx scripts/determinism/run.mjs",
     "sim:balance": "node --import tsx scripts/balanceSim.ts",
     "sim:heroes": "tsx scripts/heroBalance.ts",

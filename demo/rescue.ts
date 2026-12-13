@@ -3,7 +3,34 @@ import { REVISION } from '../src/challenge/setup.ts';
 import type { RescueSnapshot } from '../src/sim/rescue.ts';
 import type { SimReplayLog } from '../src/sim/replay.ts';
 
-export interface Attempt {
+import { islandOwner, shareProfile, type ShareProfile } from '../src/challenge/profile.ts';
+
+const nameKey = 'skyhold.publicNickname';
+function nickname() {
+  try {
+    return localStorage.getItem(nameKey) ?? '';
+  } catch {
+    return '';
+  }
+}
+export function nameField(tr: boolean) {
+  const label = element('label', 'nickname', tr ? 'Kartta görünecek ad' : 'Name on your card');
+  const input = element('input', '');
+  input.maxLength = 20;
+  input.autocomplete = 'off';
+  input.placeholder = tr ? 'Kaptan' : 'Captain';
+  input.value = nickname();
+  input.oninput = () => {
+    try {
+      localStorage.setItem(nameKey, input.value);
+    } catch {
+      /* Offline storage is optional. */
+    }
+  };
+  label.append(input);
+  return label;
+}
+export interface Attempt extends ShareProfile {
   attempt: string;
   island: DemoIsland;
   seed: number;
@@ -28,7 +55,8 @@ export async function start(id: DemoIsland | null, code: string | null): Promise
     return null;
   }
   try {
-    const run = await request('start', code ? { code } : { island: id });
+    const profile = shareProfile(document.documentElement.lang === 'tr' ? 'tr' : 'en', nickname());
+    const run = await request('start', { ...(code ? { code } : { island: id }), ...profile });
     if (
       run.revision !== REVISION ||
       !isDemoIsland(run.island) ||
@@ -109,23 +137,15 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
   const lead = won
     ? tr
       ? log.summary.stars + ' yıldız · ' + log.summary.lives + ' can'
-      : log.summary.stars + (log.summary.stars === 1 ? ' star · ' : ' stars · ') + lifeCount(log.summary.lives)
+      : log.summary.stars +
+        (log.summary.stars === 1 ? ' star · ' : ' stars · ') +
+        lifeCount(log.summary.lives)
     : tr
-      ? 'Kalen düştü. Son 15 saniyeyi sen oynar mısın?'
-      : 'Your keep fell. Can you turn the last 15 seconds around?';
+      ? 'Kalen düştü. Farklı bir dizilim dene.'
+      : 'Your keep fell. Try a different defense.';
   const copyLead = element('p', '', lead);
-  if (!run && !won)
-    copyLead.textContent = tr
-      ? 'Kale düştü. Farklı bir dizilim dene.'
-      : 'The keep fell. Try a different defense.';
-  story.append(
-    element('div', 'eyebrow', name + ' · ' + wave),
-    title(!run && !won ? (tr ? 'Yenilgi' : 'Defeat') : headline),
-    copyLead,
-    state,
-    controls,
-    actions,
-  );
+  const heading = title(won ? headline : tr ? 'Yenilgi' : 'Defeat');
+  story.append(element('div', 'eyebrow', name + ' · ' + wave), heading, copyLead, state, controls, actions);
   actions.append(
     button(tr ? 'Tekrar dene' : 'Retry', () => location.reload(), won && next ? 'back' : 'gold'),
     button(tr ? 'Adalar' : 'Islands', () => location.assign('/2d.html'), 'back'),
@@ -137,7 +157,20 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     state.textContent = tr ? 'Çevrimdışı oyun · Skor kaydedilmedi.' : 'Offline play · Score not saved.';
     return;
   }
-  function share(code: string) {
+  const owner = islandOwner(run);
+  function share(code: string, seconds: number) {
+    const text = tr
+      ? owner + ' · ' + name + '. Kale düşmeden ' + seconds + ' saniye önce devral. Kurtarabilir misin?'
+      : owner +
+        ' · ' +
+        name +
+        '. Take command ' +
+        seconds +
+        ' seconds before the keep falls. Can you save it?';
+    heading.textContent = headline;
+    copyLead.textContent = tr
+      ? 'Kalen düştü. Son ' + seconds + ' saniyeyi bir arkadaşın oynasın.'
+      : 'Your keep fell. Give a friend the last ' + seconds + ' seconds.';
     const url = location.origin + '/play/' + code;
     const link = element('input', 'link');
     link.value = url;
@@ -157,13 +190,13 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
           state.textContent = tr ? 'Bağlantıyı seçip kopyala.' : 'Select and copy the link.';
         }
       },
-      typeof navigator.share === 'function' ? 'back' : 'gold',
+      'back copy-link',
     );
     if (typeof navigator.share === 'function')
       controls.append(
         button(tr ? 'Paylaş' : 'Share', async () => {
           try {
-            await navigator.share({ title: headline, text: name + ' · ' + lead, url });
+            await navigator.share({ title: headline, text, url });
           } catch (e) {
             if (!(e instanceof DOMException && e.name === 'AbortError')) {
               link.hidden = false;
@@ -173,10 +206,14 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         }),
       );
     link.hidden = true;
-    controls.append(copy, link);
+    const whatsapp = element('a', 'whatsapp', 'WhatsApp');
+    whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
+    whatsapp.target = '_blank';
+    whatsapp.rel = 'noopener noreferrer';
+    controls.append(whatsapp, copy, link);
     const retry = actions.querySelector('button')!;
     retry.className = 'back';
-    if (document.activeElement === retry) controls.querySelector('button')?.focus();
+    if (document.activeElement === retry) controls.querySelector<HTMLElement>('button,a')?.focus();
   }
   const subject = 'score&attempt=' + encodeURIComponent(run.attempt);
   const verify = async () => {
@@ -188,16 +225,16 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         inputs: log.commands,
         stateHash: log.summary.stateHash,
       });
-      if (receipt.result.stateHash !== log.summary.stateHash || (!won && !valid(receipt.code)))
-        throw Error('receipt');
-      state.textContent = won
-        ? tr
-          ? 'Doğrulanmış puan ' + receipt.score
-          : 'Verified score ' + receipt.score
-        : tr
-          ? 'Kurtarma bağlantısı hazır.'
-          : 'Rescue link ready.';
-      if (!won) share(receipt.code);
+      if (receipt.result.stateHash !== log.summary.stateHash) throw Error('receipt');
+      if (won) {
+        state.textContent = tr ? 'Doğrulanmış puan ' + receipt.score : 'Verified score ' + receipt.score;
+      } else if (receipt.code === null) {
+        state.textContent = tr ? 'Kurtarma yolu bulunamadı.' : 'No winning route found.';
+      } else {
+        if (!valid(receipt.code) || ![15, 20, 25, 30].includes(receipt.seconds)) throw Error('receipt');
+        state.textContent = owner;
+        share(receipt.code, receipt.seconds);
+      }
     } catch (e) {
       const failed = e instanceof Error && e.message === '422';
       state.textContent = failed

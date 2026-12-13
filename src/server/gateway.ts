@@ -81,7 +81,7 @@ export async function serve(request: Request, db: Pool, secret: string, address:
     if (!isIP(address) || secret.length < 32) throw new Problem(503, 'unavailable');
     const url = new URL(request.url);
     const query = url.searchParams;
-    const path = /^\/(play|og)\/([\w-]{16})(?:\.png)?$/.exec(url.pathname);
+    const path = /^\/(play|og)\/([\w-]{16})(?:\.jpg)?$/.exec(url.pathname);
     const op = path ? (path[1] === 'play' ? 'play' : 'image') : (query.get('op') ?? '');
     const route: Route = Object.hasOwn(limits, op) ? (op as Route) : 'invalid';
     const user = playerFor(request, secret);
@@ -98,24 +98,23 @@ export async function serve(request: Request, db: Pool, secret: string, address:
       case 'image': {
         if (request.method !== 'GET') throw new Problem(405, 'method');
         const info = await details(db, checkCode(path?.[2] ?? query.get('code')));
-        const tr = (query.get('lang') ?? request.headers.get('accept-language') ?? '')
-          .toLowerCase()
-          .startsWith('tr');
         if (route === 'image') {
-          headers.set('content-type', 'image/png');
+          headers.set('content-type', 'image/jpeg');
           headers.set('cache-control', 'private, max-age=3600');
-          return new Response(await card(info, tr), { headers });
+          return new Response(await card(info), { headers });
         }
         headers.set('content-type', 'text/html; charset=utf-8');
         headers.set(
           'content-security-policy',
           "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
         );
-        return new Response(landing(info, tr, url.origin), { headers });
+        return new Response(landing(info, url.origin), { headers });
       }
-      case 'invite':
+      case 'invite': {
         if (request.method !== 'GET') throw new Problem(405, 'method');
-        return json(await details(db, checkCode(query.get('code'))));
+        const { attempts, wins } = await details(db, checkCode(query.get('code')));
+        return json({ attempts, wins });
+      }
       default:
         throw new Problem(404, 'route');
     }

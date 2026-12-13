@@ -8,7 +8,12 @@ async function refresh() {
     });
     if (!response.ok) return;
     const data = await response.json();
-    for (const key of ['attempts', 'wins']) document.getElementById(key).textContent = String(data[key]);
+    const show = data.attempts >= Number(document.querySelector('.counts').dataset.threshold);
+    document.getElementById('first').hidden = show || data.wins > 0;
+    document.getElementById('more').hidden = show || data.wins === 0;
+    document.getElementById('totals').hidden = !show;
+    for (const key of ['attempts', 'wins'])
+      document.getElementById(key).textContent = show ? String(data[key]) : '';
   } catch {
     /* Keep the last verified counts while offline. */
   }

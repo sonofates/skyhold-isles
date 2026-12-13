@@ -52,7 +52,7 @@
   ],
   "rewrites": [
     { "source": "/play/:code", "destination": "/api/challenge?op=play&code=:code" },
-    { "source": "/og/:code.png", "destination": "/api/challenge?op=image&code=:code" }
+    { "source": "/og/:code.jpg", "destination": "/api/challenge?op=image&code=:code" }
   ],
   "redirects": [
     {
