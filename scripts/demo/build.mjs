@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { narrowEffects } from './effects.mjs';
 import { probe } from './parity.ts';
 import { build } from 'esbuild';
 import {
@@ -125,7 +126,10 @@ const messages = (obj) =>
       ) && !late.test(k + ' ' + obj[k]),
   );
 const heroKeys = ['wren'];
+const hidden = new Set([...Object.keys(ENEMY_DEFS).filter((id) => !enemies.has(id)), 'sunlens']);
 const stubs = {
+  'render2d/sunBeamLayer.ts': 'export class SunBeamLayer {clear(){} sync(){} stats(){return {}}}',
+  'render2d/fx/wyrmGuard.ts': 'export class WyrmMark {reset(){}}',
   'data/levels/index.ts':
     "export {parseLevelGrid,groundLaneCount} from './types.ts'; export const LEVELS=[];",
   'data/levels2d/index.ts':
@@ -206,6 +210,16 @@ const plugin = {
       let s = read(path).replace(/\bENEMY_DEFS\.(\w+)\./g, (match, type) =>
         enemies.has(type) ? match : 'ENEMY_DEFS.' + type + '?.',
       );
+      if (key === 'render2d/enemyArtSet.ts') {
+        s = substitute(
+          s,
+          /export const ENEMY_SPAWNS[^=]*= \{[\s\S]*?\n\};/,
+          "export const ENEMY_SPAWNS={boss:['runner'],splitter:['runner']};",
+        );
+      }
+      if (key === 'render2d/specialFx.ts' || key === 'render2d/enemySpecials.ts') {
+        s = narrowEffects(key, s, hidden);
+      }
       if (key === 'data/towers.ts') {
         s = substitute(
           s,
@@ -279,6 +293,11 @@ const result = await build({
 });
 const css = read(stage + '/main.css');
 for (const [, path] of css.matchAll(/url\(["']?\/art2d\/([^)"']+)/g)) include(path);
+// Real late-game effects cannot be reachable through the shared renderer.
+for (const [input, entry] of Object.entries(result.metafile.inputs)) {
+  if (/\/(sunBeamLayer|wyrmGuard|sunBeams|sunspireFoes)\.ts$/.test(input))
+    assert.ok(entry.bytes < 200, 'Unexpected late effect module ' + input);
+}
 const modules = Object.keys(result.metafile.inputs).filter((k) => k.startsWith('src/'));
 const forbidden = modules.filter((p) =>
   /levels2?d?\/(?:i\d|level\d|chapter|campaign)|\/story\/|\/expedition\.|\/daily\.|\/progression\.|\/voyage|\/ending/i.test(
@@ -293,8 +312,12 @@ for (const f of files) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(f, target);
 }
-copyFileSync('demo/index.html', stage + '/index.html');
-copyFileSync('demo/index.html', stage + '/2d.html');
+const connected =
+  process.argv.includes('--local-api') ||
+  Boolean(process.env.SKYHOLD_DATABASE_URL && process.env.SKYHOLD_SECRET);
+const html = read('demo/index.html').replace('<html ', connected ? '<html data-service ' : '<html ');
+for (const page of ['index', '2d']) writeFileSync(stage + '/' + page + '.html', html);
+copyFileSync('demo/counts.js', stage + '/counts.js');
 const paths = readdirSync(stage, { recursive: true }).filter((p) => typeof p === 'string');
 const leak =
   /(?:^|[^a-zA-Z0-9])i(?:[1-4][0-9]|5[0-4])(?:[^a-zA-Z0-9]|$)|(?:map-|island-)i[1-5]\d|Dune Wyrm|Eclipse Sovereign|Glacier Warden|Uzun Sefer|Long Voyage/;

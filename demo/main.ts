@@ -8,6 +8,9 @@ import { mountAbilityBar2D, abilityArtFiles, type AbilityBar2D } from '../src/re
 import { mapAnimLayer } from '../src/render2d/mapAnimLayer.ts';
 import { mapLifeLayer } from '../src/render2d/mapLifeLayer.ts';
 import { getLevelById, LEVELS_2D } from '../src/data/levels2d/index.ts';
+import { start, ready, results, type Attempt } from './rescue.ts';
+import { restoreRescue } from '../src/sim/rescue.ts';
+import { REVISION } from '../src/challenge/setup.ts';
 import { setupFor } from '../src/challenge/setup.ts';
 import { DEMO_IDS, isDemoIsland, type DemoIsland } from '../src/challenge/ids.ts';
 import { initLocale, getLocale } from '../src/i18n/index.ts';
@@ -52,7 +55,7 @@ function fail(text: string) {
   back.onclick = home;
   root.replaceChildren(message, back);
 }
-async function play(id: DemoIsland) {
+async function play(id: DemoIsland, run: Attempt | null) {
   const level = getLevelById(id)!;
   const next = DEMO_IDS[DEMO_IDS.indexOf(id) + 1];
   const app = new Application();
@@ -80,11 +83,14 @@ async function play(id: DemoIsland) {
     { lazyTowerUpgrades: true, skipUnusedEnemyFronts: true },
   );
   root.replaceChildren(app.canvas);
-  const setup = setupFor(id, crypto.getRandomValues(new Uint32Array(1))[0]);
+  const setup = setupFor(id, run?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
   let hero: HeroHud2D | null = null;
   let bar: AbilityBar2D | null = null;
   const game = new Game2D(app, art, level, {
     modifiers: setup.modifiers,
+    resumeWorld: run?.handoff
+      ? (events) => restoreRescue(level, setup, REVISION, run.handoff!, events)
+      : undefined,
     hero: { heroId: 'wren', level: 1, seed: setup.seed },
     difficulty: 'normal',
     onMenu: home,
@@ -92,6 +98,8 @@ async function play(id: DemoIsland) {
     onEndPanel(shown) {
       bar?.setVisible(!shown);
       hero?.setVisible(!shown);
+      if (shown)
+        results(tr, run, game.world.exportReplay(), islandName(level), next ? entry(next) : undefined);
     },
   });
   const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -119,14 +127,26 @@ async function play(id: DemoIsland) {
     bar?.frame(dt);
     hero?.frame(dt);
   });
+  if (run?.handoff) {
+    game.stepper.paused = true;
+    ready(tr, islandName(level), game.world.lives, game.world.gold, () => {
+      game.stepper.resetAccumulator();
+      game.stepper.paused = false;
+    });
+  }
   app.ticker.start();
   root.dataset.ready = id;
 }
 const id = new URLSearchParams(location.search).get('level');
-if (id === null) menu();
-else if (!isDemoIsland(id)) fail(tr ? 'Bu ada demoda yok.' : 'This island is outside the demo.');
+const code = new URLSearchParams(location.search).get('rescue');
+if (id === null && code === null) menu();
+else if (code === null && !isDemoIsland(id))
+  fail(tr ? 'Bu ada demoda yok.' : 'This island is outside the demo.');
 else
-  void play(id).catch((err) => {
-    console.error(err);
-    fail(tr ? 'Ada yüklenemedi.' : 'The island could not load.');
-  });
+  void start(isDemoIsland(id) ? id : null, code)
+    .then((run) => play(run?.island ?? (id as DemoIsland), run))
+    .catch((err) => {
+      console.error(err);
+      if (code !== null) return fail(tr ? 'Kurtarma bağlantısı açılamadı.' : 'Rescue link unavailable.');
+      fail(tr ? 'Ada yüklenemedi.' : 'The island could not load.');
+    });

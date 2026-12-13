@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { isIP } from 'node:net';
 import { URL } from 'node:url';
 import process from 'node:process';
+import { landing, card } from './social.ts';
 import { Pool } from 'pg';
 import { checkCode, details, Problem, start, submit } from './challenges.ts';
 
@@ -10,6 +11,8 @@ const limits = {
   start: [30, 12],
   score: [20, 6],
   invite: [120, 60],
+  play: [120, 60],
+  image: [60, 20],
   invalid: [20, 10],
 } as const;
 type Route = keyof typeof limits;
@@ -78,7 +81,8 @@ export async function serve(request: Request, db: Pool, secret: string, address:
     if (!isIP(address) || secret.length < 32) throw new Problem(503, 'unavailable');
     const url = new URL(request.url);
     const query = url.searchParams;
-    const op = query.get('op') ?? '';
+    const path = /^\/(play|og)\/([\w-]{16})(?:\.png)?$/.exec(url.pathname);
+    const op = path ? (path[1] === 'play' ? 'play' : 'image') : (query.get('op') ?? '');
     const route: Route = Object.hasOwn(limits, op) ? (op as Route) : 'invalid';
     const user = playerFor(request, secret);
     if (user.cookie) headers.set('set-cookie', user.cookie);
@@ -90,6 +94,25 @@ export async function serve(request: Request, db: Pool, secret: string, address:
         return json(await start(db, player, await payload(request, url)), 201);
       case 'score':
         return json(await submit(db, player, query.get('attempt'), await payload(request, url)));
+      case 'play':
+      case 'image': {
+        if (request.method !== 'GET') throw new Problem(405, 'method');
+        const info = await details(db, checkCode(path?.[2] ?? query.get('code')));
+        const tr = (query.get('lang') ?? request.headers.get('accept-language') ?? '')
+          .toLowerCase()
+          .startsWith('tr');
+        if (route === 'image') {
+          headers.set('content-type', 'image/png');
+          headers.set('cache-control', 'private, max-age=3600');
+          return new Response(await card(info, tr), { headers });
+        }
+        headers.set('content-type', 'text/html; charset=utf-8');
+        headers.set(
+          'content-security-policy',
+          "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
+        );
+        return new Response(landing(info, tr, url.origin), { headers });
+      }
       case 'invite':
         if (request.method !== 'GET') throw new Problem(405, 'method');
         return json(await details(db, checkCode(query.get('code'))));

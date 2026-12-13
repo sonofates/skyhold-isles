@@ -134,6 +134,8 @@ const TAP_SLOP = 14;
 const TAP_MS = 700;
 
 export interface Game2DHooks {
+  /** Restore a trusted challenge with the scene's event bus before the first rendered frame. */
+  resumeWorld?: (events: EventBus) => SimWorld;
   /** Runs before each fixed sim tick (bench top-up, autoplay). */
   beforeTick?: (world: SimWorld) => void;
   /** Disable the win/lose overlay + restart (bench). */
@@ -750,7 +752,7 @@ export class Game2D {
       this.liveHero = this.liveRuns++ > 0 && this.hooks.refreshHero ? this.hooks.refreshHero() : this.hooks.hero;
     }
     const heroCfg = replay ? this.replayHero : this.liveHero;
-    this.world = new SimWorld(
+    this.world = !replay && this.hooks.resumeWorld ? this.hooks.resumeWorld(this.events) : new SimWorld(
       this.level,
       this.events,
       this.hooks.modifiers ?? NEUTRAL_RUN_MODIFIERS,
@@ -764,6 +766,7 @@ export class Game2D {
         spendItem: replay ? undefined : this.hooks.spendItem,
       },
     );
+    if (!replay && this.hooks.resumeWorld) this.ticks = this.world.tick;
     if (this.hooks.startEndless) this.world.startEndlessFromStart();
     this.stepper.simActive = true;
     this.stepper.paused = false;

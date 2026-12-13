@@ -201,3 +201,189 @@ button {
     transition: none !important;
   }
 }
+.rescue-page,
+dialog.rescue-card::backdrop {
+  background:
+    linear-gradient(#0934484d, #0b2948b0),
+    url('/art2d/ui/title/keyart.webp') center/cover;
+}
+.rescue-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+}
+dialog.rescue-card::backdrop {
+  background: #0a2137b3;
+  backdrop-filter: blur(7px);
+}
+.rescue-card {
+  position: relative;
+  isolation: isolate;
+  width: min(900px, 93vw);
+  text-align: center;
+  color: #ffefcc;
+  background: radial-gradient(ellipse at 14% 20%, #266f75, #123b53 55%, #0b283f);
+  border: 3px solid #edc06f;
+  border-radius: 34px;
+  box-shadow:
+    inset 0 0 0 5px #0b3148,
+    inset 0 0 0 6px #deb77766,
+    0 8px 0 #4d2c26,
+    0 22px 54px #03172788;
+  padding: clamp(22px, 4vw, 46px);
+  font-size: clamp(17px, 1.8vw, 22px);
+}
+section.rescue-card,
+dialog.rescue-card[open] {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.1em;
+}
+dialog.rescue-card {
+  max-height: 93dvh;
+  max-width: none;
+  overflow-y: auto;
+}
+.rescue-card .crest {
+  position: absolute;
+  width: 34%;
+  top: -19%;
+  left: 3%;
+  filter: drop-shadow(0 6px 5px #13263475);
+}
+.rescue-card .islet {
+  width: 100%;
+  height: auto;
+  max-height: 38vh;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 8px #0418287a);
+}
+section.rescue-card .islet {
+  margin-top: 14%;
+}
+.rescue-card h1 {
+  font-size: clamp(30px, 4vw, 49px);
+  line-height: 1.05;
+  margin: 0.28em auto 0.4em;
+  color: #fff4d1;
+}
+.eyebrow {
+  color: #ffe08d;
+  font-weight: 580;
+  letter-spacing: 0.025em;
+}
+.rescue-card p {
+  line-height: 1.25;
+  margin: 0.75em auto;
+  max-width: 28ch;
+}
+.rescue-card .status {
+  color: #a6f4da;
+  font-size: 0.9em;
+  min-height: 1.25em;
+}
+.rescue-card .back,
+.rescue-card .gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+  margin: 4px;
+  font-size: inherit;
+}
+.rescue-card .back {
+  color: #fff3d6;
+  background: none;
+  border: none;
+  font-weight: 550;
+  padding: 0.45em 0.65em;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9bc3bf;
+}
+.rescue-card :focus-visible {
+  outline-offset: 4px;
+  border-radius: 25px;
+}
+.rescue-card .back:hover {
+  color: #a6f4da;
+}
+.rescue-card .gold:hover {
+  filter: brightness(1.08);
+}
+.rescue-card .link {
+  font: inherit;
+  font-size: 0.85em;
+  border-radius: 0.45em;
+  padding: 0.5em;
+  border: none;
+  width: 100%;
+}
+.rescue-card .actions {
+  margin-top: 0.45em;
+}
+.rescue-card.takeover[open] {
+  display: block;
+  width: min(525px, 92vw);
+}
+.counts {
+  display: flex;
+  justify-content: center;
+  gap: 1.15em;
+  margin: 1em 0;
+}
+.counts b {
+  color: #a6f4da;
+  font-size: 1.25em;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  section.rescue-card,
+  dialog.rescue-card[open] {
+    grid-template-columns: 1fr;
+    gap: 0.25em;
+    padding: 22px 16px;
+  }
+  .rescue-card .crest {
+    position: static;
+    width: 50%;
+    margin: -18% auto 0;
+  }
+  section.rescue-card .islet,
+  .rescue-card .islet {
+    height: clamp(85px, 21dvh, 190px);
+    margin: 0;
+  }
+  .rescue-page {
+    padding: 12vh 3vw 7vh;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .rescue-page {
+    padding: 8px;
+  }
+  section.rescue-card,
+  dialog.rescue-card[open] {
+    padding: 18px 20px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .rescue-card .crest {
+    top: 3%;
+    width: 26%;
+    left: 8%;
+  }
+  .rescue-card h1 {
+    font-size: 28px;
+  }
+  .rescue-card p,
+  .counts {
+    margin: 0.4em auto;
+  }
+  .rescue-card .actions {
+    margin-top: 0.1em;
+  }
+}

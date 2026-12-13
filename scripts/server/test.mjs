@@ -116,9 +116,11 @@ try {
     ['start', {}, 30],
     ['score', {}, 20],
     ['invite', undefined, 120],
+    ['play', undefined, 120],
+    ['image', undefined, 60],
   ]) {
     const ip = '127.0.0.' + limit;
-    const status = op === 'invite' ? 404 : 400;
+    const status = body === undefined ? 404 : 400;
     const batch = Array.from({ length: limit }, () => session()(op, body, status, ip));
     await Promise.all(batch);
     await session()(op, body, 429, ip);
@@ -127,10 +129,12 @@ try {
   for (const [op, body, limit] of [
     ['start', {}, 12],
     ['invite', undefined, 60],
+    ['play', undefined, 60],
+    ['image', undefined, 20],
   ]) {
     const same = session();
     for (let i = 0; i <= limit; i++)
-      await same(op, body, i === limit ? 429 : op === 'invite' ? 404 : 400, '127.1.0.' + (i + 1));
+      await same(op, body, i === limit ? 429 : body === undefined ? 404 : 400, '127.1.0.' + (i + 1));
   }
   log('Start and lookup player quotas enforced across IP changes');
 } finally {

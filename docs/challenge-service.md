@@ -8,6 +8,12 @@ The server requires a dedicated PostgreSQL login with membership in `skyhold_ser
 
 Test only inside a disposable network namespace with a fresh PostgreSQL 16 database named `skyhold_test` on loopback, accessible to the local postgres bootstrap role. Run `npm run test:postgres`. The fixture installs the migration once and switches to the restricted role. Destroy the disposable database after the run. Never expose the local test instance on a public port.
 
+## Browser acceptance
+
+Run `npm run test:rescue` inside the same isolated environment with Playwright Chromium. This builds a connected test demo, opens the regular game UI, copies a verified link to a second browser context, plays from the handoff and waits for the original page to refresh its counts. The test exposes no debug commands to the game.
+
+`/play/<code>` serves HTML with live verified counts. `/og/<code>.png` renders a 1200 × 630 card with the island artwork and failure wave. Counts stay on the landing page. The demo uses a local seed and disables sharing when built without service credentials. A rescue never falls back to a fresh game.
+
 ## Contract
 
 Use `/api/challenge?op=start` with a JSON POST containing exactly one demo island ID under `island` or one rescue `code`. The server returns the attempt ID, revision, island, seed and optional full snapshot. Keep the signed HttpOnly player cookie for the entire battle.
@@ -23,6 +29,8 @@ Fixed one-minute windows use atomic PostgreSQL counters keyed by HMAC of the Ver
 | Start | 30 | 12 |
 | Score | 20 | 6 |
 | Invite lookup | 120 | 60 |
+| Landing | 120 | 60 |
+| OG image | 60 | 20 |
 | Unknown route | 20 | 10 |
 
 Before a public rollout, choose retention periods for abandoned sessions, logs and shared links. The service automatically expires old quota buckets.

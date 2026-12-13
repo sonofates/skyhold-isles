@@ -28,11 +28,12 @@ export function restoreRescue(
   setup: Omit<SimWorldOptions, 'recordCommands' | 'spendItem'>,
   revision: string,
   snapshot: RescueSnapshot,
+  events = new EventBus(),
 ): SimWorld {
   if (!revision || snapshot.revision !== revision || snapshot.levelId !== level.id ||
       !Number.isSafeInteger(snapshot.tick) || snapshot.tick < 0 ||
       snapshot.stateHash !== battleHash(snapshot.state)) throw new Error('Invalid rescue snapshot');
-  const w = new SimWorld(level, new EventBus(), { ...setup, spendItem: undefined, recordCommands: true });
+  const w = new SimWorld(level, events, { ...setup, spendItem: undefined, recordCommands: true });
   const seed = w.seed;
   hydrateBattle(w, snapshot.state);
   if (w.outcome !== 'ongoing' || w.tick !== snapshot.tick || w.seed !== seed ||
