@@ -7,7 +7,7 @@ import {LEVELS_2D as levels} from '../src/data/levels2d/index.ts'
 import {EventBus} from '../src/core/eventBus.ts'
 import {SimWorld} from '../src/sim/world.ts'
 import {findMergePoint} from '../src/sim/groundGraph.ts'
-import {withCampaignTuning} from '../src/data/difficulty.ts'
+import {campaignLevel,withCampaignTuning} from '../src/data/difficulty.ts'
 import {TOWER_DEFS as D} from '../src/data/towers.ts'
 import {setupFor} from '../src/challenge/setup.ts'
 import {campaignKit,driveGlobalAbilities} from './lib/campaignKit.ts'
@@ -78,10 +78,11 @@ function greedy(level,setup,j,passive=false){
 const mode=argv[2]??'both', rows=[]
 assert.ok(['demo','full','both'].includes(mode))
 let xp=0,stars=0
-for (const [i,level] of levels.entries()) {
+for (const [i,source] of levels.entries()) {
+  const level=campaignLevel(source,'normal')
   const id=level.id,seed=(0xa5b30001+65537*i)>>>0
   const row={id,xp,stars}
-  if(mode!=='full' && i<10)row.demo=[0,1,2,3,4].map(j=>greedy(level,setupFor(id,seed),j))
+  if(mode!=='full' && i<10)row.demo=[0,1,2,3,4].map(j=>greedy(source,setupFor(id,seed),j))
   if(mode!=='demo'){
     const kit=campaignKit(xp,stars)
     const options={...kit,modifiers:withCampaignTuning(kit.modifiers,id)}
@@ -100,4 +101,12 @@ for(const row of rows)if(row.demo){
   if(row.full)row.demo.forEach((r,j)=>{
     assert.ok(!r.win||row.full[j].win, row.id+' failed campaign parity for policy '+j)
   })
+}
+
+if(mode!=='demo'){
+  const policies=['archer','cannon','tesla','mortar','ballista']
+  const wins=policies.map((_,j)=>rows.filter(r=>r.full[j].win).length)
+  stdout.write(policies.map((name,j)=>name+' '+wins[j]+'/'+rows.length).join(', ')+'\n')
+  for(const row of rows)assert.ok(row.full.some(r=>r.win), row.id+' lost every policy')
+  for(const [j,n] of wins.entries())assert.ok(n>=20&&n<=35,policies[j]+' outside 20–35 wins')
 }

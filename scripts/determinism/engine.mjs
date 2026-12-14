@@ -2,7 +2,7 @@ import { EventBus } from '../../src/core/eventBus.ts';
 import { FixedTimestepStepper } from '../../src/core/gameLoop.ts';
 import { BALANCE } from '../../src/data/balance.ts';
 import { getLevelById, LEVELS_2D } from '../../src/data/levels2d/index.ts';
-import { VOYAGE_V1_PRESSURE, withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
+import { campaignLevel, VOYAGE_V1_PRESSURE, withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
 import { combineRunModifiers } from '../../src/data/runModifiers.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import { computeSimStateHash, serializeSimReplay } from '../../src/sim/replay.ts';
@@ -66,8 +66,12 @@ function recipe(id, index, diff, hero, profile) {
     },
   };
 }
-function fresh(cfg, record) {
-  const w = new SimWorld(getLevelById(cfg.id), new EventBus(), { ...cfg.options, recordCommands: record });
+export function levelForCase(cfg) {
+  const level = getLevelById(cfg.id);
+  return cfg.profile === 'endless' ? level : campaignLevel(level, cfg.options.modifiers.marketDifficulty);
+}
+function fresh(cfg, record, level = levelForCase(cfg)) {
+  const w = new SimWorld(level, new EventBus(), { ...cfg.options, recordCommands: record });
   if (cfg.profile === 'endless') check(w.startEndlessFromStart(), 'endless init');
   return w;
 }
@@ -130,8 +134,8 @@ function decisions(w, t, send, profile) {
 function trace(w, states) {
   if (w.tick % 300 === 0 || w.outcome !== 'ongoing') states.push([w.tick, computeSimStateHash(w)]);
 }
-function record(cfg) {
-  const w = fresh(cfg, true),
+function record(cfg, level = levelForCase(cfg)) {
+  const w = fresh(cfg, true, level),
     recorder = new RunRecorder(cfg.id),
     states = [];
   let handoff;
@@ -168,7 +172,7 @@ export function generate() {
     const cases = LEVELS_2D.map((l, i) => recipe(l.id, i, 'normal', 'wren', 'campaign'));
     special.forEach(([id, d, h, p = 'extra'], i) => cases.push(recipe(id, i + 100, d, h, p)));
     LEVELS_2D.forEach((l, i) => cases.push(recipe(l.id, i + 200, 'normal', 'wren', 'stress')));
-    return cases.map(record);
+    return cases.map(cfg => record(cfg));
   });
 }
 
@@ -184,7 +188,7 @@ export function beforeBalancePass(cases) {
     // Recreate canonical key order, including the original pressure when present.
     const original = VOYAGE_V1_PRESSURE[cfg.id];
     const archived = original ? combineRunModifiers(modifiers, original) : modifiers;
-    return record({ ...cfg, options: { ...cfg.options, modifiers: archived } });
+    return record({ ...cfg, options: { ...cfg.options, modifiers: archived } }, getLevelById(cfg.id));
   }));
 }
 
@@ -197,7 +201,7 @@ export function beforeChapterFourTuning(cases) {
     if (!['i30', 'i35', 'i36'].includes(cfg.id)) return entry;
     const modifiers = { ...cfg.options.modifiers };
     delete modifiers.formationHp;
-    return record({ ...cfg, options: { ...cfg.options, modifiers } });
+    return record({ ...cfg, options: { ...cfg.options, modifiers } }, getLevelById(cfg.id));
   }));
 }
 
@@ -206,7 +210,7 @@ export function beforeChapterFourTuning(cases) {
 function replay({ log, handoff }, mode) {
   const { cfg, sim } = log;
   const rescue = mode === 'rescue';
-  const w = rescue ? restoreRescue(getLevelById(cfg.id), cfg.options, 'audit', handoff) : fresh(cfg, true);
+  const w = rescue ? restoreRescue(levelForCase(cfg), cfg.options, 'audit', handoff) : fresh(cfg, true);
   const states = [];
   const start = w.tick;
   const inputs = sim.commands.filter((e) => e.tick >= start);

@@ -32,6 +32,7 @@ describe('opening campaign balance', () => {
   });
 
   it('keeps global tuning, competitive modes and the rest of the campaign intact', () => {
+    const lateOffsets: Record<string, number> = { i17: 11, i18: 10, i29: 13, i33: 13 };
     for (const [index, level] of LEVELS_2D.entries()) {
       const id = level.id;
       expect(run(id, '&diff=hard').modifiers).toEqual(composeRunModifiers2D(workshop, [], 'hard'));
@@ -41,6 +42,8 @@ describe('opening campaign balance', () => {
         if (index >= 19) {
           if (difficulty === 'normal' && ['i30', 'i35', 'i36'].includes(id)) {
             expect(mods.formationHp?.fromWave).toBe(level.waves.length);
+          } else if (difficulty === 'normal' && lateOffsets[id]) {
+            expect(mods.formationHp?.fromWave).toBe(lateOffsets[id]);
           } else if (difficulty === 'normal') {
             expect(mods).toEqual({ ...base, towerFireRateMul: CAMPAIGN_RATES });
           } else expect(mods).toBe(base);
@@ -63,6 +66,34 @@ describe('opening campaign balance', () => {
           ...composeRunModifiers2D(workshop, resolved.runConfig.challenges), itemsDisabled: true,
         });
       }
+    }
+  });
+
+  it('changes only the affected pre-finale packs in Normal Frostveil battles', () => {
+    for (const id of ['i35', 'i36']) {
+      const original = island(id);
+      const before = JSON.stringify(original);
+      const resolved = run(id);
+      const waves = resolved.level!.waves;
+      expect(waves).toHaveLength(original.waves.length);
+      const adjusted = id === 'i35' ? [11, 12, 13] : [17];
+      for (const [k, wave] of original.waves.entries()) {
+        if (!adjusted.includes(k + 1)) {
+          expect(waves[k]).toBe(wave);
+          continue;
+        }
+        expect(waves[k]).toEqual({
+          ...wave,
+          clearBonus: wave.clearBonus + (id === 'i35' ? 150 : 0),
+          groups: wave.groups.map(g => ({ ...g, hpScale: (g.hpScale ?? 1) * (id === 'i35' ? 0.78 : 0.55) })),
+        });
+      }
+      expect(waves.at(-1)).toBe(original.waves.at(-1));
+      expect(resolved.modifiers.formationHp).toEqual({ fromWave: waves.length, mul: 0.5 });
+      for (const suffix of ['&diff=easy', '&diff=hard', '&endless=1', '&challenge=' + challengesForLevel(original)[0]]) {
+        expect(run(id, suffix).level).toBe(original);
+      }
+      expect(JSON.stringify(original)).toBe(before);
     }
   });
 

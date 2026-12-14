@@ -253,7 +253,7 @@ const plugin = {
         s = s.replace(/i[1-5]\d: \[[^\]]+\],?/g, '').replace("id === 'i22' || id === 'i54'", 'false');
       if (key === 'data/difficulty.ts') s = substitute(s,
         /const formations = [\s\S]*?(?=export function isDifficultyId)/,
-        'export const withCampaignTuning = base => base;\n');
+        'export const withCampaignTuning = base => base; export const campaignLevel = level => level;\n');
       if (key === 'sim/waveSystem.ts') {
         s = substitute(
           s,

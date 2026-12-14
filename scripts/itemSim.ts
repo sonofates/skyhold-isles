@@ -17,7 +17,7 @@ import { isMainThread, Worker } from 'node:worker_threads';
 import { EventBus } from '../src/core/eventBus.ts';
 import { computeMeteorDamage } from '../src/data/abilities.ts';
 import { BALANCE } from '../src/data/balance.ts';
-import { DIFFICULTY_IDS, starsAwarded, withCampaignTuning, withDifficulty, type DifficultyId } from '../src/data/difficulty.ts';
+import { campaignLevel, DIFFICULTY_IDS, starsAwarded, withCampaignTuning, withDifficulty, type DifficultyId } from '../src/data/difficulty.ts';
 import { ENEMY_DEFS } from '../src/data/enemies.ts';
 import type { LevelDef } from '../src/data/levels/index.ts';
 import { chapterOf } from '../src/data/chapters.ts';
@@ -421,7 +421,7 @@ function driveItems(
 }
 
 export function executeItemSimJob(spec: ItemRunSpec): ItemRunOutcome {
-  const level = LEVELS_2D[spec.levelIndex];
+  const level = campaignLevel(LEVELS_2D[spec.levelIndex], spec.difficulty);
   const baseKit = campaignKit(spec.xp, spec.stars);
   const modifiers = withCampaignTuning(withDifficulty(baseKit.modifiers, spec.difficulty), level.id);
   const kit: CampaignKit = { ...baseKit, modifiers };
@@ -646,7 +646,7 @@ function buildFirstClearEntries(levels: readonly LevelDef[], difficulty: 'easy' 
     const entryXp = xp;
     const entryStars = stars;
     const kit = campaignKit(entryXp, entryStars);
-    const greedyResult = runLevelBalanceSim(level, 'greedy', balanceBuildOrder(level, 'greedy'), {
+    const greedyResult = runLevelBalanceSim(campaignLevel(level, difficulty), 'greedy', balanceBuildOrder(level, 'greedy'), {
       ...kit,
       modifiers: withCampaignTuning(withDifficulty(kit.modifiers, difficulty), level.id),
     });
@@ -842,7 +842,10 @@ function normalBeltProbe(levels: readonly LevelDef[], entries: readonly EntryPro
       baselineOutcome: entry.greedyResult.outcome, baselineWaves: entry.greedyResult.waves });
     const kit = campaignKit(xp, stars);
     const sameKit = kit.heroLevel === entry.kit.heroLevel && stars === entry.stars;
-    const forecast = sameKit ? entry.greedyResult : runLevelBalanceSim(level, 'greedy', balanceBuildOrder(level, 'greedy'), kit);
+    const forecast = sameKit ? entry.greedyResult : runLevelBalanceSim(
+      campaignLevel(level, 'normal'), 'greedy', balanceBuildOrder(level, 'greedy'),
+      { ...kit, modifiers: withCampaignTuning(kit.modifiers, level.id) },
+    );
     const result = sameKit ? paired : executeItemSimJob({ ...spec, xp, stars, baselineOutcome: forecast.outcome, baselineWaves: forecast.waves });
     const base = entry.greedyResult.startingLives - entry.greedyResult.finalLives;
     const same = paired.startingLives - paired.finalLives;

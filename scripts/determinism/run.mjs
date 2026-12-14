@@ -5,9 +5,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { chromium, webkit, firefox } from 'playwright';
-import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { verifyBattle } from '../../src/server/verifyBattle.ts';
-import { beforeBalancePass, beforeChapterFourTuning, generate, lastLife, rangeBoundary, recheck } from './engine.mjs';
+import { beforeBalancePass, beforeChapterFourTuning, generate, lastLife, levelForCase, rangeBoundary, recheck } from './engine.mjs';
 
 const total = 120;
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -29,7 +28,7 @@ assert.equal(
   '7aa926d5e26d7e59403c58844b46f9135a56dc00b005d2ffab7cc69e6a99951f',
   'Changed 120-battle corpus',
 );
-assert.equal(inputs, '56b240e580ff86124640642c2d13a89f741f1edff12b3a7e5b83578cc6bfccc1', 'Changed current campaign corpus');
+assert.equal(inputs, 'e6dd83065492dbf66088daa0798f17e3ab7e759a49b35ab4096173e7811f0850', 'Changed current campaign corpus');
 const edge = lastLife();
 assert.equal(edge.log.sim.summary.outcome, 'won');
 assert.equal(edge.log.sim.summary.lives, 1);
@@ -148,7 +147,7 @@ let verified = 0;
 for (const { log, handoff } of [...cases, edge]) {
   const { cfg, sim } = log;
   const rules = {
-    revision: 'audit', level: getLevelById(cfg.id), setup: cfg.options, endless: cfg.profile === 'endless',
+    revision: 'audit', level: levelForCase(cfg), setup: cfg.options, endless: cfg.profile === 'endless',
     maxTick: 90000, maxInputs: 10000, score: (result) => result.stars, rescueTick: handoff.tick,
   };
   const result = verifyBattle(rules, {

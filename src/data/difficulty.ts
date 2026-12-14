@@ -1,3 +1,4 @@
+import type { LevelDef } from './levels/types.ts';
 import { MARKET_RULES } from './market.ts';
 import { combineRunModifiers, type RunModifierPatch, type RunModifiers } from './runModifiers.ts';
 
@@ -88,7 +89,17 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
     i06: formations(6, 0.68),
     i07: formations(5, 0.64),
     i08: formations(4, 0.72),
-    i09: formations(6, 0.80),
+    i09: formations(6, 0.78),
+    // Previously clearable islands where all five spending styles lost after
+    // the cadence change. Limit compensation to late Normal formations.
+    i10: formations(8, 0.83),
+    i12: formations(12, 0.90),
+    i25: formations(10, 0.85),
+    i16: formations(11, 0.80),
+    i17: formations(11, 0.98),
+    i18: formations(10, 0.90),
+    i29: formations(13, 0.75),
+    i33: formations(13, 0.96),
   },
   easy: {
     i10: formations(12, 0.8),
@@ -102,7 +113,7 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
 
 // Normal story battles only. Keep the shared tower definitions and the demo
 // verifier untouched, and multiply the player's earned Workshop ranks once.
-export const CAMPAIGN_RATES = Object.freeze({ archer: 1.16, cannon: 0.85, tesla: 1.08, mortar: 0.55 });
+export const CAMPAIGN_RATES = Object.freeze({ archer: 1.16, cannon: 0.85, tesla: 1.08, mortar: 0.535 });
 
 /** Apply once when starting an ordinary painted campaign run, after difficulty.
  * Replay playback uses its own recorded modifiers and never looks up this table. */
@@ -110,6 +121,29 @@ export function withCampaignTuning(base: RunModifiers, levelId: string): RunModi
   const patch = campaignTuning[base.marketDifficulty][levelId];
   if (base.marketDifficulty !== 'normal') return patch ? combineRunModifiers(base, patch) : base;
   return combineRunModifiers(base, patch ?? {}, { towerFireRateMul: CAMPAIGN_RATES });
+}
+
+// Resolve after rhythm insertion. Keep the authored islands, other modes and
+// the two existing final-wave modifiers intact. Wave numbers are one-based.
+export function campaignLevel(level: LevelDef, difficulty: DifficultyId): LevelDef {
+  if (difficulty !== 'normal' || (level.id !== 'i35' && level.id !== 'i36')) return level;
+  const forge = level.id === 'i35';
+  const first = forge ? 11 : 17;
+  const last = forge ? 13 : 17;
+  const hp = forge ? 0.78 : 0.55;
+  return {
+    ...level,
+    waves: level.waves.map((wave, index) => {
+      const n = index + 1;
+      if (n < first || n > last || n === level.waves.length) return wave;
+      return {
+        ...wave,
+        // A lighter pack alone still bankrupted the forge defense by wave 16.
+        clearBonus: wave.clearBonus + (forge ? 150 : 0),
+        groups: wave.groups.map(g => ({ ...g, hpScale: (g.hpScale ?? 1) * hp })),
+      };
+    }),
+  };
 }
 
 export function isDifficultyId(v: unknown): v is DifficultyId {

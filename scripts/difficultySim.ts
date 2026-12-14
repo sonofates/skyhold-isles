@@ -4,7 +4,7 @@
  * npm run sim:difficulty -- --levels=l1c,i24     selected islands with full entry progression
  * npm run sim:difficulty -- --sweep=hard         probe nearby patches (--kit=campaign|weak|bare)
  */
-import { DIFFICULTIES, DIFFICULTY_IDS, starsAwarded, withCampaignTuning, type DifficultyId } from '../src/data/difficulty.ts';
+import { campaignLevel, DIFFICULTIES, DIFFICULTY_IDS, starsAwarded, withCampaignTuning, type DifficultyId } from '../src/data/difficulty.ts';
 import type { LevelDef } from '../src/data/levels/index.ts';
 import { chapterOf } from '../src/data/chapters.ts';
 import { LEVELS_2D } from '../src/data/levels2d/index.ts';
@@ -21,7 +21,7 @@ function play(level: LevelDef, profile: Profile, kit: CampaignKit, patch: RunMod
   const base = profile === 'bare' ? combineRunModifiers(patch) : combineRunModifiers(kit.modifiers, patch);
   const modifiers = withCampaignTuning(base, level.id);
   const loadout = profile === 'bare' ? modifiers : { ...kit, modifiers };
-  return runLevelBalanceSim(level, weak ? 'weak' : 'greedy',
+  return runLevelBalanceSim(campaignLevel(level, modifiers.marketDifficulty), weak ? 'weak' : 'greedy',
     balanceBuildOrder(level, weak ? 'weak' : 'greedy'), loadout);
 }
 
