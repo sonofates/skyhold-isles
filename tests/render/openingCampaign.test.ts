@@ -32,7 +32,7 @@ describe('opening campaign balance', () => {
   });
 
   it('keeps global tuning, competitive modes and the rest of the campaign intact', () => {
-    const lateOffsets: Record<string, number> = { i17: 11, i18: 10, i29: 13, i33: 13 };
+    const lateOffsets: Record<string, number> = { i17: 11, i18: 3, i20: 3, i23: 3, i28: 13, i29: 3, i31: 10, i32: 3, i33: 13, i43: 3 };
     for (const [index, level] of LEVELS_2D.entries()) {
       const id = level.id;
       expect(run(id, '&diff=hard').modifiers).toEqual(composeRunModifiers2D(workshop, [], 'hard'));
@@ -65,6 +65,32 @@ describe('opening campaign balance', () => {
         expect(resolved.modifiers).toEqual({
           ...composeRunModifiers2D(workshop, resolved.runConfig.challenges), itemsDisabled: true,
         });
+      }
+    }
+  });
+
+  it('keeps scouting flights and first-clear bonuses local to Normal story waves', () => {
+    const air = ['i12', 'i13', 'i18', 'i20', 'i23', 'i29', 'i32', 'i43'];
+    const bonus: Record<string, number> = { i10: 50, i11: 35, i15: 35, i16: 35, i25: 50, i28: 150 };
+    for (const id of [...air, ...Object.keys(bonus)]) {
+      const original = island(id);
+      const story = run(id).level!;
+      const first = story.waves[0];
+      expect(story.startingGold).toBe(original.startingGold);
+      expect(story.waves).toHaveLength(original.waves.length);
+      if (air.includes(id)) {
+        expect(first.groups.at(-1)?.enemyType).toBe('flyer');
+        expect(first.clearBonus).toBe(original.waves[0].clearBonus);
+        expect(first.groups.slice(0, -1)).toEqual(original.waves[0].groups.map(g => ({ ...g, count: Math.ceil(g.count / 2) })));
+      } else {
+        expect(first.groups).toBe(original.waves[0].groups);
+        expect(first.clearBonus).toBe(original.waves[0].clearBonus + bonus[id]);
+      }
+      for (const [i, wave] of original.waves.entries()) {
+        if (i >= (air.includes(id) && id !== 'i43' ? 2 : 1)) expect(story.waves[i]).toBe(wave);
+      }
+      for (const suffix of ['&diff=easy', '&diff=hard', '&endless=1', '&challenge=' + challengesForLevel(original)[0]]) {
+        expect(run(id, suffix).level).toBe(original);
       }
     }
   });
@@ -102,7 +128,7 @@ describe('opening campaign balance', () => {
     const wave = { groups: [{ enemyType: 'grunt' as const, count: 1, spawnInterval: 1, startDelay: 0, hpScale: 2 }], clearBonus: 0 };
     const level = { ...source, waves: Array.from({ length: 12 }, () => wave) };
     const tuned = withCampaignTuning(NEUTRAL_RUN_MODIFIERS, level.id);
-    expect(tuned.formationHp).toEqual({ fromWave: 12, mul: 0.82 });
+    expect(tuned.formationHp).toEqual({ fromWave: 8, mul: 0.79 });
     const sample = (mods: typeof tuned) => {
       const events = new EventBus();
       const world = new SimWorld(level, events, mods);
@@ -126,9 +152,11 @@ describe('opening campaign balance', () => {
     };
     const before = sample(NEUTRAL_RUN_MODIFIERS);
     const after = sample(tuned);
-    expect(after.slice(0, 11)).toEqual(before.slice(0, 11));
-    expect(Math.abs(after[11] - before[11] * 0.82)).toBeLessThanOrEqual(1);
-    expect(after[11]).toBeLessThan(before[11]);
+    expect(after.slice(0, 7)).toEqual(before.slice(0, 7));
+    for (let i = 7; i < 12; i++) {
+      expect(Math.abs(after[i] - before[i] * 0.79)).toBeLessThanOrEqual(1);
+      expect(after[i]).toBeLessThan(before[i]);
+    }
     expect(wave.groups[0].hpScale).toBe(2);
   });
 });

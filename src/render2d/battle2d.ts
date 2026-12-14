@@ -15,6 +15,7 @@ import { starWallet } from '../game/progression.ts';
 import { codexEnemyUrl, mountCodex2D } from './codex2d.ts';
 import { specPortraitUrl } from './specArt.ts';
 import { t } from '../i18n/index.ts';
+import { mountWaveTip } from './ui/waveTip.ts';
 import { heroName, islandName, islandWaveTitle, towerName } from '../i18n/data.ts';
 import type { AimSceneState, MeleeSceneState } from './debugScenes.ts';
 import { ENEMY_DEFS, ENEMY_TYPES } from '../data/enemies.ts';
@@ -1016,6 +1017,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       ongoing: false,
       overlayOpen: false,
     };
+    const waveTip = mountWaveTip();
     syncHudDom = (): void => {
       const overlay = storyOpen || anySheetOpen() || game.end.visible;
       diffBadge?.update(game.dock.banner, !overlay, waveTextRect);
@@ -1026,6 +1028,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       const hudState = game.debugHud();
       const canNext = ws.canStartNextWave();
       const visible = calm && !overlay && !game.ringOpen && w.outcome === 'ongoing' && canNext && !foeCard?.isShown && !newFoeToast?.isVisible;
+      const tip = waveTip(game, visible && !game.replaying && !coach?.isShown && !towerHint?.debug().shown && !specHint?.isShown);
       const pv = visible ? ws.getNextWavePreview() : null;
       // Update the wave card first so lane marks always avoid its current-frame box (including on resize).
       waveCardScratch.visible = visible;
@@ -1075,6 +1078,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             fitOffsetX: f.offsetX,
             fitOffsetY: f.offsetY,
             card,
+            tip,
             foe,
             toast,
             ring: ring?.box ?? null,
@@ -1094,6 +1098,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
             const diff = diffBadge?.debug();
             const avoid = [
               ...(card ? [card] : []),
+              ...(tip ? [tip] : []),
               ...(foe ? [foe] : []),
               ...(toast ? [toast] : []),
               ...(ring ? [ring.box] : []),

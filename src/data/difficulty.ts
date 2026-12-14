@@ -53,7 +53,6 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDef>> = {
       marketDifficulty: 'hard', itemUseCap: MARKET_RULES.useCap.hard,
       enemyHpMul: 1.09,
       startGoldMul: 0.87, startGoldBonus: -250, killGoldMul: 1.3,
-      abilityCooldownMul: 1.25, heroRespawnMul: 1.25,
     },
     maxStars: 3,
     allowsChallenges: true,
@@ -85,21 +84,32 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
     // own kit, difficulty table and verification hashes independent.
     i02: formations(6, 0.91),
     i03: formations(5, 0.68),
-    i05: formations(3, 0.80),
+    i05: formations(3, 0.66),
     i06: formations(6, 0.68),
     i07: formations(5, 0.64),
-    i08: formations(4, 0.72),
-    i09: formations(6, 0.78),
-    // Previously clearable islands where all five spending styles lost after
-    // the cadence change. Limit compensation to late Normal formations.
-    i10: formations(8, 0.83),
-    i12: formations(12, 0.90),
-    i25: formations(10, 0.85),
-    i16: formations(11, 0.80),
+    i08: formations(4, 0.64),
+    i09: formations(4, 0.61),
+    // Normal story only. Retain the authored groups and boss beats after
+    // the opening. Scale enemy health from the indicated wave onward.
+    i10: formations(8, 0.69),
+    i11: formations(8, 0.79),
+    i12: formations(3, 0.54),
+    i13: formations(3, 0.77),
+    i14: formations(10, 0.62),
+    i15: formations(7, 0.74),
+    i16: formations(9, 0.74),
     i17: formations(11, 0.98),
-    i18: formations(10, 0.90),
-    i29: formations(13, 0.75),
+    i18: formations(3, 0.60),
+    i20: formations(3, 0.81),
+    i23: formations(3, 0.78),
+    i25: formations(5, 0.93),
+    i26: formations(7, 0.89),
+    i28: formations(13, 0.96),
+    i29: formations(3, 0.72),
+    i31: formations(10, 0.90),
+    i32: formations(3, 0.76),
     i33: formations(13, 0.96),
+    i43: formations(3, 0.55),
   },
   easy: {
     i10: formations(12, 0.8),
@@ -118,10 +128,52 @@ export function withCampaignTuning(base: RunModifiers, levelId: string): RunModi
   return patch ? combineRunModifiers(base, patch) : base;
 }
 
+// Pay for an early upgrade or split the opening between air and ground.
+// Numbers are wave one and wave two counts. Only the named story islands
+// change, so daily, custom, endless and Long Voyage use the authored levels.
+type Opening = { bonus: number } | { flyers: readonly [number, number]; hp: number };
+const openings: Readonly<Partial<Record<string, Opening>>> = {
+  i10: { bonus: 50 },
+  i11: { bonus: 35 },
+  i12: { flyers: [12, 6], hp: 2.8 },
+  i13: { flyers: [13, 3], hp: 2.3 },
+  i15: { bonus: 35 },
+  i16: { bonus: 35 },
+  i18: { flyers: [13, 3], hp: 4 },
+  i20: { flyers: [13, 3], hp: 3.3 },
+  i23: { flyers: [14, 4], hp: 3 },
+  i25: { bonus: 50 },
+  i28: { bonus: 150 },
+  i29: { flyers: [13, 5], hp: 2.3 },
+  i32: { flyers: [12, 6], hp: 3 },
+  i43: { flyers: [18, 0], hp: 2.3 },
+};
+
+function openingWaves(level: LevelDef, plan: Opening): LevelDef {
+  return {
+    ...level,
+    waves: level.waves.map((wave, index) => {
+      if ('bonus' in plan) return index === 0 ? { ...wave, clearBonus: wave.clearBonus + plan.bonus } : wave;
+      const count = plan.flyers[index];
+      if (!count) return wave;
+      return {
+        ...wave,
+        groups: [
+          ...wave.groups.map(g => ({ ...g, count: Math.ceil(g.count / 2) })),
+          { enemyType: 'flyer' as const, count, startDelay: 1, spawnInterval: plan.flyers[1] ? 0.52 : 0.46, hpScale: plan.hp },
+        ],
+      };
+    }),
+  };
+}
+
 // Resolve after rhythm insertion. Keep the authored islands, other modes and
 // the two existing final-wave modifiers intact. Wave numbers are one-based.
 export function campaignLevel(level: LevelDef, difficulty: DifficultyId): LevelDef {
-  if (difficulty !== 'normal' || (level.id !== 'i35' && level.id !== 'i36')) return level;
+  if (difficulty !== 'normal') return level;
+  const plan = openings[level.id];
+  if (plan) return openingWaves(level, plan);
+  if (level.id !== 'i35' && level.id !== 'i36') return level;
   const forge = level.id === 'i35';
   const first = forge ? 11 : 17;
   const last = forge ? 13 : 17;

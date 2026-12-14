@@ -191,6 +191,7 @@ export interface LaneMarkPlaceInputs {
   readonly fitOffsetX: number;
   readonly fitOffsetY: number;
   readonly card: Rect | null;
+  readonly tip?: Rect | null;
   readonly foe: Rect | null;
   readonly toast: Rect | null;
   readonly ring: Rect | null;
@@ -219,6 +220,7 @@ export function laneMarkPlaceKey(i: LaneMarkPlaceInputs): string {
     i.fitOffsetX,
     i.fitOffsetY,
     rKey(i.card),
+    rKey(i.tip ?? null),
     rKey(i.foe),
     rKey(i.toast),
     rKey(i.ring),

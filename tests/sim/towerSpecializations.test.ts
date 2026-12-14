@@ -186,7 +186,7 @@ describe('plot tower specializations', () => {
     const encounter: LevelDef = {
       ...level,
       id: 'kiln-overlap',
-      enemyHpScale: 0.93, // The armored golem survives both opening shells with 24 HP.
+      enemyHpScale: 200 / 340, // Leave 24 HP after two 88-damage impacts for the two Banked Fire ticks.
       layout2d: {
         ...level.layout2d!, entrances: [entrance], goal, paths: [lane], flightPath: lane,
         plots: [{ x: 1, z: 5 }, { x: 1, z: -5 }],
@@ -213,9 +213,9 @@ describe('plot tower specializations', () => {
     expect(world.startNextWave()).toBe(true);
     while (world.outcome === 'ongoing' && world.tick < 600) world.fixedTick(BALANCE.fixedDt);
     expect(radii).toEqual(order === 'first' ? [2.8, 2] : [2, 2.8]);
-    expect(hits).toEqual([146, 146, 16, 8]);
-    expect(standard).toMatchObject({ totalDamageDealt: 146, kills: 0, shotCount: 1 });
-    expect(kiln).toMatchObject({ totalDamageDealt: 170, kills: 1, shotCount: 1 });
+    expect(hits).toEqual([88, 88, 16, 8]);
+    expect(standard).toMatchObject({ totalDamageDealt: 88, kills: 0, shotCount: 1 });
+    expect(kiln).toMatchObject({ totalDamageDealt: 112, kills: 1, shotCount: 1 });
     expect(world).toMatchObject({ outcome: 'won', enemiesKilledTotal: 1, gold: gold + 10 + 15 });
 
     const log = parseSimReplay(serializeSimReplay(world.exportReplay()))!;

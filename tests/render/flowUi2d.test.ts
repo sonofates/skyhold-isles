@@ -570,6 +570,7 @@ describe('next-wave caves', () => {
     };
     const k0 = laneMarkPlaceKey(base);
     expect(laneMarkPlaceKey({ ...base })).toBe(k0);
+    expect(laneMarkPlaceKey({ ...base, tip: { x: 250, y: 8, w: 410, h: 78 } })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, waveKey: 'i20|0|10' })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, fitOffsetX: -200 })).not.toBe(k0);
     expect(laneMarkPlaceKey({ ...base, viewW: 800 })).not.toBe(k0);

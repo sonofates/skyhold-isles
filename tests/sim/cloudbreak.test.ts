@@ -125,7 +125,11 @@ it.each(['before launch', 'in flight', 'never'] as const)('switches roads with S
 it.each(['normal', 'hard'] as const)('holds Night Freight and clears Moonwell with Stone Petals on %s', difficulty => {
   const kit = campaignKit(1_000_000, 42);
   const profile = { ...kit, modifiers: combineRunModifiers(kit.modifiers, DIFFICULTIES[difficulty].patch) };
-  const result = runLevelBalanceSim(I15, 'greedy', balanceBuildOrder(I15, 'greedy'), profile);
+  // A chain tower covers Night Freight's early groups before Stone Petals is available.
+  const order = balanceBuildOrder(I15, 'greedy').map(step =>
+    difficulty === 'hard' && step.action === 'build' && step.col === 4
+      ? { ...step, towerType: 'tesla' as const } : step);
+  const result = runLevelBalanceSim(I15, 'greedy', order, profile);
   const nightFreight = I15.waves.findIndex(wave => wave.name === 'Night Freight');
   expect(result.waves[nightFreight]?.livesLost).toBe(0);
   expect(result).toMatchObject({ outcome: 'won', towerPurchases: ['cloudbreak', 'stonepetals'], invalidActions: 0 });

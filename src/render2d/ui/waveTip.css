@@ -1,0 +1,9 @@
+.route-tip {
+  z-index: 23; cursor: pointer; white-space: pre-line; font-family: 'Fredoka Variable', sans-serif;
+  line-height: 1.25; font-weight: 600; min-height: 44px;
+  position:fixed; top:max(6px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  width:max-content; max-width:58vw; font-size:clamp(14px,1.7vw,19px);
+  padding:8px 14px; color:#ffedc0; background:#103447f5;
+  border:2px solid #f4bd59; border-radius:16px; box-shadow:0 3px 0 #381f18;
+}
+.route-tip[hidden] { display: none; }

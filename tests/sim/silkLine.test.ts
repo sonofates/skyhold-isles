@@ -91,7 +91,8 @@ it.each([
 });
 
 it.each(['normal', 'hard'] as const)('clears Emberglass Sanctum with both upgraded branches on %s', difficulty => {
-  const kit = campaignKit(1_000_000, 44);
+  // Wren covers the flyers while the Hard opening invests in slows.
+  const kit = campaignKit(1_000_000, 44, difficulty === 'hard' ? 'wren' : 'bran');
   const profile = { ...kit, modifiers: combineRunModifiers(kit.modifiers, DIFFICULTIES[difficulty].patch) };
   // Slow both approaches on Hard so the two specialist branches get time to fire.
   const picks: Record<number, 'ballista' | 'frost' | 'cannon' | 'tesla'> = difficulty === 'hard'

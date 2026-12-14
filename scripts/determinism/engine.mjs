@@ -207,6 +207,11 @@ export function beforeBalancePass(cases) {
   return archivedTowers(() => noRandom(() => cases.map((entry) => {
     const { cfg } = entry.log;
     const current = cfg.options.modifiers;
+    // Both historical corpora used the former Hard cooldown and respawn penalties.
+    if (current.marketDifficulty === 'hard') {
+      const modifiers = { ...current, abilityCooldownMul: 1.25, heroRespawnMul: 1.25 };
+      return record({ ...cfg, options: { ...cfg.options, modifiers } });
+    }
     if (current.marketDifficulty !== 'normal' || cfg.profile === 'endless') return record(cfg);
     const modifiers = { ...current, towerFireRateMul: {} };
     delete modifiers.formationHp;

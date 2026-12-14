@@ -401,7 +401,7 @@ describe('hero combat, passives, death & respawn', () => {
     expect(Math.hypot(world.hero!.x - world.hero!.spawnX, world.hero!.z - world.hero!.spawnZ)).toBeGreaterThan(5);
   });
 
-  it('respawns at last commanded rally point even if killed mid-walk, and preserves Hard heroRespawnMul timer', () => {
+  it('respawns at last commanded rally point even if killed mid-walk, and preserves a custom heroRespawnMul timer', () => {
     const events = new EventBus();
     const died: GameEventMap['heroDied'][] = [];
     const respawned: GameEventMap['heroRespawn'][] = [];
@@ -435,7 +435,7 @@ describe('hero combat, passives, death & respawn', () => {
     expect(died).toHaveLength(1);
     expect(died[0].respawnSec).toBeCloseTo(baseStats.respawnSec * 1.25, 5);
 
-    // Remove the ambusher so (-6, 3) is clear when Hard respawn timer expires.
+    // Remove the ambusher so (-6, 3) is clear when the custom respawn timer expires.
     ambusher.hp = 0;
     ambusher.active = false;
     world.enemyPool.clear();

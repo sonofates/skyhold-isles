@@ -1,3 +1,4 @@
+import { WAVE_COUNTERS } from '../../src/i18n/waveCounters.ts';
 import { checkBundle } from '../checkBundle.mjs';
 import { Buffer } from 'node:buffer';
 import { narrowEffects } from './effects.mjs';
@@ -167,6 +168,7 @@ const stubs = {
   'platform/platform.ts':
     'export const getPlatform=()=>({isSteam:false,isMobile:false,onPause:()=>()=>{},onResume:()=>()=>{}});',
   'platform/index.ts': "export {getPlatform} from './platform.ts';",
+  'i18n/waveCounters.ts': exportsOf({ WAVE_COUNTERS: allowed(WAVE_COUNTERS, [...enemies]) }),
   'i18n/en.ts': exportsOf({ EN: messages(EN) }),
   'i18n/tr.ts': exportsOf({ TR: messages(TR) }),
   'i18n/dataTr.ts': exportsOf({

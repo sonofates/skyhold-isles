@@ -13,8 +13,8 @@ uses the island-specific rules below in addition to the global difficulty settin
 | Starting gold from island | ×1.25 | ×1 | ×0.87, then −250 gold |
 | Kill gold | ×1 | ×1 | ×1.30 |
 | Starting lives before Bastion | 25 | 20 | 20 |
-| Global ability cooldowns | ×1 | ×1 | ×1.25 |
-| Hero respawn time | ×1 | ×1 | ×1.25 |
+| Global ability cooldowns | ×1 | ×1 | ×1 |
+| Hero respawn time | ×1 | ×1 | ×1 |
 | Stars awarded per win | 1 | 1–3 | 1–3 |
 | Challenges available | No | Yes | Yes |
 | Hard ribbon | | | On victory |
@@ -25,7 +25,16 @@ spells. The first kills fund the first tower. Later islands with larger treasuri
 towers, and the higher kill bounty helps fund upgrades. Easy’s five extra lives stack with
 Bastion. A challenge life cap takes precedence over bonus lives.
 
-## Opening campaign
+## Shared tower rules
+
+All modes use the same tower table. Earned Workshop upgrades and active abilities
+still apply. Difficulty leaves hero respawn and ability cooldowns unchanged.
+The [December balance report](global-tower-balance-2026-12-14.md) covers the
+current wave changes and the 325-run campaign and demo check.
+
+## Opening campaign before the shared tower update
+
+The figures below describe the earlier balance pass.
 
 The `sim:balance` constraints on the shared island definitions stay in force, including the
 weak-script losses on Heroic and Master. For regular 2D campaign attempts, the intended changes

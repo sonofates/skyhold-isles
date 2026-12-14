@@ -1,0 +1,37 @@
+import type { EnemyType, TowerType } from '../core/types.ts';
+
+// Keep each line short enough to read during the build countdown. Summons
+// arrive without a wave group, so telegraph their mechanic with their caster.
+export const WAVE_COUNTERS: Record<EnemyType, readonly [string, string, ...TowerType[]]> = {
+  grunt: ['Cover the first bend.', 'İlk virajı koru.', 'archer', 'cannon'],
+  runner: ['Slow the pack on a bend.', 'Virajda sürüyü yavaşlat.', 'frost'],
+  brute: ['Pierce its armor or use heavy shots.', 'Zırhına karşı ağır vuruş kullan.', 'ballista', 'cannon', 'mortar'],
+  flyer: ['Build under the flight path.', 'Uçuş hattının altına kule kur.', 'archer', 'tesla'],
+  healer: ['Take out the healer first.', 'Önce şifacıyı indir.', 'tesla', 'mortar'],
+  splitter: ['Hit the hatchlings together.', 'Yavruları topluca vur.', 'cannon', 'tesla'],
+  warden: ['Break several shields at once.', 'Kalkanları topluca kır.', 'tesla', 'mortar'],
+  burrower: ['Cover the road where it resurfaces.', 'Yüzeye çıktığı yeri koru.', 'cannon', 'mortar'],
+  carrier: ['Bring it down far from the keep.', 'Kaleye yaklaşmadan düşür.', 'archer', 'tesla'],
+  blinker: ['Slow it to delay its jump.', 'Sıçramasını geciktirmek için yavaşlat.', 'frost'],
+  golem: ['Slow it to crack the shell.', 'Kabuğunu çatlatmak için yavaşlat.', 'frost'],
+  mite: ['Use splash damage on the swarm.', 'Sürüye alan hasarı ver.', 'cannon', 'mortar'],
+  hexer: ['Build two tiles back from the road.', 'Kuleleri yoldan iki kare uzağa kur.'],
+  bellrunner: ['Block its sprint or slow it.', 'Koşusunu kes ya da yavaşlat.', 'frost', 'barracks'],
+  kilnback: ['Strip the plates with rapid hits.', 'Hızlı atışlarla zırhını sök.', 'archer'],
+  reedpiper: ['Wait for the last note to slow it.', 'Yavaşlatmak için son notayı bekle.', 'frost'],
+  draftwing: ['Break up the flock with chain hits.', 'Zincirleme vuruşla sürüyü dağıt.', 'tesla'],
+  rimebeetle: ['Shoot from beyond the frost.', 'Donma alanının dışından vur.', 'ballista', 'mortar'],
+  sledguard: ['Keep hitting so the shield stays down.', 'Kalkan yenilenmeden tekrar vur.', 'tesla', 'mortar'],
+  glacier_warden: ['Spread towers along both sides of the road.', 'Kuleleri yolun iki yanına dağıt.'],
+  duskhound: ['Hit the whole pack before it enrages.', 'Öfkelenmeden sürünün tamamını vur.', 'mortar', 'tesla'],
+  veilcaster: ['Pick it off from outside its reach.', 'Menziline girmeden uzaktan indir.', 'ballista', 'mortar'],
+  eclipse_sovereign: ['Save burst damage for both halves of the split.', 'Bölününce iki yarıyı da hızla indir.'],
+  eclipse_shade: ['Focus on one half at a time.', 'Her seferinde tek yarıya odaklan.'],
+  mirage: ['Hit the dancer to dispel its doubles.', 'Kopyaları yok etmek için dansçıyı vur.'],
+  mirage_double: ['Target the dancer instead.', 'Dansçıyı hedef al.'],
+  glasswing: ['Use a stream of quick hits.', 'Peş peşe hızlı vuruşlar yap.', 'archer', 'sunlens'],
+  dune_wyrm: ['Break the coils, then strike the head.', 'Önce halkaları kır, sonra başını vur.'],
+  wyrm_coil: ['Break the coils to expose the head.', 'Başı açığa çıkarmak için halkaları kır.'],
+  tempest: ['Save a heavy hit for each phase.', 'Her evreye ağır bir vuruş sakla.', 'ballista'],
+  boss: ['Keep heavy damage ready for its escorts.', 'Muhafızları için ağır hasar sakla.', 'mortar', 'ballista'],
+};

@@ -113,6 +113,12 @@ if(mode!=='demo'){
   const policies=['archer','cannon','tesla','mortar','ballista']
   const wins=policies.map((_,j)=>rows.filter(r=>r.full[j].win).length)
   stdout.write(policies.map((name,j)=>name+' '+wins[j]+'/'+rows.length).join(', ')+'\n')
+  assert.equal(rows.length,55)
+  const cliffs=['i10','i11','i12','i13','i14','i15','i16','i17','i18','i20','i23','i25','i26','i28','i29','i31','i32','i33','i37','i43']
+  for(const id of cliffs){
+    const row=rows.find(r=>r.id===id)
+    assert.ok(row && row.full.filter(r=>r.win).length>=2,id+' below two winning policies')
+  }
   for(const row of rows)assert.ok(row.full.some(r=>r.win), row.id+' lost every policy')
   for(const [j,n] of wins.entries())assert.ok(n>=20&&n<=35,policies[j]+' outside 20–35 wins')
 }

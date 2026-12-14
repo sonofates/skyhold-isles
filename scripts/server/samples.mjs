@@ -15,8 +15,9 @@ export function sampleBattle() {
   const setup = setupFor(island, 12345);
   const world = new SimWorld(level, new EventBus(), { ...setup, recordCommands: true });
   try {
-    assert.ok(world.placeTowerOnPlot(14, 'frost'));
-    assert.ok(world.placeTowerOnPlot(15, 'archer'));
+    // A verified 15-second rescue with both defenses inside the v4 card frame.
+    assert.ok(world.placeTowerOnPlot(14, 'archer'));
+    assert.ok(world.placeTowerOnPlot(11, 'archer'));
     world.startNextWave();
     while (world.outcome === 'ongoing' && world.tick < 40000) world.fixedTick(1 / 60);
     assert.equal(world.outcome, 'lost');

@@ -50,7 +50,7 @@ describe('difficulty data', () => {
     expect(isNeutralRun(withDifficulty(NEUTRAL_RUN_MODIFIERS, 'normal'))).toBe(true);
   });
 
-  it('Easy softens foes and adds gold and lives; Hard toughens foes and slows the hero', () => {
+  it('difficulty changes enemies and resources while preserving combat stats', () => {
     const e = withDifficulty(NEUTRAL_RUN_MODIFIERS, 'easy');
     expect(e.enemyHpMul).toBeLessThan(1);
     expect(e.enemySpeedMul).toBeLessThan(1);
@@ -59,7 +59,11 @@ describe('difficulty data', () => {
     const h = withDifficulty(NEUTRAL_RUN_MODIFIERS, 'hard');
     expect(h.enemyHpMul).toBeGreaterThan(1);
     expect(h.startGoldMul).toBeLessThan(1);
-    expect(h.heroRespawnMul).toBeGreaterThan(1);
+    for (const mods of [e, h]) {
+      expect(mods.heroRespawnMul).toBe(1);
+      expect(mods.abilityCooldownMul).toBe(1);
+      expect(mods.towerFireRateMul).toEqual({});
+    }
     expect(isNeutralRun(h)).toBe(false);
   });
 
@@ -111,12 +115,12 @@ describe('hero respawn modifier', () => {
     expect(isNeutralRun(combineRunModifiers({ heroRespawnMul: 1.25 }))).toBe(false);
   });
 
-  it('scales the fielded hero respawn timer in the sim', () => {
+  it('keeps the fielded hero respawn timer identical on Hard', () => {
     const level = LEVELS_2D[0];
     const base = new SimWorld(level, new EventBus(), { heroId: 'bran', heroLevel: 1 });
     const hard = new SimWorld(level, new EventBus(), { heroId: 'bran', heroLevel: 1, modifiers: withDifficulty(NEUTRAL_RUN_MODIFIERS, 'hard') });
     const r0 = base.hero!.stats.respawnSec;
-    expect(hard.hero!.stats.respawnSec).toBeCloseTo(r0 * (DIFFICULTIES.hard.patch.heroRespawnMul ?? 1), 6);
+    expect(hard.hero!.stats.respawnSec).toBe(r0);
     expect(hard.startingLives).toBe(DIFFICULTIES.hard.patch.maxLives ?? base.startingLives);
     expect(hard.gold).toBeLessThan(base.gold);
   });
@@ -305,7 +309,7 @@ describe('selector wording', () => {
     expect(difficultyRuleText('easy')).toContain('en çok 1★');
   });
 
-  it("shows Hard's flat starting-gold cut next to its percentage (and the kill gold / recharge)", () => {
+  it("shows Hard's flat starting-gold cut next to its percentage and the kill gold increase", () => {
     setLocale('en');
     const p = DIFFICULTIES.hard.patch;
     const n = Math.round((1 - (p.startGoldMul ?? 1)) * 100);
@@ -313,7 +317,7 @@ describe('selector wording', () => {
     expect(g).toBeGreaterThan(0);
     expect(difficultyRuleText('hard')).toContain(`starting gold −${n}% −${g}`);
     if ((p.killGoldMul ?? 1) > 1) expect(difficultyRuleText('hard')).toContain(`+${Math.round(((p.killGoldMul ?? 1) - 1) * 100)}% gold per foe`);
-    if ((p.abilityCooldownMul ?? 1) > 1) expect(difficultyRuleText('hard')).toContain('abilities recharge');
+    expect(difficultyRuleText('hard')).not.toContain('abilities recharge');
     setLocale('tr');
     expect(difficultyRuleText('hard')).toContain(`başlangıç altını −%${n} −${g}`);
     expect(difficultyRuleText('easy')).toContain('başlangıç altını +%25');
