@@ -495,7 +495,7 @@ export class Game2D {
     this.soldiers.setMelee(this.melee);
     this.heroes = new HeroLayer(art, this.map, this.layers, this.tex, this.fx);
     this.hud = new Hud(art);
-    this.ring = new BuildRing(art);
+    this.ring = new BuildRing(art, type => this.world.combatSystem.towerRateMul[type] ?? 1);
     this.ring.desktop = this.quality.isDesktop;
     this.hud.desktop = this.quality.isDesktop;
     this.end = new EndPanel(art);

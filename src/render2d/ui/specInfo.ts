@@ -79,7 +79,7 @@ export function shownRateGain(speedMul: number): string {
   return a === b ? a : t('common.range', { a, b });
 }
 
-function fmt(v: number | undefined, f: Fmt): string {
+function fmt(v: number | undefined, f: Fmt, rateMul: number): string {
   if (v === undefined || v === 0) return t('spec.none');
   switch (f) {
     case 'pct':
@@ -99,7 +99,7 @@ function fmt(v: number | undefined, f: Fmt): string {
     case 'int':
       return String(Math.round(v));
     case 'rate':
-      return num(shownRate(v));
+      return num(shownRate(v, 1, rateMul));
     case 'haste':
       return shownRateGain(1 + v);
     case 'num':
@@ -120,7 +120,7 @@ export interface StatChange {
 const LOWER_BETTER: ReadonlySet<keyof TowerTierStats> = new Set(['minRange', 'soldierRespawnSec', 'overloadEvery', 'volleyEvery']);
 
 /** Stat lines that differ between `before` and `after` (both absolute), labelled and formatted. */
-export function statChanges(type: TowerType, before: TowerTierStats, after: TowerTierStats): StatChange[] {
+export function statChanges(type: TowerType, before: TowerTierStats, after: TowerTierStats, rateMul = 1): StatChange[] {
   const out: StatChange[] = [];
   for (const [key, f] of SHOWN) {
     if (type === 'barracks' && SKIP_FOR_BARRACKS.has(key)) continue;
@@ -129,7 +129,7 @@ export function statChanges(type: TowerType, before: TowerTierStats, after: Towe
     if (Math.abs(a - b) < 1e-9) continue;
     // "every N" with N = 0 means the effect is gone: worse, whatever the direction rule says.
     const better = b === 0 && LOWER_BETTER.has(key) ? false : a === 0 && LOWER_BETTER.has(key) ? true : LOWER_BETTER.has(key) ? b < a : b > a;
-    out.push({ key, label: t(`spec.stat.${key}` as MsgKey), from: fmt(a, f), to: fmt(b, f), up: better });
+    out.push({ key, label: t(`spec.stat.${key}` as MsgKey), from: fmt(a, f, rateMul), to: fmt(b, f, rateMul), up: better });
   }
   return out;
 }
@@ -140,16 +140,16 @@ export function branchStats(type: TowerType, branch: TowerSpecializationDef): To
 }
 
 /** What a branch changes against the family's tier III. */
-export function branchChanges(type: TowerType, branch: TowerSpecializationDef): StatChange[] {
-  return statChanges(type, getTowerTierStats(type, 3), branchStats(type, branch));
+export function branchChanges(type: TowerType, branch: TowerSpecializationDef, rateMul = 1): StatChange[] {
+  return statChanges(type, getTowerTierStats(type, 3), branchStats(type, branch), rateMul);
 }
 
 /** What an ability changes on top of its branch. */
-export function abilityChanges(type: TowerType, branch: TowerSpecializationDef, abilityId: string): StatChange[] {
+export function abilityChanges(type: TowerType, branch: TowerSpecializationDef, abilityId: string, rateMul = 1): StatChange[] {
   const a = branch.abilities.find((x) => x.id === abilityId);
   if (!a) return [];
   const base = branchStats(type, branch);
-  return statChanges(type, base, { ...base, ...a.changes });
+  return statChanges(type, base, { ...base, ...a.changes }, rateMul);
 }
 
 /** The family's branch with this id, or null. */

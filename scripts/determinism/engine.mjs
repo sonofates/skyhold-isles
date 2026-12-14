@@ -2,7 +2,7 @@ import { EventBus } from '../../src/core/eventBus.ts';
 import { FixedTimestepStepper } from '../../src/core/gameLoop.ts';
 import { BALANCE } from '../../src/data/balance.ts';
 import { getLevelById, LEVELS_2D } from '../../src/data/levels2d/index.ts';
-import { withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
+import { VOYAGE_V1_PRESSURE, withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
 import { combineRunModifiers } from '../../src/data/runModifiers.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 import { computeSimStateHash, serializeSimReplay } from '../../src/sim/replay.ts';
@@ -170,6 +170,22 @@ export function generate() {
     LEVELS_2D.forEach((l, i) => cases.push(recipe(l.id, i + 200, 'normal', 'wren', 'stress')));
     return cases.map(record);
   });
+}
+
+// The archived audit recipes have no Workshop ranks. Keep their recordings
+// reproducible without altering the live rules passed to any of the engines.
+export function beforeBalancePass(cases) {
+  return noRandom(() => cases.map((entry) => {
+    const { cfg } = entry.log;
+    const current = cfg.options.modifiers;
+    if (current.marketDifficulty !== 'normal' || cfg.profile === 'endless') return entry;
+    const modifiers = { ...current, towerFireRateMul: {} };
+    delete modifiers.formationHp;
+    // Recreate canonical key order, including the original pressure when present.
+    const original = VOYAGE_V1_PRESSURE[cfg.id];
+    const archived = original ? combineRunModifiers(modifiers, original) : modifiers;
+    return record({ ...cfg, options: { ...cfg.options, modifiers: archived } });
+  }));
 }
 
 // Retain the original input fingerprint as well as the current one. Earlier

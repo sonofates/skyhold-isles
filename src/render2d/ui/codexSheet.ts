@@ -308,9 +308,9 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
             el('div', 'pu-spec-titles', {}, el('div', 'pu-cx-title pu-ink pu-spec-name', {}, specName(b.id)), el('div', 'pu-ink-soft pu-spec-role', {}, specRole(b.id)), price(b.cost)),
           ),
           el('p', 'pu-cx-desc pu-ink pu-spec-desc', {}, specDesc(b.id)),
-          changeList(branchChanges(id, b)),
+          changeList(branchChanges(id, b, opts.towerRateMul?.(id))),
           el('div', 'pu-cx-sub pu-letter pu-spec-sub', {}, t('spec.unlocks')),
-          abilityBlock(id, b),
+          abilityBlock(id, b, opts.towerRateMul?.(id)),
         ),
       );
     }

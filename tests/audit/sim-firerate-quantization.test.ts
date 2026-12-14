@@ -10,6 +10,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
+import { CAMPAIGN_RATES, withCampaignTuning } from '../../src/data/difficulty.ts';
+import { NEUTRAL_RUN_MODIFIERS } from '../../src/data/runModifiers.ts';
 import { LEVELS } from '../../src/data/levels/index.ts';
 import { effectiveFireRate, getTowerTierStats } from '../../src/data/towers.ts';
 import type { TowerType } from '../../src/core/types.ts';
@@ -18,9 +20,9 @@ import { tierLine } from '../../src/render2d/ui/codexSheet.ts';
 import { statRows } from '../../src/render2d/uiLayout.ts';
 import { SimWorld } from '../../src/sim/world.ts';
 
-function shotsPerMinute(type: TowerType, tier: 1 | 2 | 3): number {
+function shotsPerMinute(type: TowerType, tier: 1 | 2 | 3, mods = NEUTRAL_RUN_MODIFIERS): number {
   const events = new EventBus();
-  const world = new SimWorld(LEVELS[0], events);
+  const world = new SimWorld(LEVELS[0], events, mods);
   world.gold = 10_000;
   const tower = world.placeTower(4, 3, type)!;
   while (tower.tier < tier) world.upgradeTower(tower.id);
@@ -65,6 +67,19 @@ describe('audit: tower fire-rate tick quantization', () => {
       setLocale('en');
     },
   );
+
+  it('uses the active Normal campaign cadence for purchases, upgrades and the codex', () => {
+    const mods = withCampaignTuning(NEUTRAL_RUN_MODIFIERS, 'l1c');
+    for (const type of Object.keys(CAMPAIGN_RATES) as (keyof typeof CAMPAIGN_RATES)[]) {
+      for (const tier of [1, 2, 3] as const) {
+        const rate = shotsPerMinute(type, tier, mods);
+        const multiplier = CAMPAIGN_RATES[type];
+        const label = statRows(type, tier, multiplier)[2].label;
+        expect(label).toContain(String(rate));
+        expect(tierLine(type, tier, multiplier)).toContain(label);
+      }
+    }
+  });
 
   // TODO(balance): Re-enable with a reviewed fractional-reload change. Repeated
   // subtraction leaves a positive remainder at tick 120, so the mortar takes 121.

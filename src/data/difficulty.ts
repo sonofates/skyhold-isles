@@ -62,21 +62,23 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDef>> = {
 // One-based wave numbers, as shown to the player. Preserve the opening waves,
 // existing group multipliers, gold rewards and the shared island data.
 const formations = (fromWave: number, mul: number): RunModifierPatch => ({ formationHp: { fromWave, mul } });
+// Long Voyage v1 was calibrated against this pressure table. Keep it independent
+// of changes to hero progression and shooting rates in the story campaign.
+export const VOYAGE_V1_PRESSURE: Readonly<Partial<Record<string, RunModifierPatch>>> = {
+  i03: formations(11, 0.68),
+  i06: formations(12, 0.95),
+  i08: formations(13, 0.9),
+  i09: formations(12, 0.91),
+  i11: formations(12, 0.82),
+  i14: formations(11, 0.75),
+  i15: formations(11, 0.68),
+  i16: formations(15, 0.9),
+  i30: formations(15, 0.92),
+  i35: formations(17, 0.50),
+  i36: formations(18, 0.50),
+};
 const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunModifierPatch>>>> = {
-  normal: {
-    i03: formations(11, 0.68),
-    i06: formations(12, 0.95),
-    i08: formations(13, 0.9),
-    i09: formations(12, 0.91),
-    i11: formations(12, 0.82),
-    i14: formations(11, 0.75),
-    i15: formations(11, 0.68),
-    i16: formations(15, 0.9),
-    // Chapter four, Normal campaign only. The opening and economy stay intact.
-    i30: formations(15, 0.92),
-    i35: formations(17, 0.50),
-    i36: formations(18, 0.50),
-  },
+  normal: VOYAGE_V1_PRESSURE,
   easy: {
     i10: formations(12, 0.8),
     i12: formations(12, 0.6),
@@ -87,11 +89,16 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
   hard: {},
 };
 
+// Normal story battles only. Keep the shared tower definitions and the demo
+// verifier untouched, and multiply the player's earned Workshop ranks once.
+export const CAMPAIGN_RATES = Object.freeze({ archer: 1.16, cannon: 0.85, tesla: 1.08, mortar: 0.55 });
+
 /** Apply once when starting an ordinary painted campaign run, after difficulty.
  * Replay playback uses its own recorded modifiers and never looks up this table. */
 export function withCampaignTuning(base: RunModifiers, levelId: string): RunModifiers {
   const patch = campaignTuning[base.marketDifficulty][levelId];
-  return patch ? combineRunModifiers(base, patch) : base;
+  if (base.marketDifficulty !== 'normal') return patch ? combineRunModifiers(base, patch) : base;
+  return combineRunModifiers(base, patch ?? {}, { towerFireRateMul: CAMPAIGN_RATES });
 }
 
 export function isDifficultyId(v: unknown): v is DifficultyId {

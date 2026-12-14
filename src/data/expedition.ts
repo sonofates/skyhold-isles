@@ -1,4 +1,4 @@
-import { withCampaignTuning } from './difficulty.ts';
+import { VOYAGE_V1_PRESSURE } from './difficulty.ts';
 import { NEUTRAL_RUN_MODIFIERS, type RunModifiers } from './runModifiers.ts';
 
 /**
@@ -83,7 +83,7 @@ export function crossing(v: Voyage, island: string) {
 
 /** One source for the playable fight, gold preview and headless sweep. */
 export function voyageModifiers(v: Voyage, island: string): RunModifiers {
-  const normal = withCampaignTuning(NEUTRAL_RUN_MODIFIERS, island);
+  const normal = { ...NEUTRAL_RUN_MODIFIERS, ...VOYAGE_V1_PRESSURE[island] };
   const { bonus, hp } = crossing(v, island);
   return { ...normal, itemsDisabled: true,
     startGoldBonus: normal.startGoldBonus + bonus, enemyHpMul: normal.enemyHpMul * hp };

@@ -18,6 +18,7 @@ export interface SpecCardOptions {
   readonly type: TowerType;
   /** Gold now (the run is paused while the card is open). */
   readonly gold: number;
+  readonly rateMul?: number;
   /** Branch the player tapped in the ring: its plank takes the focus. */
   readonly focus?: string;
   /** Portrait URL of a branch (null = the medallion stays blank). */
@@ -50,10 +51,10 @@ export function changeList(rows: readonly StatChange[]): HTMLElement {
 }
 
 /** The ability block (name, price, what it does). */
-export function abilityBlock(type: TowerType, b: TowerSpecializationDef): HTMLElement {
+export function abilityBlock(type: TowerType, b: TowerSpecializationDef, rateMul = 1): HTMLElement {
   const box = el('div', 'pu-spec-abilities');
   for (const a of b.abilities) {
-    const ch = abilityChanges(type, b, a.id);
+    const ch = abilityChanges(type, b, a.id, rateMul);
     box.append(
       el(
         'div',
@@ -106,9 +107,9 @@ export function openSpecCard(o: SpecCardOptions): Sheet {
       el('div', 'pu-spec-buy', {}, price(b.cost, poor ? 'poor' : ''), poor ? el('span', 'pu-spec-need', {}, t('ring.needGold', { n: b.cost })) : null, choose),
       el('p', 'pu-cx-desc pu-ink pu-spec-desc', {}, specDesc(b.id)),
       el('div', 'pu-cx-sub pu-letter pu-spec-sub', {}, t('spec.changes')),
-      changeList(branchChanges(o.type, b)),
+      changeList(branchChanges(o.type, b, o.rateMul)),
       el('div', 'pu-cx-sub pu-letter pu-spec-sub', {}, t('spec.unlocks')),
-      abilityBlock(o.type, b),
+      abilityBlock(o.type, b, o.rateMul),
     );
     cols.append(col);
   }

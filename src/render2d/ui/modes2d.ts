@@ -458,7 +458,7 @@ export function resolveQueryRun2D(
       : composeRunModifiers2D(workshop, runConfig.challenges, difficulty);
   const competitive = runConfig.endless || runConfig.daily !== null || runConfig.challenges.length > 0;
   const modifiers = competitive ? { ...composed, itemsDisabled: true }
-    : withCampaignTuning(isNeutralRun(composed) ? NEUTRAL_RUN_MODIFIERS : composed, level.id);
+    : !applySaveModifiers ? composed : withCampaignTuning(isNeutralRun(composed) ? NEUTRAL_RUN_MODIFIERS : composed, level.id);
 
   return { levelId, level, runConfig, modifiers };
 }

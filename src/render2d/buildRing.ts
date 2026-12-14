@@ -529,7 +529,10 @@ export class BuildRing {
     return msg(ACTION_HINT[what][this.desktop ? 1 : 0]);
   }
 
-  constructor(art: LoadedArt) {
+  private readonly rateMul: (type: TowerType) => number;
+
+  constructor(art: LoadedArt, rateMul: (type: TowerType) => number = () => 1) {
+    this.rateMul = rateMul;
     this.art = art;
     this.gray.desaturate();
     this.gray.brightness(0.82, true);
@@ -843,7 +846,7 @@ export class BuildRing {
       t.enabled = !banned && gold >= cost;
       t.confirm = true;
       t.preview = { type, tier: 1 };
-      t.tip = { title: towerName(type), role: roleLine(type), rows: statRows(type, 1), next: null, hint: this.hint('build'), hintBad: '' };
+      t.tip = { title: towerName(type), role: roleLine(type), rows: statRows(type, 1, this.rateMul(type)), next: null, hint: this.hint('build'), hintBad: '' };
       if (this.newTowers.includes(type)) t.tip.desc = msg('ring.newTower');
       this.applyEnabled(t);
     }
@@ -878,7 +881,7 @@ export class BuildRing {
         title: specName(spec.id),
         role: msg('ring.specOf', { name: towerShortName(info.type) }),
         desc: ownedNames.length ? msg('ring.abilities', { list: ownedNames.join(msg('common.sep')) }) : msg('ring.noAbilities'),
-        rows: statRowsFor(info.type, stats),
+        rows: statRowsFor(info.type, stats, this.rateMul(info.type)),
         next: null,
         hint: '',
         hintBad: '',
@@ -936,8 +939,8 @@ export class BuildRing {
           title: specName(b.id),
           role: specRole(b.id),
           desc: specDesc(b.id),
-          rows: statRows(info.type, 3),
-          next: statRowsFor(info.type, bs),
+          rows: statRows(info.type, 3, this.rateMul(info.type)),
+          next: statRowsFor(info.type, bs, this.rateMul(info.type)),
           hint: this.hint('spec'),
           hintBad: '',
           compare: b.id,
@@ -958,12 +961,12 @@ export class BuildRing {
       t.confirm = true;
       t.preview = { type: info.type, tier: nextTier };
       t.tip = maxed
-        ? { title: msg('ring.tierName', { name, tier: roman[tier - 1] }), role: msg('ring.fullyUpgraded'), rows: statRows(info.type, tier), next: null, hint: '', hintBad: '' }
+        ? { title: msg('ring.tierName', { name, tier: roman[tier - 1] }), role: msg('ring.fullyUpgraded'), rows: statRows(info.type, tier, this.rateMul(info.type)), next: null, hint: '', hintBad: '' }
         : {
             title: msg('ring.upgradeTo', { tier: roman[nextTier - 1] }),
             role: nextTier === 3 ? msg('ring.signature', { name: signatureName(info.type), desc: signatureDesc(info.type) }) : name,
-            rows: statRows(info.type, tier),
-            next: statRows(info.type, nextTier),
+            rows: statRows(info.type, tier, this.rateMul(info.type)),
+            next: statRows(info.type, nextTier, this.rateMul(info.type)),
             hint: this.hint('upgrade'),
             hintBad: '',
           };

@@ -6,9 +6,9 @@ import { resolve } from 'node:path';
 import process from 'node:process';
 import console from 'node:console';
 import { build } from 'esbuild';
-import { generate } from './engine.mjs';
+import { beforeBalancePass, beforeChapterFourTuning, generate } from './engine.mjs';
 
-const logs = process.argv[3] ? JSON.parse(readFileSync(process.argv[3], 'utf8')) : generate().map(x => x.log);
+const logs = process.argv[3] ? JSON.parse(readFileSync(process.argv[3], 'utf8')) : beforeChapterFourTuning(beforeBalancePass(generate())).map(x => x.log);
 assert.equal(logs.length, 120);
 assert.equal(createHash('sha256').update(JSON.stringify(logs.map(l=>[l.cfg,l.ui.commands]))).digest('hex'),
   '1c84948377241b14398126ddef7aca45560749f22863962cd0e6c1d55c7e5a1e');

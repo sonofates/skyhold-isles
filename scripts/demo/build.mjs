@@ -251,7 +251,9 @@ const plugin = {
       }
       if (key === 'render2d/starHonors.ts')
         s = s.replace(/i[1-5]\d: \[[^\]]+\],?/g, '').replace("id === 'i22' || id === 'i54'", 'false');
-      if (key === 'data/difficulty.ts') s = s.replace(/^ {4}i[1-5]\d: formations.*$/gm, '');
+      if (key === 'data/difficulty.ts') s = substitute(s,
+        /const formations = [\s\S]*?(?=export function isDifficultyId)/,
+        'export const withCampaignTuning = base => base;\n');
       if (key === 'sim/waveSystem.ts') {
         s = substitute(
           s,
@@ -276,7 +278,13 @@ const twin = await build({
 const narrowed = await import(
   'data:text/javascript;base64,' + Buffer.from(twin.outputFiles[0].contents).toString('base64')
 );
-assert.deepEqual(narrowed.probe(), probe(), 'Demo gameplay drift');
+const baseline = probe();
+assert.deepEqual(narrowed.probe(), baseline, 'Demo gameplay drift');
+// A comparison of two current engines alone cannot catch simultaneous drift.
+assert.deepEqual(baseline.map(r => r.stateHash), [
+  '70ea585b17df4a1b', 'b2082336d3b49d3a', '4196c99032a7f78b', 'dbfe729a7c4a8ce6', 'caa52c5b7919549e',
+  '78d1036f4180bd67', 'b3011f7680270b3e', 'ec2c24fae10485a9', '1f4f9f3e6917f586', '82ce97598050da73',
+], 'Demo-2 baseline changed since df0eea34');
 log('10/10 demo hashes match');
 const out = process.argv.includes('--preview') ? 'dist' : 'dist-demo';
 const stage = mkdtempSync(resolve('.demo-stage-'));

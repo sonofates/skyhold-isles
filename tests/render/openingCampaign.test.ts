@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { BALANCE } from '../../src/data/balance.ts';
 import { challengesForLevel } from '../../src/data/challenges.ts';
-import { withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
+import { CAMPAIGN_RATES, withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { isNeutralRun, NEUTRAL_RUN_MODIFIERS } from '../../src/data/runModifiers.ts';
 import { createDefaultProgress } from '../../src/platform/storage.ts';
@@ -41,6 +41,8 @@ describe('opening campaign balance', () => {
         if (index >= 19) {
           if (difficulty === 'normal' && ['i30', 'i35', 'i36'].includes(id)) {
             expect(mods.formationHp?.fromWave).toBe(level.waves.length);
+          } else if (difficulty === 'normal') {
+            expect(mods).toEqual({ ...base, towerFireRateMul: CAMPAIGN_RATES });
           } else expect(mods).toBe(base);
         }
         if (!mods.formationHp) continue;

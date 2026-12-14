@@ -417,12 +417,12 @@ const RATE_STEPS = [0.01, 0.5, 0.9, 1.3, 1.9] as const;
 const RANGE_STEPS = [0.1, 4.5, 5.5, 7.5, 10] as const;
 
 /** Three 0..5 pip rows for a tower tier (attack: damage / range / speed; support / barracks get their own). */
-export function statRows(type: TowerType, tier: 1 | 2 | 3): StatRow[] {
-  return statRowsFor(type, getTowerTierStats(type, tier));
+export function statRows(type: TowerType, tier: 1 | 2 | 3, rateMul = 1): StatRow[] {
+  return statRowsFor(type, getTowerTierStats(type, tier), rateMul);
 }
 
 /** The same three pip rows for any resolved stats (a specialized tower's `towerStats`). */
-export function statRowsFor(type: TowerType, s: TowerTierStats): StatRow[] {
+export function statRowsFor(type: TowerType, s: TowerTierStats, rateMul = 1): StatRow[] {
   const def = TOWER_DEFS[type];
   if (def.role === 'support') {
     return [
@@ -450,7 +450,7 @@ export function statRowsFor(type: TowerType, s: TowerTierStats): StatRow[] {
   return [
     { label: t('stat.damage'), pips: pipsFor(s.damage, DMG_STEPS) },
     { label: t('stat.range'), pips: pipsFor(s.range, RANGE_STEPS) },
-    { label: t('codex.tier.rate', { n: shotsPerMinute(s.fireRate) }), pips: pipsFor(effectiveFireRate(s.fireRate), RATE_STEPS) },
+    { label: t('codex.tier.rate', { n: shotsPerMinute(s.fireRate, 1, rateMul) }), pips: pipsFor(effectiveFireRate(s.fireRate, 1, rateMul), RATE_STEPS) },
   ];
 }
 

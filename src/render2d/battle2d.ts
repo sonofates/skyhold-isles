@@ -970,6 +970,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         return (onClose) =>
           openSpecCard({
             type: req.type,
+            rateMul: game.world.combatSystem.towerRateMul[req.type],
             gold: game.world.gold,
             focus: req.focus,
             portraitUrl: (id) => specPortraitUrl(art, id),
