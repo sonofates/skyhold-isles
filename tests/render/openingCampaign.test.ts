@@ -21,11 +21,11 @@ function run(id: string, options = '') {
 }
 
 describe('opening campaign balance', () => {
-  it('keeps the starting purse and applies no adjustment before the late rush on i03', () => {
+  it('keeps the starting purse and eases formations starting at wave five on i03', () => {
     const level = island('i03');
     const gold = briefingStartGold2D(level.startingGold, workshop, [], 'normal');
     const { modifiers } = run(level.id);
-    expect(modifiers.formationHp).toEqual({ fromWave: 11, mul: 0.68 });
+    expect(modifiers.formationHp).toEqual({ fromWave: 5, mul: 0.68 });
     expect(new SimWorld(level, new EventBus(), modifiers).gold).toBe(gold);
     expect(run(level.id, '&diff=easy').modifiers.formationHp).toBeUndefined();
     expect(run('i26', '&diff=easy').modifiers.formationHp).toEqual({ fromWave: 6, mul: 0.6 });

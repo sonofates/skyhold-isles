@@ -78,7 +78,18 @@ export const VOYAGE_V1_PRESSURE: Readonly<Partial<Record<string, RunModifierPatc
   i36: formations(18, 0.50),
 };
 const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunModifierPatch>>>> = {
-  normal: VOYAGE_V1_PRESSURE,
+  normal: {
+    ...VOYAGE_V1_PRESSURE,
+    // Match the opening route with earned campaign ranks. Keep the demo's
+    // own kit, difficulty table and verification hashes independent.
+    i02: formations(6, 0.91),
+    i03: formations(5, 0.68),
+    i05: formations(3, 0.80),
+    i06: formations(6, 0.68),
+    i07: formations(5, 0.64),
+    i08: formations(4, 0.72),
+    i09: formations(6, 0.80),
+  },
   easy: {
     i10: formations(12, 0.8),
     i12: formations(12, 0.6),

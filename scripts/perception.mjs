@@ -95,4 +95,9 @@ for (const [i,level] of levels.entries()) {
   if(mode==='demo'&&i===9)break
 }
 if(argv[3])writeFileSync(argv[3],JSON.stringify(rows))
-for(const row of rows)if(row.demo)assert.ok(row.demo.filter(r=>r.win).length>=3,row.id)
+for(const row of rows)if(row.demo){
+  assert.ok(row.demo.filter(r=>r.win).length>=3,row.id)
+  if(row.full)row.demo.forEach((r,j)=>{
+    assert.ok(!r.win||row.full[j].win, row.id+' failed campaign parity for policy '+j)
+  })
+}
