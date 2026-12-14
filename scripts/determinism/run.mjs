@@ -28,7 +28,7 @@ assert.equal(
   '7aa926d5e26d7e59403c58844b46f9135a56dc00b005d2ffab7cc69e6a99951f',
   'Changed 120-battle corpus',
 );
-assert.equal(inputs, 'ecc067dcf913735ab0ca06de1e71fe990cb6b14118789e0111585da71ab2c5bc', 'Changed current campaign corpus');
+assert.equal(inputs, '1c7a424fc9e673311b1313aa5930d25b803c3fb2e39f59d4f3e8508723e721ff', 'Changed current campaign corpus');
 const edge = lastLife();
 assert.equal(edge.log.sim.summary.outcome, 'won');
 assert.equal(edge.log.sim.summary.lives, 1);

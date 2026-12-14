@@ -128,51 +128,22 @@ export function withCampaignTuning(base: RunModifiers, levelId: string): RunModi
   return patch ? combineRunModifiers(base, patch) : base;
 }
 
-// Pay for an early upgrade or split the opening between air and ground.
-// Numbers are wave one and wave two counts. Only the named story islands
-// change, so daily, custom, endless and Long Voyage use the authored levels.
-type Opening = { bonus: number } | { flyers: readonly [number, number]; hp: number };
-const openings: Readonly<Partial<Record<string, Opening>>> = {
-  i10: { bonus: 50 },
-  i11: { bonus: 35 },
-  i12: { flyers: [12, 6], hp: 2.8 },
-  i13: { flyers: [13, 3], hp: 2.3 },
-  i15: { bonus: 35 },
-  i16: { bonus: 35 },
-  i18: { flyers: [13, 3], hp: 4 },
-  i20: { flyers: [13, 3], hp: 3.3 },
-  i23: { flyers: [14, 4], hp: 3 },
-  i25: { bonus: 50 },
-  i28: { bonus: 150 },
-  i29: { flyers: [13, 5], hp: 2.3 },
-  i32: { flyers: [12, 6], hp: 3 },
-  i43: { flyers: [18, 0], hp: 2.3 },
+// Only these Normal islands pay extra gold on clearing the first wave.
+const firstWaveBonuses: Readonly<Partial<Record<string, number>>> = {
+  i10: 50, i11: 35, i15: 35, i16: 35, i25: 50, i28: 150,
 };
-
-function openingWaves(level: LevelDef, plan: Opening): LevelDef {
-  return {
-    ...level,
-    waves: level.waves.map((wave, index) => {
-      if ('bonus' in plan) return index === 0 ? { ...wave, clearBonus: wave.clearBonus + plan.bonus } : wave;
-      const count = plan.flyers[index];
-      if (!count) return wave;
-      return {
-        ...wave,
-        groups: [
-          ...wave.groups.map(g => ({ ...g, count: Math.ceil(g.count / 2) })),
-          { enemyType: 'flyer' as const, count, startDelay: 1, spawnInterval: plan.flyers[1] ? 0.52 : 0.46, hpScale: plan.hp },
-        ],
-      };
-    }),
-  };
-}
 
 // Resolve after rhythm insertion. Keep the authored islands, other modes and
 // the two existing final-wave modifiers intact. Wave numbers are one-based.
 export function campaignLevel(level: LevelDef, difficulty: DifficultyId): LevelDef {
   if (difficulty !== 'normal') return level;
-  const plan = openings[level.id];
-  if (plan) return openingWaves(level, plan);
+  const bonus = firstWaveBonuses[level.id];
+  if (bonus) {
+    return {
+      ...level,
+      waves: level.waves.map((wave, index) => index === 0 ? { ...wave, clearBonus: wave.clearBonus + bonus } : wave),
+    };
+  }
   if (level.id !== 'i35' && level.id !== 'i36') return level;
   const forge = level.id === 'i35';
   const first = forge ? 11 : 17;

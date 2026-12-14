@@ -69,26 +69,31 @@ describe('opening campaign balance', () => {
     }
   });
 
-  it('keeps scouting flights and first-clear bonuses local to Normal story waves', () => {
-    const air = ['i12', 'i13', 'i18', 'i20', 'i23', 'i29', 'i32', 'i43'];
-    const bonus: Record<string, number> = { i10: 50, i11: 35, i15: 35, i16: 35, i25: 50, i28: 150 };
-    for (const id of [...air, ...Object.keys(bonus)]) {
+  it('uses the authored waves and keeps the wave-three health multipliers', () => {
+    const multipliers = { i12: 0.54, i13: 0.77, i18: 0.60, i20: 0.81, i23: 0.78, i29: 0.72, i32: 0.76, i43: 0.55 };
+    for (const [id, mul] of Object.entries(multipliers)) {
+      const original = island(id);
+      const before = JSON.stringify(original.waves);
+      const story = run(id);
+      expect(story.level).toBe(original);
+      expect(JSON.stringify(story.level!.waves)).toBe(before);
+      expect(story.modifiers.formationHp).toEqual({ fromWave: 3, mul });
+      for (const suffix of ['&diff=easy', '&diff=hard', '&endless=1', '&challenge=' + challengesForLevel(original)[0]]) {
+        expect(run(id, suffix).level).toBe(original);
+      }
+    }
+  });
+
+  it('keeps first-clear bonuses local to Normal story waves', () => {
+    const bonus = { i10: 50, i11: 35, i15: 35, i16: 35, i25: 50, i28: 150 };
+    for (const [id, extra] of Object.entries(bonus)) {
       const original = island(id);
       const story = run(id).level!;
-      const first = story.waves[0];
       expect(story.startingGold).toBe(original.startingGold);
       expect(story.waves).toHaveLength(original.waves.length);
-      if (air.includes(id)) {
-        expect(first.groups.at(-1)?.enemyType).toBe('flyer');
-        expect(first.clearBonus).toBe(original.waves[0].clearBonus);
-        expect(first.groups.slice(0, -1)).toEqual(original.waves[0].groups.map(g => ({ ...g, count: Math.ceil(g.count / 2) })));
-      } else {
-        expect(first.groups).toBe(original.waves[0].groups);
-        expect(first.clearBonus).toBe(original.waves[0].clearBonus + bonus[id]);
-      }
-      for (const [i, wave] of original.waves.entries()) {
-        if (i >= (air.includes(id) && id !== 'i43' ? 2 : 1)) expect(story.waves[i]).toBe(wave);
-      }
+      expect(story.waves[0].groups).toBe(original.waves[0].groups);
+      expect(story.waves[0].clearBonus).toBe(original.waves[0].clearBonus + extra);
+      original.waves.slice(1).forEach((wave, i) => expect(story.waves[i + 1]).toBe(wave));
       for (const suffix of ['&diff=easy', '&diff=hard', '&endless=1', '&challenge=' + challengesForLevel(original)[0]]) {
         expect(run(id, suffix).level).toBe(original);
       }

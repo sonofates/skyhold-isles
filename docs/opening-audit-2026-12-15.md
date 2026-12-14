@@ -1,5 +1,7 @@
 # Açılıştaki uçanlar · Sekiz adada eşleştirilmiş deney
 
+> Arşiv kaydı. Bu karşılaştırmanın ardından sekiz adanın özgün açılışlarına dönüldü. Aşağıdaki deney komutları `56c5c2d3` sürümüne aittir.
+
 15 Aralık 2026 · `bc2d21b4` · Normal · Oyun verisi değişmedi.
 
 **Önerim bu dondurulmuş sürümde mevcut açılışları korumak.** Eski grupları geri getirip üçüncü dalgadan itibaren can çarpanlarını korumak 160/400 galibiyeti 350/400’e yükseltiyor. Ancak i12, i18, i29, i32 ve i43’te beş stratejinin tümü bütün tohumlarda kazanıyor. Önceki 35/55 tavanı da beş stratejinin hepsinde aşılıyor. Aynı giriş bütçeleriyle diğer 47 adayı sabit tutunca Okçu 37, Top 43, Tesla 36, Havan 40 ve Balista 38 adaya çıkıyor. Bu son hesap yeni bir seferin ilerlemesini modellemiyor.
