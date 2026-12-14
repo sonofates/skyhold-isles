@@ -117,7 +117,7 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     expect(card.querySelector<HTMLElement>('.pu-brief-medal')!.title).toBe(islandSubtitle(st.level));
     // Lock note: short text, the long one as tooltip.
     const hint = q('brief2d-modes-hint')!;
-    expect(hint.textContent).toBe('Win it to open challenges & Endless');
+    expect(hint.textContent).toBe('Win to unlock challenges and Endless.');
     expect(hint.title).toContain('Win this isle once');
     // Hero and belt on one loadout row inside the island's column.
     const loadout = q('brief2d-loadout')!;

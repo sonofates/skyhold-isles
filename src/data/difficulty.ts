@@ -72,6 +72,10 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
     i14: formations(11, 0.75),
     i15: formations(11, 0.68),
     i16: formations(15, 0.9),
+    // Chapter four, Normal campaign only. The opening and economy stay intact.
+    i30: formations(15, 0.92),
+    i35: formations(17, 0.50),
+    i36: formations(18, 0.50),
   },
   easy: {
     i10: formations(12, 0.8),

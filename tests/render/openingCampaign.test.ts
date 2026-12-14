@@ -38,7 +38,11 @@ describe('opening campaign balance', () => {
       for (const difficulty of ['easy', 'normal'] as const) {
         const base = withDifficulty(NEUTRAL_RUN_MODIFIERS, difficulty);
         const mods = withCampaignTuning(base, id);
-        if (index >= 19) expect(mods).toBe(base);
+        if (index >= 19) {
+          if (difficulty === 'normal' && ['i30', 'i35', 'i36'].includes(id)) {
+            expect(mods.formationHp?.fromWave).toBe(level.waves.length);
+          } else expect(mods).toBe(base);
+        }
         if (!mods.formationHp) continue;
         expect(isNeutralRun(mods)).toBe(false);
         expect(mods.formationHp.fromWave).toBeGreaterThan(1);
@@ -46,7 +50,7 @@ describe('opening campaign balance', () => {
         expect(run(id, '&diff=' + difficulty).modifiers.formationHp).toEqual(mods.formationHp);
       }
     }
-    for (const id of ['i03', 'i11', 'i16']) {
+    for (const id of ['i03', 'i11', 'i16', 'i30', 'i35', 'i36']) {
       const daily = run(id, '&daily=1');
       expect(daily.runConfig.daily).not.toBeNull();
       const challenge = challengesForLevel(island(id))[0];

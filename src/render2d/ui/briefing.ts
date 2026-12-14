@@ -45,6 +45,9 @@ const FIRST_CLEAR_TACTICS = new Map<string, MsgKey>([
   ['i07', 'brief.tactic.i07'],
   ['i08', 'brief.tactic.i08'],
   ['i09', 'brief.tactic.i09'],
+  ['i30', 'brief.tactic.i30'],
+  ['i35', 'brief.tactic.i35'],
+  ['i36', 'brief.tactic.i36'],
 ]);
 
 // Show one tactic at a time. Existing players can still pick either rule or stack both.

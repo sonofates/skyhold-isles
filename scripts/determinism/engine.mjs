@@ -172,6 +172,19 @@ export function generate() {
   });
 }
 
+// Retain the original input fingerprint as well as the current one. Earlier
+// victories change when the UI recorder stops, so replay the six old rulesets
+// rather than stripping a modifier from already truncated command streams.
+export function beforeChapterFourTuning(cases) {
+  return noRandom(() => cases.map((entry) => {
+    const { cfg } = entry.log;
+    if (!['i30', 'i35', 'i36'].includes(cfg.id)) return entry;
+    const modifiers = { ...cfg.options.modifiers };
+    delete modifiers.formationHp;
+    return record({ ...cfg, options: { ...cfg.options, modifiers } });
+  }));
+}
+
 // UI recordings contain rejected clicks and speed changes. In every engine,
 // compare the accepted inputs as well as the actual unrounded terminal state.
 function replay({ log, handoff }, mode) {

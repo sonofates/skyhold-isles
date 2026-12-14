@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 import { chromium, webkit, firefox } from 'playwright';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { verifyBattle } from '../../src/server/verifyBattle.ts';
-import { generate, lastLife, rangeBoundary, recheck } from './engine.mjs';
+import { beforeChapterFourTuning, generate, lastLife, rangeBoundary, recheck } from './engine.mjs';
 
 const total = 120;
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -15,10 +15,17 @@ const cases = generate();
 assert.equal(cases.length, total);
 assert.equal(new Set(cases.map(({ log }) => log.cfg.name)).size, total);
 // Pin all seeds, rules and UI commands from the dfced9cb investigation.
-const inputs = sha(JSON.stringify(cases.map(({ log }) => [log.cfg, log.ui.commands])));
+const fingerprint = (runs) => sha(JSON.stringify(runs.map(({ log }) => [log.cfg, log.ui.commands])));
+assert.equal(
+  fingerprint(beforeChapterFourTuning(cases)),
+  '1c84948377241b14398126ddef7aca45560749f22863962cd0e6c1d55c7e5a1e',
+  'Changed original 120-battle corpus',
+);
+// Exercise the actual current campaign and stress rules in every engine.
+const inputs = fingerprint(cases);
 assert.equal(
   inputs,
-  '1c84948377241b14398126ddef7aca45560749f22863962cd0e6c1d55c7e5a1e',
+  '7aa926d5e26d7e59403c58844b46f9135a56dc00b005d2ffab7cc69e6a99951f',
   'Changed 120-battle corpus',
 );
 const edge = lastLife();

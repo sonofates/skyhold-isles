@@ -79,7 +79,7 @@ describe('end panel notes for mode runs', () => {
     const p = createDefaultProgress(LEVELS_2D.length);
     const res = applyRunResult2D(p, { levelId: lvl.id, won: false, stars: 0, livesRemaining: 0, waveReached: 17, runConfig: cfg });
     const n = endNoteFor({ won: false, runConfig: cfg, result: res, wave: 17, storyWaves: 10 });
-    expect(n).toMatchObject({ title: 'Endless Run', line1: 'Wave 17', caption: 'New best: wave 17! · Silver medal', victoryBoard: true, reward: true });
+    expect(n).toMatchObject({ title: 'Endless', line1: 'Wave 17', caption: 'New best: wave 17! · Silver medal', victoryBoard: true, reward: true });
     const early = applyRunResult2D(p, { levelId: lvl.id, won: false, stars: 0, livesRemaining: 0, waveReached: 6, runConfig: cfg });
     expect(endNoteFor({ won: false, runConfig: cfg, result: early, wave: 6, storyWaves: 10 })).toMatchObject({ line1: 'Wave 6/10', caption: 'Records start past wave 10' });
   });
