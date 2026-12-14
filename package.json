@@ -2,7 +2,7 @@
   "name": "skyhold-isles-td",
   "private": true,
   "version": "1.0.0",
-  "description": "Skyhold Isles — hand-painted storybook tower defense across floating sky islands",
+  "description": "Skyhold Isles — Defend 55 islands in the sky.",
   "author": "Skyhold Studio",
   "main": "desktop/main.cjs",
   "type": "module",

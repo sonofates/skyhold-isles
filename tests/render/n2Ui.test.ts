@@ -112,6 +112,9 @@ describe('title screen (titleScreen.ts)', () => {
     for (const lang of ['en', 'tr'] as const) {
       setLocale(lang);
       const s = creditSections();
+      const text = s.flatMap(section => section.lines.map(line => line.text)).join(' ');
+      expect(text).toContain(lang === 'tr' ? 'üretken yapay zekâ' : 'generative AI');
+      expect(text).not.toMatch(/hand.painted|elle boyan/i);
       expect(s.length).toBeGreaterThanOrEqual(5);
       for (const sec of s) {
         expect(sec.title.trim()).not.toBe('');

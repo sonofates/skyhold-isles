@@ -52,7 +52,7 @@
   },
   "linux": {
     "category": "Game",
-    "synopsis": "Hand-painted storybook tower defense across floating sky islands",
+    "synopsis": "Storybook tower defense across 55 floating islands",
     "icon": "public/icons/icon-512.png",
     "target": [
       {
