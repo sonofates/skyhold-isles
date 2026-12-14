@@ -389,17 +389,17 @@
  ],
  "plotRadiusPx": 48,
  "goalGate": {
-  "prop": "gatehouse-highlands-e",
+  "prop": "gatehouse-orchard-e",
   "facing": "E",
   "front": {
    "art": "map-i07-layered-gate-goal",
    "rect": [
-    258.5,
+    256.0,
     432.0,
-    163.5,
-    197.0
+    165.0,
+    197.5
    ],
-   "baseY": 629.33
+   "baseY": 629.62
   }
  }
 }

@@ -309,17 +309,17 @@
   820
  ],
  "goalGate": {
-  "prop": "gatehouse-highlands-w",
+  "prop": "gatehouse-hollow-w",
   "facing": "W",
   "front": {
    "art": "map-i39-layered-gate-goal",
    "rect": [
-    1286.5,
+    1287.5,
     453.5,
-    129.0,
+    128.5,
     157.0
    ],
-   "baseY": 610.62
+   "baseY": 610.61
   }
  }
 }

@@ -276,15 +276,15 @@
   820
  ],
  "goalGate": {
-  "prop": "gatehouse-highlands-n",
+  "prop": "gatehouse-hollow-n",
   "facing": "N",
   "front": {
    "art": "map-i38-layered-gate-goal",
    "rect": [
     1412.0,
-    487.5,
+    489.5,
     108.5,
-    148.0
+    146.0
    ],
    "baseY": 635.46
   }

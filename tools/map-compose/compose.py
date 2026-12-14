@@ -354,7 +354,12 @@ def gate_bleed(g):
 
 
 # Fit the whole gatehouse at its fixed threshold, independently of output resolution.
-keep = Keep(assets.parent / 'gatehouses', kit_spec.get('baseKit', biome), (gx, gy), goal_dir(raw_paths[0]), ROAD_W, ROAD_W * CASTLE_H, recipe.get('gatehouseView'))
+# The eclipse and summer highlands kits borrow stonework, not the winter climate.
+# Only the snowy road recipes can inherit the snow-capped gatehouse.
+keep_kit = kit_spec.get('baseKit', biome)
+if keep_kit == 'highlands' and not dressing.get('snowShoulders'):
+    keep_kit = 'hollow' if biome == 'eclipse' else 'orchard'
+keep = Keep(assets.parent / 'gatehouses', keep_kit, (gx, gy), goal_dir(raw_paths[0]), ROAD_W, ROAD_W * CASTLE_H, recipe.get('gatehouseView'))
 kept_zones = [plot_zone(*p) for p in L['plots']] if ('--keep-plots' in args or '--check-plots' in args) else []
 
 

@@ -167,3 +167,19 @@ describe('the shipped full-story registry', () => {
     }
   });
 });
+
+it('uses the matching short painting for selected scenes and a desktop-only cart scene', () => {
+  for (const locale of ['tr', 'en'] as const) {
+    for (const [part, ids] of [
+      ['intro', ['i01', 'i02', 'i04', 'i05', 'i08', 'i10']],
+      ['outro', ['i03', 'i06', 'i08', 'i12', 'i14']],
+    ] as const) {
+      for (const id of ids) {
+        const art = storyBeats({ id }, part)[0].art;
+        expect(art).toBe(`/art2d/ui/story-${id}-${part}-1.webp`);
+        expect(fullStoryBeats(FULL_STORY, id, part, locale).map((beat) => beat.art)).toContain(art);
+      }
+    }
+    expect(fullStoryBeats(FULL_STORY, 'l1c', 'intro', locale)[1].art).toBe('/art2d/story-full/odo-cart.webp');
+  }
+});

@@ -81,7 +81,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'Two caves woke in the hills last night. I counted their torches until dawn. There were more of them than we have archers.',
           tr: 'Dün gece tepelerde iki mağara uyandı. Meşalelerini şafağa kadar saydım. Okçularımızdan fazlaydılar.',
         } },
-        { speaker: 'bran', text: {
+        { speaker: 'bran', art: '/art2d/story-full/odo-cart.webp', text: {
           en: 'Odo is still loading flour onto his cart, Pell. Shall I send him inside?',
           tr: 'Odo hâlâ arabasına un yüklüyor, Pell. İçeri göndereyim mi?',
         } },
@@ -121,7 +121,7 @@ export const FULL_STORY: FullStoryData = {
     // ---- Chapter 1: Sunlit Meadows --------------------------------------------------------------
     i01: {
       intro: [
-        { speaker: 'pell', text: {
+        { speaker: 'pell', useIslandPainting: true, text: {
           en: 'Wildflowers, bees, one little cottage. Fen has kept hives on this meadow for sixty years. Today her door is barred.',
           tr: 'Kır çiçekleri, arılar, küçük bir kulübe. Fen altmış yıldır bu çayırda kovan besliyor. Bugün kapısı sürgülü.',
         } },
@@ -159,7 +159,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'Two bridges, one channel, and a whole fleet of raiders sailing up it. Warden, you picked a fine morning to visit.',
           tr: 'İki köprü, bir kanal ve kanaldan yukarı süzülen koca bir akıncı filosu. Muhafız, ziyaret için ne güzel bir sabah seçmişsin.',
         } },
-        { speaker: 'wren', text: {
+        { speaker: 'wren', useIslandPainting: true, text: {
           en: 'Fine morning for target practice, you mean. Hello! I am Wren. I watched you clear the meadow from the top of the mast.',
           tr: 'Atış talimi için güzel bir sabah demek istiyorsun. Merhaba! Ben Wren. Çayırı temizlemenizi direğin tepesinden izledim.',
         } },
@@ -211,7 +211,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'The gates are ours again. I owe you a debt I cannot pay, Warden. But I can tell you something.',
           tr: 'Kapılar yeniden bizim. Sana ödeyemeyeceğim bir borcum var, Muhafız. Ama sana bir şey söyleyebilirim.',
         } },
-        { speaker: 'hale', text: {
+        { speaker: 'hale', useIslandPainting: true, text: {
           en: 'On the ninth night a rider in grey came to the edge of their camp. He never fought. He only pointed at the sun and laughed.',
           tr: 'Dokuzuncu gece kampın kenarına griler içinde bir atlı geldi. Hiç savaşmadı. Yalnızca güneşi gösterip güldü.',
         } },
@@ -231,7 +231,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'Rope bridges, moss, crystals the size of houses… and someone is arguing with a crystal.',
           tr: 'Halat köprüler, yosun, ev büyüklüğünde kristaller… ve biri bir kristalle tartışıyor.',
         } },
-        { speaker: 'mira', text: {
+        { speaker: 'mira', useIslandPainting: true, text: {
           en: 'I am not arguing. I am measuring. This grove is giving off a third less light than it did last spring. That should not be possible.',
           tr: 'Tartışmıyorum. Ölçüyorum. Bu koru geçen bahara göre üçte bir daha az ışık veriyor. Bu imkânsız olmalı.',
         } },
@@ -265,7 +265,7 @@ export const FULL_STORY: FullStoryData = {
     },
     i05: {
       intro: [
-        { speaker: 'tamsin', text: {
+        { speaker: 'tamsin', useIslandPainting: true, text: {
           en: 'Harvest week, and they come now! Every windmill on the hill is full of grain. If they reach the barns, the whole island goes hungry this winter.',
           tr: 'Hasat haftası, ve şimdi mi geliyorlar! Tepedeki her değirmen tahılla dolu. Ambarlara ulaşırlarsa bütün ada bu kış aç kalır.',
         } },
@@ -321,7 +321,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'The barge is tied and the lamp is full. She will burn till spring.',
           tr: 'Mavna bağlandı, lamba dolu. Bahara kadar yanar.',
         } },
-        { speaker: 'mira', text: {
+        { speaker: 'mira', useIslandPainting: true, text: {
           en: 'When the beam swept the beach, the last raiders did not run. They faded, like frost on a warm window. Pell, they are made of shadow.',
           tr: 'Huzme kumsalı taradığında son akıncılar kaçmadı. Silindiler, sıcak bir camdaki kırağı gibi. Pell, bunlar gölgeden yapılmış.',
         } },
@@ -371,7 +371,7 @@ export const FULL_STORY: FullStoryData = {
     },
     i08: {
       intro: [
-        { speaker: 'moss', text: {
+        { speaker: 'moss', useIslandPainting: true, text: {
           en: 'Watch your step, Warden. Half this bastion is under the tide. The other half is where the raiders are digging.',
           tr: 'Adımına dikkat et, Muhafız. Bu burcun yarısı gelgitin altında. Öbür yarısı da akıncıların kazdığı yer.',
         } },
@@ -393,7 +393,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'The keep still stands. First time in a month I can say that.',
           tr: 'İç kale hâlâ ayakta. Bir aydır ilk kez bunu söyleyebiliyorum.',
         } },
-        { speaker: 'tobb', text: {
+        { speaker: 'tobb', useIslandPainting: true, text: {
           en: 'I found the armory door. Pell, the lock was opened from the inside, with a key. A crown key.',
           tr: 'Cephanelik kapısını buldum. Pell, kilit içeriden açılmış, anahtarla. Taçlı bir anahtarla.',
         } },
@@ -453,7 +453,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'North at last. The sky here is the colour of a bruise, and it is not even noon.',
           tr: 'Sonunda kuzeydeyiz. Gökyüzü çürük rengi, daha öğlen bile olmadı.',
         } },
-        { speaker: 'sela', text: {
+        { speaker: 'sela', useIslandPainting: true, text: {
           en: 'It will rain at noon, hail at one and snow by supper. None of it is the season for it. I am Sela. I read the weather, and the weather is lying.',
           tr: 'Öğlen yağmur, saat birde dolu, akşam yemeğinde kar yağacak. Hiçbiri mevsimi değil. Ben Sela. Havayı okurum. Hava da yalan söylüyor.',
         } },
@@ -539,7 +539,7 @@ export const FULL_STORY: FullStoryData = {
         } },
       ],
       outro: [
-        { speaker: 'mira', text: {
+        { speaker: 'mira', useIslandPainting: true, text: {
           en: 'I caught one of their lanterns. It is cold. Cold light, Pell. Somebody made these on purpose.',
           tr: 'Fenerlerinden birini yakaladım. Soğuk. Soğuk ışık, Pell. Biri bunları bilerek yapmış.',
         } },
@@ -615,7 +615,7 @@ export const FULL_STORY: FullStoryData = {
           en: 'Two more bells. Dented, but they will sing.',
           tr: 'İki çan daha. Ezik ama hâlâ çalıyorlar.',
         } },
-        { speaker: 'ilse', text: {
+        { speaker: 'ilse', useIslandPainting: true, text: {
           en: 'And look what is scratched into the plaza floor: a road that loops back over itself, beside a round well. That is Moonwell Crossing.',
           tr: 'Bir de meydanın taşına kazınmış şuna bakın: kendi üstünden geçen bir yol, yanında yuvarlak bir kuyu. Ayçeşmesi Geçidi bu.',
         } },

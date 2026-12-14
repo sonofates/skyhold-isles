@@ -27,6 +27,8 @@ export interface FullStoryBeat {
   readonly speaker?: string;
   /** Painted panel URL, under `/art2d/story-full/` (shipped in the desktop build only). */
   readonly art?: string;
+  /** Reuse the illustration of this exact island and part from the short edition. */
+  readonly useIslandPainting?: boolean;
   /** Vignette centre on the island map when there is no `art` (fractions of the map image). */
   readonly focus?: readonly [number, number];
 }
@@ -47,7 +49,11 @@ export interface FullStoryData {
 
 /** The island part's full beats in `locale` (at most `FULL_MAX_BEATS`); empty when none are written. */
 export function fullStoryBeats(data: FullStoryData, levelId: string, part: StoryPart, locale: Locale): StoryBeat[] {
-  return fullSceneBeats(data, data.islands[levelId]?.[part] ?? [], locale);
+  const source = data.islands[levelId]?.[part] ?? [];
+  const illustrated = source.map((beat) => beat.useIslandPainting && !beat.art
+    ? { ...beat, art: `/art2d/ui/story-${levelId}-${part}-1.webp` }
+    : beat);
+  return fullSceneBeats(data, illustrated, locale);
 }
 
 /** A chapter's interlude in `locale`; empty when none is written. */
