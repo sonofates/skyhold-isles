@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { LEVELS_2D } from '../src/data/levels2d/index.ts';
 import { campaignLevel, withCampaignTuning } from '../src/data/difficulty.ts';
 import { setupFor } from '../src/challenge/setup.ts';
+import { POLICIES } from './lib/policyBalance.ts';
 import { greedy } from './lib/greedyPolicy.mjs';
 import { campaignKit } from './lib/campaignKit.ts';
 
@@ -14,7 +15,6 @@ const [, , reference, dest, shard = '0', count = '1'] = argv;
 assert.ok(dest && +shard >= 0 && +shard < +count && Number.isInteger(+count) && Number.isInteger(+shard));
 const baseline = JSON.parse(readFileSync(reference, 'utf8'));
 assert.deepEqual(baseline.map(r => r.id), LEVELS_2D.map(l => l.id));
-const policies = ['archer', 'cannon', 'tesla', 'mortar', 'ballista'];
 const results = [];
 for (const [i, source] of LEVELS_2D.entries()) {
   if (i % +count !== +shard) continue;
@@ -27,7 +27,7 @@ for (const [i, source] of LEVELS_2D.entries()) {
   for (let k = 1; k <= 10; k++) {
     const seed = (prior + k * 0x9e3779b9) >>> 0;
     const sample = (mode, map, options) => {
-      for (const [j, policy] of policies.entries()) {
+      for (const [j, policy] of POLICIES.entries()) {
         const { win, l, wave, gold, moves } = greedy(map, options, j);
         const actions = createHash('sha256').update(JSON.stringify(moves)).digest('hex');
         results.push({ mode, id, policy, seed, win, lives: l, wave, gold, actions });

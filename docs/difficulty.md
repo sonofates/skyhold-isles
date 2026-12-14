@@ -29,8 +29,18 @@ Bastion. A challenge life cap takes precedence over bonus lives.
 
 All modes use the same tower table. Earned Workshop upgrades and active abilities
 still apply. Difficulty leaves hero respawn and ability cooldowns unchanged.
-The [December balance report](global-tower-balance-2026-12-14.md) covers the
-current wave changes and the 325-run campaign and demo check.
+The [December balance report](global-tower-balance-2026-12-14.md) records the tower changes.
+The [frozen campaign tables](balance-freeze-2026-12-15.md) supersede its opening waves and CI thresholds.
+
+## Balance audit
+
+Run `node --import tsx scripts/perception.mjs both results.json` for the same
+325 battles as CI. Each of the five policies must win at least 20 of 55 Normal
+islands. The difference between the highest and lowest count may be at most
+12 islands. Every Normal island needs one winning policy and every demo island
+needs at least three. There is no upper limit on policy wins.
+Historical winning combinations and the earlier island-specific targets are
+comparison data only.
 
 ## Opening campaign before the shared tower update
 
