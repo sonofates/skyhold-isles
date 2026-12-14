@@ -23,6 +23,8 @@ export interface StoryCardOptions {
   /** Label of the button on the last panel. */
   readonly lastLabel?: string;
   readonly testid?: string;
+  /** On a one-page introduction the secondary button opens the original scene. */
+  readonly readMore?: () => void;
 }
 
 export function showStory(
@@ -35,6 +37,7 @@ export function showStory(
 ): StoryCard {
   const testid = opts.testid ?? 'story2d';
   const title = opts.title ?? (level ? islandName(level) : '');
+  let optional = false;
   let ro: ResizeObserver | null = null;
   let frameRequest = 0;
   const sheet = openSheet(title, {
@@ -42,7 +45,8 @@ export function showStory(
     onClose: () => {
       ro?.disconnect();
       cancelAnimationFrame(frameRequest);
-      onDone();
+      if (optional && opts.readMore) opts.readMore();
+      else onDone();
     },
   });
   const kicker = el('div', 'pu-story-kicker pu-ink-soft', {}, opts.kicker ?? (part === 'intro' ? t('story.before') : t('story.after')));
@@ -70,7 +74,7 @@ export function showStory(
     panels.push(p);
     vignettes.push(v);
   });
-  const skip = plank(t('story.skip'), { kind: 'small', testid: `${testid}-skip` });
+  const skip = plank(opts.readMore ? t('story.more') : t('story.skip'), { kind: 'small', testid: `${testid}-skip` });
   const next = plank(t('story.next'), { kind: 'primary', icon: 'play', testid: `${testid}-next` });
   const page = paged ? el('span', 'pu-story-page pu-ink-soft', { 'data-testid': `${testid}-page` }) : null;
   const actions = page ? el('div', 'pu-story-actions', {}, skip, page, next) : el('div', 'pu-story-actions', {}, skip, next);
@@ -109,7 +113,7 @@ export function showStory(
     // painting and first sentence instead of leaving the reader at the previous scroll offset.
     strip.scrollTop = 0;
   };
-  skip.addEventListener('click', () => sheet.close());
+  skip.addEventListener('click', () => { optional = !!opts.readMore; sheet.close(); });
   next.addEventListener('click', advance);
   // Tapping a panel area also turns the page.
   strip.addEventListener('click', advance);

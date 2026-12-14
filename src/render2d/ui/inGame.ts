@@ -144,9 +144,15 @@ export async function playStoryOnce(level: LevelDef, part: StoryPart, manifest: 
   const beats = await resolveStoryBeats(level, part);
   if (beats.length === 0) return false;
   return new Promise((resolve) => {
-    showStory(level, part, beats, islandMapUrl(manifest, level, baseUrl), () => {
+    const map = islandMapUrl(manifest, level, baseUrl);
+    const finish = () => {
       markStorySeen(level.id, part);
       resolve(true);
-    });
+    };
+    const readMore = () => showStory(level, part, beats, map, finish);
+    if (!force && level.id === 'l1c' && part === 'intro') {
+      const opening = { ...storyBeats(level, part)[0], text: t('story.opening') };
+      showStory(level, part, [opening], map, finish, { readMore });
+    } else readMore();
   });
 }

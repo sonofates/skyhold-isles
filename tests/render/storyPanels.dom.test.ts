@@ -33,6 +33,22 @@ describe.skipIf(!WindowCtor)('story panel scroll position (DOM)', () => {
     vi.unstubAllGlobals();
   });
 
+  it('makes a single opening page playable with the original scene optional', async () => {
+    const { showStory } = await import('../../src/render2d/ui/storyPanels.ts');
+    for (const extra of [false, true]) {
+      const done = vi.fn();
+      const readMore = vi.fn();
+      story = showStory(null, 'intro', [{ text: 'Two caves' }], null, done, { readMore });
+      const next = document.querySelector<HTMLButtonElement>('[data-testid=story2d-next]')!;
+      const more = document.querySelector<HTMLButtonElement>('[data-testid=story2d-skip]')!;
+      expect(next.textContent).toContain('To battle!');
+      expect(more.textContent).toContain('Read story');
+      (extra ? more : next).click();
+      expect(done).toHaveBeenCalledTimes(extra ? 0 : 1);
+      expect(readMore).toHaveBeenCalledTimes(extra ? 1 : 0);
+    }
+  });
+
   it('starts each newly revealed scene at the top through Next and panel taps, then completes once', async () => {
     const { showStory } = await import('../../src/render2d/ui/storyPanels.ts');
     const onDone = vi.fn();

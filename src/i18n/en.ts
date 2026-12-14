@@ -255,6 +255,8 @@ export const EN = {
   // --- story panels --------------------------------------------------------------------------
   'story.before': 'Before the battle',
   'story.after': 'After the battle',
+  'story.opening': 'Raiders are pouring out of both caves. Build an Archer where the roads meet to protect the mill.',
+  'story.more': 'Read story',
   'story.skip': 'Skip',
   'story.next': 'Next',
   'story.toBattle': 'To battle!',

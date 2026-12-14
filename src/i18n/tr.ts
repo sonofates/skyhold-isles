@@ -263,6 +263,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   // --- story panels --------------------------------------------------------------------------
   'story.before': 'Savaştan önce',
   'story.after': 'Savaştan sonra',
+  'story.opening': 'İki mağaradan da akıncılar çıkıyor. Değirmeni korumak için yolların birleştiği yere bir Okçu kur.',
+  'story.more': 'Öyküyü oku',
   'story.skip': 'Geç',
   'story.next': 'İleri',
   'story.toBattle': 'Savaşa!',
