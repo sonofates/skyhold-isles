@@ -203,7 +203,7 @@ try {
   await friend.waitForTimeout(800);
   await shot(friend, 'ready');
   const submitted = receipt(friend);
-  await friend.locator('button.gold').click();
+  await friend.locator('dialog.takeover button.gold').click();
   const newResult = await submitted;
   assert.notEqual(newResult.code, result.code);
   assert.equal(newResult.result.stateHash, result.result.stateHash);
