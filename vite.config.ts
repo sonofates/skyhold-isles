@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,6 +45,9 @@ function stripFullStoryArt(full: boolean): Plugin {
       rmSync(resolve(output, 'models/kenney'), { recursive: true, force: true });
       rmSync(resolve(output, 'art2d/ui/title/logo-tr.webp'), { force: true });
       if (!full) rmSync(resolve(output, 'art2d/story-full'), { recursive: true, force: true });
+      execFileSync(process.execPath, ['--import', 'tsx', 'scripts/checkBundle.mjs', full ? 'desktop' : 'web', output], {
+        cwd: ROOT, stdio: 'inherit',
+      });
     },
   };
 }

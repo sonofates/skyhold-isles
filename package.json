@@ -18,7 +18,7 @@
     "preview": "vite preview",
     "lint": "eslint src tests scripts qa/bot demo api",
     "test": "vitest run",
-    "ci": "npm run lint && npm run test:og && npm run build:demo && CI=true vitest run",
+    "ci": "npm run lint && npm run test:og && npm run build:demo && vite build --outDir qa-out/web && vite build --mode desktop --outDir qa-out/desktop && CI=true vitest run",
     "test:determinism": "eslint src/sim src/data/levels2d/loader.ts && node --import tsx scripts/determinism/run.mjs",
     "sim:balance": "node --import tsx scripts/balanceSim.ts",
     "sim:heroes": "tsx scripts/heroBalance.ts",

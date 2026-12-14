@@ -1,3 +1,4 @@
+import { checkBundle } from '../checkBundle.mjs';
 import { Buffer } from 'node:buffer';
 import { narrowEffects } from './effects.mjs';
 import { probe } from './parity.ts';
@@ -128,6 +129,9 @@ const messages = (obj) =>
 const heroKeys = ['wren'];
 const hidden = new Set([...Object.keys(ENEMY_DEFS).filter((id) => !enemies.has(id)), 'sunlens']);
 const stubs = {
+  // Demo uses only the opening plot fade. The full battle's decorative
+  // sprites use Vite-only new URL() paths and are never mounted in demo.
+  'render2d/openingScenery.ts': 'export const isOpeningIsland=id=>' + json(ids) + '.includes(id);',
   'render2d/sunBeamLayer.ts': 'export class SunBeamLayer {clear(){} sync(){} stats(){return {}}}',
   'render2d/fx/wyrmGuard.ts': 'export class WyrmMark {reset(){}}',
   'data/levels/index.ts':
@@ -340,6 +344,7 @@ for (const path of paths) {
       throw Error(path + ' contains prohibited content ' + source.slice(found.index - 25, found.index + 45));
   }
 }
+checkBundle(stage, 'demo', [...files].map(file => 'art2d/' + relative(root, file)));
 mkdirSync('qa-out', { recursive: true });
 writeFileSync('qa-out/demo-build.json', json({ ids, modules, paths, enemies: [...enemies] }));
 // Never overlay a previous full build or ship stale chunks.
