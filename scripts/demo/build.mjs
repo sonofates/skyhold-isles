@@ -121,7 +121,7 @@ const messages = (obj) =>
   select(
     obj,
     (k) =>
-      /^(codex\.tier|stat|hud|battle|tower|ab|hero|ring|spec|wave|end|defeat|game|hint|toast|key|common|speed|star|diff|pause|tip|action|controls|target|result|quality|enemy|ability|build|replay|menu|item|settings|help|confirm|alert|boss|toast|number|difficulty)\./.test(
+      /^(rotate|codex\.tier|stat|hud|battle|tower|ab|hero|ring|spec|wave|end|defeat|game|hint|toast|key|common|speed|star|diff|pause|tip|action|controls|target|result|quality|enemy|ability|build|replay|menu|item|settings|help|confirm|alert|boss|toast|number|difficulty)\./.test(
         k,
       ) && !late.test(k + ' ' + obj[k]),
   );

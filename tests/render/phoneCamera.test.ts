@@ -220,3 +220,25 @@ describe('phone battle camera (phoneCamera.ts)', () => {
     expect(exceedsDragThreshold(100, 100, 108, 108)).toBe(true);
   });
 });
+
+it('frames every demo gate, spawn and first plot clear of the start horn on landscape phones', () => {
+  for (const level of LEVELS_2D.slice(0, 10)) for (const [w, h] of [[844, 390], [915, 412], [780, 360]]) {
+    const layout = level.layout2d!;
+    const shapes = hardShapes(layout);
+    const { fit, dock } = phoneCameraFit(w, h, layout,
+      itemMode => hudDock(w, h, NO_INSETS, { ...OPTS, items: 0, touch: true, itemMode }),
+      shapes, spawnOf(level), NO_INSETS, true);
+    for (const p of [...layout.entrances, ...layout.paths.map(path => path[0]), layout.goal, layout.plots[0]]) {
+      const x = (p.x * layout.pxPerUnit + layout.imageSize[0] / 2) * fit.scale + fit.offsetX;
+      const y = (p.z * layout.pxPerUnit + layout.imageSize[1] / 2) * fit.scale + fit.offsetY;
+      expect(Math.min(x, w - x, y, h - y), level.id).toBeGreaterThan(0);
+    }
+    for (const gate of shapes.gates) {
+      const x = gate.x * fit.scale + fit.offsetX;
+      const y = gate.y * fit.scale + fit.offsetY;
+      expect(Math.min(x, y, w - x - gate.w * fit.scale, h - y - gate.h * fit.scale), level.id).toBeGreaterThan(0);
+      expect(x + gate.w * fit.scale < dock.hornBox.x || x > dock.hornBox.x + dock.hornBox.w ||
+        y + gate.h * fit.scale < dock.hornBox.y || y > dock.hornBox.y + dock.hornBox.h, level.id).toBe(true);
+    }
+  }
+});

@@ -20,7 +20,11 @@ import '../src/render2d/ui/fredokaTr.css';
 import { loadHudFonts } from '../src/render2d/hudFont.ts';
 import './style.css';
 
+import { installRotateCard, ROTATE_QUERY } from '../src/render2d/ui/rotateCard.ts';
+
 initLocale();
+installRotateCard();
+const portrait = matchMedia(ROTATE_QUERY);
 const tr = getLocale() === 'tr';
 document.documentElement.lang = tr ? 'tr' : 'en';
 const root = document.querySelector<HTMLElement>('#stage')!;
@@ -91,6 +95,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
   let hero: HeroHud2D | null = null;
   let bar: AbilityBar2D | null = null;
   const game = new Game2D(app, art, level, {
+    demo: true,
     modifiers: setup.modifiers,
     resumeWorld: run?.handoff
       ? (events) => restoreRescue(level, setup, REVISION, run.handoff!, events)
@@ -123,6 +128,8 @@ async function play(id: DemoIsland, run: Attempt | null) {
   const ambient = mapAnimLayer(game.map.world, id, art.baseUrl, () => game.notifyQualityGrace(600));
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
   app.ticker.add((t) => {
+    // Freeze the battle behind the rotation curtain, including a paused rescue.
+    if (portrait.matches) return;
     const dt = t.deltaMS / 1000;
     game.frame(dt);
     const enabled = !reduced && game.qualityTier !== 'low';

@@ -134,6 +134,7 @@ const TAP_SLOP = 14;
 const TAP_MS = 700;
 
 export interface Game2DHooks {
+  demo?: boolean;
   /** Restore a trusted challenge with the scene's event bus before the first rendered frame. */
   resumeWorld?: (events: EventBus) => SimWorld;
   /** Runs before each fixed sim tick (bench top-up, autoplay). */
@@ -1359,6 +1360,7 @@ export class Game2D {
         shapes,
         firstSpawn,
         this.insets,
+        this.hooks.demo,
       );
       this.cameraLimits = phonePlaced.limits;
       placed = phonePlaced;

@@ -237,6 +237,7 @@ export function phoneCameraFit(
   shapes: HardShapes,
   firstSpawnPx?: { readonly x: number; readonly y: number },
   insets: Insets = NO_INSETS,
+  demo = false,
 ): PhoneCameraFitResult {
   const [iw, ih] = layout.imageSize;
   const k = layout.pxPerUnit;
@@ -244,6 +245,25 @@ export function phoneCameraFit(
   const goalX = Math.max(0, Math.min(iw, layout.goal.x * k + iw / 2));
   const goalY = Math.max(0, Math.min(ih, layout.goal.z * k + ih / 2));
   const limits = phoneCameraLimits(screenW, screenH, layout, spawn);
+  if (demo && screenW > screenH) {
+    // In the demo the player has no map briefing. Fit every route, plot and gate
+    // between the top controls and the tray, leaving the corner horn clear.
+    const dock = dockFor('row');
+    const b = demoOpeningBounds(layout, shapes);
+    const top = insets.top + 5;
+    const bottom = Math.min(dock.tray.y, dock.plaque.y, dock.banner.y) - 4;
+    const side = Math.max(insets.left, insets.right, dock.hornBox.w + dock.pad + 6);
+    const scale = Math.min((screenW - 2 * side) / b.w, (bottom - top) / b.h);
+    const pan = panRange(screenW, screenH, iw, ih, scale);
+    const x = screenW / 2 - (b.x + b.w / 2) * scale;
+    const y = (top + bottom) / 2 - (b.y + b.h / 2) * scale;
+    const base = fitAt(screenW, screenH, iw, ih, scale, x, y);
+    const fit = { ...base, shrink: scale / limits.minScale, coverage: coverageOf(screenW, screenH, base), clear: false, clearButInfo: false };
+    return {
+      fit, dock, limits: { ...limits, minScale: scale, defaultScale: scale },
+      pan: { minX: Math.min(x, pan.minX), maxX: Math.max(x, pan.maxX), minY: Math.min(y, pan.minY), maxY: Math.max(y, pan.maxY) },
+    };
+  }
   const scale = limits.defaultScale;
   const pan = strictPanRange(screenW, screenH, iw, ih, scale);
 
@@ -369,4 +389,12 @@ export function pinchStep(
   const rawY = toMidY - imgY * nextScale;
   const clamped = clampPhonePan(screenW, screenH, imageW, imageH, nextScale, rawX, rawY);
   return { scale: nextScale, offsetX: clamped.x, offsetY: clamped.y };
+}
+
+export function demoOpeningBounds(layout: Level2DLayout, shapes: HardShapes): Rect {
+  const b = playableBounds(layout);
+  const boxes = [b, shapes.mustSee, ...shapes.gates];
+  const x = Math.min(...boxes.map(r => r.x));
+  const y = Math.min(...boxes.map(r => r.y));
+  return { x, y, w: Math.max(...boxes.map(r => r.x + r.w)) - x, h: Math.max(...boxes.map(r => r.y + r.h)) - y };
 }
