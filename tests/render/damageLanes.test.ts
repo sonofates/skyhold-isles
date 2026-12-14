@@ -26,3 +26,14 @@ describe('damage lanes', () => {
     expect(box).toMatchObject({ x: 33, y: 67 });
   });
 });
+it('merges repeated light damage in real time but never combines armour chips with ordinary hits', () => {
+  for (const speed of [1, 3]) {
+    const pool = createDamagePopupPool2D();
+    const hit = { enemyId: 10, x: 1, y: 0, z: 2, damage: 12 };
+    const prefs = { damageNumbers: true };
+    spawnDamageNumber2D(pool, hit, 0, prefs, false, speed);
+    spawnDamageNumber2D(pool, { ...hit, damage: 1 }, 0.1 * speed, prefs, true, speed);
+    spawnDamageNumber2D(pool, hit, 0.29 * speed, prefs, false, speed);
+    expect(pool.slots.filter(s => s.active).map(s => [s.amount, s.resisted])).toEqual([[24, false], [1, true]]);
+  }
+});

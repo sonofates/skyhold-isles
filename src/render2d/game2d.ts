@@ -921,7 +921,7 @@ export class Game2D {
     });
     ev.on('enemyHit', (e) => {
       if (this.hooks.endless) return;
-      this.damageNumbers.spawn(e, this.simClockSec, this.currentSettings(), ENEMY_DEFS[e.enemyType].armor);
+      this.damageNumbers.spawn(e, this.simClockSec, this.currentSettings(), ENEMY_DEFS[e.enemyType].armor, this.stepper.speed);
     });
     // Calling a wave early pays: the bonus rises from the horn as a gold "+N" with a coin.
     ev.on('waveStarted', (e) => {

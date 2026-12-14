@@ -421,3 +421,16 @@ html.pu-pad .pu-ab-tip-key .k-pad {
 html.pu-pad .pu-ab-tip-key .k-pad + .k-key {
   display: none;
 }
+/* Keep digits independent of bright icons, including the demo's isolated CSS. */
+.pu-ab-secs:not(:empty), .pu-hero-port.dead .pu-hero-down, .pu-ab-key {
+  color: #fff9df;
+  background: #122331f5;
+  text-shadow: 0 1px 1px #000;
+  font-variant-numeric: tabular-nums;
+}
+.pu-ab-secs:not(:empty) {
+  inset: 21% 12%;
+  border-radius: 45%;
+  font-size: max(15px, calc(var(--d, 60px) * 0.34));
+  box-shadow: 0 0 0 1px #fff3ca88;
+}

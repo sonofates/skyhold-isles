@@ -139,6 +139,8 @@ export interface DamagePopupSlot2D {
   active: boolean;
   enemyId: number;
   amount: number;
+  resisted: boolean;
+  small: boolean;
   heavy: boolean;
   createdSeq: number;
   lastUpdateSec: number;
@@ -171,6 +173,8 @@ export function createDamagePopupPool2D(capacity = 28): DamagePopupPool2D {
       active: false,
       enemyId: 0,
       amount: 0,
+      resisted: false,
+      small: false,
       heavy: false,
       createdSeq: 0,
       lastUpdateSec: 0,
@@ -205,15 +209,21 @@ export function spawnDamageNumber2D(
   hit: DamageHitInput2D,
   nowSec: number,
   settings: Pick<GameSettings, 'damageNumbers'>,
+  resisted = false,
+  speed = 1,
 ): DamagePopupSlot2D | null {
   const dmg = Math.round(hit.damage);
   if (!shouldShowDamageNumbers2D(settings, dmg)) return null;
   if (pool.slots.length === 0) return null;
 
-  const mergeWindow = BALANCE.floatingTextMergeWindowSec;
+  // Use a short real-time window at all speeds, and keep armour chips
+  // out of totals for ordinary hits on the very same enemy.
+  const small = dmg <= 24 && !hit.isBoss;
   for (let i = 0; i < pool.slots.length; i++) {
     const s = pool.slots[i];
-    if (s.active && s.enemyId === hit.enemyId && nowSec - s.lastUpdateSec <= mergeWindow) {
+    const window = small && s.small ? 0.32 : BALANCE.floatingTextMergeWindowSec;
+    if (s.active && s.enemyId === hit.enemyId && s.resisted === resisted && nowSec - s.lastUpdateSec <= window * speed) {
+      s.small = s.small && small;
       s.amount += dmg;
       s.heavy = s.heavy || hit.isBoss === true || s.amount >= HEAVY_DAMAGE_THRESHOLD;
       s.lastUpdateSec = nowSec;
@@ -238,6 +248,8 @@ export function spawnDamageNumber2D(
   target.active = true;
   target.enemyId = hit.enemyId;
   target.amount = dmg;
+  target.resisted = resisted;
+  target.small = small;
   target.heavy = hit.isBoss === true || dmg >= HEAVY_DAMAGE_THRESHOLD;
   target.createdSeq = pool.seqCounter++;
   target.lastUpdateSec = nowSec;

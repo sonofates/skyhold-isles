@@ -508,7 +508,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
     port.classList.toggle('paused', paused);
     hpRing.style.setProperty('--hp', (h.alive ? frac : h.respawnMax > 0 ? 1 - h.respawnRemaining / h.respawnMax : 0).toFixed(3));
     hpRing.style.setProperty('--hpc', !h.alive ? '#9fb4c8' : frac > 0.55 ? '#7bd04a' : frac > 0.28 ? '#f2c23a' : '#e0503a');
-    down.textContent = h.alive ? '' : secsLabel(left);
+    down.textContent = h.alive ? '' : String(Math.ceil(left));
     lvl.textContent = String(h.level);
     port.setAttribute(
       'aria-label',
@@ -534,7 +534,7 @@ export function createHeroHud2D(game: Game2D, opts: HeroHudOptions): HeroHud2D |
     s.btn.classList.toggle('hero-down', st === 'down');
     s.frame.src = st === 'ready' && !paused ? KIT.medallionHi : KIT.medallion;
     s.sweep.style.setProperty('--cd', st === 'cooldown' ? frac.toFixed(3) : '0');
-    s.secs.textContent = st === 'cooldown' ? secsLabel(sk.cooldown) : '';
+    s.secs.textContent = st === 'cooldown' ? String(Math.ceil(sk.cooldown)) : '';
     s.btn.disabled = st === 'over';
     s.btn.setAttribute('aria-label', t('ab.btnAria', { name: heroSkillName(heroId, s.slot), state: st === 'ready' ? t('ab.ready') : st === 'cooldown' ? secsLabel(sk.cooldown) : t('hero.skillDown') }));
     if (was === 'cooldown' && st === 'ready') {

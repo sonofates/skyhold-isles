@@ -35,13 +35,10 @@ export class DamageNumbers2D {
   private readonly labels: PooledNumberLabel[] = [];
   private readonly atlas: DigitAtlas;
   private readonly map: MapView;
-  /** [sky6-feel] Per slot: was every merged hit turned by armour; and the spawn it belongs to. */
   private readonly boxes = Array.from({ length: POOL_SIZE }, (_, i) => damageLabel(i));
   private readonly order: DamageLabel[] = [];
   private count = 0;
   private readonly boss = new Uint8Array(POOL_SIZE);
-  private readonly resisted = new Uint8Array(POOL_SIZE);
-  private readonly resistedSeq = new Int32Array(POOL_SIZE).fill(-1);
 
   constructor(map: MapView, parent: Container) {
     this.map = map;
@@ -64,23 +61,16 @@ export class DamageNumbers2D {
   clear(): void {
     clearDamagePopupPool2D(this.pool);
     this.count = 0;
-    this.resisted.fill(0);
-    this.resistedSeq.fill(-1);
     for (let i = 0; i < this.labels.length; i++) this.labels[i].root.visible = false;
   }
 
   /** `armor` = the foe's base armour (0 = never grey). */
-  spawn(hit: DamageHitInput2D, nowSec: number, settings: Pick<GameSettings, 'damageNumbers'>, armor = 0): void {
-    const slot = spawnDamageNumber2D(this.pool, hit, nowSec, settings);
+  spawn(hit: DamageHitInput2D, nowSec: number, settings: Pick<GameSettings, 'damageNumbers'>, armor = 0, speed = 1): void {
+    const slot = spawnDamageNumber2D(this.pool, hit, nowSec, settings, resistedHit(armor, hit.damage), speed);
     if (!slot) return;
     const i = this.pool.slots.indexOf(slot);
     if (i < 0 || i >= POOL_SIZE) return;
-    const res = resistedHit(armor, hit.damage);
-    // A fresh number takes this hit's verdict; a merged one stays grey only while every hit was turned.
-    const fresh = this.resistedSeq[i] !== slot.createdSeq;
     this.boss[i] = hit.isBoss ? 1 : 0;
-    this.resisted[i] = res && (fresh || this.resisted[i] === 1) ? 1 : 0;
-    this.resistedSeq[i] = slot.createdSeq;
   }
 
   debugPairs(): { before: number; after: number } {
@@ -93,7 +83,7 @@ export class DamageNumbers2D {
     const ppu = this.map.layout.pxPerUnit;
     const baseSize = this.atlas.baseSize;
     // Keep small digits legible as the map shrinks to a phone screen.
-    const zoom = Math.min(1.6, Math.max(1, 0.74 / this.map.fit.scale));
+    const zoom = Math.min(2.3, Math.max(1, 0.82 / this.map.fit.scale));
     for (let i = 0; i < POOL_SIZE; i++) {
       const s = this.pool.slots[i];
       const label = this.labels[i];
@@ -106,17 +96,17 @@ export class DamageNumbers2D {
       const px = this.map.pxX(s.x);
       const basePy = this.map.pxY(s.z) - (s.y + 0.65) * HEIGHT_TO_SCREEN * ppu;
       const rise = 24 * (1 - (1 - k) * (1 - k));
-      const tint = damageTint(this.resisted[i] === 1, s.heavy, s.amount, HEAVY_DAMAGE_THRESHOLD);
+      const tint = damageTint(s.resisted, s.heavy, s.amount, HEAVY_DAMAGE_THRESHOLD);
       label.setNumber(s.amount, false, tint === 'heavy' ? HEAVY_TINT : tint === 'resisted' ? RESISTED_TINT : NORMAL_TINT);
       const pop = k < 0.12 ? 0.75 + (k / 0.12) * 0.35 : 1.1 - Math.min(0.1, (k - 0.12) * 0.25);
       const sizeScale = (tint === 'heavy' ? HEAVY_SIZE : tint === 'resisted' ? RESISTED_SIZE : NORMAL_SIZE) * zoom / baseSize;
       r.scale.set(pop * sizeScale);
       const box = this.boxes[i];
-      box.anchorX = px;
+      box.anchorX = px + (s.resisted ? -18 * zoom : 0);
       box.anchorY = basePy - rise;
       box.seq = s.createdSeq;
       box.originalScale = pop / (1.1 * zoom);
-      box.priority = this.boss[i] * 2 + this.resisted[i];
+      box.priority = this.boss[i] * 2 + Number(s.resisted);
       // Reserve the maximum pop including the painted outline to avoid horizontal jitter.
       box.w = Math.ceil((label.advance + baseSize * 0.2) * sizeScale * 1.1);
       box.h = Math.ceil(baseSize * sizeScale * 1.1);

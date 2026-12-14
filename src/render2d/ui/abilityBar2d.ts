@@ -32,7 +32,6 @@ import {
   abilityDesc,
   abilityName,
   abilitySlotView,
-  secsLabel,
   slotStatus,
   type AbilitySlotView,
 } from './abilities2d.ts';
@@ -563,7 +562,7 @@ export function mountAbilityBar2D(game: Game2D, opts: AbilityBarOptions): Abilit
     s.frame.src = v.state === 'ready' && !paused ? KIT.medallionHi : KIT.medallion;
     s.sweep.style.setProperty('--cd', v.state === 'cooldown' ? v.cooldownFrac.toFixed(3) : '0');
     s.surge.style.setProperty('--act', v.activeFrac.toFixed(3));
-    s.secs.textContent = v.state === 'cooldown' ? secsLabel(v.cooldown) : '';
+    s.secs.textContent = v.state === 'cooldown' ? String(secs) : '';
     s.btn.disabled = v.state === 'disabled' || v.state === 'over';
     s.btn.setAttribute('aria-label', t('ab.btnAria', { name: abilityName(s.id), state: slotStatus(v) }));
     if (was === 'cooldown' && v.state === 'ready') {

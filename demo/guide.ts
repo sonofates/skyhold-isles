@@ -60,7 +60,10 @@ export function buildGuide(tr: boolean) {
       const back = document.createElement('button');
       back.className = 'gold';
       back.textContent = tr ? 'Geri dön' : 'Go back';
-      back.onclick = () => panel.close();
+      back.onclick = () => {
+        active = false;
+        panel.close();
+      };
       const start = document.createElement('button');
       start.className = 'back';
       start.textContent = tr ? 'Yine de başla' : 'Start anyway';

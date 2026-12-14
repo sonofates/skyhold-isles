@@ -137,6 +137,7 @@ try {
   await player.getByText('Go back', { exact: true }).click();
   await player.keyboard.press('n');
   await player.keyboard.press('3');
+  await player.locator('.build-focus').waitFor({ state: 'hidden', timeout: 3000 });
   await player.waitForTimeout(2000);
   await shot(player, 'battle');
   const result = await receipt(player);

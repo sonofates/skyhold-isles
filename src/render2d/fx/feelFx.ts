@@ -212,6 +212,7 @@ export class FeelFx {
   private readonly coinFlight: CoinFlight;
   private readonly goldAt = { x: 0, y: 0, size: 24 };
   private coinFlights = 0;
+  private firstBounty = true;
   private stingerT = -1;
   private stingerCalm = false;
   private screenW = 1;
@@ -296,6 +297,7 @@ export class FeelFx {
     this.clean.reset();
     this.coinFlight.clear();
     this.coinFlights = 0;
+    this.firstBounty = true;
     this.lastKillAt = -Infinity;
     this.simClock = 0;
     this.endHold = 0;
@@ -682,7 +684,10 @@ export class FeelFx {
     const detail = this.budget.killDetail(boss);
     const fx = this.deps.fx;
     fx.puffs(px, py - 14, KILL_PUFFS[detail], 12);
-    if (detail !== 'trace') fx.spawn('coin', px, py - 30, 26, 0, -70, 0.8);
+    const first = this.firstBounty && e.reward > 0;
+    if (first) this.firstBounty = false;
+    const sent = first && this.flyGold(e.reward, m.screenX(px), m.screenY(py));
+    if (!sent && detail !== 'trace') fx.spawn('coin', px, py - 30, 26, 0, -70, 0.8);
     if (this.deps.bench) return;
     this.popMerge.add(e.reward, px + 26, py - 58, this.simClock, this.budget.load);
     if (this.budget.noteKill()) {
@@ -824,10 +829,15 @@ export class FeelFx {
   payFromHorn(amount: number): boolean {
     if (this.deps.bench || this.deps.reducedMotion() || !(amount > 0)) return false;
     const h = this.deps.hornScreen();
+    return this.flyGold(amount, h.x, h.y);
+  }
+
+  private flyGold(amount: number, x: number, y: number): boolean {
+    if (this.deps.bench || this.deps.reducedMotion()) return false;
     this.deps.goldScreen(this.goldAt);
     this.coinFlight.setSize(this.goldAt.size);
     this.coinFlight.setTarget(this.goldAt.x, this.goldAt.y);
-    const sent = this.coinFlight.launch(amount, h.x, h.y);
+    const sent = this.coinFlight.launch(amount, x, y);
     if (sent > 0) this.coinFlights++;
     return sent > 0;
   }
