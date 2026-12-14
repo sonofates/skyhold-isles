@@ -164,8 +164,9 @@ try {
   await player.goto(url, { waitUntil: 'networkidle' });
   await shot(player, 'invite');
   const image = await player.locator('[property="og:image"]').getAttribute('content');
-  assert.ok(image.endsWith('.jpg'));
-  const og = await player.request.get(image + '?lang=tr');
+  assert.match(image, /\.jpg\?v=[a-f0-9]{12}$/);
+  assert.equal(await player.locator('[name="twitter:image"]').getAttribute('content'), image);
+  const og = await player.request.get(image + '&lang=tr');
   const data = await og.body();
   assert.equal(og.headers()['content-type'], 'image/jpeg');
   assert.ok(data.length <= 300000);
@@ -229,7 +230,9 @@ try {
   assert.ok((await player.title()).includes('Çağrı’nın adası'));
   await shot(player, 'invite-tr');
   const trImage = await player.locator('[property="og:image"]').getAttribute('content');
-  const trData = await (await player.request.get(trImage + '?lang=en')).body();
+  assert.match(trImage, /\.jpg\?v=[a-f0-9]{12}$/);
+  assert.equal(await player.locator('[name="twitter:image"]').getAttribute('content'), trImage);
+  const trData = await (await player.request.get(trImage + '&lang=en')).body();
   assert.ok(trData.length <= 300000);
   await writeFile('qa-out/card-tr.jpg', trData);
   // Exercise a live threshold transition without creating artificial scores.

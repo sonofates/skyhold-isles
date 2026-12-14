@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { log } from 'node:console';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { card, cardFont, landing } from '../../.challenge/handler.mjs';
+import { card, cardFont, landing, rescueFrame } from '../../.challenge/handler.mjs';
 import { DEMO_IDS } from '../../src/challenge/ids.ts';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { setupFor } from '../../src/challenge/setup.ts';
@@ -14,6 +14,26 @@ import { shareProfile } from '../../src/challenge/profile.ts';
 
 await mkdir('qa-out/cards', { recursive: true });
 const sizes = [];
+function metadata(info, sample = false) {
+  const origin = 'https://example.test';
+  const html = landing(info, origin, sample);
+  assert.ok(html.includes('<html lang="' + info.locale + '">'));
+  const tags = [...html.matchAll(/<meta property="(og:[^"]+)" content="([^"]*)">/g)];
+  assert.doesNotMatch(html, /<meta name="og:/);
+  assert.equal(tags.length, 11);
+  const props = Object.fromEntries(tags.map(([, name, value]) => [name, value]));
+  const challenge =
+    info.locale === 'tr' ? 'Ben kurtaramadım. Sen kurtarabilir misin?' : "I couldn't save it. Can you?";
+  const suffix = info.displayName === 'Kaptan' ? '' : ' — ' + info.displayName;
+  assert.equal(props['og:description'], challenge + suffix);
+  assert.equal(props['og:locale'], info.locale === 'tr' ? 'tr_TR' : 'en_US');
+  const image = new globalThis.URL(props['og:image']);
+  assert.equal(image.origin, origin);
+  assert.equal(image.pathname, sample ? '/sample/' + info.locale + '/card.jpg' : '/og/' + info.code + '.jpg');
+  assert.match(image.search, /^\?v=[a-f0-9]{12}$/);
+  assert.ok(html.includes('<meta name="twitter:image" content="' + image.href + '">'));
+  return html;
+}
 for (const id of DEMO_IDS) {
   const world = new SimWorld(getLevelById(id), new EventBus(), setupFor(id, 12345));
   world.placeTowerOnPlot(0, 'archer');
@@ -32,9 +52,9 @@ for (const id of DEMO_IDS) {
       scene,
       ...shareProfile(locale, id === 'i08' ? 'Çağrı Özçelik Güneş' : 'Emre'),
     };
-    const html = landing(info, 'https://example.test');
-    assert.ok(html.includes('lang="' + locale + '"'));
-    assert.ok(html.includes('0123456789abcdef.jpg'));
+    const html = metadata(info);
+    const frame = rescueFrame(info);
+    assert.equal(frame.visible.filter((p) => !p.tower).length + frame.incoming, scene.enemies.length);
     assert.ok(!html.includes('id="attempts">0'));
     assert.ok(html.includes('id="totals" hidden'));
     assert.ok(html.includes(locale === 'tr' ? 'İlk kurtaran sen ol!' : 'Be the first to rescue it!'));
@@ -76,8 +96,24 @@ function changes(a, b, first, last) {
   }
   return n;
 }
+for (const locale of ['tr', 'en']) {
+  metadata({ ...sample, locale }, true);
+  metadata({ ...sample, locale, displayName: 'Kaptan' });
+}
+const frame = rescueFrame(sample);
+const defenders = frame.visible.filter((p) => p.tower);
+const shown = frame.visible.length - defenders.length;
+assert.equal(defenders.length, 2);
+assert.ok(shown >= 8, 'close-up should show the attacking group');
+assert.equal(shown + frame.incoming, sample.scene.enemies.length);
+assert.ok(frame.incoming > 0);
+log('Main frame', shown, 'incoming', frame.incoming, 'total', sample.scene.enemies.length);
 const actual = await pixels(sample, 'defense');
 const variant = (overrides, file) => pixels({ ...sample, scene: { ...sample.scene, ...overrides } }, file);
+const empty = { ...sample.scene, enemies: [] };
+assert.equal(rescueFrame({ ...sample, scene: empty }).incoming, 0);
+const quiet = await variant(empty);
+assert.ok(changes(actual, quiet, 283, 532) > 5000, 'missing incoming badge');
 const bare = await variant({ towers: [] });
 assert.ok(changes(actual, bare, 570, 1154) > 5000, 'missing close-up tower sprites');
 const layout = getLevelById(sample.island).layout2d;

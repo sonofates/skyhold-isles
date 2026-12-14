@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { DEMO_IDS } from '../../src/challenge/ids.ts';
@@ -29,12 +30,20 @@ for (const id of ['archer', 'tesla', 'cannon', 'barracks', 'mortar', 'ballista',
   art.towers[id].tiers.forEach((file, i) => {
     card[id + (i + 1)] = image(file);
   });
+// Stable between identical builds. A changed renderer or bundled artwork
+// gives crawlers a new image URL without changing the invitation itself.
+const assets = JSON.stringify(card);
+const version = createHash('sha256')
+  .update(readFileSync('src/server/social.ts'))
+  .update(assets)
+  .digest('hex')
+  .slice(0, 12);
 await build({
-  define: { __CARD__: JSON.stringify(card) },
+  define: { __CARD__: assets, __CARD_VERSION__: JSON.stringify(version) },
   stdin: {
     resolveDir: '.',
     contents:
-      "export {handle,serve} from './src/server/gateway.ts'; export {card,cardFont,landing} from './src/server/social.ts';",
+      "export {handle,serve} from './src/server/gateway.ts'; export {card,cardFont,landing,rescueFrame} from './src/server/social.ts';",
   },
   outfile: '.challenge/handler.mjs',
   platform: 'node',
