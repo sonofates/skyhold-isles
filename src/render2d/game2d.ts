@@ -1552,7 +1552,7 @@ export class Game2D {
         this.end.show({
           won,
           tip: won || this.hooks.endless ? undefined :
-            defeatTip(this.leaks, type => !world.isTowerBanned(type) && !world.isTowerLocked(type)),
+            this.lossAdvice(),
           // An Easy win awards at most 1 star (the board shows what the save records).
           stars: endStars(won, won ? (diff ? starsAwarded(world.computeStars(), diff) : world.computeStars()) : 0),
           ...(diff ? { difficulty: diff } : {}),
@@ -2081,6 +2081,10 @@ export class Game2D {
     this.rangeDisc.position.set(this.map.pxX(t.x), this.map.pxY(t.z));
     this.rangeDisc.scale.set((range * ppu * 2) / this.tex.rangeDisc.width);
     this.rangeDisc.visible = true;
+  }
+
+  lossAdvice() {
+    return defeatTip(this.leaks, type => !this.world.isTowerBanned(type) && !this.world.isTowerLocked(type));
   }
 
   confirmBuild(): void {

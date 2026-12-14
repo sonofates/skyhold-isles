@@ -93,6 +93,9 @@ export function chooseRescue(rules: ChallengeRules, body: unknown, terminalTick:
   if (!replay.ok || replay.result.outcome !== 'lost' || replay.result.totalTicks !== terminalTick)
     return null;
   for (const { snapshot, scene } of choices.reverse()) {
+    // A break between waves can be solvable yet show an empty road on the
+    // invite. Step back to an active attack, keeping the same search budget.
+    if (!scene.enemies.length) continue;
     for (const aggressive of [false, true]) {
       const proof = tryLine(rules, snapshot, aggressive);
       if (proof) return { snapshot, scene, seconds: (terminalTick - snapshot.tick) / ticksPerSecond, proof };

@@ -528,3 +528,13 @@ section.rescue-card .islet {
   padding:8px 14px; color:#ffedc0; background:#103447f5;
   border:2px solid #f4bd59; border-radius:16px; box-shadow:0 3px 0 #381f18;
 }
+.rescue-card .leak { color:#ffe79e; font-weight:550; margin:4px auto }
+.rescue-card .wishlist { color:#96e3ff }
+@media (max-height:530px) {
+  .rescue-card:has(.leak) .actions {display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px}
+  .rescue-card:has(.leak) .actions > * {width:auto; font-size:15px; min-height:36px}
+}
+@media (orientation:portrait) and (max-width:599px) {
+  body:has(.pu-rotate) dialog.rescue-card,
+  body:has(.pu-rotate) dialog.rescue-card::backdrop {visibility:hidden}
+}

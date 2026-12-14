@@ -8,6 +8,7 @@ import { verifyBattle } from '../../src/server/verifyBattle.ts';
 
 it.each([
   ['i01', 15],
+  // Under demo-2 the 15s point is winnable but between waves. The active raid is at 30s.
   ['i05', 30],
   ['i06', null],
 ] as const)(

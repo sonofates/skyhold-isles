@@ -1,5 +1,7 @@
 import { isDemoIsland, type DemoIsland } from '../src/challenge/ids.ts';
 import { REVISION } from '../src/challenge/setup.ts';
+import type { defeatTip } from '../src/render2d/defeatTip.ts';
+import { enemyName } from '../src/i18n/data.ts';
 import type { RescueSnapshot } from '../src/sim/rescue.ts';
 import type { SimReplayLog } from '../src/sim/replay.ts';
 
@@ -106,7 +108,7 @@ export function ready(tr: boolean, name: string, lives: number, gold: number, be
   panel.showModal();
 }
 
-export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, name: string, next?: string) {
+export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, name: string, loss: ReturnType<typeof defeatTip>, next?: string) {
   const panel = modal();
   const won = log.summary.outcome === 'won';
   const img = element('img', 'islet');
@@ -131,17 +133,28 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
       : log.summary.stars +
         (log.summary.stars === 1 ? ' star · ' : ' stars · ') +
         lifeCount(log.summary.lives)
-    : tr
-    ? 'Kalen düştü. Farklı bir dizilim dene.'
-    : 'Your keep fell. Try a different defense.';
+    : tr ? 'Kalen düştü.' : 'Your keep fell.';
   const copyLead = element('p', '', lead);
   const heading = title(won ? headline : tr ? 'Yenilgi' : 'Defeat');
   story.append(element('div', 'eyebrow', name + ' · ' + wave), heading, copyLead, state, controls, actions);
+  if (!won && loss) {
+    // Every enemy name in the demo forms its English plural with -s.
+    const enemy = enemyName(loss.enemy);
+    const leaked = loss.count + ' ' + enemy + (tr ? ' geçti.' : (loss.count === 1 ? '' : 's') + ' got through.');
+    copyLead.after(element('p', 'leak', leaked + ' ' + loss.caption));
+  }
   actions.append(
     button(tr ? 'Tekrar dene' : 'Retry', () => location.reload(), won && next ? 'back' : 'gold'),
     button(tr ? 'Adalar' : 'Islands', () => location.assign('/2d.html'), 'back'),
   );
   if (won && next) actions.prepend(button(tr ? 'Sonraki ada' : 'Next island', () => location.assign(next)));
+  // Replace the search URL with the app URL once the store page is public.
+  const wishlist = element('a', 'back wishlist', tr ? 'Steam’de devam et' : 'Continue on Steam');
+  wishlist.href = 'https://store.steampowered.com/search/?term=Skyhold%20Isles';
+  wishlist.target = '_blank';
+  wishlist.rel = 'noopener noreferrer';
+  wishlist.title = tr ? 'İstek listesi yakında · Steam’de ara' : 'Wishlist coming soon · Search Steam';
+  actions.append(wishlist);
   panel.append(img, story);
   panel.showModal();
   if (!run) {

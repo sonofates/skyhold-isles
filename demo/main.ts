@@ -111,7 +111,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
       bar?.setVisible(!shown);
       hero?.setVisible(!shown);
       if (shown)
-        results(tr, run, game.world.exportReplay(), islandName(level), next ? entry(next) : undefined);
+        results(tr, run, game.world.exportReplay(), islandName(level), game.lossAdvice(), next ? entry(next) : undefined);
     },
   });
   const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;

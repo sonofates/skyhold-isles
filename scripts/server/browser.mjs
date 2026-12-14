@@ -134,11 +134,16 @@ try {
   await shot(player, 'rate-archer');
   await player.keyboard.press('Escape');
   await player.keyboard.press('n');
+  await player.getByText('Go back', { exact: true }).click();
+  await player.keyboard.press('n');
   await player.keyboard.press('3');
   await player.waitForTimeout(2000);
   await shot(player, 'battle');
   const result = await receipt(player);
   assert.equal(result.result.outcome, 'lost');
+  await player.locator('.leak').waitFor();
+  assert.match(await player.locator('.leak').innerText(), /[1-9]\d* .+ got through\./);
+  assert.match(await player.locator('.wishlist').getAttribute('href'), /store[.]steampowered[.]com/);
   const name = player.getByLabel('Your name?', { exact: true });
   assert.equal(await name.inputValue(), '');
   await name.fill('---');
@@ -191,6 +196,8 @@ try {
   await friend.locator('a.gold').click();
   const session = await (await issued).json();
   assert.equal(session.handoff.tick, result.result.totalTicks - result.seconds * 60);
+  await friend.waitForSelector('[data-testid=rotate2d]');
+  await friend.setViewportSize({ width: 844, height: 390 });
   await friend.waitForSelector('dialog.takeover');
   await friend.waitForTimeout(800);
   await shot(friend, 'ready');
