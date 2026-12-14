@@ -33,8 +33,8 @@ function recordShots(world: SimWorld) {
 }
 
 it.each([
-  { firstSale: 'tailwind', remainingRange: 7.15, remainingInterval: 29, saleIntervals: [28, 34] },
-  { firstSale: 'horizon', remainingRange: 6.05, remainingInterval: 25, saleIntervals: [25, 32] },
+  { firstSale: 'tailwind', remainingRange: 7.15, remainingInterval: 25, saleIntervals: [24, 29] },
+  { firstSale: 'horizon', remainingRange: 6.05, remainingInterval: 22, saleIntervals: [22, 27] },
 ] as const)('acquires and reloads under overlapping beacons when $firstSale sells first', scenario => {
   const world = new SimWorld(encounter, new EventBus(), { recordCommands: true });
   const shots = recordShots(world);
@@ -49,7 +49,7 @@ it.each([
     supports.push(beacon.id);
   }
   const ranges = [7.15, scenario.remainingRange, 5.5];
-  const intervals = [25, scenario.remainingInterval, 37];
+  const intervals = [22, scenario.remainingInterval, 32];
   for (let wave = 0; wave < 3; wave++) {
     const start = shots.length;
     expect(world.startNextWave()).toBe(true);

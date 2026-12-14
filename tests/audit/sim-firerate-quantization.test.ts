@@ -1,5 +1,5 @@
 /**
- * Nominal-rate proposals and active regression tests for the shipped fixed-step cadence.
+ * Regression tests for the shipped fixed-step cadence.
  *
  * CombatSystem.update reloads with `tower.cooldownTimer = 1 / stats.fireRate` (src/sim/combatSystem.ts)
  * after the tick that brought it to 0, so the part of the tick that was left over is dropped and
@@ -9,8 +9,10 @@
  * Beacon (higher effective rates lose more), and Workshop +1/+2 % fire-rate ranks act non-linearly.
  */
 import { describe, expect, it } from 'vitest';
+import { setupFor } from '../../src/challenge/setup.ts';
+import { launch, voyageModifiers } from '../../src/data/expedition.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
-import { CAMPAIGN_RATES, withCampaignTuning } from '../../src/data/difficulty.ts';
+import { withCampaignTuning, withDifficulty } from '../../src/data/difficulty.ts';
 import { NEUTRAL_RUN_MODIFIERS } from '../../src/data/runModifiers.ts';
 import { LEVELS } from '../../src/data/levels/index.ts';
 import { effectiveFireRate, getTowerTierStats } from '../../src/data/towers.ts';
@@ -51,13 +53,13 @@ function shotsPerMinute(type: TowerType, tier: 1 | 2 | 3, mods = NEUTRAL_RUN_MOD
 describe('audit: tower fire-rate tick quantization', () => {
   // The game and rate display are balanced around quantized reload intervals.
   // A nominal-rate change would invalidate the approved gameplay drift baseline.
-  it.each([['mortar', 3, 121], ['archer', 1, 37]] as const)(
+  it.each([['mortar', 3, 225], ['archer', 1, 32]] as const)(
     '%s tier %i fires at the displayed effective rate (%i ticks per shot)',
     (type, tier, ticks) => {
       const hz = effectiveFireRate(getTowerTierStats(type, tier).fireRate);
       expect(hz).toBeCloseTo(60 / ticks, 12);
       const observed = shotsPerMinute(type, tier);
-      expect(observed).toBe(type === 'archer' ? 97 : 29);
+      expect(observed).toBe(type === 'archer' ? 112 : 16);
       for (const locale of ['tr', 'en'] as const) {
         setLocale(locale);
         const rate = observed + (locale === 'tr' ? '/dk' : '/min');
@@ -68,12 +70,12 @@ describe('audit: tower fire-rate tick quantization', () => {
     },
   );
 
-  it('uses the active Normal campaign cadence for purchases, upgrades and the codex', () => {
+  it('shows the shared cadence for purchases, upgrades and the codex', () => {
     const mods = withCampaignTuning(NEUTRAL_RUN_MODIFIERS, 'l1c');
-    for (const type of Object.keys(CAMPAIGN_RATES) as (keyof typeof CAMPAIGN_RATES)[]) {
+    for (const type of ['archer', 'tesla', 'cannon', 'mortar', 'ballista'] as const) {
       for (const tier of [1, 2, 3] as const) {
         const rate = shotsPerMinute(type, tier, mods);
-        const multiplier = CAMPAIGN_RATES[type];
+        const multiplier = mods.towerFireRateMul[type] ?? 1;
         const label = statRows(type, tier, multiplier)[2].label;
         expect(label).toContain(String(rate));
         expect(tierLine(type, tier, multiplier)).toContain(label);
@@ -81,17 +83,22 @@ describe('audit: tower fire-rate tick quantization', () => {
     }
   });
 
-  // TODO(balance): Re-enable with a reviewed fractional-reload change. Repeated
-  // subtraction leaves a positive remainder at tick 120, so the mortar takes 121.
-  it.skip('a tier-3 mortar (0.5 shots/s) fires 30 times a minute', () => {
-    expect(getTowerTierStats('mortar', 3).fireRate).toBe(0.5);
-    expect(shotsPerMinute('mortar', 3)).toBe(30);
+  it('uses one tower clock for all difficulty settings, demo and Long Voyage', () => {
+    const voyage = launch(undefined, 'test', () => true)!;
+    const rules = [
+      ...(['normal', 'easy', 'hard'] as const).map(d =>
+        withCampaignTuning(withDifficulty(NEUTRAL_RUN_MODIFIERS, d), 'i03')),
+      setupFor('i03', 123).modifiers, voyageModifiers(voyage.last, 'i03'),
+    ];
+    for (const mods of rules) {
+      expect(mods.towerFireRateMul).toEqual({});
+      expect(shotsPerMinute('archer', 1, mods)).toBe(112);
+      expect(shotsPerMinute('mortar', 1, mods)).toBe(12);
+    }
   });
 
-  // TODO(balance): Re-enable after carry-over and a campaign rebalance. The
-  // 36.36-tick nominal interval rounds up to 37, yielding 97 complete intervals.
-  it.skip('a tier-1 archer fires within one shot of its nominal 1.65/s over a minute', () => {
-    const nominal = getTowerTierStats('archer', 1).fireRate * 60;
-    expect(Math.abs(shotsPerMinute('archer', 1) - nominal)).toBeLessThanOrEqual(1);
+  it('measures whole reloads for the previous 0.5 and 1.65 Hz timing examples', () => {
+    expect(Math.floor(60 * effectiveFireRate(0.5))).toBe(29);
+    expect(Math.floor(60 * effectiveFireRate(1.65))).toBe(97);
   });
 });

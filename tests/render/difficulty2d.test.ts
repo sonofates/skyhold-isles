@@ -3,7 +3,6 @@ import { EventBus } from '../../src/core/eventBus.ts';
 import type { ProgressData } from '../../src/core/types.ts';
 import { challengeModifiers } from '../../src/data/challenges.ts';
 import {
-  CAMPAIGN_RATES,
   DIFFICULTIES,
   difficultyWinsOf,
   isDifficultyId,
@@ -157,7 +156,7 @@ describe('run URL and resolution', () => {
   });
 
   it('default, explicit and invalid difficulties use the same Normal campaign rates', () => {
-    const normal = { ...NEUTRAL_RUN_MODIFIERS, towerFireRateMul: CAMPAIGN_RATES };
+    const normal = NEUTRAL_RUN_MODIFIERS;
     expect(resolve(`level=${lvl.id}`).r.modifiers).toEqual(normal);
     expect(resolve(`level=${lvl.id}&diff=normal`).r.runConfig.difficulty).toBeUndefined();
     expect(resolve(`level=${lvl.id}&diff=normal`).r.modifiers).toEqual(normal);

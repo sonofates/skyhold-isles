@@ -38,7 +38,7 @@ function shotIntervals(type: TowerType, tier: 1 | 2 | 3, overcharge: boolean): n
   const at: number[] = [];
   let tick = 0;
   events.on('towerFired', () => at.push(tick));
-  const seconds = overcharge ? ABILITY_DEFS.overcharge.durationSec - 0.5 : 8;
+  const seconds = overcharge ? ABILITY_DEFS.overcharge.durationSec - 0.5 : 12;
   for (tick = 0; tick < seconds * 60; tick++) world.fixedTick(DT);
   return at.slice(1).map((t, i) => t - at[i]);
 }

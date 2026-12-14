@@ -70,7 +70,7 @@ export function shownRate(fireRate: number, speedMul = 1, workshopMul = 1): numb
 
 /**
  * Real attack-speed gain of a reload boost (Overcharge ×1.65, a Beacon's 1 + haste) over every attack
- * tower, e.g. "60–66%" (TR "%60–%66"); one number when every tower gains the same.
+ * tower, e.g. "59–68%" (TR "%59–%68"); one number when every tower gains the same.
  */
 export function shownRateGain(speedMul: number): string {
   const [lo, hi] = effectiveRateGainRange(speedMul);

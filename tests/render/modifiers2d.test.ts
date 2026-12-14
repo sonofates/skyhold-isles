@@ -16,7 +16,7 @@ import {
   type ChallengeId,
 } from '../../src/data/challenges.ts';
 import { dailyChallengeFor, dailyPairAllowed, isStrongRule, utcDayNumber } from '../../src/data/daily.ts';
-import { withCampaignTuning, CAMPAIGN_RATES } from '../../src/data/difficulty.ts';
+import { withCampaignTuning } from '../../src/data/difficulty.ts';
 import { LEVELS } from '../../src/data/levels/index.ts';
 import { LEVEL_L1C, LEVELS_2D } from '../../src/data/levels2d/index.ts';
 import { hasModifierEffectIn2D, NEUTRAL_RUN_MODIFIERS } from '../../src/data/runModifiers.ts';
@@ -101,7 +101,7 @@ describe('2D run modifiers composition matches 3D composition', () => {
     expect(warnings).toEqual([]);
     expect(res.level?.id).toBe('l1c');
     expect(res.runConfig).toEqual({ endless: false, challenges: [], daily: null });
-    expect(res.modifiers).toEqual({ ...NEUTRAL_RUN_MODIFIERS, towerFireRateMul: CAMPAIGN_RATES });
+    expect(res.modifiers).toEqual(NEUTRAL_RUN_MODIFIERS);
   });
 
   it('workshop upgrades match 3D workshopModifiers for partial and maxed ranks', () => {
@@ -113,7 +113,7 @@ describe('2D run modifiers composition matches 3D composition', () => {
     p.workshop = maxed;
     const res = resolveQueryRun2D(new URLSearchParams('level=i01'), p);
     expect(res.modifiers).toEqual(withCampaignTuning(runModifiersFor(workshopModifiers(maxed), []), 'i01'));
-    expect(res.modifiers.towerFireRateMul.archer).toBe(CAMPAIGN_RATES.archer * workshopModifiers(maxed).towerFireRateMul.archer!);
+    expect(res.modifiers.towerFireRateMul.archer).toBe(workshopModifiers(maxed).towerFireRateMul.archer!);
 
     const w = new SimWorld(LEVEL_L1C, new EventBus(), res.modifiers);
     expect(w.gold).toBe(LEVEL_L1C.startingGold + 20);

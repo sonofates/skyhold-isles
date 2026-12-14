@@ -39,7 +39,7 @@ export const ABILITY_DEFS = {
     name: 'Overcharge',
     hotkey: 'G',
     // Real shots-per-second gain over every attack tower (whole-tick reloads): effectiveRateGainRange(1.65).
-    shortDesc: 'Cleanse stunned towers and surge attack speed by 60–66% for 7s.',
+    shortDesc: 'Cleanse stunned towers and surge attack speed by 59–68% for 7s.',
     cooldownSec: 36,
     durationSec: 7.0,
     fireRateMultiplier: 1.65,

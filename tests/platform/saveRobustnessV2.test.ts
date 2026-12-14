@@ -1072,8 +1072,7 @@ describe('Save Robustness v2 — Version Migration & Algebraic Merge Fuzz', () =
       dirtyWorkshopAndCompactDw,
       { levels: LEVELS_2D, warn: () => undefined },
     );
-    const { CAMPAIGN_RATES } = await import('../../src/data/difficulty.ts');
-    expect(resolvedNeutral.modifiers).toEqual({ ...NEUTRAL_RUN_MODIFIERS, towerFireRateMul: CAMPAIGN_RATES });
+    expect(resolvedNeutral.modifiers).toEqual(NEUTRAL_RUN_MODIFIERS);
   });
 
   it('preserves compact hero saves (`{ s, r }` / `h`) across remapProgress, loadProgress2D, heroes2d, encodeSaveCode, mergeProgress, and guards hasAnyProgress against dirty empty shapes', async () => {

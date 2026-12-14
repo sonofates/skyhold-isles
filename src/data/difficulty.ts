@@ -64,7 +64,7 @@ export const DIFFICULTIES: Readonly<Record<DifficultyId, DifficultyDef>> = {
 // existing group multipliers, gold rewards and the shared island data.
 const formations = (fromWave: number, mul: number): RunModifierPatch => ({ formationHp: { fromWave, mul } });
 // Long Voyage v1 was calibrated against this pressure table. Keep it independent
-// of changes to hero progression and shooting rates in the story campaign.
+// of Normal wave adjustments. All modes use the same tower definitions.
 export const VOYAGE_V1_PRESSURE: Readonly<Partial<Record<string, RunModifierPatch>>> = {
   i03: formations(11, 0.68),
   i06: formations(12, 0.95),
@@ -111,16 +111,11 @@ const campaignTuning: Record<DifficultyId, Readonly<Partial<Record<string, RunMo
   hard: {},
 };
 
-// Normal story battles only. Keep the shared tower definitions and the demo
-// verifier untouched, and multiply the player's earned Workshop ranks once.
-export const CAMPAIGN_RATES = Object.freeze({ archer: 1.16, cannon: 0.85, tesla: 1.08, mortar: 0.535 });
-
 /** Apply once when starting an ordinary painted campaign run, after difficulty.
  * Replay playback uses its own recorded modifiers and never looks up this table. */
 export function withCampaignTuning(base: RunModifiers, levelId: string): RunModifiers {
   const patch = campaignTuning[base.marketDifficulty][levelId];
-  if (base.marketDifficulty !== 'normal') return patch ? combineRunModifiers(base, patch) : base;
-  return combineRunModifiers(base, patch ?? {}, { towerFireRateMul: CAMPAIGN_RATES });
+  return patch ? combineRunModifiers(base, patch) : base;
 }
 
 // Resolve after rhythm insertion. Keep the authored islands, other modes and

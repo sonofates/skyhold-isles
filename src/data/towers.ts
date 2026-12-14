@@ -139,7 +139,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 1,
         upgradeCost: 50,
         damage: 18,
-        fireRate: 1.65,
+        fireRate: 1.914,
         range: 5.5,
         minRange: 0,
         projectileSpeed: 22,
@@ -156,7 +156,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 2,
         upgradeCost: 55,
         damage: 27,
-        fireRate: 1.95,
+        fireRate: 2.262,
         range: 6.2,
         minRange: 0,
         projectileSpeed: 25,
@@ -173,7 +173,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 3,
         upgradeCost: 95,
         damage: 36,
-        fireRate: 2.32,
+        fireRate: 2.6912,
         range: 6.9,
         minRange: 0,
         projectileSpeed: 28,
@@ -205,7 +205,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 1,
         upgradeCost: 75,
         damage: 38,
-        fireRate: 0.72,
+        fireRate: 0.612,
         range: 4.8,
         minRange: 0,
         projectileSpeed: 13.5,
@@ -222,7 +222,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 2,
         upgradeCost: 85,
         damage: 55,
-        fireRate: 0.82,
+        fireRate: 0.697,
         range: 5.3,
         minRange: 0,
         projectileSpeed: 14.5,
@@ -239,7 +239,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 3,
         upgradeCost: 140,
         damage: 80,
-        fireRate: 0.95,
+        fireRate: 0.8075,
         range: 5.8,
         minRange: 0,
         projectileSpeed: 16,
@@ -336,7 +336,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 1,
         upgradeCost: 90,
         damage: 28,
-        fireRate: 0.95,
+        fireRate: 1.026,
         range: 4.7,
         minRange: 0,
         projectileSpeed: 0,
@@ -353,7 +353,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 2,
         upgradeCost: 100,
         damage: 39,
-        fireRate: 1.06,
+        fireRate: 1.1448,
         range: 5.2,
         minRange: 0,
         projectileSpeed: 0,
@@ -370,7 +370,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 3,
         upgradeCost: 160,
         damage: 47,
-        fireRate: 1.18,
+        fireRate: 1.2744,
         range: 5.7,
         minRange: 0,
         projectileSpeed: 0,
@@ -402,7 +402,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 1,
         upgradeCost: 110,
         damage: 82,
-        fireRate: 0.38,
+        fireRate: 0.2033,
         range: 10.6,
         minRange: 3.4,
         projectileSpeed: 10.5,
@@ -419,7 +419,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 2,
         upgradeCost: 120,
         damage: 116,
-        fireRate: 0.43,
+        fireRate: 0.23005,
         range: 11.6,
         minRange: 3.4,
         projectileSpeed: 11.5,
@@ -436,7 +436,7 @@ export const TOWER_DEFS: Record<TowerType, TowerDef> = {
         tier: 3,
         upgradeCost: 195,
         damage: 160,
-        fireRate: 0.5,
+        fireRate: 0.2675,
         range: 12.6,
         minRange: 3.2,
         projectileSpeed: 12.5,
@@ -769,8 +769,8 @@ export function getTowerTierStats(type: TowerType, tier: 1 | 2 | 3): TowerTierSt
 /**
  * Shots per second the sim really fires at `fireRate` (docs/audit-logic.md #4). A shot sets the reload
  * to 1 / fireRate; every 60 Hz tick takes `fixedDt × speedMul` off it (never below 0) and the tower fires
- * on the first tick that empties it, so each interval rounds UP to whole ticks (a 1.65/s archer fires
- * 1.62/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste); `workshopMul` is the
+ * on the first tick that empties it, so each interval rounds UP to whole ticks (a 1.914/s archer fires
+ * 1.875/s). `speedMul` is the reload speed: Overcharge × (1 + Beacon haste); `workshopMul` is the
  * family's Workshop rank (`towerFireRateMul`, ×1.01 / ×1.02), applied last like the sim does. The balance
  * is tuned on this timing, so the UI shows this number rather than the nominal rate. A +1–2 % rank often
  * saves no tick (docs/audit-logic.md U15), and this says so.
@@ -864,7 +864,7 @@ const SPECIALIZATIONS = {
     {
       id: 'farwatch', name: 'Farwatch Lodge', cost: 155,
       description: 'Longbows trade speed for reach. Each arrow ignores 8 armor.',
-      changes: { damage: 75, fireRate: 1.6, range: 8.9, projectileSpeed: 36, armorPierce: 8, volleyEvery: 0 },
+      changes: { damage: 75, fireRate: 1.856, range: 8.9, projectileSpeed: 36, armorPierce: 8, volleyEvery: 0 },
       abilities: [{
         id: 'throughshot', name: 'Throughshot', cost: 85,
         description: 'Arrows pass through the target and hit one foe behind it for 75% damage.',
@@ -874,7 +874,7 @@ const SPECIALIZATIONS = {
     {
       id: 'swallow', name: 'Swallow Roost', cost: 145,
       description: 'Every third shot looses two extra arrows at half strength.',
-      changes: { damage: 38, fireRate: 2.55, volleyEvery: 3, volleyExtra: 2, volleyRadius: 3.2 },
+      changes: { damage: 38, fireRate: 2.958, volleyEvery: 3, volleyExtra: 2, volleyRadius: 3.2 },
       abilities: [{
         id: 'flock', name: 'Gathering Flock', cost: 75,
         description: 'Each volley looses four extra arrows.', changes: { volleyExtra: 4 },
@@ -894,7 +894,7 @@ const SPECIALIZATIONS = {
     {
       id: 'bellfoundry', name: 'Bell Foundry', cost: 195,
       description: 'A single heavy shell hits hard across a wide circle.',
-      changes: { damage: 134, fireRate: 0.82, splashRadius: 3.1, splashFalloffMin: 0.78, clusterCount: 0 },
+      changes: { damage: 134, fireRate: 0.697, splashRadius: 3.1, splashFalloffMin: 0.78, clusterCount: 0 },
       abilities: [{
         id: 'aftershock', name: 'Aftershock', cost: 100,
         description: 'The blast slows enemies by 28% for two seconds.', changes: { slowRatio: 0.28, slowDuration: 2 },

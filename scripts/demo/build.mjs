@@ -282,9 +282,9 @@ const baseline = probe();
 assert.deepEqual(narrowed.probe(), baseline, 'Demo gameplay drift');
 // A comparison of two current engines alone cannot catch simultaneous drift.
 assert.deepEqual(baseline.map(r => r.stateHash), [
-  '70ea585b17df4a1b', 'b2082336d3b49d3a', '4196c99032a7f78b', 'dbfe729a7c4a8ce6', 'caa52c5b7919549e',
-  '78d1036f4180bd67', 'b3011f7680270b3e', 'ec2c24fae10485a9', '1f4f9f3e6917f586', '82ce97598050da73',
-], 'Demo-2 baseline changed since df0eea34');
+  '5d9ba29f56337eef', '6f5507c4558b7b33', '5b6692d8eccd3a69', '768496d3e4038ccc', 'c3c6fd3d9a2f6f77',
+  '6a4a53cb784fd192', '3c34c77218478343', '79dfe81dc4053c2b', 'aa298a8d012611ea', 'b4b79d9e274e15c4',
+], 'Demo-3 baseline changed since the global tower pass');
 log('10/10 demo hashes match');
 const out = process.argv.includes('--preview') ? 'dist' : 'dist-demo';
 const stage = mkdtempSync(resolve('.demo-stage-'));

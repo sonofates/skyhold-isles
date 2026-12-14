@@ -59,7 +59,7 @@ function intervals(type: TowerType, tier: 1 | 2 | 3, ranks: Record<string, numbe
   const at: number[] = [];
   let tick = 0;
   events.on('towerFired', () => at.push(tick));
-  for (tick = 0; tick < 8 * 60; tick++) world.fixedTick(DT);
+  for (tick = 0; tick < 16 * 60; tick++) world.fixedTick(DT);
   return at.slice(1).map((t, i) => t - at[i]);
 }
 

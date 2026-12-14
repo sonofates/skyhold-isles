@@ -96,7 +96,13 @@ for (const [i,source] of levels.entries()) {
   if(mode==='demo'&&i===9)break
 }
 if(argv[3])writeFileSync(argv[3],JSON.stringify(rows))
+// Winning spending styles in the signed-off demo (4557dc5c runs.csv).
+// Bits follow the same Archer, Cannon, Tesla, Mortar, Ballista order as greedy.
+const priorDemo={l1c:31,i01:31,i02:31,i03:21,i04:31,i05:14,i06:29,i07:15,i08:30,i09:11}
 for(const row of rows)if(row.demo){
+  assert.ok(Object.hasOwn(priorDemo,row.id))
+  row.demo.forEach((r,j)=>assert.ok(!(priorDemo[row.id]&(1<<j))||r.win,
+    row.id+' lost a prior demo victory for policy '+j))
   assert.ok(row.demo.filter(r=>r.win).length>=3,row.id)
   if(row.full)row.demo.forEach((r,j)=>{
     assert.ok(!r.win||row.full[j].win, row.id+' failed campaign parity for policy '+j)

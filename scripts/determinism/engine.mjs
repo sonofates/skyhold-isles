@@ -1,3 +1,4 @@
+import { specializationsFor, TOWER_DEFS } from '../../src/data/towers.ts';
 import { EventBus } from '../../src/core/eventBus.ts';
 import { FixedTimestepStepper } from '../../src/core/gameLoop.ts';
 import { BALANCE } from '../../src/data/balance.ts';
@@ -176,33 +177,57 @@ export function generate() {
   });
 }
 
+// Test-only, synchronous fixture. Restore the old definitions while recording
+// historical inputs, including non-Normal modes, then put live stats back.
+function archivedTowers(run) {
+  const rates = { archer: [1.65, 1.95, 2.32], cannon: [0.72, 0.82, 0.95],
+    tesla: [0.95, 1.06, 1.18], mortar: [0.38, 0.43, 0.5] };
+  const branches = { farwatch: 1.6, swallow: 2.55, bellfoundry: 0.82 };
+  const special = ['archer', 'cannon'].flatMap(type => specializationsFor(type))
+    .filter(s => branches[s.id]).map(s => [s, s.changes.fireRate]);
+  const live = Object.entries(rates).map(([type]) => [type, TOWER_DEFS[type]]);
+  try {
+    for (const [s] of special) s.changes.fireRate = branches[s.id];
+    for (const [type, def] of live) {
+      TOWER_DEFS[type] = { ...def, tiers: def.tiers.map((tier, i) => ({
+        ...tier, fireRate: rates[type][i],
+        ...(type === 'mortar' ? { damage: [82, 116, 160][i], splashRadius: [2.75, 3.1, 3.5][i] } : {}),
+      })) };
+    }
+    return run();
+  } finally {
+    for (const [s, rate] of special) s.changes.fireRate = rate;
+    for (const [type, def] of live) TOWER_DEFS[type] = def;
+  }
+}
+
 // The archived audit recipes have no Workshop ranks. Keep their recordings
 // reproducible without altering the live rules passed to any of the engines.
 export function beforeBalancePass(cases) {
-  return noRandom(() => cases.map((entry) => {
+  return archivedTowers(() => noRandom(() => cases.map((entry) => {
     const { cfg } = entry.log;
     const current = cfg.options.modifiers;
-    if (current.marketDifficulty !== 'normal' || cfg.profile === 'endless') return entry;
+    if (current.marketDifficulty !== 'normal' || cfg.profile === 'endless') return record(cfg);
     const modifiers = { ...current, towerFireRateMul: {} };
     delete modifiers.formationHp;
     // Recreate canonical key order, including the original pressure when present.
     const original = VOYAGE_V1_PRESSURE[cfg.id];
     const archived = original ? combineRunModifiers(modifiers, original) : modifiers;
     return record({ ...cfg, options: { ...cfg.options, modifiers: archived } }, getLevelById(cfg.id));
-  }));
+  })));
 }
 
 // Retain the original input fingerprint as well as the current one. Earlier
 // victories change when the UI recorder stops, so replay the six old rulesets
 // rather than stripping a modifier from already truncated command streams.
 export function beforeChapterFourTuning(cases) {
-  return noRandom(() => cases.map((entry) => {
+  return archivedTowers(() => noRandom(() => cases.map((entry) => {
     const { cfg } = entry.log;
     if (!['i30', 'i35', 'i36'].includes(cfg.id)) return entry;
     const modifiers = { ...cfg.options.modifiers };
     delete modifiers.formationHp;
     return record({ ...cfg, options: { ...cfg.options, modifiers } }, getLevelById(cfg.id));
-  }));
+  })));
 }
 
 // UI recordings contain rejected clicks and speed changes. In every engine,
