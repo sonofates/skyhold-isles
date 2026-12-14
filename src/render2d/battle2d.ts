@@ -482,6 +482,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   let waveCard: import('./ui/wavePreview2d.ts').WaveCard2D | null = null;
   let livesWarn: import('./ui/lowLives2d.ts').LivesWarning | null = null;
   let diffBadge: import('./ui/difficulty2d.ts').DifficultyBadge2D | null = null;
+  const towerAvailable = (type: import('../core/types.ts').TowerType) =>
+    !game.world.isTowerBanned(type) && !game.world.isTowerLocked(type);
   let foeCard: import('./ui/enemyCard2d.ts').EnemyCard2D | null = null;
   let coach: import('./ui/coach2d.ts').Coach2D | null = null;
   let gateRectsRef: (() => (import('./uiLayout.ts').Rect & { castle: boolean })[]) | null = null;
@@ -791,6 +793,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       },
       // Tier lines show this run's Workshop fire-rate ranks.
       (type) => game.world.combatSystem.towerRateMul[type] ?? 1,
+      towerAvailable,
     );
     codexRef = codex;
     // In-game Settings (HUD row + the Paused plate): pauses the run while open.
@@ -945,7 +948,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         tips.update(show, { paused: s.paused, speed: s.speed, canCall: s.canCall, earlyBonus: s.earlyBonus, first: game.world.waveSystem.state === 'preFirstWave' }, at);
       };
     }
-    foeCard = hud.mountEnemyCard((type) => codexEnemyUrl(art, type));
+    foeCard = hud.mountEnemyCard((type) => codexEnemyUrl(art, type), towerAvailable);
     // First-play tips on the first island (plain play), or forced with ?coach=1 (QA).
     const coachMod = hud.coach;
     if ((level.id === 'l1c' && plainPlay && !coachMod.coachDone()) || q.get('coach') === '1') {
@@ -985,7 +988,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
     const nf = hud.newFoes;
     foesSeen = new nf.FoesSeen(nf.seenFromCleared(LEVELS_2D, (i) => (progress2d.bestStars[i] ?? 0) > 0));
     const seenRef = foesSeen;
-    newFoeToast = nf.mountNewFoeToast((type) => codexEnemyUrl(art, type));
+    newFoeToast = nf.mountNewFoeToast((type) => codexEnemyUrl(art, type), towerAvailable);
     laneMod = hud.lanes;
     laneMarks = laneMod.mountLaneMarks();
     const wb = hud.waveBanner;

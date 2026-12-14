@@ -69,6 +69,7 @@ export function mountCodex2D(
   onToggle: (open: boolean) => void,
   /** The run's Workshop fire-rate rank per tower family (×1.01 / ×1.02; 1 = none). */
   towerRateMul?: (type: TowerType) => number,
+  available?: (type: TowerType) => boolean,
 ): Codex2D {
   // Painted round kit button (book glyph), in the HUD's top-right row left of pause / speed.
   const wrap = document.createElement('div');
@@ -114,6 +115,7 @@ export function mountCodex2D(
         towerUrl: (id) => codexTowerUrl(art, id),
         specUrl: (id) => specPortraitUrl(art, id),
         towerRateMul,
+        available,
         onClose: () => {
           isOpen = false;
           btn.style.display = gameHidden ? 'none' : '';

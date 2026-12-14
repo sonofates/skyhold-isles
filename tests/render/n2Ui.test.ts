@@ -94,9 +94,8 @@ describe('title screen (titleScreen.ts)', () => {
     const flat = titleArt({ paintedUi: { 'title-keyart': 'ui/title-keyart.webp', 'title-logo': 'ui/title-logo.webp' } });
     expect(flat.keyart).toBe('/art2d/ui/title-keyart.webp');
     expect(flat.logoTr).toBeNull();
-    expect(titleLogo(flat, 'tr')).toBe('/art2d/ui/title-logo.webp');
-    expect(titleLogo(nested, 'tr')).toBe('/art2d/ui/title/logo-tr.webp');
-    expect(titleLogo(nested, 'en')).toBe('/art2d/ui/title/logo.webp');
+    expect(titleLogo(flat)).toBe('/art2d/ui/title-logo.webp');
+    expect(titleLogo(nested)).toBe('/art2d/ui/title/logo.webp');
     // Non-string values (a strip / an object) are ignored, not crashed on.
     expect(titleArt({ paintedUi: { title: { keyart: { frames: 3 } } } }).keyart).toBeNull();
   });

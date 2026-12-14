@@ -42,6 +42,7 @@ function stripFullStoryArt(full: boolean): Plugin {
       if (output === resolve(ROOT, 'public')) throw new Error('Refusing to strip source artwork');
       copyFileSync(resolve(output, '2d.html'), resolve(output, 'index.html'));
       rmSync(resolve(output, 'models/kenney'), { recursive: true, force: true });
+      rmSync(resolve(output, 'art2d/ui/title/logo-tr.webp'), { force: true });
       if (!full) rmSync(resolve(output, 'art2d/story-full'), { recursive: true, force: true });
     },
   };

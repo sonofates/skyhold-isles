@@ -6,7 +6,7 @@
  * word for word. Glossary (keep it consistent):
  *   isle/island → ada · wave → dalga · raider → akıncı · keep → kale · tower → kule
  *   Workshop → Atölye · Logbook → Seyir Defteri · Daily Squall → Günün Fırtınası
- *   challenge → meydan okuma · badge → rozet · Endless → Sonsuz · medal → madalya
+ *   challenge → meydan okuma · badge → rozet · Endless → Sonsuz Akın · medal → madalya
  *   mastered (crown) → taçlandı · Campaign → Sefer · Codex → Rehber · rally → toplanma
  *   Breezy / Challenging / Heroic / Master → Meltem / Zorlu / Destansı / Usta
  * Turkish nouns after a number stay singular ("3 dalga"), so both plural forms are usually equal.
@@ -15,7 +15,7 @@
 import type { Msg, MsgKey } from './en.ts';
 
 export const TR: { readonly [K in MsgKey]: Msg } = {
-  'ring.addsAir': 'Altın + yeni alanı, mavi nokta mevcut savunmayı gösterir.',
+  'ring.addsAir': 'Sarı artılar yeni menzili, mavi noktalar korunan alanı gösterir.',
   'ring.sharedAir': 'Bu kısım zaten korunuyor.',
   'ring.outsideAir': 'Hava yolu menzil dışında.',
   'ring.groundOnly': 'Uçanlara saldıramaz.',
@@ -107,7 +107,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'key.item': 'Kemer eşyası kullan (1–3. yuva)',
 
   // --- page / boot ---------------------------------------------------------------------------
-  'page.title': 'Skyhold Adaları',
+  'page.title': 'Skyhold Isles',
   'boot.loading': 'Yükleniyor…',
   'rotate.title': 'Telefonunu çevir',
   'rotate.body': 'Adalar yatay oynanır: devam etmek için telefonunu yan tut.',
@@ -118,7 +118,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'loadtip.3': 'Top Burcu’nun patlayan gülleleri kalabalıkları, bölünenleri ve sürüleri ezer.',
   'loadtip.4': 'Ayaz Kulesi düşmanları yavaşlatır; yavaşlayanlar öbür kulelerinin menzilinde daha uzun kalır.',
   'loadtip.5': 'Gökdelici Balista’nın okları zırhı deler: onları Zorbalara, Golemlere ve elebaşılara sakla.',
-  'loadtip.6': 'Rüzgârçağıran Fener hiç ateş etmez ama ışığındaki her kule daha hızlı atar.',
+  'loadtip.6': 'Rüzgârçağıran Fener’in aydınlattığı kuleler daha hızlı ateş eder.',
   'loadtip.7': 'Milis Kışlası’nın askerleri yolu keser; durdurulan düşmanlar kulelerinin ateşi altında kalır.',
   'loadtip.8': 'Kahramanını savaşın olduğu yere gönder: önce onu seç, sonra yolu göster.',
   'loadtip.9': 'Meteor Yağmuru en çok sıkışık bir kalabalığa işler.',
@@ -139,7 +139,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'common.range': '{a}–{b}',
 
   // --- world map -----------------------------------------------------------------------------
-  'map.title': 'Skyhold Adaları',
+  'map.title': 'Skyhold Isles',
   'map.starsEarned': 'Kazanılan yıldızlar',
   'map.workshop': 'Atölye',
   'map.logbook': 'Seyir Defteri',
@@ -182,7 +182,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'diff.easyReward': 'en çok 1★',
   'diff.hardReward': 'Zor nişanı',
   'diff.easyNoChallenges': 'Kolay: zafer sonraki adayı açar ama en çok 1★ verir, meydan okumalar kapalı',
-  'diff.normalOnly': 'Sonsuz mod hep Normal’de oynanır',
+  'diff.normalOnly': 'Sonsuz Akın hep Normal’de oynanır',
   'diff.best': '{d} rekoru',
   'diff.notWon': '{d}: henüz kazanılmadı',
   'diff.hardRibbon': 'Zor modda kazanıldı',
@@ -197,7 +197,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'rematch.citadel': 'Ayaz olmadan geçidi Kışla ile tut.',
   'rematch.leanCitadel': 'Az altınla yol ayrımına bir Okçu kur.',
   'rematch.stones': 'Tesla olmadan hava yolunu Balista ile koru.',
-  'rematch.toughStones': 'Dirençli düşmanlar için kavşaktaki Okçuyu yükselt.',
+  'rematch.toughStones': 'Kavşaktaki Okçu’yu geliştir.',
   'brief.tactic.l1c': 'Yolların birleştiği yere Okçu kur.',
   'brief.tactic.i01': 'Zorbaların zırhını Balista ile del.',
   'brief.tactic.i02': 'Kuleler sersemleyince Aşırı Şarj kullan.',
@@ -221,8 +221,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'brief.victoriesTitle': 'Zaferler',
   'brief.wins': '{n} zafer',
   'brief.mastered': 'Taçlandı',
-  'brief.modesLocked': 'Meydan okumalar ve Sonsuz mod için bu adayı bir kez kazan',
-  'brief.modesLockedShort': 'Kazan: meydan okumalar ve Sonsuz açılır',
+  'brief.modesLocked': 'Meydan okumalar ve Sonsuz Akın için bu adayı bir kez kazan',
+  'brief.modesLockedShort': 'Kazanınca meydan okumalar ve Sonsuz Akın açılır.',
   'brief.challenges': 'Meydan okumalar',
   'brief.badgesCount': '{e}/{n} rozet',
   'brief.badgeEarnedTitle': 'Rozet kazanıldı',
@@ -232,7 +232,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'brief.noMedal': 'Henüz madalya yok',
   'brief.endlessName': 'Sonsuz Akın',
   'brief.endlessRule': 'Dalgalar {n}. dalgadan sonra da durmaz. Meydan okuma yok.',
-  'brief.endless': 'Sonsuz',
+  'brief.endless': 'Sonsuz Akın',
   'brief.endlessBest': 'En iyi: {best}',
   'brief.play': 'Oyna',
   'brief.replay': 'Tekrar oyna',
@@ -265,6 +265,9 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'story.after': 'Savaştan sonra',
   'story.opening': 'İki mağaradan da akıncılar çıkıyor. Değirmeni korumak için yolların birleştiği yere bir Okçu kur.',
   'story.more': 'Öyküyü oku',
+  'hint.airDefense': 'Hava hattını koruyabilen kuleler · {towers}',
+  'hint.counterPick': 'Viraja uygun kuleler · {towers}',
+  'hint.heroDefense': 'Kahramanını kaleye çek ve bir yetenek kullan.',
   'story.skip': 'Geç',
   'story.next': 'İleri',
   'story.toBattle': 'Savaşa!',
@@ -290,7 +293,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'story.i09.outro': 'Kül Habercisi kaybolmadan önce konuştu: güneşimiz bize yalnızca ödünç verilmiş, sahibi onu geri istiyormuş. Şimdi de kuzeyin fırtına kuleleri sustu. Havanın içine yelken açıyoruz.',
   'story.i10.intro': 'Öğlen yağmur, saat birde dolu, akşam yemeğinde kar. İki akıncı kolu kavşakta buluşuyor, kavşaktaki kuleler iki yola da yetişir. Kazıcıları yüzeye çıkınca vur.',
   'story.i10.outro': 'Rüzgâr bir nefeste üç kez döndü. Kuzeyde bir şey bu fırtınaları çan ipi gibi çekiyor. Rüzgârgözü Sivrileri eski hava haritalarını saklar.',
-  'story.i11.intro': 'Harita ustasının raflarındaki bütün fırtına izleri aynı noktadan başlıyor ve rüzgâra karşı ilerliyor. Üstteki gök yolu bulut taşıyıcılarıyla dolu. Havaya yetişen kuleleri onun boyunca diz.',
+  'story.i11.intro': 'Harita ustasının raflarındaki bütün fırtına izleri aynı noktadan başlıyor ve rüzgâra karşı ilerliyor. Üstteki gök yolu bulut taşıyıcılarıyla dolu. Hava hattı boyunca uçanları vurabilen kuleler kur.',
   'story.i11.outro': 'Harita ustası da haritalarıyla birlikte bizimle geliyor. Fırtına izleri önce Fenerdüşü Vadisi’nin, sonra Fırtınataç’ın üstünden geçiyor. Onları karıştıran neyse, orada.',
   'story.i12.intro': 'Öğlen karanlık, akıncılar ışığı içen fenerler taşıyor. Lanetçiler yola yakın her kuleyi susturur. Kulelerini kenardan geride kur.',
   'story.i12.outro': 'Fenerleri soğuk. Bilerek yapılmış soğuk ışık. Eski kayıtlar bu fenerlerden bir kez bahseder: ilk Skyhold’un terk edildiği yıl. Fırtınataç’a gidiyoruz.',
@@ -304,7 +307,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'story.i16.outro': 'Haberci yine alay etti: cam, evine dönen bir güneşi hatırlayamazmış. Sonra fenerlere sormamızı söyledi, hâlâ yanarken. Çan ve Fener Adaları’na yelken açıyoruz.',
   'story.i17.intro': 'Siste hiçbir çan çalmıyor. Koşumlu tavşanlar bütün tokmakları kaçırmış, arkalarından doğu yolundan bir demir dev geliyor. İki yolun buluştuğu son virajı tut.',
   'story.i17.outro': 'Bütün tavşanlar düştü, ama tek tokmak çıkmadı. Çarkçımız yedek bir tane dökecek. Feribot yeniden çalışıyor, cam atölyesi üç gündür borusuna cevap vermiyor.',
-  'story.i18.intro': 'Dört fırın birden sönmüş, tuğlaların üstünde kırağı var. Şimdi cevher yolunda kil kabuklu kaplumbağalar yürüyor. Hızlı atışlar plakalarını düşürür, sonra sert vur.',
+  'story.i18.intro': 'Dört fırın birden sönmüş, tuğlaların üstünde kırağı var. Şimdi cevher yolunda kil kabuklu kaplumbağalar yürüyor. Önce hızlı atışlarla zırhını sök. Ardından ağır bir darbeyle bitir.',
   'story.i18.outro': 'İlk fırın yeniden gürlüyor. Camcı soğuk fenerimize baktı: camı bu fırınlardan eski. İlk Skyhold’dan beri kimse bu kadar koyu cam üflememiş.',
   'story.i19.intro': 'Yaşlı incir bir ay boyunca parlayan tohumlar döker. Köklerin altından bir şey sepetlerin iplerini kemiriyor. Kazıcıların yüzeye çıktığı yeri döv.',
   'story.i19.outro': 'Buradan Son Işık’a kadar her fenere yetecek tohum. Her tohum kuzey yanında daha parlak, pencereye eğilen bir çiçek gibi. Fenerler cevap veriyor.',
@@ -368,7 +371,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
 
   // --- in-game HUD ---------------------------------------------------------------------------
   'hud.wave': 'Dalga {n}/{total}',
-  'hud.endlessWave': 'Sonsuz · Dalga {n}',
+  'hud.endlessWave': 'Sonsuz Akın · Dalga {n}',
   'hud.start': 'Başla!',
   'hud.paused': 'Duraklatıldı',
   'hud.pausedSub': 'Savaş seni bekliyor',
@@ -569,7 +572,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
 
   // --- end panel -----------------------------------------------------------------------------
   'end.retry': 'Tekrar',
-  'end.next': 'Sonraki Ada',
+  'end.next': 'Sonraki ada',
   'end.replay': 'İzle',
   'end.menu': 'Harita',
   'end.victory': 'Zafer!',
@@ -701,7 +704,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'voyage.closed': 'Sefer {n} durak sonra sona erdi',
   'voyage.goals': 'Sefer armaları',
   'voyage.crown': '{name} adasında 3 yıldız ve bir tam rozet çifti kazan',
-  'voyage.bronze': 'Bir adada 3 ek Sonsuz dalgası tamamla',
+  'voyage.bronze': 'Bir adada 3 ek Sonsuz Akın dalgası tamamla',
   'voyage.frontier': 'Sıradaki ada · {name}',
   'voyage.finale': '{name} adasını kazan',
   'voyage.first': 'Altı duraklı bir seferi tamamla',
@@ -719,8 +722,8 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'lb.badgeAriaNot': '{name}: henüz değil',
   'lb.badgeTitle': '{name}: {desc}',
   'lb.badgeTitleEarned': '{name}: {desc} (rozet kazanıldı)',
-  'lb.endlessTitle': 'Sonsuz rekoru: {best}',
-  'lb.endlessTitleMedal': 'Sonsuz rekoru: {best} ({tier} madalya)',
+  'lb.endlessTitle': 'Sonsuz Akın rekoru: {best}',
+  'lb.endlessTitleMedal': 'Sonsuz Akın rekoru: {best} ({tier} madalya)',
   'lb.waveShort': 'D{n}',
   'lb.bestLives': 'En çok kalan can',
   'lb.victoriesTitle': 'Zaferler',
@@ -845,7 +848,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'ending.nudgeStars': 'Üç yıldızlı adalar: {n}/{total}',
   'ending.nudgeEndless': 'Sonsuz Akın: ne kadar dayanabilirsin?',
   'ending.nudgeEndlessBest': 'Sonsuz Akın: en iyi dalgan {n}. Geçebilir misin?',
-  'ending.nudgeDaily': 'Günün Fırtınası: her gün yeni bir gök',
+  'ending.nudgeDaily': 'Günün Fırtınası’nı kazan, serini sürdür.',
   'ending.cardGo': 'Adalara dön',
   'ending.watchRow': 'Oyunun sonu',
   'ending.watchNote': 'Son sahneyi ve jeneriği yeniden izle',
@@ -879,7 +882,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'store.nodeAria': '{name}, tam maceranın parçası',
   'store.intro': 'Önsöz ve {free}. Bölüm ücretsiz. Tam macera {n}. Bölüm ve sonrasını açar: {total} adanın hepsi.',
   'store.introIsland': '{name} adası tam maceranın parçası.',
-  'store.blurbFull': '{n}. Bölüm ve sonrası: bütün adalar; hikâyeleri, meydan okumaları ve Sonsuz akınlarıyla.',
+  'store.blurbFull': '{n}. Bölüm ve sonrası: bütün adalar; hikâyeleri, meydan okumaları ve Sonsuz Akın ile.',
   'store.loading': 'Mağaza açılıyor…',
   'store.empty': 'Mağaza yanıt vermedi. Bağlantını kontrol edip yeniden dene.',
   'store.retry': 'Yeniden dene',
@@ -992,7 +995,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'ab.aimMeteor': 'Meteoru düşürmek için haritaya dokun',
   'ab.aimMeteorMouse': 'Meteoru düşürmek için haritaya tıkla',
   'ab.aimOvercharge': 'Hepsini şarj etmek için bir kuleye dokun',
-  'ab.aimOverchargeMouse': 'Hepsini şarj etmek için bir kuleye tıkla',
+  'ab.aimOverchargeMouse': 'Bir kuleye tıkla. Tüm kuleler hızlansın.',
   'ab.cancelTouch': 'Vazgeçmek için düğmeye yeniden dokun',
   'ab.cancelMouse': 'Esc ya da sağ tık: vazgeç',
   'ab.btnAria': '{name}: {state}',
@@ -1102,7 +1105,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'set.creditsOpen': 'Göster',
   'set.creditsNote': 'Adaları kimler yaptı, hangi araçlar ve yazı tipi kullanıldı',
   'credits.team': 'Yapanlar',
-  'credits.teamBody': 'Skyhold Adaları ekibi — tasarım, kod, resim ve ses',
+  'credits.teamBody': 'Skyhold Isles ekibi — tasarım, kod, resim ve ses',
   'credits.art': 'Görseller ve metinler',
   'credits.artBody': 'Görselleri, animasyonların kaynak çizimlerini, diyalogları ve çevirileri hazırlarken üretken yapay zekâ araçlarından yararlandık.',
   'credits.tech': 'Kullanılan araçlar',

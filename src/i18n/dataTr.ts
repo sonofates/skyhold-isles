@@ -362,12 +362,12 @@ export const DATA_TR: DataTr = {
     brute: {
       name: 'Demir Zorba',
       desc: 'Ağır zırhlı bir dev. Her vuruştan sabit bir miktar hasarı yutar.',
-      counter: 'Sık değil, sert vur: Top, Havan ya da Balista (oklar zırhı deler). Okçu okları onu zor çizer.',
+      counter: 'Zırha karşı Top, Havan veya Balista kur. Balista zırhı deler. Okçu az hasar verir.',
     },
     flyer: {
       name: 'Gök Süzücüsü',
       desc: 'Arazinin üstünden kendi hava yolunda süzülür. Yalnızca havaya vuran kuleler ona yetişir.',
-      counter: 'Yalnızca Okçu, Ayaz, Tesla ve Balista vurabilir.',
+      counter: 'Hava hattını koruyacak kuleler kur.',
     },
     healer: {
       name: 'Koru Şifacısı',
@@ -443,7 +443,7 @@ export const DATA_TR: DataTr = {
     draftwing: {
       name: 'Esinti Güvesi',
       desc: 'Gök yolunda önündeki güvenin kanat çırpışlarıyla oluşan hava akımına girip hızlanır.',
-      counter: 'Zincir şimşekle sürüyü dağıt. Öndeki güveyi düşürürsen arkasındaki de yavaşlar.',
+      counter: 'Zincir şimşekle sürüyü dağıt. Önündeki son güve menzilden çıkınca hız avantajını 1,4 saniyede kaybeder.',
     },
     // Chapter four (Kırağı Takımadası).
     rimebeetle: {

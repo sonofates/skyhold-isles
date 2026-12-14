@@ -84,7 +84,7 @@ const NARROW_SLOT = 240;
  * A parchment toast in the HUD dock's info slot (top-left, the same place as the next-wave and
  * tapped-foe cards, so it never lies over a road): portrait, "New foe: Name", how to stop it.
  */
-export function mountNewFoeToast(portrait: (type: EnemyType) => string | null): NewFoeToast {
+export function mountNewFoeToast(portrait: (type: EnemyType) => string | null, available?: import('../../i18n/data.ts').TowerAvailable): NewFoeToast {
   const box = el('div', 'pu pu-newfoe', { role: 'status', 'aria-live': 'polite', 'data-testid': 'newfoe2d' });
   box.style.display = 'none';
   document.body.append(box);
@@ -104,7 +104,7 @@ export function mountNewFoeToast(portrait: (type: EnemyType) => string | null): 
       box.replaceChildren(
         ...list.slice(0, 2).map((ty) => {
           const url = portrait(ty);
-          const counter = enemyCounter(ty);
+          const counter = enemyCounter(ty, available);
           return el(
             'div',
             'pu-newfoe-row',

@@ -571,7 +571,7 @@
   "title": {
    "keyart": "ui/title/keyart.webp",
    "logo": "ui/title/logo.webp",
-   "logoTr": "ui/title/logo-tr.webp"
+   "logoTr": "ui/title/logo.webp"
   },
   "button-go": "ui/button-go.webp",
   "compass": "ui/compass.webp",

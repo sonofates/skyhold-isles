@@ -4,6 +4,7 @@ import { ENEMY_DEFS, ENEMY_TYPES } from '../../src/data/enemies.ts';
 /** Foes with a codex tile of their own (the Sovereign's Shadow Halves are part of its entry). */
 const CODEX_FOES = ENEMY_TYPES.filter((t) => ENEMY_DEFS[t].partOf === undefined);
 import { TOWER_DEFS, TOWER_TYPES } from '../../src/data/towers.ts';
+import { enemyCounter, towerShortName } from '../../src/i18n/data.ts';
 import { ContentStore } from '../../src/platform/contentStorage.ts';
 import { ENEMY_ICON_SVGS, TOWER_ICON_SVGS } from '../../src/ui/icons.ts';
 import {
@@ -51,10 +52,14 @@ describe('codex data', () => {
   });
 
   it('does not tell the player a tower can do something it cannot', () => {
-    // Counter text that mentions "only Archer, Frost, Tesla and Ballista" must match the data.
+    // Static lore stays generic. The playable codex uses the actual tower roster.
     const air = TOWER_TYPES.filter((t) => TOWER_DEFS[t].role === 'attack' && towerEntry(t).hitsFlyers).sort();
     expect(air).toEqual(['archer', 'ballista', 'frost', 'tesla']);
-    expect(enemyEntry('flyer').counter).toMatch(/Archer, Frost, Tesla and Ballista/);
+    expect(enemyEntry('flyer').counter).toMatch(/anti-air/);
+    const hint = enemyCounter('flyer');
+    for (const type of TOWER_TYPES) {
+      expect(hint.includes(towerShortName(type)), type).toBe(Boolean(TOWER_DEFS[type].hitsFlyers));
+    }
   });
 
   it('counter text never recommends a ground-only tower against a flying foe', () => {

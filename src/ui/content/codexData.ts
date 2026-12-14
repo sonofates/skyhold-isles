@@ -119,12 +119,12 @@ export const ENEMY_LORE: Record<EnemyType | ChapterEnemyType, EnemyLore> = {
   },
   brute: {
     blurb: 'Armored juggernaut — shrugs off a chunk of every hit.',
-    counter: 'Hit it hard, not often: Cannon, Mortar or Ballista (bolts pierce armor). Arrows barely scratch it.',
+    counter: 'Use Cannon, Mortar or Ballista. Ballista bolts pierce armor. Archer arrows do little damage.',
     tags: ['Ground', 'Armored'],
   },
   flyer: {
     blurb: 'Glides over the terrain on its own aerial lane.',
-    counter: 'Only Archer, Frost, Tesla and Ballista can hit it. Press R to see the sky lane.',
+    counter: 'Cover its flight path with anti-air towers.',
     tags: ['Air', 'Fast'],
   },
   healer: {

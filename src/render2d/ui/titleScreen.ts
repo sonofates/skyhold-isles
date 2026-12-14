@@ -13,7 +13,7 @@
  */
 import type { LevelDef } from '../../data/levels/types.ts';
 import { LEVELS_2D } from '../../data/levels2d/index.ts';
-import { getLocale, t } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
 import { hasAnyProgress, isTouchDevice } from '../../platform/storage.ts';
 import { el, img, plank } from './dom.ts';
 import { fetchMapsManifest } from './islandArt.ts';
@@ -59,9 +59,9 @@ export function titleArt(manifest: unknown): TitleArt {
   };
 }
 
-/** The logo for a language: the Turkish one in TR when painted, else the main one. */
-export function titleLogo(art: TitleArt, locale: string): string | null {
-  return locale === 'tr' ? (art.logoTr ?? art.logo) : art.logo;
+/** Use the same Skyhold Isles wordmark in every locale. */
+export function titleLogo(art: TitleArt): string | null {
+  return art.logo;
 }
 
 /** Should 2d.html (with no game params) open on the title screen? */
@@ -400,7 +400,7 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
       const ka = img(art.keyart, '', 'pu-title-keyart');
       sky.append(ka);
     }
-    const logo = titleLogo(art, getLocale());
+    const logo = titleLogo(art);
     if (logo) {
       root.classList.add('has-logo');
       lettering.replaceChildren(img(logo, t('page.title'), 'pu-title-logo-art'));

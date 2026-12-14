@@ -39,6 +39,7 @@ import { retainFocus } from './retainFocus.ts';
 export type CodexTab2D = 'enemies' | 'towers';
 
 export interface CodexSheetOptions {
+  readonly available?: (type: TowerType) => boolean;
   /** Painted sprite URL for an enemy / tower id (null = blank medallion). */
   readonly enemyUrl: (id: string) => string | null;
   /** Stand-in portraits tried in order when an enemy's image fails (its painting is still pending). */
@@ -247,7 +248,7 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       tagRow,
       el('p', 'pu-cx-desc pu-ink', {}, enemyDesc(e.id)),
       enemyStats(e),
-      note('medal', t('codex.howToStop'), enemyCounter(e.id)),
+      note('medal', t('codex.howToStop'), enemyCounter(e.id, opts.available)),
     );
     if (STUN_KEEPS_ABILITY.has(e.id)) detail.append(note('lock', t('codex.watchOut'), t('codex.stunKeeps'), 'warn'));
   };

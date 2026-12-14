@@ -32,7 +32,7 @@ export interface FoeFacts {
  * The bounty is what the kill pays: Empowered, difficulty / Workshop kill gold, endless decay and the
  * fixed purse of mid-wave spawns are all already in `e.reward`.
  */
-export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'armor' | 'speed' | 'reward'>): FoeFacts {
+export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'armor' | 'speed' | 'reward'>, available?: import('../../i18n/data.ts').TowerAvailable): FoeFacts {
   const def = ENEMY_DEFS[e.type];
   const tags: string[] = [];
   if (def?.isBoss) tags.push(t('codex.kicker.boss'));
@@ -46,7 +46,7 @@ export function foeFacts(e: Pick<EnemyEntity, 'type' | 'flying' | 'elite' | 'arm
     lives: def?.livesCost ?? 1,
     bounty: Number.isFinite(e.reward) ? Math.max(0, Math.round(e.reward)) : def?.reward ?? 0,
     desc: enemyDesc(e.type),
-    counter: enemyCounter(e.type),
+    counter: enemyCounter(e.type, available),
   };
 }
 
@@ -61,7 +61,7 @@ export interface EnemyCard2D {
   debug(): { shown: boolean; type: string | null; hpFrac: number; fell: boolean; scale: number; rect: Rect | null };
 }
 
-export function mountEnemyCard(portrait: (type: string) => string | null): EnemyCard2D {
+export function mountEnemyCard(portrait: (type: string) => string | null, available?: import('../../i18n/data.ts').TowerAvailable): EnemyCard2D {
   const card = el('div', 'pu pu-foe-card', { 'data-testid': 'foe2d-card', role: 'status' });
   const face = el('span', 'pu-foe-face');
   const name = el('div', 'pu-foe-name pu-ink');
@@ -96,7 +96,7 @@ export function mountEnemyCard(portrait: (type: string) => string | null): Enemy
     card.style.display = v ? '' : 'none';
   };
   const fill = (e: EnemyEntity): void => {
-    const f = foeFacts(e);
+    const f = foeFacts(e, available);
     type = e.type;
     const url = portrait(e.type);
     face.replaceChildren(url ? img(url) : el('b', '', {}, f.name.slice(0, 1)));

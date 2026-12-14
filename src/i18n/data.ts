@@ -39,6 +39,9 @@ export function islandSubtitle(l: Pick<LevelDef, 'id' | 'subtitle'>): string {
 /** Wave titles are shown on the painted card when the island supplies bilingual copy. */
 export function islandWaveTitle(level: Pick<LevelDef, 'id' | 'waves'>, index: number): string | undefined {
   const wave = level.waves[index];
+  if (level.id === 'i09' && index >= 0 && index < 3 && wave) {
+    return tr() ? ['Koşucu öncüler', 'Hisar gözcüleri', 'Kanatlı birlik'][index] : wave.name;
+  }
   const rhythm = wave?.rhythm;
   if (rhythm?.extra) return t(`wave.rhythm.${rhythm.kind}`, { gold: wave.clearBonus });
   const translated = DATA_TR.islands[level.id]?.waves?.[rhythm?.sourceIndex ?? index];
@@ -207,7 +210,30 @@ export function enemyDesc(id: string): string {
  * sky lane"). The 2D build has no such keys (R casts the hero's second skill), so those sentences
  * are dropped here.
  */
-export function enemyCounter(id: string): string {
+export type TowerAvailable = (type: TowerType) => boolean;
+export function enemyCounter(id: string, available: TowerAvailable = () => true): string {
+  const foe = enemyDef(id);
+  const types = Object.keys(TOWER_DEFS) as TowerType[];
+  const usable = types.filter(type => available(type) && (!foe?.flying || TOWER_DEFS[type].hitsFlyers));
+  const list = (options: TowerType[]) => options.filter(type => usable.includes(type)).map(towerShortName).join(', ');
+  if (id === 'flyer') {
+    const names = list(usable);
+    return names ? t('hint.airDefense', { towers: names }) : t('hint.heroDefense');
+  }
+  // Keep the precise mechanic when its suggestions are legal. Challenge rules
+  // can remove entire families, including every named counter in the lore.
+  const counters: Partial<Record<string, TowerType[]>> = {
+    grunt: ['archer','cannon'], runner: ['frost','tesla'], brute: ['ballista','cannon','mortar','archer'],
+    healer: ['tesla','mortar'], splitter: ['cannon','mortar','tesla'], carrier: ['archer','tesla'],
+    blinker: ['frost'], golem: ['ballista','frost'], tempest: ['ballista'], boss: ['ballista','mortar'],
+    rimebeetle: ['ballista','mortar'], sledguard: ['tesla','mortar'], duskhound: ['mortar','tesla'],
+    veilcaster: ['ballista','mortar'], glasswing: ['archer','sunlens'], draftwing: ['tesla'],
+  };
+  const preferred = counters[id];
+  if (preferred?.some(type => !usable.includes(type))) {
+    const names = list(preferred) || list(usable.filter(type => TOWER_DEFS[type].role === 'attack').slice(0, 2));
+    return names ? t('hint.counterPick', { towers: names }) : t('hint.heroDefense');
+  }
   const raw = enemyTr(id)?.counter || ENEMY_LORE[id as keyof typeof ENEMY_LORE]?.counter || '';
   return stripKeyHints(raw);
 }
