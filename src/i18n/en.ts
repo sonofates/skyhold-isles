@@ -1103,12 +1103,10 @@ export const EN = {
   'credits.techTs': 'Language and build tools (Apache 2.0 / MIT)',
   'credits.techApps': 'Phone and desktop apps (MIT)',
   'credits.techRescue': 'Rescue links and score verification (MIT)',
-  'credits.tech3d': 'The classic 3D mode (MIT / Zlib / ISC)',
   'credits.fonts': 'Lettering',
   'credits.fontFredoka': '© 2016 The Fredoka Project Authors — SIL Open Font License 1.1',
   'credits.fontFredokaTr': 'Turkish letters drawn from Fredoka’s own shapes for this game — same license',
-  'credits.assets': 'Other assets',
-  'credits.kenney': 'Tower Defense Kit by Kenney — CC0 1.0 (the classic 3D mode)',
+  'credits.assets': 'Island rescue',
   'credits.thanks': 'Thank you for playing!',
   // PC build (Settings, Esc menu, rebindable keys)
   'set.sfx': 'Effects',

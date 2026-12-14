@@ -88,7 +88,7 @@ describe('service worker template vs the 2D build', () => {
   it('lets 2d.html and /art2d/ go to the network (no cache-first, no stale manifest)', () => {
     expect(tpl).toContain("url.pathname === '/2d.html' || url.pathname.startsWith('/art2d/')");
   });
-  it('only stores the offline shell for the 3D page itself', () => {
+  it('only stores the offline shell for the root alias', () => {
     expect(tpl).toMatch(/path === '\/' \|\| path === '\/index\.html'/);
   });
 

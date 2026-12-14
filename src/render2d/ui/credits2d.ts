@@ -1,7 +1,7 @@
 /**
  * Credits board (title screen, Settings → General): the team (placeholder until the owner names
  * it), the painted art, the tools the game is built with, the lettering (Fredoka, SIL OFL 1.1, and
- * the 'Fredoka TR' faces built from it) and the CC0 kit of the classic 3D mode — CREDITS.md and the
+ * the 'Fredoka TR' faces built from it) and online challenges — CREDITS.md and the
  * font's LICENSE are the sources. Product names stay as they are in every language.
  */
 import { t } from '../../i18n/index.ts';
@@ -18,7 +18,6 @@ const PIXI = 'PixiJS'; // i18n-ignore (product name)
 const TS = 'TypeScript · Vite · Vitest'; // i18n-ignore (product names)
 const APPS = 'Capacitor · Electron · steamworks.js · RevenueCat'; // i18n-ignore (product names)
 const CHALLENGES = 'pg · @napi-rs/canvas'; // i18n-ignore (product names)
-const THREE_D = 'three.js · postprocessing · N8AO'; // i18n-ignore (product names)
 const FREDOKA = 'Fredoka'; // i18n-ignore (font name)
 const FREDOKA_TR = 'Fredoka TR'; // i18n-ignore (font name)
 
@@ -32,8 +31,6 @@ export function creditSections(): { title: string; lines: CreditLine[] }[] {
         { name: PIXI, text: t('credits.techPixi') },
         { name: TS, text: t('credits.techTs') },
         { name: APPS, text: t('credits.techApps') },
-        { name: CHALLENGES, text: t('credits.techRescue') },
-        { name: THREE_D, text: t('credits.tech3d') },
       ],
     },
     {
@@ -43,7 +40,7 @@ export function creditSections(): { title: string; lines: CreditLine[] }[] {
         { name: FREDOKA_TR, text: t('credits.fontFredokaTr') },
       ],
     },
-    { title: t('credits.assets'), lines: [{ text: t('credits.kenney') }] },
+    { title: t('credits.assets'), lines: [{ name: CHALLENGES, text: t('credits.techRescue') }] },
   ];
 }
 

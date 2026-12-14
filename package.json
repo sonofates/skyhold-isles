@@ -51,7 +51,10 @@
     "esbuild": "0.28.2",
     "eslint": "^10.15.0",
     "happy-dom": "^21.0.4",
+    "n8ao": "^2.0.2",
     "playwright": "1.65.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.2",
@@ -68,11 +71,8 @@
     "@fontsource-variable/fredoka": "^5.3.0",
     "@napi-rs/canvas": "^1.2.1",
     "@revenuecat/purchases-capacitor": "^14.1.1",
-    "n8ao": "^2.0.2",
     "pg": "^8.23.1",
     "pixi.js": "^8.23.0",
-    "postprocessing": "^6.39.6",
-    "steamworks.js": "^0.4.0",
-    "three": "^0.187.0"
+    "steamworks.js": "^0.4.0"
   }
 }
