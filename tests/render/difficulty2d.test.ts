@@ -3,6 +3,7 @@ import { EventBus } from '../../src/core/eventBus.ts';
 import type { ProgressData } from '../../src/core/types.ts';
 import { challengeModifiers } from '../../src/data/challenges.ts';
 import {
+  CAMPAIGN_RATES,
   DIFFICULTIES,
   difficultyWinsOf,
   isDifficultyId,
@@ -155,12 +156,14 @@ describe('run URL and resolution', () => {
     expect(r.modifiers.heroRespawnMul).toBeCloseTo(DIFFICULTIES.hard.patch.heroRespawnMul ?? 1, 6);
   });
 
-  it('Normal and plain runs stay neutral; junk values warn and play Normal', () => {
+  it('default, explicit and invalid difficulties use the same Normal campaign rates', () => {
+    const normal = { ...NEUTRAL_RUN_MODIFIERS, towerFireRateMul: CAMPAIGN_RATES };
+    expect(resolve(`level=${lvl.id}`).r.modifiers).toEqual(normal);
     expect(resolve(`level=${lvl.id}&diff=normal`).r.runConfig.difficulty).toBeUndefined();
-    expect(isNeutralRun(resolve(`level=${lvl.id}&diff=normal`).r.modifiers)).toBe(true);
+    expect(resolve(`level=${lvl.id}&diff=normal`).r.modifiers).toEqual(normal);
     const { r, warns } = resolve(`level=${lvl.id}&diff=insane`);
     expect(r.runConfig.difficulty).toBeUndefined();
-    expect(isNeutralRun(r.modifiers)).toBe(true);
+    expect(r.modifiers).toEqual(normal);
     expect(warns.some((w) => w.includes('?diff=insane'))).toBe(true);
   });
 
