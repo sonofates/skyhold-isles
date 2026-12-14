@@ -135,6 +135,7 @@ const TAP_MS = 700;
 
 export interface Game2DHooks {
   demo?: boolean;
+  beforeUndefendedWave?: () => boolean;
   /** Restore a trusted challenge with the scene's event bus before the first rendered frame. */
   resumeWorld?: (events: EventBus) => SimWorld;
   /** Runs before each fixed sim tick (bench top-up, autoplay). */
@@ -650,6 +651,8 @@ export class Game2D {
    */
   command(c: RunCommand): boolean {
     if (this.replayCursor) return false;
+    if (c.k === 'wave' && this.world.waveSystem.state === 'preFirstWave' &&
+      !this.world.towers.length && this.hooks.beforeUndefendedWave?.() === false) return false;
     if (c.k === 'item' && this.stepper.paused) return false;
     if (c.k !== 'item') this.recorder?.push(this.ticks, c);
     const ok = applyRunCommand(this.world, c);
@@ -2078,6 +2081,11 @@ export class Game2D {
     this.rangeDisc.position.set(this.map.pxX(t.x), this.map.pxY(t.z));
     this.rangeDisc.scale.set((range * ppu * 2) / this.tex.rangeDisc.width);
     this.rangeDisc.visible = true;
+  }
+
+  confirmBuild(): void {
+    const type = this.ring.selectedBuild;
+    if (type && !this.stepper.paused) this.doRing({ kind: 'build', type });
   }
 
   private doRing(action: RingAction): void {

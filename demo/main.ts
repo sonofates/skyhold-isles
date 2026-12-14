@@ -19,6 +19,7 @@ import '@fontsource-variable/fredoka';
 import '../src/render2d/ui/fredokaTr.css';
 import { loadHudFonts } from '../src/render2d/hudFont.ts';
 import './style.css';
+import { buildGuide } from './guide.ts';
 
 import { installRotateCard, ROTATE_QUERY } from '../src/render2d/ui/rotateCard.ts';
 
@@ -94,8 +95,10 @@ async function play(id: DemoIsland, run: Attempt | null) {
   const setup = setupFor(id, run?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
   let hero: HeroHud2D | null = null;
   let bar: AbilityBar2D | null = null;
-  const game = new Game2D(app, art, level, {
+  const guide = buildGuide(tr);
+  const game: Game2D = new Game2D(app, art, level, {
     demo: true,
+    beforeUndefendedWave: () => guide.guard(game),
     modifiers: setup.modifiers,
     resumeWorld: run?.handoff
       ? (events) => restoreRescue(level, setup, REVISION, run.handoff!, events)
@@ -132,6 +135,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
     if (portrait.matches) return;
     const dt = t.deltaMS / 1000;
     game.frame(dt);
+    guide.frame(game);
     const enabled = !reduced && game.qualityTier !== 'low';
     life?.update(enabled, game.stepper.paused, game.map.texelScale <= 1, dt, game.qualityTier);
     ambient?.update(enabled, game.stepper.paused, game.map.texelScale <= 1, dt, game.qualityTier, true);

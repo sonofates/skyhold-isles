@@ -1191,6 +1191,10 @@ export class BuildRing {
     this.shadow.scale.set(this.shadowBase * (0.55 + 0.45 * a));
   }
 
+  get buildCentre() {
+    return this.shadow.position;
+  }
+
   /** The open build ring's token for `type` (settled centre and radius), null if it has none. */
   buildToken(type: TowerType): { x: number; y: number; r: number; below: boolean } | null {
     if (!this.isOpen || this.mode !== 'build') return null;
