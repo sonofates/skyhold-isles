@@ -3,6 +3,15 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { getLevelById } from '../../src/data/levels2d/index.ts';
 import { DEMO_IDS } from '../../src/challenge/ids.ts';
+await build({
+  entryPoints: ['src/server/telemetry.ts'],
+  outfile: '.challenge/telemetry.mjs',
+  platform: 'node',
+  target: 'node22',
+  format: 'esm',
+  bundle: true,
+  packages: 'external',
+});
 const asset = (path) => readFileSync(path).toString('base64');
 const ui = (path) => asset('public/art2d/ui/' + path + '.webp');
 const font = (name) =>

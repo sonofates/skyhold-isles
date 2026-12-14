@@ -134,6 +134,7 @@ const TAP_SLOP = 14;
 const TAP_MS = 700;
 
 export interface Game2DHooks {
+  watchBattle?: import('../telemetry/battle.ts').WatchBattle;
   demo?: boolean;
   beforeUndefendedWave?: () => boolean;
   /** Restore a trusted challenge with the scene's event bus before the first rendered frame. */
@@ -273,6 +274,7 @@ export class Game2D {
   /** The wave (0-based) the horn was last placed for (-2 = not yet). */
   private hornFor = -2;
   private endShown = false;
+  private trackBattle?: (seconds: number) => void;
   private leaks = new LeakLog();
   private lastLoss?: ReturnType<LeakLog['worst']>;
   /** Event-FX counters (QA). */
@@ -770,6 +772,7 @@ export class Game2D {
         spendItem: replay ? undefined : this.hooks.spendItem,
       },
     );
+    this.trackBattle = replay ? undefined : this.hooks.watchBattle?.(this.world, this.events);
     if (!replay && this.hooks.resumeWorld) this.ticks = this.world.tick;
     if (this.hooks.startEndless) this.world.startEndlessFromStart();
     this.stepper.simActive = true;
@@ -1458,6 +1461,7 @@ export class Game2D {
     // the same ticks run, only later (replays and hashes never see it).
     const timeScale = this.stepper.paused ? 1 : this.feel.frameScale(dtSec);
     const res = this.stepper.step(dtSec * timeScale, this.onFixedTick);
+    this.trackBattle?.(this.stepper.paused || document.hidden ? 0 : dtSec);
     const alpha = res.alpha;
     const simDt = this.stepper.paused ? 0 : dtSec * timeScale * this.stepper.speed;
     const cfg = this.currentSettings();

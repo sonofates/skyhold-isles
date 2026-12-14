@@ -64,6 +64,8 @@ import { auditCanvasTexts } from './qaText.ts';
 import { anySheetOpen, closeTopSheet } from './ui/dom.ts';
 import { installBackGuard } from './ui/backGuard.ts';
 import { onRotateCard } from './ui/rotateCard.ts';
+import { showNewFeats } from './ui/featToast2d.ts';
+import { watchWebBattle } from '../telemetry/client.ts';
 import { getPlatform } from '../platform/platform.ts';
 import { isDesktopShell, setPresence } from '../platform/desktopShell.ts';
 import { mountFpsCounter } from './ui/fpsCounter.ts';
@@ -556,8 +558,13 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   // Difficulty (Easy / Normal / Hard): its patch is already in run.modifiers; the board and the HUD
   // badge show it. Endless runs are always Normal and show none; bench / debug scenes neither.
   const runDifficulty = !run.runConfig.endless && bench === 0 && !ab && !q.has('towers') && q.get('zoo') !== '1' && q.get('melee') !== '1' ? (run.runConfig.difficulty ?? 'normal') : undefined;
+  const battleMode = voyage ? 'voyage' : run.runConfig.endless ? 'endless'
+    : run.runConfig.daily !== null ? 'daily' : run.runConfig.challenges.length ? 'challenge'
+    : runDifficulty ?? 'normal';
   hooks = {
     ...baseHooks,
+    watchBattle: plainPlay && !isDesktopShell() && !getPlatform().isMobile
+      ? watchWebBattle('full', battleMode) : undefined,
     modifiers: run.modifiers,
     ...(plainPlay && !voyage ? { itemBelt: () => runItemBelt2D(runDifficulty ?? 'normal', run.modifiers.itemsDisabled), spendItem: spendItem2D } : {}),
     hero: heroSelection,
@@ -623,7 +630,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         endingDue = result.campaignComplete === true;
         if (won) gameRef?.applyStarHonors(starWallet(loadProgress2D()).earned);
         // Feats this run completed: cards over the board (the Logbook lists them all).
-        void import('./ui/featToast2d.ts').then((m) => m.showNewFeats(progressBefore, loadProgress2D(), LEVELS_2D));
+        // Load with the battle so an offline finish needs no extra CSS or JS.
+        queueMicrotask(() => showNewFeats(progressBefore, loadProgress2D(), LEVELS_2D));
         // Sky Crystals the win paid (Market): "+n" with the crystal on the board.
         if (won) gameRef?.end.setCrystals(result.crystalsEarned ?? 0);
         const hr = result.hero;

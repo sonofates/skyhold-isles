@@ -6,6 +6,8 @@ import './ui/paintedUi.css';
 import { t } from '../i18n/index.ts';
 import { isDesktopShell, setPresence } from '../platform/desktopShell.ts';
 import { loadSettings } from '../platform/storage.ts';
+import { getPlatform } from '../platform/platform.ts';
+import { startWebOutbox } from '../telemetry/client.ts';
 import { bootPhase } from './bootTrace.ts';
 import { applyPageGraphics, applyUiScale, bootLocale, GAME_PARAMS, showError } from './bootShared2d.ts';
 import { isDesktopClient } from './renderResolution.ts';
@@ -113,6 +115,7 @@ function stripTitleParams(): void {
 async function main(): Promise<void> {
   const q = new URLSearchParams(location.search);
   bootPhase('js-entry');
+  if (!isDesktopShell() && !getPlatform().isMobile) startWebOutbox();
   // A game scene: start fetching the battle (Pixi, sim, layers) now, in parallel with the fonts.
   const battle = GAME_PARAMS.some((k) => q.has(k)) ? import('./battle2d.ts') : null;
   const fontsReady = bootLocale();

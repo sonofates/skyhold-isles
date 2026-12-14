@@ -1,3 +1,4 @@
+import { startWebOutbox, watchWebBattle } from '../src/telemetry/client.ts';
 import { Application } from 'pixi.js';
 import { Game2D } from '../src/render2d/game2d.ts';
 import { loadArt } from '../src/render2d/assets2d.ts';
@@ -23,6 +24,7 @@ import { buildGuide } from './guide.ts';
 
 import { installRotateCard, ROTATE_QUERY } from '../src/render2d/ui/rotateCard.ts';
 
+startWebOutbox();
 initLocale();
 installRotateCard();
 const portrait = matchMedia(ROTATE_QUERY);
@@ -98,6 +100,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
   const guide = buildGuide(tr);
   const game: Game2D = new Game2D(app, art, level, {
     demo: true,
+    watchBattle: watchWebBattle('demo', run?.handoff ? 'rescue' : 'normal'),
     beforeUndefendedWave: () => guide.guard(game),
     modifiers: setup.modifiers,
     resumeWorld: run?.handoff

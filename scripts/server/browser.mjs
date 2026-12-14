@@ -9,6 +9,7 @@ import { loadImage } from '@napi-rs/canvas';
 import { chromium } from 'playwright';
 import { localPool, secret } from './local.mjs';
 import { serve } from '../../.challenge/handler.mjs';
+import { ingest } from '../../.challenge/telemetry.mjs';
 
 const { Request } = globalThis;
 const db = await localPool();
@@ -33,7 +34,7 @@ const server = createServer(async (req, res) => {
         method: req.method,
         body: chunks.length ? Buffer.concat(chunks) : undefined,
       });
-      const response = await serve(request, db, secret, '127.0.0.1');
+      const response = url.pathname === '/api/telemetry' ? await ingest(request, db) : await serve(request, db, secret, '127.0.0.1');
       res.writeHead(response.status, Object.fromEntries(response.headers));
       const data = Buffer.from(await response.arrayBuffer());
       log(
