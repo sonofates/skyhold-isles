@@ -101,7 +101,7 @@ export const WORKSHOP_UPGRADES: readonly WorkshopUpgradeDef[] = [
     blurb: 'Cannon and Mortar shells are loaded quicker.',
     towers: ['cannon', 'mortar'],
     costs: [2, 3],
-    rankText: ['+1% fire rate', '+2–3% fire rate'],
+    rankText: ['+1–2% fire rate', '+2–3% fire rate'],
     effect: (rank) => rateFor(['cannon', 'mortar'], FAMILY_RATE[rank - 1] ?? 1),
   },
   {

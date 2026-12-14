@@ -646,6 +646,8 @@ export function islandLossWindow(index: number, id: string): readonly [number, n
   if (id === 'i52') return [16, 18];
   if (id === 'i53') return [16, 18];
   if (id === 'i54') return [17, 19];
+  // The tutorial Archer can now defend the first island without a leak.
+  if (id === 'l1c') return [0, 3];
   if (index <= 1) return [1, 3];
   if (index <= 5) return [2, 6];
   if (index === 6) return [6, 8]; // Three bosses, five lives apiece.

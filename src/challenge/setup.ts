@@ -1,7 +1,7 @@
 import { combineRunModifiers, NEUTRAL_RUN_MODIFIERS } from '../data/runModifiers.ts';
 import type { DemoIsland } from './ids.ts';
 
-export const REVISION = 'skyhold-demo-3';
+export const REVISION = 'skyhold-demo-4';
 
 // One-based, ordinary formations only. Both verifier and client use this table.
 // Keep campaign progression and future campaign balance changes out of shared runs.

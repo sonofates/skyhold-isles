@@ -107,14 +107,14 @@ it.each(['before launch', 'in flight', 'never'] as const)('switches roads with S
 
   // The parallel roads are 3.55 units apart. Only fragments can hit across the gap.
   expect(first.hits).toEqual(timing === 'before launch'
-    ? [{ lane: 0, damage: 210 }, { lane: 1, damage: 32 }] : [{ lane: 0, damage: 210 }]);
+    ? [{ lane: 0, damage: 209 }, { lane: 1, damage: 32 }] : [{ lane: 0, damage: 209 }]);
   expect(second.hits).toEqual(timing === 'never'
-    ? [{ lane: 1, damage: 210 }] : [{ lane: 1, damage: 210 }, { lane: 0, damage: 30 }]);
+    ? [{ lane: 1, damage: 209 }] : [{ lane: 1, damage: 209 }, { lane: 0, damage: 30 }]);
   for (const [index, shell] of shells.entries()) {
     const fragments = shell.impacts.filter(p => p.radius === 1.7);
     const upgraded = timing === 'before launch' || (timing === 'in flight' && index > 0);
     expect(fragments).toHaveLength(upgraded ? 3 : 0);
-    const craters = shell.impacts.filter(p => p.radius === 3.5);
+    const craters = shell.impacts.filter(p => p.radius === 2.1);
     expect(craters).toHaveLength(1);
     for (const p of fragments) expect(Math.hypot(p.x - craters[0].x, p.z - craters[0].z)).toBeCloseTo(3, 8);
   }

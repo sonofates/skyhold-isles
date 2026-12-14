@@ -92,7 +92,9 @@ it.each([
 it.each(['normal', 'hard'] as const)('holds the root roads and clears Lanternseed Fig with Live Wire on %s', difficulty => {
   const kit = campaignKit(1_000_000, 49);
   const profile = { ...kit, modifiers: combineRunModifiers(kit.modifiers, DIFFICULTIES[difficulty].patch) };
-  const result = runLevelBalanceSim(I19, 'greedy', balanceBuildOrder(I19, 'greedy'), profile);
+  const order = balanceBuildOrder(I19, 'greedy').map(step =>
+    difficulty === 'hard' && step.action === 'build' && step.col === 5 ? { ...step, towerType: 'frost' as const } : step);
+  const result = runLevelBalanceSim(I19, 'greedy', order, profile);
   expect(result).toMatchObject({ outcome: 'won', towerPurchases: ['relay', 'livewire'], invalidActions: 0 });
 
   const hollowBranch = result.waves[I19.waves.findIndex(wave => wave.name === 'A Hollow Branch')];

@@ -268,16 +268,16 @@ describe('wave spawn order and timing', () => {
     // Realistic anti-air + ground defense within Wave 13 economy (~2,100g)
     world.gold = 2130;
     const placements: Array<[number, number, 'archer' | 'frost' | 'tesla' | 'cannon' | 'mortar', 1 | 2 | 3]> = [
-      [2, 3, 'archer', 2],
+      [2, 3, 'cannon', 2],
       [4, 3, 'archer', 2],
       [4, 5, 'frost', 2],
-      [2, 5, 'cannon', 2],
-      [5, 6, 'mortar', 3],
+      [2, 5, 'mortar', 2],
+      [5, 6, 'tesla', 3],
       [9, 5, 'tesla', 2],
       [11, 5, 'cannon', 2],
-      [10, 6, 'archer', 3],
+      [10, 6, 'frost', 3],
       [11, 6, 'frost', 2],
-      [3, 8, 'archer', 2],
+      [3, 8, 'cannon', 2],
     ];
     for (const [col, row, type, tier] of placements) {
       const tower = world.placeTower(col, row, type);

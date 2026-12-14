@@ -179,7 +179,7 @@ export function generate() {
 
 // Test-only, synchronous fixture. Restore the old definitions while recording
 // historical inputs, including non-Normal modes, then put live stats back.
-function archivedTowers(run) {
+export function archivedTowers(run) {
   const rates = { archer: [1.65, 1.95, 2.32], cannon: [0.72, 0.82, 0.95],
     tesla: [0.95, 1.06, 1.18], mortar: [0.38, 0.43, 0.5] };
   const branches = { farwatch: 1.6, swallow: 2.55, bellfoundry: 0.82 };

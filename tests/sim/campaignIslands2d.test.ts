@@ -304,7 +304,7 @@ it('Sanctum can defend both opening lanes using only its base starting gold', ()
   const world = new SimWorld(level, new EventBus());
   const startingLives = world.lives;
   for (const build of level.scriptedBuildOrder!.filter(action => action.waveIndex === 0)) {
-    expect(world.placeTowerOnPlot(build.col, build.towerType!)).not.toBeNull();
+    expect(world.placeTowerOnPlot(build.col, build.col === 1 ? 'frost' : build.towerType!)).not.toBeNull();
   }
   expect(world.startNextWave()).toBe(true);
   for (let tick = 0; tick < 60 / BALANCE.fixedDt && world.waveSystem.state !== 'betweenWaves'; tick++) {

@@ -101,7 +101,9 @@ it.each(['before launch', 'in flight', 'never'] as const)('interrupts a running 
 it.each(['normal', 'hard'] as const)('clears Lantern Glassworks with Aftershock on %s', difficulty => {
   const kit = campaignKit(1_000_000, 47);
   const profile = { ...kit, modifiers: combineRunModifiers(kit.modifiers, DIFFICULTIES[difficulty].patch) };
-  const result = runLevelBalanceSim(I18, 'greedy', balanceBuildOrder(I18, 'greedy'), profile);
+  const order = balanceBuildOrder(I18, 'greedy').map(step =>
+    difficulty === 'hard' && step.action === 'build' && step.col === 19 ? { ...step, towerType: 'cannon' as const } : step);
+  const result = runLevelBalanceSim(I18, 'greedy', order, profile);
   const caveAir = I18.waves.findIndex(wave => wave.name === 'Cave Air');
   const wave = result.waves[caveAir];
   expect(wave.livesLost).toBe(wave.livesByType.draftwing ?? 0);

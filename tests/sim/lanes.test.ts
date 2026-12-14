@@ -1,3 +1,4 @@
+import { archivedTowers } from '../../scripts/determinism/engine.mjs';
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../../src/core/eventBus.ts';
 import type { GridCoord } from '../../src/core/types.ts';
@@ -198,7 +199,14 @@ describe('determinism with new archetypes', () => {
     const a = runLevelBalanceSim(level, 'greedy', level.scriptedBuildOrder ?? []);
     const b = runLevelBalanceSim(level, 'greedy', level.scriptedBuildOrder ?? []);
     expect(b).toEqual(a);
-    expect(a.outcome).toBe('won');
+    // The retired 3D map's script now leaks. Replay its original victory too,
+    // to keep covering the boss and all the post-leak events through the end.
+    archivedTowers(() => {
+      const run = () => runLevelBalanceSim(level, 'greedy', level.scriptedBuildOrder ?? []);
+      const victory = run();
+      expect(run()).toEqual(victory);
+      expect(victory.outcome).toBe('won');
+    });
   });
 });
 

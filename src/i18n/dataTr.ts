@@ -562,7 +562,7 @@ export const DATA_TR: DataTr = {
     bastion: { name: 'Burç Surları', ranks: ['+1 can', '+2 can'] },
     quickcast: { name: 'Çabuk Rünler', ranks: ['Yetenek bekleme süresi −%8', 'Yetenek bekleme süresi −%15'] },
     fletcher: { name: 'Okçu Takımı', ranks: ['+%0–%1 atış hızı', '+%0–%5 atış hızı'] },
-    powder: { name: 'Barut İşliği', ranks: ['+%1 atış hızı', '+%2–%3 atış hızı'] },
+    powder: { name: 'Barut İşliği', ranks: ['+%1–%2 atış hızı', '+%2–%3 atış hızı'] },
     storm: { name: 'Fırtına Bilgisi', ranks: ['+%0–%2 atış hızı', '+%2 atış hızı'] },
   },
   tiers: { Bronze: 'Bronz', Silver: 'Gümüş', Gold: 'Altın' },

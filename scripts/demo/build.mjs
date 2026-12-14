@@ -284,7 +284,7 @@ assert.deepEqual(narrowed.probe(), baseline, 'Demo gameplay drift');
 assert.deepEqual(baseline.map(r => r.stateHash), [
   '5d9ba29f56337eef', '6f5507c4558b7b33', '5b6692d8eccd3a69', '768496d3e4038ccc', 'c3c6fd3d9a2f6f77',
   '6a4a53cb784fd192', '3c34c77218478343', '79dfe81dc4053c2b', 'aa298a8d012611ea', 'b4b79d9e274e15c4',
-], 'Demo-3 baseline changed since the global tower pass');
+], 'Demo-4 baseline changed since the global tower pass');
 log('10/10 demo hashes match');
 const out = process.argv.includes('--preview') ? 'dist' : 'dist-demo';
 const stage = mkdtempSync(resolve('.demo-stage-'));

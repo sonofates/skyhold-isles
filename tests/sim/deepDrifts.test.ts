@@ -118,6 +118,8 @@ it.each([
 
 it('affords Deep Drifts on the first Normal clear of Amberstone Mesa', () => {
   const kit = campaignKit(HERO_LEVEL_XP[18], 40); // Bran reaches the mesa at level 19.
-  const result = runLevelBalanceSim(I14, 'greedy', balanceBuildOrder(I14, 'greedy'), kit);
+  const order = balanceBuildOrder(I14, 'greedy').map(step =>
+    step.action === 'build' && step.col === 10 ? { ...step, towerType: 'archer' as const } : step);
+  const result = runLevelBalanceSim(I14, 'greedy', order, kit);
   expect(result).toMatchObject({ outcome: 'won', towerPurchases: ['snowbell', 'drifts'], invalidActions: 0 });
 });

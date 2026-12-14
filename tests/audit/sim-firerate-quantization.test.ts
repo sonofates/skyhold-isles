@@ -53,13 +53,13 @@ function shotsPerMinute(type: TowerType, tier: 1 | 2 | 3, mods = NEUTRAL_RUN_MOD
 describe('audit: tower fire-rate tick quantization', () => {
   // The game and rate display are balanced around quantized reload intervals.
   // A nominal-rate change would invalidate the approved gameplay drift baseline.
-  it.each([['mortar', 3, 225], ['archer', 1, 32]] as const)(
+  it.each([['mortar', 3, 121], ['archer', 1, 32]] as const)(
     '%s tier %i fires at the displayed effective rate (%i ticks per shot)',
     (type, tier, ticks) => {
       const hz = effectiveFireRate(getTowerTierStats(type, tier).fireRate);
       expect(hz).toBeCloseTo(60 / ticks, 12);
       const observed = shotsPerMinute(type, tier);
-      expect(observed).toBe(type === 'archer' ? 112 : 16);
+      expect(observed).toBe(type === 'archer' ? 112 : 29);
       for (const locale of ['tr', 'en'] as const) {
         setLocale(locale);
         const rate = observed + (locale === 'tr' ? '/dk' : '/min');
@@ -93,7 +93,7 @@ describe('audit: tower fire-rate tick quantization', () => {
     for (const mods of rules) {
       expect(mods.towerFireRateMul).toEqual({});
       expect(shotsPerMinute('archer', 1, mods)).toBe(112);
-      expect(shotsPerMinute('mortar', 1, mods)).toBe(12);
+      expect(shotsPerMinute('mortar', 1, mods)).toBe(22);
     }
   });
 

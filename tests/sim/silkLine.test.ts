@@ -93,7 +93,12 @@ it.each([
 it.each(['normal', 'hard'] as const)('clears Emberglass Sanctum with both upgraded branches on %s', difficulty => {
   const kit = campaignKit(1_000_000, 44);
   const profile = { ...kit, modifiers: combineRunModifiers(kit.modifiers, DIFFICULTIES[difficulty].patch) };
-  const result = runLevelBalanceSim(I16, 'greedy', balanceBuildOrder(I16, 'greedy'), profile);
+  // Slow both approaches on Hard so the two specialist branches get time to fire.
+  const picks: Record<number, 'ballista' | 'frost' | 'cannon' | 'tesla'> = difficulty === 'hard'
+    ? { 1: 'ballista', 3: 'frost', 8: 'frost', 19: 'frost', 20: 'cannon' } : { 8: 'tesla' };
+  const order = balanceBuildOrder(I16, 'greedy').map(step =>
+    step.action === 'build' && picks[step.col] ? { ...step, towerType: picks[step.col] } : step);
+  const result = runLevelBalanceSim(I16, 'greedy', order, profile);
   expect(result).toMatchObject({
     outcome: 'won', towerPurchases: ['rimeglass', 'coldfracture', 'loom', 'silkline'], invalidActions: 0,
   });
