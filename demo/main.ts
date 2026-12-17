@@ -151,7 +151,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
   });
   if (run?.handoff) {
     game.stepper.paused = true;
-    ready(tr, islandName(level), game.world.lives, game.world.gold, () => {
+    ready(tr, id, islandName(level), game.world.lives, game.world.gold, () => {
       game.stepper.resetAccumulator();
       game.stepper.paused = false;
     });

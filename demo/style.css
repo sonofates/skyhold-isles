@@ -213,6 +213,52 @@ dialog.rescue-card {
   .rescue-card .demo-action { padding-inline: .65em; margin: 4px }
 }
 
+/* The paper's fold is at 50%. Keep both stats and actions on the command page. */
+dialog.takeover[open] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: min(92vw, 760px, 174dvh);
+  padding: clamp(12px, 4dvh, 34px) 0;
+  font-weight: 600;
+}
+.takeover-island, .takeover-command {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(10px, 3dvh, 18px);
+  padding-inline: clamp(14px, 3vw, 36px);
+  text-wrap: balance;
+}
+.takeover-island strong { font-size: clamp(18px, 4.8dvh, 25px) }
+.takeover-island .islet { height: clamp(90px, 37dvh, 206px) }
+.takeover-command h1 { font-size: clamp(22px, 6.5dvh, 35px); margin: 0 }
+.takeover-stats, .takeover-stats span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  white-space: nowrap;
+}
+.takeover-stats {
+  gap: .45em 1.1em;
+  flex-wrap: wrap;
+  font-size: clamp(15px, 4.1dvh, 20px);
+  margin-bottom: .45em;
+}
+.takeover-stats img { width: 1.48em; height: 1.48em; object-fit: contain }
+.takeover-command .demo-action {
+  width: min(100%, 14em);
+  --action-size: clamp(15px, 4.35dvh, 20px);
+  --action-height: clamp(44px, 12dvh, 54px);
+  padding-inline: .5em;
+  margin: 0;
+}
+@media (max-width: 490px) and (orientation: landscape) {
+  .takeover-command .demo-action > svg { display: none }
+  .takeover-command .demo-action { white-space: normal }
+}
+
 .pu-rotate {display:none}
 @media (orientation: portrait) and (max-width: 599px) {
   .pu-rotate {

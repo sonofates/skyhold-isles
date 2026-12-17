@@ -233,6 +233,18 @@ try {
   await friend.setViewportSize({ width: 844, height: 390 });
   await friend.waitForSelector('dialog.takeover');
   await friend.waitForTimeout(800);
+  const takeover = friend.locator('dialog.takeover');
+  await takeover.locator('.islet').evaluate((img) => img.decode());
+  assert.ok((await takeover.locator('.islet').getAttribute('src')).endsWith('/island-i01.webp'));
+  assert.ok(await takeover.evaluate((panel) => {
+    const book = panel.getBoundingClientRect();
+    const fold = book.left + book.width / 2;
+    const [start, map] = Array.from(panel.querySelectorAll('button'), (el) => el.getBoundingClientRect());
+    return panel.scrollHeight <= panel.clientHeight + 1 && panel.scrollWidth <= panel.clientWidth + 1
+      && panel.querySelector('.islet').getBoundingClientRect().right < fold
+      && panel.querySelector('h1').getBoundingClientRect().left > fold
+      && start.left > fold && map.left > fold && map.top - start.bottom >= 10;
+  }), 'Takeover content crosses the fold or crowds the controls');
   await shot(friend, 'ready');
   const submitted = receipt(friend);
   await friend.locator('dialog.takeover button.gold').click();

@@ -94,20 +94,30 @@ function title(label: string) {
 
 const lifeCount = (count: number) => count + (count === 1 ? ' life' : ' lives');
 
-export function ready(tr: boolean, name: string, lives: number, gold: number, begin: () => void) {
+export function ready(tr: boolean, id: DemoIsland, name: string, lives: number, gold: number, begin: () => void) {
   const panel = modal();
   panel.classList.add('takeover');
-  panel.append(
-    element('div', 'eyebrow', name),
-    title(tr ? 'Komuta sende' : 'Take command'),
-    element('p', '', tr ? lives + ' can · ' + gold + ' altın' : lifeCount(lives) + ' · ' + gold + ' gold'),
-    button(tr ? 'Savunmaya başla' : 'Start defending', () => {
-      panel.close();
-      panel.remove();
-      begin();
-    }, 'demo-action gold'),
-    button(tr ? 'Adalara dön' : 'All islands', () => location.assign('/2d.html'), 'demo-action back'),
-  );
+  const island = element('div', 'takeover-island');
+  island.append(painting('islet', 'ui/island-' + id + '.webp'), element('strong', '', name));
+  const command = element('div', 'takeover-command');
+  const supplies = element('div', 'takeover-stats');
+  const hp = element('span', '', tr ? lives + ' can' : lifeCount(lives));
+  const coins = element('span', '', gold + (tr ? ' altın' : ' gold'));
+  hp.prepend(painting('', 'icon-heart.webp'));
+  coins.prepend(painting('', 'icon-crown-coins.webp'));
+  supplies.append(hp, coins);
+  const start = resultAction('button', tr ? 'Savunmaya başla' : 'Start defending', 'play');
+  start.classList.add('demo-action', 'gold');
+  start.onclick = () => {
+    panel.close();
+    panel.remove();
+    begin();
+  };
+  const map = resultAction('button', tr ? 'Adalara dön' : 'All islands', 'map');
+  map.classList.add('demo-action', 'back');
+  map.onclick = () => location.assign('/2d.html');
+  command.append(title(tr ? 'Komuta sende' : 'Take command'), supplies, start, map);
+  panel.append(island, command);
   panel.showModal();
 }
 
