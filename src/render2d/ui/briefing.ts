@@ -1,3 +1,4 @@
+import { isDesktopClient } from '../renderResolution.ts';
 /**
  * Island briefing card (world map → tap an island). The island and Play come first; the rest is
  * kept short and quiet:
@@ -258,7 +259,7 @@ export function showBriefing(
     const runChallenges = endless || !DIFFICULTIES[shown].allowsChallenges ? [] : [...chosen];
     const startGold = briefingStartGold2D(lvl.startingGold, modes.workshop ?? {}, runChallenges, shown);
     if (openingTip) openingTip.replaceChildren(glyph('map'),
-      t(startGold < getTowerTierStats('archer', 1).upgradeCost ? 'brief.heroFirst' : 'brief.tactic.l1c'));
+      t(startGold < getTowerTierStats('archer', 1).upgradeCost ? (isDesktopClient(new URLSearchParams(location.search)) ? 'brief.heroFirst' : 'touch.heroAuto') : 'brief.tactic.l1c'));
     const goldDiff = startGold - lvl.startingGold;
     goldText.textContent =
       goldDiff === 0

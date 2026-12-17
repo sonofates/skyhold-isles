@@ -1,3 +1,4 @@
+import { isDesktopClient } from '../src/render2d/renderResolution.ts';
 import { startWebOutbox, watchWebBattle } from '../src/telemetry/client.ts';
 import { Application } from 'pixi.js';
 import { Game2D } from '../src/render2d/game2d.ts';
@@ -121,8 +122,8 @@ async function play(id: DemoIsland, run: Attempt | null) {
           next ? entry(next) : undefined, art.manifest, level.waves.length, () => game.openCaptainCard());
     },
   });
-  const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  hero = createHeroHud2D(game, { desktop, files: heroArtFiles(), onAimStart: () => bar?.aim(null) });
+  const desktop = isDesktopClient(new URLSearchParams(location.search));
+  if (desktop) hero = createHeroHud2D(game, { desktop, files: heroArtFiles(), onAimStart: () => bar?.aim(null) });
   bar = mountAbilityBar2D(game, {
     desktop,
     art: abilityArtFiles(art.baseUrl),

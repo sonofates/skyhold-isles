@@ -754,7 +754,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
   if (hud) {
     // Global abilities (Meteor Strike, Overcharge): painted bar + aiming + FX (ui/abilityBar2d.ts).
     // The hero's portrait + skill buttons sit in front of the abilities as one bar (ui/heroHud2d.ts).
-    heroHud = hud.createHeroHud2D(game, {
+    if (desktop) heroHud = hud.createHeroHud2D(game, {
       desktop,
       files: hud.heroArtFiles(),
       onAimStart: () => {
@@ -787,7 +787,7 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
       canvas: app.canvas,
       targets: () => game.padTargets(),
       aiming: () => !!abilities?.aiming || !!heroHud?.aiming || !!itemBelt?.aiming,
-      heroSpot: () => game.heroScreen(),
+      heroSpot: () => desktop ? game.heroScreen() : null,
       paused: () => game.stepper.paused,
       clickPoint: (x, y) => game.padClickPoint(x, y),
     });
@@ -1240,8 +1240,8 @@ export async function runBattle2D(q: URLSearchParams, boot: BattleBoot): Promise
         buildRingOpen: game.buildRingOpen,
         gold: w.gold,
         cheapestUpgrade: cheapest,
-        hasHero: !!w.hero,
-        heroMoves: game.commandsDone('heroMove'),
+        hasHero: desktop && !!w.hero,
+        heroMoves: game.manualHeroMoves,
         meteorReady: meteor.usable,
         meteors: game.commandsDone('meteor'),
       };

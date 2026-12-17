@@ -1,3 +1,4 @@
+import { mobileSkill, openingPost } from './heroOrders.ts';
 import { bootPhase } from './bootTrace.ts';
 import type { ItemCounts, ItemId } from '../data/market.ts';
 import { Container, Graphics, NineSliceSprite, Sprite, Text, Texture, type Application, type TextureSource } from 'pixi.js';
@@ -371,11 +372,27 @@ export class Game2D {
   private liveEndWorld: SimWorld | null = null;
   /** Did the last replay reproduce its run exactly (null = not finished)? */
   replayMatched: boolean | null = null;
+  private postedHero = false;
+
+  get manualHeroMoves(): number {
+    return this.commandsDone('heroMove') - (this.postedHero ? 1 : 0);
+  }
+
   private readonly onFixedTick = (fixedDt: number): void => {
     this.simClockSec += fixedDt;
     // The run clock stops with the run (the end tick must not depend on how frames chunk ticks).
     if (this.world.outcome !== 'ongoing' && !this.hooks.endless) return;
     this.replayCursor?.applyDue(this.world, this.ticks);
+    if (this.world.hero && !this.replayCursor && !this.hooks.beforeTick) {
+      const automatic = !this.quality.isDesktop;
+      if (!this.ticks && !this.hooks.resumeWorld && !this.commandsDone('heroMove')) {
+        this.postedHero = this.command(openingPost(this.world, automatic));
+      }
+      if (automatic && this.ticks % 10 === 0) {
+        const order = mobileSkill(this.world);
+        if (order) this.command(order);
+      }
+    }
     this.hooks.beforeTick?.(this.world);
     this.world.fixedTick(fixedDt);
     this.ticks++;
@@ -739,6 +756,7 @@ export class Game2D {
     const wasReplay = this.replayCursor !== null;
     this.ticks = 0;
     this.cmdCounts.clear();
+    this.postedHero = false;
     this.replayCursor = replay ? new ReplayCursor(replay) : null;
     this.recorder = replay ? null : new RunRecorder(this.level.id);
     this.replayMatched = null;
@@ -1350,7 +1368,7 @@ export class Game2D {
     this.ring.insets = this.insets;
     const lay = this.level.layout2d!;
     const shapes = (this.playShapes ??= hardShapes(lay));
-    const dockOpts = { ...this.hud.dockOptions(!!this.hooks.hero), items: this.itemSlots, touch: isTouchDevice() };
+    const dockOpts = { ...this.hud.dockOptions(this.quality.isDesktop && !!this.hooks.hero), items: this.itemSlots, touch: isTouchDevice() };
     this.phoneCamera = isPhoneCamera(this.quality.isDesktop, w, h);
     this.map.allowMirroredEdges = !this.phoneCamera;
     let placed;
@@ -1368,7 +1386,7 @@ export class Game2D {
         shapes,
         firstSpawn,
         this.insets,
-        this.hooks.demo,
+        this.hooks.demo ? true : 'covered-keep',
       );
       this.cameraLimits = phonePlaced.limits;
       placed = phonePlaced;
@@ -1794,7 +1812,7 @@ export class Game2D {
 
   /** Orders the active hero to walk along the ground road graph to world coordinates `(worldX, worldZ)`. */
   commandHeroMove(worldX: number, worldZ: number): boolean {
-    return this.command({ k: 'heroMove', x: worldX, z: worldZ });
+    return this.quality.isDesktop && this.command({ k: 'heroMove', x: worldX, z: worldZ });
   }
 
   /** Orders the active hero to walk along the ground road graph to screen (css px) coordinates `(screenX, screenY)`. */
@@ -1804,7 +1822,7 @@ export class Game2D {
 
   /** Casts hero active skill `slot` (`0` or `1`) at optional world coordinates `(worldX, worldZ)`. */
   castHeroSkill(slot: HeroSkillSlot, worldX = NaN, worldZ = NaN): boolean {
-    return this.command({ k: 'heroSkill', slot, x: Number.isFinite(worldX) ? worldX : null, z: Number.isFinite(worldZ) ? worldZ : null });
+    return this.quality.isDesktop && this.command({ k: 'heroSkill', slot, x: Number.isFinite(worldX) ? worldX : null, z: Number.isFinite(worldZ) ? worldZ : null });
   }
 
   /** Casts hero active skill `slot` (`0` or `1`) targeting screen (css px) coordinates `(screenX, screenY)`. */
@@ -1840,7 +1858,7 @@ export class Game2D {
   /** Selects / deselects the hero (move mode). Opening it closes the build ring. */
   setHeroSelected(on: boolean): void {
     const h = this.world?.hero;
-    const ok = on && !!h && h.state !== 'dead' && this.world.outcome === 'ongoing' && !this.replayCursor;
+    const ok = on && this.quality.isDesktop && !!h && h.state !== 'dead' && this.world.outcome === 'ongoing' && !this.replayCursor;
     if (ok && this.ring.isOpen) this.closeRing();
     if (ok) this.rallyTower = -1;
     const was = this.heroSel;
@@ -2200,7 +2218,7 @@ export class Game2D {
       plot = this.towers.plotAtSprite(mx, my, world.towers);
     }
     // Hero rules (heroInput.ts): select / move / invalid before plots, a plot tap drops the hero.
-    const h = world.hero;
+    const h = this.quality.isDesktop ? world.hero : null;
     const heroAct = resolveHeroTap({
       hasHero: !!h,
       heroAlive: !!h && h.state !== 'dead',
@@ -2440,7 +2458,7 @@ export class Game2D {
       this.hoverPlot = this.plots.plotAtPx(mx, my);
       const sx = e.clientX - r.left;
       const sy = e.clientY - r.top;
-      const overHero = !!this.world.hero && this.onHeroAt(sx, sy);
+      const overHero = this.quality.isDesktop && !!this.world.hero && this.onHeroAt(sx, sy);
       if (this.heroSel) {
         const wx = this.map.worldXFromScreen(sx);
         const wz = this.map.worldZFromScreen(sy);
