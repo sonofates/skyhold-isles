@@ -20,6 +20,7 @@ import '@fontsource-variable/fredoka';
 import '../src/render2d/ui/fredokaTr.css';
 import { loadHudFonts } from '../src/render2d/hudFont.ts';
 import './style.css';
+import './results.css';
 import { buildGuide } from './guide.ts';
 
 import { installRotateCard, ROTATE_QUERY } from '../src/render2d/ui/rotateCard.ts';
@@ -114,7 +115,8 @@ async function play(id: DemoIsland, run: Attempt | null) {
       bar?.setVisible(!shown);
       hero?.setVisible(!shown);
       if (shown)
-        results(tr, run, game.world.exportReplay(), islandName(level), game.lossAdvice(), next ? entry(next) : undefined);
+        results(tr, run, game.world.exportReplay(), islandName(level), game.lossAdvice(),
+          next ? entry(next) : undefined, art.manifest, level.waves.length);
     },
   });
   const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;

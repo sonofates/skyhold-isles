@@ -3,10 +3,42 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { results, type Attempt } from '../../demo/rescue.ts';
 import type { SimReplayLog } from '../../src/sim/replay.ts';
 import { shareProfile, islandOwner } from '../../src/challenge/profile.ts';
+import { parseManifest } from '../../src/render2d/manifest.ts';
+import { readFileSync } from 'node:fs';
+
+const art = parseManifest(JSON.parse(readFileSync('public/art2d/manifest.json', 'utf8')));
 
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
+});
+
+it('shows the leaking unit and its actual counter once, even without a score service', () => {
+  const log = { levelId: 'i01', summary: { outcome: 'lost', waveReached: 2 } } as SimReplayLog;
+  results(false, null, log, 'Sunlit Meadow', {
+    enemy: 'grunt', type: 'cannon', caption: 'Place your Cannon at a bend.',
+    count: 17, lives: 17, detail: '',
+  }, undefined, art, 12);
+  const dialog = document.querySelector('dialog')!;
+  expect(dialog.querySelector('h1')?.textContent).toBe('Your keep fell.');
+  expect(dialog.querySelector('.wave')?.textContent).toBe('Wave 2/12');
+  expect(dialog.querySelector('.leak')?.textContent).toBe('17 Raider Grunts got through.');
+  expect(dialog.querySelector('.raider')?.getAttribute('src')).toBe('/art2d/enemy-raider.webp');
+  expect(dialog.querySelector('.counter img')?.getAttribute('src')).toBe('/art2d/tower-cannon-t1.webp');
+  expect(dialog.querySelector('.main')?.textContent).toBe('Retry');
+  expect(dialog.querySelector('.nickname, .whatsapp')).toBeNull();
+});
+
+it('paints the awarded stars, keeps the next island primary, and omits the leak on victory', () => {
+  const log = {
+    levelId: 'i01', summary: { outcome: 'won', waveReached: 12, stars: 2, lives: 11, gold: 163 },
+  } as SimReplayLog;
+  results(true, null, log, 'Güneşli Çayır', undefined, '/2d.html?level=i02', art, 12);
+  expect(document.querySelector('.main')?.textContent).toBe('Sonraki ada');
+  expect(document.querySelectorAll('.result-stars img[src$="/star.webp"]')).toHaveLength(2);
+  expect(document.querySelectorAll('.result-stars img[src$="/star-empty.webp"]')).toHaveLength(1);
+  expect(document.querySelector('.spoils')?.textContent).toContain('163 altın');
+  expect(document.querySelector('.leak, .raider, .nickname')).toBeNull();
 });
 
 it('keeps a verified loss without a winning continuation private', async () => {

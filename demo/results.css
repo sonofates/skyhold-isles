@@ -1,0 +1,255 @@
+/* A campaign board with a separate footer. The top and bottom slices preserve
+   the painted ribbon, wood grain and brass rivets at any content height. */
+dialog.battle-result {
+  --unit: clamp(.34px, min(.085vw, .142dvh), .83px);
+  --result-ink: #4a2717;
+  --subtitle: #8b301c;
+  width: min(98vw, 1060 * var(--unit));
+  max-height: 99dvh;
+  background: none;
+  padding: 4px 0;
+  border: none;
+  border-radius: 0;
+  color: var(--result-ink);
+  box-shadow: none;
+  font-size: clamp(16px, 30 * var(--unit), 24px);
+  scrollbar-width: thin;
+}
+dialog.battle-result[open] { display: block }
+dialog.battle-result::backdrop {
+  background: radial-gradient(ellipse, #160e1266, #100e18bd);
+  backdrop-filter: blur(2px);
+}
+.battle-result .parchment {
+  position: relative;
+  border: solid transparent;
+  border-width: calc(189 * var(--unit)) calc(135 * var(--unit)) calc(98 * var(--unit));
+  border-image: url('/art2d/ui/end-panel-defeat.webp') 268 146 104 fill;
+  border-image-width: calc(268 * var(--unit)) calc(146 * var(--unit)) calc(104 * var(--unit));
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  column-gap: 3%;
+  row-gap: calc(19 * var(--unit));
+  align-items: center;
+  filter: drop-shadow(0 7px 6px #1b0b076e);
+}
+.battle-result.victory .parchment { border-image-source: url('/art2d/ui/end-panel.webp') }
+.battle-result h1 {
+  position: absolute;
+  left: 50%;
+  top: calc(-115 * var(--unit));
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-size: clamp(24px, 62 * var(--unit), 52px);
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff5d9;
+  -webkit-text-stroke: .13em #4b1c14;
+  text-shadow: 0 .1em #481708;
+}
+.battle-result .result-scene {
+  position: relative;
+  aspect-ratio: 1.2;
+  display: grid;
+  place-items: center;
+}
+.battle-result .islet {
+  position: absolute;
+  width: 94%;
+  height: 112%;
+  max-height: none;
+  filter: drop-shadow(0 5px 3px #61341755);
+}
+.battle-result .result-scene:has(.raider) .islet {
+  left: -4%;
+  top: -6%;
+  width: 84%;
+  height: 96%;
+}
+.battle-result .raider {
+  position: absolute;
+  right: -1%;
+  bottom: -4%;
+  width: 60%;
+  height: 72%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 0 #ffe5ac) drop-shadow(0 4px 3px #48251b80);
+}
+.battle-result .story, .battle-result .recap { display: contents }
+.battle-result .invite, .battle-result .result-report { min-width: 0 }
+.battle-result .invite:not(:has(.sharing:not(:empty))) { display: none }
+.battle-result:not(.verified-rescue) .invite { grid-column: 1 / -1 }
+.battle-result .wave {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  font-size: .88em;
+  color: #754223;
+  font-weight: 600;
+}
+.battle-result .wave::before, .battle-result .wave::after {
+  content: "";
+  width: 2.4em;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #a3642b);
+}
+.battle-result .wave::after { transform: scaleX(-1) }
+.battle-result h2 {
+  margin: .08em 0 .24em;
+  font-size: 1.58em;
+  font-weight: 700;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.battle-result .leak { font-weight: 600; color: var(--subtitle); margin: .2em auto }
+.battle-result .counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42em;
+  margin: .3em auto 0;
+  font-weight: 550;
+  text-align: left;
+  text-wrap: balance;
+}
+.battle-result .counter img {
+  width: 2.6em;
+  height: 3em;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #72350655);
+}
+.battle-result .result-stars, .battle-result .spoils {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28em;
+  font-weight: 620;
+}
+.battle-result .result-stars { margin: .6em 0 .4em }
+.battle-result .result-stars img { width: 2.3em }
+.battle-result .result-stars img:nth-child(2) { width: 2.8em; transform: translateY(-12%) }
+.battle-result .spoils img { width: 1.34em; height: 1.34em; object-fit: contain }
+.battle-result .spoils img + img { margin-left: .6em }
+.battle-result .actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.battle-result .plank {
+  background: transparent;
+  min-height: max(44px, 84 * var(--unit));
+  border: 0;
+  padding: .35em 1em;
+  border-image: url('/art2d/ui-plaque.webp') 50 68 fill / .85em 1.15em;
+  color: #fff0c5;
+  font-size: 1em;
+  line-height: 1.1;
+  font-weight: 650;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .14em #431f14;
+  text-shadow: 0 .12em #431f14;
+  filter: drop-shadow(0 3px 1px #5d351855);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+}
+.battle-result .plank img { width: 1.5em; height: 1.44em; object-fit: contain }
+.battle-result .plank.main {
+  min-width: 6.2em;
+  min-height: max(48px, 94 * var(--unit));
+  color: #fffad6;
+  font-size: 1.17em;
+  -webkit-text-stroke-color: #173522;
+  text-shadow: 0 .1em #173522;
+  border-image-source: url('/art2d/ui/button-go.webp');
+}
+.battle-result .plank:hover { filter: brightness(1.13) drop-shadow(0 3px 1px #5d351855) }
+.battle-result .plank:active { transform: translateY(2px) }
+.battle-result .parchment :focus-visible { outline: 3px solid #612910; outline-offset: 2px; border-radius: 9px }
+.battle-result footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 1.25em;
+  margin: .12em auto 0;
+  font-size: max(14px, .78em);
+  color: #fff4db;
+  text-shadow: 0 1px 3px #0c0907, 0 1px 5px #0c0907;
+}
+.battle-result .status, .battle-result .wishlist {
+  font-size: inherit;
+  color: inherit;
+  min-height: 0;
+  margin: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.battle-result .wishlist { color: #ffdf94; min-height: 36px; padding: .2em }
+.battle-result .invite-lead:empty { display: none }
+.battle-result .invite-lead { font-size: .93em; margin: 0 auto .35em; font-weight: 530; text-wrap: balance }
+.battle-result .sharing .back { color: #442510; text-decoration-color: currentColor }
+.battle-result .nickname { background: #613a23; color: #ffefcc }
+.battle-result .nickname input { min-width: 0 }
+.battle-result .sharing > * { margin: 0; font-size: max(14px, .88em); padding: .4em .7em; min-height: 40px }
+.battle-result.verified-rescue .parchment { grid-template-columns: 36% 1fr; gap: 1em 4%; }
+.battle-result.verified-rescue .recap { display: block; grid-area: 1 / 1 / 3 / 2; }
+.battle-result.verified-rescue .result-scene { width: 72%; margin: 0 auto .5em }
+.battle-result.verified-rescue h2 { font-size: 1.19em }
+.battle-result.verified-rescue .counter { text-align: center }
+.battle-result.verified-rescue .counter img { display: none }
+.battle-result.verified-rescue .invite { grid-area: 1 / 2; align-self: end }
+.battle-result.verified-rescue .sharing { margin-top: .55em; gap: .45em }
+.battle-result.verified-rescue .actions { grid-area: 2 / 2; align-self: start; gap: .4em; font-size: .92em }
+@media (max-height: 520px) and (orientation: landscape) {
+  dialog.battle-result {
+    --unit: clamp(.34px, min(.09vw, .131dvh), .70px);
+    width: min(98vw, 1240 * var(--unit));
+    font-size: clamp(15px, 4.35dvh, 20px);
+  }
+  .battle-result .result-scene { aspect-ratio: 1.39 }
+  .battle-result .counter img { width: 2em; height: 2.35em }
+  .battle-result .plank { padding: .3em .9em }
+  .battle-result .result-stars { margin: .35em 0 }
+}
+@media (max-height: 790px) and (orientation: landscape) {
+  dialog.battle-result.verified-rescue {
+    width: min(98vw, 152dvh + 210px, 960px);
+    --unit: clamp(.34px, .116dvh, .74px);
+    font-size: clamp(15px, 4.1dvh, 21px);
+  }
+  .battle-result.verified-rescue .parchment { gap: 13px 14px }
+  .battle-result.verified-rescue .result-scene { height: 24dvh; width: 32dvh }
+  .battle-result.verified-rescue h2 { font-size: 1.1em }
+  .battle-result.verified-rescue .sharing { gap: 6px }
+  .battle-result.verified-rescue .sharing > * { padding: .35em .5em }
+  .battle-result.verified-rescue .status { font-size: 14px }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  dialog.battle-result { --unit: .365px; width: 98vw; font-size: 15px }
+  .battle-result .result-scene { aspect-ratio: 1.55; max-width: 185px; width: 100% }
+  .battle-result .counter img { height: 2em }
+  .battle-result .plank { min-height: 40px; font-size: 14px }
+  .battle-result .plank.main { min-height: 42px; font-size: 16px }
+  .battle-result.verified-rescue .result-scene { height: 18dvh; width: 25dvh }
+  .battle-result.verified-rescue .parchment { gap: 10px 8px; border-width: 67px 50px 32px }
+  .battle-result.verified-rescue .nickname { padding: 2px 3px 2px 9px }
+  .battle-result.verified-rescue .nickname input { min-height: 30px; height: 30px }
+  .battle-result.verified-rescue .wave::before, .battle-result.verified-rescue .wave::after { width: 1em }
+  .battle-result.verified-rescue .sharing > * { padding: .22em; min-height: 35px }
+  .battle-result.verified-rescue .sharing { gap: 4px; margin-top: 5px }
+  .battle-result.verified-rescue .invite-lead { margin-top: 0 }
+  .battle-result.verified-rescue .actions { gap: 3px }
+  .battle-result .wishlist { min-height: 26px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-result .parchment { animation: unfurl .24s ease-out }
+  @keyframes unfurl { from { opacity: .35; transform: translateY(10px) scale(.97) } }
+}

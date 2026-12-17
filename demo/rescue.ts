@@ -1,6 +1,8 @@
 import { isDemoIsland, type DemoIsland } from '../src/challenge/ids.ts';
 import { REVISION } from '../src/challenge/setup.ts';
 import type { defeatTip } from '../src/render2d/defeatTip.ts';
+import { enemyArtFor, type ArtManifest } from '../src/render2d/manifest.ts';
+import { ENEMY_DEFS } from '../src/data/enemies.ts';
 import { enemyName } from '../src/i18n/data.ts';
 import type { RescueSnapshot } from '../src/sim/rescue.ts';
 import type { SimReplayLog } from '../src/sim/replay.ts';
@@ -108,12 +110,23 @@ export function ready(tr: boolean, name: string, lives: number, gold: number, be
   panel.showModal();
 }
 
-export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, name: string, loss: ReturnType<typeof defeatTip>, next?: string) {
+function painting(cls: string, path: string) {
+  const img = element('img', cls);
+  img.alt = '';
+  img.draggable = false;
+  img.onerror = () => img.remove();
+  img.src = '/art2d/' + path;
+  return img;
+}
+
+export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, name: string,
+  loss?: ReturnType<typeof defeatTip>, next?: string, art?: ArtManifest, waves?: number) {
   const panel = modal();
   const won = log.summary.outcome === 'won';
-  const img = element('img', 'islet');
-  img.alt = '';
-  img.src = '/art2d/ui/island-' + log.levelId + '.webp';
+  panel.classList.add('battle-result', won ? 'victory' : 'defeat');
+  const board = element('div', 'parchment');
+  const scene = element('div', 'result-scene');
+  scene.append(painting('islet', 'ui/island-' + log.levelId + '.webp'));
   const story = element('div', 'story');
   const state = element('p', 'status');
   state.setAttribute('role', 'status');
@@ -126,47 +139,70 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     : tr
     ? 'Bu adayı kurtar'
     : 'Rescue this island';
-  const wave = tr ? log.summary.waveReached + '. dalga' : 'Wave ' + log.summary.waveReached;
-  const lead = won
-    ? tr
-      ? log.summary.stars + ' yıldız · ' + log.summary.lives + ' can'
-      : log.summary.stars +
-        (log.summary.stars === 1 ? ' star · ' : ' stars · ') +
-        lifeCount(log.summary.lives)
-    : tr ? 'Kalen düştü.' : 'Your keep fell.';
-  const copyLead = element('p', '', lead);
-  const heading = title(won ? headline : tr ? 'Yenilgi' : 'Defeat');
-  story.append(element('div', 'eyebrow', name + ' · ' + wave), heading, copyLead, state, controls, actions);
+  const wave = (tr ? 'Dalga ' : 'Wave ') + log.summary.waveReached + (waves ? '/' + waves : '');
+  const defeat = tr ? 'Kalen düştü.' : 'Your keep fell.';
+  const heading = title(won ? headline : defeat);
+  const report = element('div', 'result-report');
+  const copyLead = element('p', 'invite-lead');
+  report.append(element('div', 'wave', wave), element('h2', '', name));
+  if (won) {
+    const stars = element('div', 'result-stars');
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', log.summary.stars + (tr ? ' yıldız' : log.summary.stars === 1 ? ' star' : ' stars'));
+    for (let i = 0; i < 3; i++)
+      stars.append(painting('', i < log.summary.stars ? 'ui/star.webp' : 'ui/star-empty.webp'));
+    const spoils = element('div', 'spoils');
+    spoils.append(painting('', 'icon-heart.webp'), tr ? log.summary.lives + ' can' : lifeCount(log.summary.lives),
+      painting('', 'icon-crown-coins.webp'), log.summary.gold + (tr ? ' altın' : ' gold'));
+    report.append(stars, spoils);
+  }
   if (!won && loss) {
-    // Every enemy name in the demo forms its English plural with -s.
+    // Use the same sprite and counter that were available in this battle.
+    const foe = art && art.enemies[enemyArtFor(art, loss.enemy, !!ENEMY_DEFS[loss.enemy].flying).art];
+    if (foe) scene.append(painting('raider', foe.file));
     const enemy = enemyName(loss.enemy);
     const leaked = loss.count + ' ' + enemy + (tr ? ' geçti.' : (loss.count === 1 ? '' : 's') + ' got through.');
-    copyLead.after(element('p', 'leak', leaked + ' ' + loss.caption));
+    const hint = element('p', 'counter');
+    const tower = art?.towers[loss.type]?.tiers[0];
+    if (tower) hint.append(painting('', tower));
+    hint.append(element('span', '', loss.caption));
+    report.append(element('p', 'leak', leaked), hint);
   }
-  actions.append(
-    button(tr ? 'Tekrar dene' : 'Retry', () => location.reload(), won && next ? 'back' : 'gold'),
-    button(tr ? 'Adalar' : 'Islands', () => location.assign('/2d.html'), 'back'),
-  );
-  if (won && next) actions.prepend(button(tr ? 'Sonraki ada' : 'Next island', () => location.assign(next)));
+  const retry = button(tr ? 'Tekrar dene' : 'Retry', () => location.reload(), 'plank');
+  const islands = button(tr ? 'Adalar' : 'Islands', () => location.assign('/2d.html'), 'plank map');
+  islands.prepend(painting('', 'ui/icon-map.webp'));
+  const primary = won && next ? button(tr ? 'Sonraki ada' : 'Next island', () => location.assign(next), 'plank') : retry;
+  primary.classList.add('main');
+  primary.autofocus = true;
+  actions.append(islands, primary);
+  if (primary !== retry) actions.append(retry);
   // Replace the search URL with the app URL once the store page is public.
   const wishlist = element('a', 'back wishlist', tr ? 'Steam’de devam et' : 'Continue on Steam');
   wishlist.href = 'https://store.steampowered.com/search/?term=Skyhold%20Isles';
   wishlist.target = '_blank';
   wishlist.rel = 'noopener noreferrer';
   wishlist.title = tr ? 'İstek listesi yakında · Steam’de ara' : 'Wishlist coming soon · Search Steam';
-  actions.append(wishlist);
-  panel.append(img, story);
+  const footer = element('footer', '');
+  footer.append(state, wishlist);
+  const invite = element('div', 'invite');
+  invite.append(copyLead, controls);
+  const recap = element('div', 'recap');
+  recap.append(scene, report);
+  story.append(heading, recap, invite);
+  board.append(story, actions);
+  panel.append(board, footer);
   panel.showModal();
   if (!run) {
-    state.textContent = tr ? 'Çevrimdışı oyun · Skor kaydedilmedi.' : 'Offline play · Score not saved.';
+    state.textContent = tr ? 'Skor kaydedilmedi.' : 'Score not saved.';
     return;
   }
   const profile = run;
   function share(original: string, seconds: number) {
+    panel.classList.add('verified-rescue');
     heading.textContent = headline;
-    copyLead.textContent = tr
-      ? 'Kalen düştü. Son ' + seconds + ' saniyeyi bir arkadaşın oynasın.'
-      : 'Your keep fell. Give a friend the last ' + seconds + ' seconds.';
+    copyLead.textContent = defeat + (tr
+      ? ' Son ' + seconds + ' saniyeyi bir arkadaşın oynasın.'
+      : ' Give a friend the last ' + seconds + ' seconds.');
     const editor = element('form', 'nickname');
     const label = element('label', '', tr ? 'Adın?' : 'Your name?');
     const input = element('input', '');
@@ -181,7 +217,7 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     save.type = 'submit';
     save.hidden = true;
     editor.append(label, input, save);
-    story.insertBefore(editor, state);
+    invite.insertBefore(editor, controls);
 
     let saved = input.value;
     let current = profile.displayName;
@@ -293,9 +329,7 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     whatsapp.target = '_blank';
     whatsapp.rel = 'noopener noreferrer';
     controls.append(whatsapp, copy, link);
-    const retry = actions.querySelector('button')!;
-    retry.className = 'back';
-    if (document.activeElement === retry) controls.querySelector<HTMLElement>('button,a')?.focus();
+    if (document.activeElement === retry) controls.querySelector<HTMLElement>('button,a')?.focus({ preventScroll: true });
   }
   const subject = 'score&attempt=' + encodeURIComponent(run.attempt);
   const verify = async () => {
