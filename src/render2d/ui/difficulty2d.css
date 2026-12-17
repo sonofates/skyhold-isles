@@ -96,7 +96,6 @@
 
 .pu-diff-opt .pu-dseal {
   font-size: 0.92em;
-  margin-left: -0.35em;
 }
 
 .pu-diff-best {
@@ -105,8 +104,9 @@
   margin-left: 0.1em;
 }
 
-.pu-diff-stars {
-  font-size: 0.62em;
+.pu-brief .pu-stars.pu-diff-stars {
+  font-size: .88em;
+  gap: .13em;
 }
 
 .pu-diff-check {
@@ -321,9 +321,9 @@
 /* ---- phone UI tokens (html.pu-phone) ---- */
 html.pu-phone .pu-brief-actions:has(> .pu-diff) {
   column-gap: 12px;
-  row-gap: 4px;
+  row-gap: 8px;
   margin-top: 0;
-  padding-top: 6px;
+  padding-top: 11px;
 }
 
 html.pu-phone .pu-diff-row {
@@ -334,7 +334,7 @@ html.pu-phone .pu-diff-opt {
   --ph: var(--ui-tap);
   min-height: var(--ui-tap);
   min-width: 72px;
-  padding: 0 7px;
+  padding: 0 13px;
   font-size: var(--ui-font-btn-sm);
 }
 
@@ -356,7 +356,7 @@ html.pu-phone .pu-diff-badge {
 
   html.pu-phone .pu-diff-opt {
     min-width: 68px;
-    padding: 0 6px;
+    padding: 0 10px;
   }
 }
 

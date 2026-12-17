@@ -101,10 +101,11 @@ function difficultyOption(id: DifficultyId, best: number, hardHp?: number): HTML
 }
 
 /** A row switch: medallion seal (with a check when on), name + rule, and a state on the right. */
-function modeSwitch(seal: HTMLElement, name: string, rule: string, state: HTMLElement, testid: string): HTMLButtonElement {
+function modeSwitch(seal: HTMLElement, name: string, rule: string, state: HTMLElement, testid: string, hasHeading = false): HTMLButtonElement {
   const b = el('button', 'pu-mode', { type: 'button', role: 'switch', 'aria-checked': 'false', 'data-testid': testid });
   const sealBox = el('span', 'pu-mode-seal', {}, seal, img(KIT.confirm, '', 'pu-mode-check'));
-  b.append(sealBox, el('span', 'pu-mode-text pu-ink', {}, name, el('small', 'pu-ink-soft', {}, rule)), state);
+  // Endless already has its own heading. Keep its name in the accessible switch label.
+  b.append(sealBox, el('span', 'pu-mode-text pu-ink', {}, hasHeading ? null : name, el('small', 'pu-ink-soft', {}, rule)), state);
   b.setAttribute('aria-label', `${name}: ${rule}`);
   return b;
 }
@@ -233,7 +234,7 @@ export function showBriefing(
       const medalTag = el('span', 'pu-mode-medal', {}, rec.tierName ? t('brief.tierMedal', { tier: rec.tierName }) : t('brief.noMedal'));
       if (rec.tier > 0) medalTag.style.setProperty('--tier', tierColour(rec.tier));
       const state = el('span', `pu-mode-state pu-ink${rec.tier > 0 ? ' done' : ''}`, {}, medalTag, rec.next ? el('small', 'pu-ink-soft', {}, rec.next) : null);
-      endlessSwitch = modeSwitch(endlessSeal(), t('brief.endlessName'), t('brief.endlessRule', { n: lvl.waves.length }), state, 'brief2d-endless');
+      endlessSwitch = modeSwitch(endlessSeal(), t('brief.endlessName'), t('brief.endlessRule', { n: lvl.waves.length }), state, 'brief2d-endless', true);
       endlessSwitch.classList.add('endless');
       modesBox.append(el('div', 'pu-modes-head pu-letter', {}, t('brief.endless'), el('small', '', {}, rec.tier > 0 || st.bestEndlessWave > recordStoryWaves ? t('brief.endlessBest', { best: lower(rec.best) }) : rec.best)), endlessSwitch);
     }

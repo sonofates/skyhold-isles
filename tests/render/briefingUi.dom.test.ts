@@ -184,6 +184,8 @@ describe.skipIf(!WindowCtor)('island briefing (DOM)', () => {
     expect(q('brief2d-modes-hint')).toBeNull();
     expect(q('brief2d-tactic')).toBeNull();
     expect(q('brief2d-loadout')).not.toBeNull();
+    expect(q('brief2d-modes')!.textContent?.match(/Endless/g)).toHaveLength(1);
+    expect(q('brief2d-endless')!.getAttribute('aria-label')).toContain('Endless');
     q('brief2d-endless')!.click();
     expect(belt.update).toHaveBeenLastCalledWith('normal', true);
     expect(q('brief2d-diff-desc')!.hidden).toBe(false);
