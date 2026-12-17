@@ -237,7 +237,7 @@ export function phoneCameraFit(
   shapes: HardShapes,
   firstSpawnPx?: { readonly x: number; readonly y: number },
   insets: Insets = NO_INSETS,
-  demo = false,
+  overview: boolean | 'covered-keep' = false,
 ): PhoneCameraFitResult {
   const [iw, ih] = layout.imageSize;
   const k = layout.pxPerUnit;
@@ -245,8 +245,8 @@ export function phoneCameraFit(
   const goalX = Math.max(0, Math.min(iw, layout.goal.x * k + iw / 2));
   const goalY = Math.max(0, Math.min(ih, layout.goal.z * k + ih / 2));
   const limits = phoneCameraLimits(screenW, screenH, layout, spawn);
-  if (demo && screenW > screenH) {
-    // In the demo the player has no map briefing. Fit every route, plot and gate
+  if (overview === true && screenW > screenH) {
+    // For the demo or a covered keep. Fit every route, plot and gate
     // between the top controls and the tray, leaving the corner horn clear.
     const dock = dockFor('row');
     const b = demoOpeningBounds(layout, shapes);
@@ -256,7 +256,11 @@ export function phoneCameraFit(
     const scale = Math.min((screenW - 2 * side) / b.w, (bottom - top) / b.h);
     const pan = panRange(screenW, screenH, iw, ih, scale);
     const x = screenW / 2 - (b.x + b.w / 2) * scale;
-    const y = (top + bottom) / 2 - (b.y + b.h / 2) * scale;
+    const centredY = (top + bottom) / 2 - (b.y + b.h / 2) * scale;
+    // Use spare vertical room to keep the wave list off a high entrance.
+    const underCard = shapes.gates.filter(g => !g.castle && x + g.x * scale < dock.info.x + dock.info.w + 6);
+    const belowCard = Math.max(centredY, ...underCard.map(g => dock.info.y + dock.info.h + 4 - g.y * scale));
+    const y = Math.min(belowCard, bottom - (b.y + b.h) * scale);
     const base = fitAt(screenW, screenH, iw, ih, scale, x, y);
     const fit = { ...base, shrink: scale / limits.minScale, coverage: coverageOf(screenW, screenH, base), clear: false, clearButInfo: false };
     return {
@@ -351,6 +355,12 @@ export function phoneCameraFit(
     if (dockCost(shapes, rowRes) > dockCost(shapes, pouchRes)) dock = pouchDock;
   }
 
+  // On short screens the keep may sit under the tray or horn. Preserve the close view
+  // when possible. Otherwise open on the same overview used for the demo.
+  if (overview === 'covered-keep' && screenW > screenH && [dock.tray, dock.hornBox].some(r =>
+    hardOverlaps(shapes, baseFit, r).some(hit => hit.kind === 'castle'))) {
+    return phoneCameraFit(screenW, screenH, layout, dockFor, shapes, spawn, insets, true);
+  }
   const pieces = dockPieces(dock);
   const anyHard = Object.values(pieces).some((r) => hardOverlaps(shapes, baseFit, r, true).length > 0);
   const anyNonInfo = Object.entries(pieces).some(([key, r]) => key !== 'info' && hardOverlaps(shapes, baseFit, r, true).length > 0);

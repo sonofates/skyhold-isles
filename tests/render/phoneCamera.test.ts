@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMY_DEFS } from '../../src/data/enemies.ts';
 import { LEVELS_2D } from '../../src/data/levels2d/index.ts';
-import { fitAt, fullBleedFitItems, hardShapes } from '../../src/render2d/fullBleed.ts';
+import { fitAt, fullBleedFitItems, hardOverlaps, hardShapes } from '../../src/render2d/fullBleed.ts';
 import { hudDock, type HudDockOptions } from '../../src/render2d/hudDock.ts';
 import { primaryWaveEntrance, waveEntranceCounts } from '../../src/render2d/lanePath.ts';
 import { PAN_SLOP } from '../../src/render2d/mapPan.ts';
@@ -239,6 +239,21 @@ it('frames every demo gate, spawn and first plot clear of the start horn on land
       expect(Math.min(x, y, w - x - gate.w * fit.scale, h - y - gate.h * fit.scale), level.id).toBeGreaterThan(0);
       expect(x + gate.w * fit.scale < dock.hornBox.x || x > dock.hornBox.x + dock.hornBox.w ||
         y + gate.h * fit.scale < dock.hornBox.y || y > dock.hornBox.y + dock.hornBox.h, level.id).toBe(true);
+    }
+  }
+});
+
+it('keeps the i02 and i28 gates clear of the wave list, horn and ability tray', () => {
+  for (const [id, w, h] of [['i02', 1280, 800], ['i02', 844, 390], ['i28', 844, 390]] as const) {
+    const lvl = LEVELS_2D.find(level => level.id === id)!;
+    const layout = lvl.layout2d!;
+    const shapes = hardShapes(layout);
+    const desktop = w >= 960;
+    const makeDock = (itemMode: 'row' | 'pouch') => hudDock(w, h, NO_INSETS, { ...OPTS, hero: desktop, touch: !desktop, itemMode });
+    const { fit, dock } = desktop ? fullBleedFitItems(w, h, layout, makeDock, shapes)
+      : phoneCameraFit(w, h, layout, makeDock, shapes, spawnOf(lvl), NO_INSETS, 'covered-keep');
+    for (const piece of [dock.info, dock.hornBox, dock.tray]) {
+      expect(hardOverlaps(shapes, fit, piece).filter(hit => hit.kind === 'castle' || hit.kind === 'gate'), id + ' ' + w).toEqual([]);
     }
   }
 });

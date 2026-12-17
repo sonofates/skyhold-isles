@@ -582,7 +582,8 @@ function frameOpeningGates(w: number, h: number, layout: Level2DLayout, shapes: 
   const before = loss(base.fit, Object.values(dockPieces(dock)));
   // A fully framed cave can still lead into a hidden bend (Highland Citadel and Grand Skyhold).
   const roadUnderButtons = (fit: FitLike) => hardOverlaps(shapes, fit, dock.buttons).some((hit) => hit.kind === 'road');
-  const obstructed = roadUnderButtons(base.fit);
+  const trayOnKeep = (fit: FitLike, d: HudDock) => hardOverlaps(shapes, fit, d.tray).some(hit => hit.kind === 'castle');
+  const obstructed = roadUnderButtons(base.fit) || trayOnKeep(base.fit, dock);
   if (before === 0 && !obstructed) return base;
   const cost = dockCost(shapes, base);
   const cover = Math.max(w / iw, h / ih);
@@ -591,15 +592,19 @@ function frameOpeningGates(w: number, h: number, layout: Level2DLayout, shapes: 
   const bottom = Math.max(...shapes.plots.map((p) => p.y + p.r));
   const belowInfo = dock.info.y + dock.info.h + HARD_MARGIN;
   const aboveTray = dock.tray.y - HARD_MARGIN - 1;
+  const keepBottom = Math.max(bottom, ...shapes.gates.filter(g => g.castle).map(g => g.y + g.h));
+  const gateTop = Math.min(0, ...fronts.map(([, y]) => y));
+  const farPlot = Math.max(...shapes.plots.map(p => p.x + p.r));
   const top = mouths[0].y - shapes.roadR;
   const plotsOnly = { ...shapes, roads: [], gates: [] };
   let best = base;
   let bestScore = Infinity;
-  for (const k of [base.fit.scale, cover, aboveTray / bottom, (aboveTray - belowInfo) / (bottom - top)]) {
+  let bestCost = cost;
+  for (const k of [base.fit.scale, cover, aboveTray / bottom, aboveTray / (keepBottom - gateTop), (aboveTray - belowInfo) / (bottom - top)]) {
     if (k < cover * 0.86 || k > base.fit.scale) continue;
-    const xs = [base.fit.offsetX, (w - iw * k) / 2, -left * k, w - right * k,
+    const xs = [base.fit.offsetX, (w - iw * k) / 2, -left * k, w - right * k, w - farPlot * k,
       dock.info.x + dock.info.w + HARD_MARGIN - (mouths[0].x - shapes.roadR) * k];
-    const ys = [base.fit.offsetY, 0, h - ih * k, aboveTray - bottom * k, belowInfo - top * k];
+    const ys = [base.fit.offsetY, 0, h - ih * k, aboveTray - bottom * k, -gateTop * k, belowInfo - top * k];
     for (const x of xs) for (const y of ys) {
       const f = fitAt(w, h, iw, ih, k, x, y);
       // MapView mirrors narrow strips. Keep that reach well inside its desktop limits.
@@ -619,13 +624,15 @@ function frameOpeningGates(w: number, h: number, layout: Level2DLayout, shapes: 
       if (coveredPlotIndices(shapes.plots, f, rects, HARD_MARGIN).length) continue;
       const clipped = loss(f, rects);
       if (!Number.isFinite(clipped) || clipped > before) continue;
-      if (clipped === before && (!obstructed || roadUnderButtons(f))) continue;
+      if (clipped === before && (!obstructed || roadUnderButtons(f) || trayOnKeep(f, next))) continue;
       const covered = Object.entries(pieces).filter(([, r]) => hardOverlaps(shapes, f, r, true).length);
       const fit = { ...f, shrink: k / cover, coverage: coverageOf(w, h, f), clear: !covered.length, clearButInfo: covered.every(([name]) => name === 'info') };
       const nextCost = dockCost(shapes, { ...base, fit, dock: next });
       if (nextCost > cost || (clipped === before && nextCost === cost)) continue;
       const score = clipped + mx + my + (base.fit.scale - k) * ih + nextCost * HARD_MARGIN;
-      if (score >= bestScore) continue;
+      // Prefer an unobstructed gate to a few more pixels of scenery.
+      if (nextCost > bestCost || (nextCost === bestCost && score >= bestScore)) continue;
+      bestCost = nextCost;
       bestScore = score;
       best = { ...base, fit, dock: next };
     }
