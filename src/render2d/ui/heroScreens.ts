@@ -64,6 +64,11 @@ function portrait(files: HeroArtFiles, id: HeroId, cls = ''): HTMLSpanElement {
   return p;
 }
 
+function heroHeading(hero: HeroRosterEntry): HTMLElement {
+  return el('div', 'pu-hero-name pu-ink', {}, heroName(hero.id),
+    hero.unlocked ? el('span', 'pu-hero-level-label', {}, t('end.heroLevel', { n: hero.level })) : null);
+}
+
 function pointsTag(n: number): HTMLSpanElement {
   return el('span', `pu-hero-points pu-letter${n > 0 ? ' has' : ''}`, { 'data-testid': 'hero-points' }, t('hero.points', { n }));
 }
@@ -155,12 +160,12 @@ export function openHeroSelect(ctx: HeroScreenCtx, files: HeroArtFiles, onDone?:
     const def = HERO_DEFS[cur.id];
     const info = el('div', 'pu-hero-info');
     info.append(
-      el('div', 'pu-hero-name pu-ink', {}, heroName(cur.id)),
+      heroHeading(cur),
       el('div', 'pu-hero-sub pu-ink-soft', {}, `${heroTitle(cur.id)}${t('common.sep')}${heroRole(cur.id)}`),
       el('div', 'pu-hero-blurb pu-ink-soft', {}, heroDesc(cur.id)),
     );
     if (cur.unlocked) {
-      info.append(el('div', 'pu-hero-lvlrow', {}, levelBadge(cur.level), xpBar(cur.xpProgress), pointsTag(cur.skillPointsAvailable)));
+      info.append(el('div', 'pu-hero-lvlrow', {}, xpBar(cur.xpProgress), pointsTag(cur.skillPointsAvailable)));
     } else {
       const rule = cur.unlockRule;
       const have = clearedIslandsCount2D(ctx.progress, ctx.levels);
@@ -372,7 +377,9 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
       'pu-hero-tree-head',
       {},
       portrait(files, cur.id, 'pu-hero-tree-face'),
-      el('div', 'pu-hero-tree-who', {}, el('div', 'pu-hero-name pu-ink', {}, heroName(cur.id), ' ', levelBadge(cur.level)), cur.unlocked ? xpBar(cur.xpProgress) : el('div', 'pu-ink-soft', {}, unlockRuleText(cur.unlockRule))),
+      el('div', 'pu-hero-tree-who', {},
+        heroHeading(cur),
+        cur.unlocked ? xpBar(cur.xpProgress) : el('div', 'pu-ink-soft', {}, unlockRuleText(cur.unlockRule))),
       el('div', 'pu-hero-tree-pts', {}, pointsTag(cur.skillPointsAvailable), el('small', 'pu-ink-soft', {}, t('hero.pointsNote', { spent: cur.skillPointsSpent, earned: cur.skillPointsEarned }))),
       reset,
     );

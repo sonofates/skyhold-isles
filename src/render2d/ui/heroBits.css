@@ -16,32 +16,37 @@
 }
 
 .pu-hero-xp {
-  position: relative;
   flex: 1 1 auto;
-  min-width: calc(var(--s) * 10);
-  height: calc(var(--s) * 1.7);
-  border-radius: 999px;
-  background: rgba(58, 36, 18, 0.82);
-  box-shadow: 0 0 0 2px var(--outline), inset 0 2px 3px rgba(0, 0, 0, 0.4);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .28em .6em;
+  font-size: max(13px, calc(var(--s) * 1.13));
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pu-hero-xp-track {
+  flex: 1 0 4em;
+  height: .66em;
+  border-radius: 1em;
   overflow: hidden;
+  background: #794b2b;
+  box-shadow: inset 0 .15em .18em #361607a6, 0 0 0 1px #5e3118, 0 .13em .06em #fff2c4;
 }
 
 .pu-hero-xp-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  background: linear-gradient(#b8e6ff, #5fb4e8 55%, #3a86c0);
+  display: block;
+  height: 100%;
+  background: linear-gradient(#91ece1, #13a49f 50%, #087572);
+  box-shadow: inset -1px 0 0 #b1fff4;
 }
 
 .pu-hero-xp-text {
-  position: relative;
-  display: block;
-  text-align: center;
-  font-size: max(10px, calc(var(--s) * 1.05));
-  line-height: calc(var(--s) * 1.7);
+  margin-left: auto;
   white-space: nowrap;
+  font-weight: 600;
 }
 
 html.pu-phone .pu-hero-lvl {
@@ -51,10 +56,5 @@ html.pu-phone .pu-hero-lvl {
 }
 
 html.pu-phone .pu-hero-xp {
-  height: 20px;
-}
-
-html.pu-phone .pu-hero-xp-text {
-  font-size: var(--ui-font-caption);
-  line-height: 20px;
+  font-size: max(13px, var(--ui-font-caption));
 }

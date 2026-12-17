@@ -1020,10 +1020,6 @@
   font-size: inherit;
   font-weight: 600;
 }
-.pu-topbar-right .pu-tally {
-  font-variant-numeric: tabular-nums;
-  gap: .22em;
-}
 
 .pu-map-scroll.dragging {
   cursor: grabbing;
@@ -2980,11 +2976,44 @@ html.pu-phone .pu-node-ribbon {
   }
 
   html.pu-phone .pu-topbar-right .pu-tally {
-    --ph: 44px;
-    min-height: 44px;
     font-size: 14px;
-    padding: 0 0.2em;
   }
+}
+
+/* A shallow counter with a painted star on the left end. No stretched corner
+   brackets, even with one digit or with the total hidden on a narrow map. */
+.pu-map .pu-topbar-right .pu-tally {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 2.38em;
+  min-height: 0;
+  border: none;
+  padding: 0 .74em 0 0;
+  gap: .28em;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 2px 1px rgb(35 17 7 / 40%));
+}
+.pu-topbar-right .pu-tally::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: .33em 0 .33em .38em;
+  border-radius: 1em;
+  border: max(1px, .085em) solid #f1b853;
+  background: linear-gradient(#3d180692, #482009a8), url('/art2d/ui-plaque.webp') center / 160% 175%;
+  box-shadow: 0 0 0 1px #4e240d, inset 0 2px 3px #3216069c;
+}
+.pu-topbar-right .pu-tally img {
+  box-sizing: border-box;
+  width: 2.25em;
+  height: 2.25em;
+  padding: .31em;
+  background: url('/art2d/ui/button-round.webp') center / contain no-repeat;
+}
+.pu-topbar-right .pu-tally small {
+  font-weight: 700;
+  color: #ffe8b7;
 }
 
 /* ---- meta sheets shared (content-sized by default; long-list panels opt into full height) ---- */

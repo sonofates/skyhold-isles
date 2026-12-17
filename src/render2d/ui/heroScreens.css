@@ -281,12 +281,21 @@
   font-size: calc(var(--s) * 2.1);
   line-height: 1.05;
   display: flex;
-  align-items: center;
-  gap: 0.4em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .16em .4em;
 }
 
-.pu-hero-name .pu-hero-lvl {
-  font-size: calc(var(--s) * 1.2);
+.pu-hero-level-label {
+  font-size: max(13px, .7em);
+  color: #8f431d;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.pu-hero-level-label::before {
+  content: '·';
+  margin-right: .5em;
 }
 
 .pu-hero-sub {
@@ -301,11 +310,11 @@
 .pu-hero-lvlrow {
   display: flex;
   align-items: center;
-  gap: calc(var(--s) * 0.7);
+  gap: max(16px, calc(var(--s) * 1.5));
 }
 
-.pu-hero-lvlrow > .pu-hero-lvl {
-  font-size: calc(var(--s) * 1.3);
+.pu-hero-lvlrow .pu-hero-points {
+  flex: none;
 }
 
 .pu-hero-unlock {
@@ -430,10 +439,11 @@
 
 .pu-hero-tree-who {
   flex: 1 1 auto;
+  margin-right: clamp(8px, 1.2vw, 24px);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--s) * 0.3);
+  gap: max(5px, calc(var(--s) * 0.45));
 }
 
 .pu-hero-tree-who .pu-hero-name {

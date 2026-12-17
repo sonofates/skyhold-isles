@@ -63,6 +63,8 @@ export function xpBar(p: HeroLevelProgress): HTMLDivElement {
   const fill = el('i', 'pu-hero-xp-fill');
   fill.style.width = `${(p.fraction * 100).toFixed(1)}%`;
   const label = p.nextLevelXp === null ? t('hero.maxLevel') : t('hero.xpOf', { xp: p.xpIntoLevel, need: p.xpForNextLevel });
-  bar.append(fill, el('span', 'pu-hero-xp-text pu-letter', {}, label));
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuetext', label);
+  bar.append(el('span', 'pu-hero-xp-track', {}, fill), el('span', 'pu-hero-xp-text pu-ink', {}, label));
   return bar;
 }
