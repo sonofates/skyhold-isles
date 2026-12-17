@@ -256,7 +256,7 @@ dialog.battle-result.verified-rescue {
   gap: .3em;
 }
 .battle-result.verified-rescue .apply { flex: none; padding-inline: .65em }
-.battle-result.verified-rescue .whatsapp { flex-grow: 1.2 }
+.battle-result.verified-rescue .whatsapp:not(:first-child) { flex-grow: 1.2 }
 @container (width < 21em) {
   .battle-result .invite .result-action svg { display: none }
 }

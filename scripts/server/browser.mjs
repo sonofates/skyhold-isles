@@ -121,6 +121,11 @@ async function checkResultActions(page) {
     assert.deepEqual(action.style, actions[0].style, 'Mismatched result action ' + action.label);
     assert.ok(action.fits, 'Clipped result action ' + action.label);
   }
+  // With no native Share sheet, the remaining two buttons line up with the navigation pair.
+  const columns = await page.locator('.battle-result .sharing, .battle-result .actions').evaluateAll((rows) =>
+    rows.map((row) => Array.from(row.querySelectorAll('button,a'), (el) => el.offsetWidth)),
+  );
+  if (columns[0].length === 2) assert.deepEqual(columns[0], columns[1]);
 }
 let player, friend;
 async function receipt(page) {
