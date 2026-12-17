@@ -630,6 +630,7 @@ export const EN = {
   'codex.kicker.flyer': 'Flyer',
   'codex.kicker.foe': 'Foe',
   'codex.kicker.tower': 'Tower',
+  'codex.counterTowers': 'Towers for this island',
   'codex.howToStop': 'How to stop it',
   'codex.strongAt': 'Strong at',
   'codex.watchOut': 'Watch out',
@@ -1090,6 +1091,7 @@ export const EN = {
   'key.heroSkill1': 'Hero skill 1',
   'key.heroSkill2': 'Hero skill 2',
   'key.heroMove': 'Move the selected hero',
+  'touch.heroAuto': 'Your hero takes position, fights and uses skills automatically.',
   'touch.hero': 'Tap your hero (or its portrait), then the road to move it',
   // --- title screen / credits (titleScreen.ts, credits2d.ts) -----------------------------------
   'title.subtitle': 'A storybook tower defense',

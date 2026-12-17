@@ -351,8 +351,8 @@ export const DATA_TR: DataTr = {
   enemies: {
     grunt: {
       name: 'Akıncı Er',
-      desc: 'Yol boyunca kararlı adımlarla yürüyen dengeli bir piyade.',
-      counter: 'Her şey işe yarar. Okçular ve Toplar onları ucuza halleder.',
+      desc: 'Zırhsız piyade. Öndekiler ateşi üzerine çekerken arkadakiler ilerler.',
+      counter: 'Virajın içine bir Okçu kur. Böylece yolun iki koluna da ateş eder. Akıncılar bir araya geliyorsa oraya bir Top ekle.',
     },
     runner: {
       name: 'Meltem Koşucusu',

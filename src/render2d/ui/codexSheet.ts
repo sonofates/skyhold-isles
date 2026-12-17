@@ -11,6 +11,7 @@ import type { TowerType } from '../../core/types.ts';
 import { ALL_TOWER_TYPES, defaultTargetingFor, getTowerTierStats, specializationsFor, sunBeamFullHeatSec, TOWER_DEFS } from '../../data/towers.ts';
 import { towerUnlockChapter } from '../../data/towerUnlock.ts';
 import {
+  counterTowers,
   enemyCounter,
   enemyDesc,
   enemyName,
@@ -250,6 +251,29 @@ export function openCodex2D(opts: CodexSheetOptions, tab: CodexTab2D = 'enemies'
       enemyStats(e),
       note('medal', t('codex.howToStop'), enemyCounter(e.id, opts.available)),
     );
+    const picks = counterTowers(e.id, opts.available);
+    if (picks.length) {
+      const examples = el('div', 'pu-cx-examples');
+      for (const type of picks) {
+        const url = opts.towerUrl(type);
+        const cost = getTowerTierStats(type, 1).upgradeCost;
+        const link = el('button', 'pu-cx-example pu-ink', { type: 'button', 'data-counter': type },
+          url ? img(url, '', 'pu-cx-tower') : null,
+          el('span', 'pu-cx-example-label', {}, towerShortName(type),
+            el('small', 'pu-ink-soft', {}, img(KIT.gold), String(cost))),
+          el('span', 'pu-cx-more', { 'aria-hidden': 'true' }, '›'));
+        link.addEventListener('click', () => {
+          tab = 'towers';
+          selected = type;
+          render();
+          const active = grid.querySelector<HTMLElement>('.pu-cx-tile.active');
+          active?.focus({ preventScroll: true });
+          active?.scrollIntoView?.({ block: 'nearest' });
+        });
+        examples.append(link);
+      }
+      detail.append(el('h3', 'pu-cx-example-title pu-ink', {}, t('codex.counterTowers')), examples);
+    }
     if (STUN_KEEPS_ABILITY.has(e.id)) detail.append(note('lock', t('codex.watchOut'), t('codex.stunKeeps'), 'warn'));
   };
 

@@ -13,12 +13,18 @@ import { t } from '../../i18n/index.ts';
 import { spreadArt } from '../../story/fullStory.ts';
 import { resolveInterludeBeats } from '../../story/resolveStory.ts';
 import { storyTier } from '../../story/storyTier.ts';
-import { el, img, KIT, openSheet, plank, starsRow } from './dom.ts';
+import { el, openSheet, plank, starsRow } from './dom.ts';
 import { showStory } from './storyPanels.ts';
 import './chapterCards.css';
 
 export interface ChapterCard {
   close(): void;
+}
+
+function chapterHeading(sheet: HTMLElement): HTMLElement {
+  const title = sheet.querySelector<HTMLElement>('.pu-sheet-title')!;
+  title.className = 'pu-chapter-heading pu-ink';
+  return title;
 }
 
 export function spread(art: string | null, accent: string, ...words: (HTMLElement | null)[]): HTMLElement {
@@ -44,7 +50,8 @@ export function showChapterTitle(chapter: ChapterDef, art: string | null, onDone
   const go = plank(t('chapter.cardGo'), { kind: 'primary', icon: 'play', testid: 'chapter2d-go' });
   go.dataset.navDefault = '';
   go.addEventListener('click', () => sheet.close());
-  sheet.body.append(kicker, spread(art, chapter.accent, name, blurb), el('div', 'pu-story-actions pu-chapter-actions', {}, go));
+  sheet.body.append(spread(art, chapter.accent, chapterHeading(sheet.sheet), kicker, name, blurb,
+    el('div', 'pu-story-actions pu-chapter-actions', {}, go)));
   return { close: () => sheet.close() };
 }
 
@@ -86,7 +93,6 @@ export function showChapterDone(o: ChapterDoneOptions): ChapterCard {
     'div',
     'pu-chapter-tally pu-ink',
     { 'data-testid': 'chapter2d-stars', 'aria-label': t('chapter.doneStarsAria', { n: o.stars, max: o.maxStars }) },
-    img(KIT.star),
     el('b', '', {}, String(o.stars)),
     el('small', '', {}, `/ ${o.maxStars}`),
   );
@@ -104,11 +110,9 @@ export function showChapterDone(o: ChapterDoneOptions): ChapterCard {
     next = !!playable;
     sheet.close();
   });
-  sheet.body.append(
-    kicker,
-    spread(o.art, o.chapter.accent, name, el('div', 'pu-chapter-starline', {}, row, tally), islands, soon),
-    el('div', 'pu-story-actions pu-chapter-actions', {}, main),
-  );
+  sheet.body.append(spread(o.art, o.chapter.accent, chapterHeading(sheet.sheet), kicker,
+    name, el('div', 'pu-chapter-starline', {}, row, tally), islands, soon,
+    el('div', 'pu-story-actions pu-chapter-actions', {}, main)));
   return { close: () => sheet.close() };
 }
 

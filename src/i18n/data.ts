@@ -211,6 +211,23 @@ export function enemyDesc(id: string): string {
  * are dropped here.
  */
 export type TowerAvailable = (type: TowerType) => boolean;
+const counters: Partial<Record<string, TowerType[]>> = {
+  grunt: ['archer','cannon'], runner: ['frost','tesla'], brute: ['ballista','cannon','mortar','archer'],
+  healer: ['tesla','mortar'], splitter: ['cannon','mortar','tesla'], carrier: ['archer','tesla'],
+  blinker: ['frost'], golem: ['ballista','frost'], tempest: ['ballista'], boss: ['ballista','mortar'],
+  rimebeetle: ['ballista','mortar'], sledguard: ['tesla','mortar'], duskhound: ['mortar','tesla'],
+  veilcaster: ['ballista','mortar'], glasswing: ['archer','sunlens'], draftwing: ['tesla'],
+};
+
+/** Available offensive families for the field guide, respecting island and challenge restrictions. */
+export function counterTowers(id: string, available: TowerAvailable = () => true): TowerType[] {
+  const foe = enemyDef(id);
+  const usable = (type: TowerType) => available(type) && TOWER_DEFS[type].role === 'attack' && (!foe?.flying || TOWER_DEFS[type].hitsFlyers);
+  const candidates = counters[id] ?? (foe?.flying ? ['archer', 'tesla'] : foe?.armor ? ['ballista', 'mortar'] : ['archer', 'cannon']);
+  const first = candidates.filter(usable);
+  return (first.length ? first : (Object.keys(TOWER_DEFS) as TowerType[]).filter(usable)).slice(0, 2);
+}
+
 export function enemyCounter(id: string, available: TowerAvailable = () => true): string {
   const foe = enemyDef(id);
   const types = Object.keys(TOWER_DEFS) as TowerType[];
@@ -222,13 +239,6 @@ export function enemyCounter(id: string, available: TowerAvailable = () => true)
   }
   // Keep the precise mechanic when its suggestions are legal. Challenge rules
   // can remove entire families, including every named counter in the lore.
-  const counters: Partial<Record<string, TowerType[]>> = {
-    grunt: ['archer','cannon'], runner: ['frost','tesla'], brute: ['ballista','cannon','mortar','archer'],
-    healer: ['tesla','mortar'], splitter: ['cannon','mortar','tesla'], carrier: ['archer','tesla'],
-    blinker: ['frost'], golem: ['ballista','frost'], tempest: ['ballista'], boss: ['ballista','mortar'],
-    rimebeetle: ['ballista','mortar'], sledguard: ['tesla','mortar'], duskhound: ['mortar','tesla'],
-    veilcaster: ['ballista','mortar'], glasswing: ['archer','sunlens'], draftwing: ['tesla'],
-  };
   const preferred = counters[id];
   if (preferred?.some(type => !usable.includes(type))) {
     const names = list(preferred) || list(usable.filter(type => TOWER_DEFS[type].role === 'attack').slice(0, 2));

@@ -18,6 +18,7 @@ import { hasAnyProgress, isTouchDevice } from '../../platform/storage.ts';
 import { el, img, plank } from './dom.ts';
 import { fetchMapsManifest } from './islandArt.ts';
 import { loadProgress2D, onProgress2DCloudHydrated, resetProgress2D } from './progress2d.ts';
+import { letterRibbon } from './ribbonText.ts';
 import './titleScreen.css';
 
 export const TITLE_SEEN_KEY = 'skyhold2d_title_seen_v1';
@@ -205,10 +206,12 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
   document.body.append(root);
   // The ribbon's cloth spans its middle 69 % (art x 80..432 of 512): side padding grows with the words.
   const fitTagline = (): void => {
+    letterRibbon(tagWords);
     const f = parseFloat(getComputedStyle(tagline).fontSize) || 16;
     tagline.style.paddingLeft = tagline.style.paddingRight = `${Math.ceil(0.23 * tagWords.offsetWidth + 0.5 * f)}px`;
   };
   fitTagline();
+  void document.fonts?.ready.then(() => { if (root.isConnected) fitTagline(); });
   window.addEventListener('resize', fitTagline);
 
   // Pointer parallax (desktop) — layers shift by their depth.

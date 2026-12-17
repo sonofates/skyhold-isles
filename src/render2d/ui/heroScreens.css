@@ -637,7 +637,7 @@
 
 .pu-hnode-lock {
   position: absolute;
-  inset: 30%;
+  inset: 61% -6% -3% 64%;
   display: grid;
   place-items: center;
 }
@@ -667,7 +667,7 @@
 
 .pu-hnode.locked .pu-hnode-disc,
 .pu-hnode.poor .pu-hnode-disc {
-  filter: grayscale(0.85) brightness(0.75);
+  filter: saturate(.64) brightness(.94);
 }
 
 .pu-hnode.locked .pu-hnode-name {
@@ -1254,4 +1254,26 @@ html.pu-phone .pu-hero-node-foot {
     flex-direction: column;
     gap: 2px;
   }
+}
+
+.pu-hero-node-detail > .pu-upgrade-art {
+  width: 3.6em;
+  height: 3.6em;
+  align-self: center;
+}
+.pu-hero-node-detail .pu-hero-node-title { text-align: center; }
+.pu-hero-node-detail .pu-hero-node-desc {
+  border-top: 1px solid #9f632a52;
+  padding: .55em 0;
+  line-height: 1.38;
+}
+html.pu-phone .pu-hero-node-detail > .pu-upgrade-art { display: none; }
+
+.pu-hero-node-detail { text-align: center; }
+.pu-hero-node-detail .pu-hero-node-foot { align-items: center; }
+.pu-hero-tree-tabs { padding-block: .7em .35em; }
+.pu-hnode.picked .pu-hnode-medal {
+  outline: 2px solid #316947;
+  outline-offset: 2px;
+  border-radius: 50%;
 }

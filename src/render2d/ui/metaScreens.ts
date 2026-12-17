@@ -1,3 +1,4 @@
+import { upgradeArt, workshopArt } from './upgradeArt.ts';
 /**
  * Painted 2D views of the meta screens — Workshop, Logbook, Daily Squall, Settings — on top of the
  * 3D build's logic modules (src/data/workshop, src/game/progression + feats, src/data/daily,
@@ -135,7 +136,8 @@ export function openWorkshop(ctx: MetaContext): Sheet {
         commit();
       });
     }
-    n.append(el('div', 'pu-ws-name', {}, upgradeName(def)), effect, el('div', 'pu-ws-row', {}, pips, buy));
+    const label = el('div', '', {}, el('div', 'pu-ws-name', {}, upgradeName(def)), effect);
+    n.append(el('div', 'pu-ws-heading', {}, upgradeArt(workshopArt[def.id]), label), el('div', 'pu-ws-row', {}, pips, buy));
     return n;
   };
   render();
@@ -902,7 +904,7 @@ export function openSettings(ctx: SettingsContext): Sheet {
     // and the controller lists; keyboard / mouse / replay keys mean nothing on it.
     const phone = touch && !desktop;
     const line = (k: MsgKey): HTMLElement => el('div', 'pu-key-row pu-ink', {}, t(k));
-    if (touch) out.push(section(t('set.touch'), line('touch.build'), line('touch.hero'), line('touch.ability'), line('touch.cancel'), line(phone ? 'touch.panPhone' : 'touch.pan'), ...(phone ? [line('touch.zoom')] : [])));
+    if (touch) out.push(section(t('set.touch'), line('touch.build'), line(phone ? 'touch.heroAuto' : 'touch.hero'), line('touch.ability'), line('touch.cancel'), line(phone ? 'touch.panPhone' : 'touch.pan'), ...(phone ? [line('touch.zoom')] : [])));
     // Battle keys are rebindable (keyBindings.ts): each cap is a button; click it, press a key.
     const bindCaps: [KeyAction, HTMLButtonElement][] = [];
     let capturing: { action: KeyAction; cap: HTMLButtonElement } | null = null;
@@ -1012,11 +1014,11 @@ export function openSettings(ctx: SettingsContext): Sheet {
         padRow(['A'], t('key.cursorPress')),
         padRow(['B'], t('key.navBack')),
         padRow(['X'], t('key.wave')),
-        padRow(['Y'], t('key.heroSelect')),
+        ...(phone ? [] : [padRow(['Y'], t('key.heroSelect'))]),
         padRow(['LB'], t('key.meteor')),
         padRow(['RB'], t('key.overcharge')),
-        padRow(['LT'], t('key.heroSkill1')),
-        padRow(['RT'], t('key.heroSkill2')),
+        ...(phone ? [] : [padRow(['LT'], t('key.heroSkill1'))]),
+        ...(phone ? [] : [padRow(['RT'], t('key.heroSkill2'))]),
         padRow([t('pad.start')], t('key.pause')),
       ),
     );

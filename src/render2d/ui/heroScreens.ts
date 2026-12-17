@@ -1,3 +1,4 @@
+import { skillArt, upgradeArt } from './upgradeArt.ts';
 /**
  * Hero screens on the world map (DOM, painted kit):
  * - `heroChip`: the hero row on the island briefing (portrait, name, level + XP bar, Change / Skills).
@@ -329,6 +330,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
     const list = roster(ctx);
     const cur = list.find((e) => e.id === hero) ?? list[0];
     const def = HERO_DEFS[cur.id];
+    picked ??= def.skillTree.find((n) => nodeUnlockStatus(ctx.progress, cur.id, n.id, ctx.levels) === 'available')?.id ?? def.skillTree[0].id;
     // Hero tabs.
     const tabs = el('div', 'pu-hero-tree-tabs', { role: 'tablist' });
     for (const e of list) {
@@ -397,8 +399,12 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
           if (u) disc.append(img(u, '', `pu-hnode-cap${i}`));
         }
       } else {
-        const u = heroBranchUrl(files, cur.id, branchIndex);
-        if (u) disc.append(img(u));
+        const art = skillArt(n.id);
+        if (art !== undefined) disc.append(upgradeArt(art));
+        else {
+          const u = heroBranchUrl(files, cur.id, branchIndex);
+          if (u) disc.append(img(u));
+        }
       }
       medal.append(disc);
       medals.set(n.id, medal);
@@ -412,7 +418,7 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
       for (let i = 0; i < n.cost; i++) pips.append(img(status === 'unlocked' ? KIT.pipFilled : KIT.pipEmpty));
       b.append(medal, el('span', 'pu-hnode-name pu-ink', {}, heroNodeName(cur.id, n.id)), pips);
       b.addEventListener('click', () => {
-        picked = picked === n.id ? null : n.id;
+        picked = n.id;
         render();
       });
       return b;
@@ -468,6 +474,8 @@ export function openSkillTree(ctx: HeroScreenCtx, files: HeroArtFiles, heroId?: 
       });
       const why =
         status === 'lockedPrereq' ? req : status === 'insufficientPoints' ? t('hero.notEnough', { n: pn.cost }) : status === 'heroLocked' ? unlockRuleText(cur.unlockRule) : '';
+      const art = skillArt(pn.id);
+      if (art !== undefined) detail.append(upgradeArt(art));
       detail.append(
         el('div', 'pu-hero-node-title pu-ink', {}, heroNodeName(cur.id, pn.id), el('small', 'pu-ink-soft', {}, `${branch}${t('common.sep')}${t('hero.tier', { n: pn.tier })}${t('common.sep')}${t('hero.cost', { n: pn.cost })}`)),
         el('div', 'pu-hero-node-desc pu-ink', {}, heroNodeDesc(cur.id, pn.id)),

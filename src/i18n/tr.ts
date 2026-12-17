@@ -636,6 +636,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'codex.kicker.flyer': 'Uçan',
   'codex.kicker.foe': 'Düşman',
   'codex.kicker.tower': 'Kule',
+  'codex.counterTowers': 'Bu adada kullanabileceğin kuleler',
   'codex.howToStop': 'Nasıl durdurulur',
   'codex.strongAt': 'Güçlü yanı',
   'codex.watchOut': 'Dikkat',
@@ -1095,6 +1096,7 @@ export const TR: { readonly [K in MsgKey]: Msg } = {
   'key.heroSkill1': 'Kahraman yeteneği 1',
   'key.heroSkill2': 'Kahraman yeteneği 2',
   'key.heroMove': 'Seçili kahramanı yürüt',
+  'touch.heroAuto': 'Kahramanın yola çıkar, savaşır ve yeteneklerini kendi kullanır.',
   'touch.hero': 'Yürütmek için kahramana (ya da portresine), sonra yola dokun',
   // --- title screen / credits (titleScreen.ts, credits2d.ts) -----------------------------------
   'title.subtitle': 'Masal kitabından bir kule savunması',

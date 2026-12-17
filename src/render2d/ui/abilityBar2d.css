@@ -190,18 +190,10 @@
 }
 
 .pu-ab[data-state='ready']:not(.paused):not(.is-aiming)::before {
-  animation: pu-ab-ready 1.8s ease-in-out infinite;
-  will-change: opacity;
-}
-
-@keyframes pu-ab-ready {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
+  inset: -2%;
+  background: none;
+  box-shadow: 0 0 0 1px #ffe599;
+  opacity: .7;
 }
 
 .pu-ab[data-state='ready']:hover:not(.paused) {

@@ -108,8 +108,8 @@ export const ENEMY_LORE: Record<EnemyType | ChapterEnemyType, EnemyLore> = {
     tags: ['Ground', 'Armored'],
   },
   grunt: {
-    blurb: 'Balanced foot soldier marching the road.',
-    counter: 'Anything works. Archers and Cannons deal with them cheaply.',
+    blurb: 'Unarmored infantry. The front rank draws fire while the rest march past.',
+    counter: 'Place an Archer inside a bend to cover both stretches of road. Add a Cannon where the column bunches up.',
     tags: ['Ground'],
   },
   runner: {

@@ -89,7 +89,8 @@ export class Hud {
   private readonly livesText = paintedText(30, 'center');
   private readonly goldText = paintedText(30, 'center');
   private readonly banner: Sprite;
-  private readonly waveText = paintedText(26, 'center');
+  private readonly waveText = Object.assign(new Container(), { text: '' });
+  private readonly waveLetters: Text[] = [];
   private readonly pauseBtn: RoundButton;
   private readonly speedBtn: RoundButton;
   private readonly hornGroup = new Container();
@@ -252,7 +253,7 @@ export class Hud {
     // descender space so "Wave 1/10" / "Dalga 1/10" sits in the middle of the cloth.
     const waveFont = Math.round(Math.max(15, bh * 0.36));
     this.waveFont = waveFont;
-    this.waveText.position.set(this.banner.x, bannerY + bh * BANNER_CLOTH_MID + waveFont * 0.05);
+    this.waveText.position.set(this.banner.x, bannerY + bh * (BANNER_CLOTH_MID + 0.03));
     // The cloth between the knots is ~72 % of the banner; the "new wave" bump (×1.16) stays on it.
     this.bannerFont = bw * 0.6;
     // Refit the current label to this banner (a resize must never keep an older, smaller fit).
@@ -299,7 +300,39 @@ export class Hud {
 
   /** "Wave n/N" on the banner's cloth: its own size, a smaller font only for a long translation. */
   private fitWave(): void {
-    this.waveBaseScale = fitFont(this.waveText, this.waveFont, this.bannerFont, Math.max(HUD_MIN_FONT, Math.round(this.waveFont * 0.72)));
+    const chars = Array.from(this.waveText.text);
+    this.waveBaseScale = 1;
+    this.waveText.scale.set(1);
+    for (const letter of this.waveLetters) letter.visible = false;
+    if (!chars.length) return;
+    // Reuse the short run of glyphs. Only wave changes and resizes remeasure the arc.
+    const letters = this.waveLetters;
+    while (letters.length < chars.length) letters.push(this.waveText.addChild(paintedText(this.waveFont, 'center')));
+    const probe = letters[0];
+    setFontSize(probe, this.waveFont);
+    const width = CanvasTextMetrics.measureText(this.waveText.text, probe.style).width;
+    const size = Math.min(this.waveFont, Math.max(HUD_MIN_FONT, Math.floor(this.waveFont * this.bannerFont / width)));
+    setFontSize(probe, size);
+    const advances = chars.map(c => CanvasTextMetrics.measureText(c, probe.style).maxLineWidth);
+    const full = advances.reduce((sum, w) => sum + w, 0);
+    const sag = Math.min(size * .18, full * .038);
+    let x = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const letter = letters[i];
+      const mid = x + advances[i] / 2 - full / 2;
+      const u = 2 * mid / Math.max(1, full);
+      letter.visible = chars[i] !== ' ';
+      setText(letter, chars[i]);
+      setFontSize(letter, size);
+      letter.position.set(mid, sag * (.32 - u * u));
+      letter.rotation = Math.atan(-4 * sag * u / Math.max(1, full));
+      x += advances[i];
+    }
+    const bounds = this.waveText.getLocalBounds();
+    this.waveText.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    this.waveBaseScale = Math.min(1, this.bannerFont / Math.max(1, bounds.width),
+      Math.max(1, this.banner.height * .66 - 5) / Math.max(1, bounds.height));
+    this.waveText.scale.set(this.waveBaseScale);
   }
 
   /** The horn's "+N" / "Start" beside it. */
@@ -412,7 +445,7 @@ export class Hud {
       this.lastWave = s.wave * 1000 + s.totalWaves;
       const w = Math.max(1, s.wave);
       const story = this.endlessAfter;
-      setText(this.waveText, story === null ? t('hud.wave', { n: w, total: s.totalWaves }) : w <= story ? t('hud.wave', { n: w, total: story }) : t('hud.endlessWave', { n: w }));
+      this.waveText.text = story === null ? t('hud.wave', { n: w, total: s.totalWaves }) : w <= story ? t('hud.wave', { n: w, total: story }) : t('hud.endlessWave', { n: w });
       this.fitWave();
       if (Number.isFinite(this.prevWaveNum) && s.wave > this.prevWaveNum && s.wave > 1) this.waveBump = 0.5;
       this.prevWaveNum = s.wave;

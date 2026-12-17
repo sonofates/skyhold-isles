@@ -8,6 +8,8 @@
 .pu-chapter-words {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: calc(var(--s) * 0.7);
 }
 
@@ -15,8 +17,7 @@
   font-size: calc(var(--s) * 2.7);
   line-height: 1.05;
   padding-bottom: calc(var(--s) * 0.45);
-  border-bottom: calc(var(--s) * 0.32) solid var(--chapter-accent, var(--gold));
-  align-self: flex-start;
+  text-wrap: balance;
 }
 
 .pu-chapter-blurb {
@@ -51,13 +52,10 @@
   white-space: nowrap;
 }
 
-.pu-chapter-tally img {
-  width: 1.2em;
-  height: 1.2em;
-}
+.pu-chapter-card .pu-panel-text .pu-chapter-tally b { font-size: 1em; letter-spacing: normal; margin: 0; }
 
 .pu-chapter-tally small {
-  font-size: 0.65em;
+  font-size: 1em;
   opacity: 0.9;
 }
 
@@ -72,7 +70,7 @@ html.pu-phone .pu-chapter-words {
 html.pu-phone .pu-chapter-name {
   font-size: max(20px, calc(var(--ui-font-heading) * 1.35));
   padding-bottom: 4px;
-  border-bottom-width: 4px;
+
 }
 
 html.pu-phone .pu-chapter-blurb {
@@ -89,4 +87,30 @@ html.pu-phone .pu-chapter-stars {
 
 html.pu-phone .pu-chapter-tally {
   font-size: max(18px, var(--ui-font-heading));
+}
+
+.pu-sheet.pu-story.pu-chapter-card {
+  --top: var(--bottom);
+}
+.pu-chapter-heading {
+  font-weight: 600;
+  font-size: 1em;
+  color: #86401f;
+}
+.pu-chapter-card .pu-story-kicker {
+  margin: 0;
+  font-size: .77em;
+  letter-spacing: .08em;
+}
+.pu-chapter-card .pu-chapter-art {
+  border-radius: 2% 4% 4% 2%;
+  box-shadow: inset 0 0 14px #71360e8a, 0 0 0 2px #794a1833;
+}
+.pu-chapter-starline { margin: .3em 0; }
+.pu-chapter-card .pu-chapter-name::after {
+  content: '';
+  display: block;
+  margin: .4em auto 0;
+  width: 2em;
+  border-bottom: 2px solid var(--chapter-accent, var(--gold));
 }

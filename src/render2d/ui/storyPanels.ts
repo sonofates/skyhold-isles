@@ -78,7 +78,16 @@ export function showStory(
   const next = plank(t('story.next'), { kind: 'primary', icon: 'play', testid: `${testid}-next` });
   const page = paged ? el('span', 'pu-story-page pu-ink-soft', { 'data-testid': `${testid}-page` }) : null;
   const actions = page ? el('div', 'pu-story-actions', {}, skip, page, next) : el('div', 'pu-story-actions', {}, skip, next);
-  sheet.body.append(kicker, strip, actions);
+  if (paged || panels.length === 1) {
+    // The heading and kicker belong to the text page. Leave the fold clear.
+    sheet.sheet.classList.add('pu-story-spread');
+    const heading = sheet.sheet.querySelector<HTMLElement>('.pu-sheet-title')!;
+    heading.className = 'pu-story-heading pu-ink';
+    sheet.body.append(el('div', 'pu-story-header', {}, heading, kicker));
+  } else {
+    sheet.body.append(kicker);
+  }
+  sheet.body.append(strip, actions);
 
   const imageSize = level?.layout2d?.imageSize ?? ([1846, 852] as const);
   const frame = (): void => {

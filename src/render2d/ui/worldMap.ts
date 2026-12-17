@@ -36,6 +36,7 @@ import { beltChip } from './marketBelt.ts';
 import { parseDifficulty } from '../../data/difficulty.ts';
 import { loadDifficultyPref, saveDifficultyPref } from './difficulty2d.ts';
 import { isChallengeId } from '../../data/challenges.ts';
+import { letterRibbon } from './ribbonText.ts';
 import { anySheetOpen, el, glyph, img, KIT, medal, roundButton, starsRow } from './dom.ts';
 import { fetchMapsManifest, islandMapUrl, prefetchLevelArt, type MapsManifest } from './islandArt.ts';
 import { routeMarks, scrollToCentre, worldMapLayout, type RouteMark, type WorldMapLayout } from './mapLayout.ts';
@@ -170,6 +171,7 @@ function fitTopbar(row: HTMLElement, banner: HTMLElement, text: HTMLElement, scr
 }
 
 function fitTitleBanner(banner: HTMLElement, text: HTMLElement, screenW: number, right?: HTMLElement): void {
+  if (text.firstElementChild) text.replaceChildren(text.textContent ?? '');
   text.style.fontSize = '';
   const fs = parseFloat(getComputedStyle(banner).fontSize) || 16;
   let maxW = screenW;
@@ -181,6 +183,7 @@ function fitTitleBanner(banner: HTMLElement, text: HTMLElement, screenW: number,
   const fit = titleBannerWidth(text.getBoundingClientRect().width, fs, maxW);
   banner.style.setProperty('--bw', `${fit.width}px`);
   if (fit.scale < 1) text.style.fontSize = `${Math.max(14, fs * fit.scale).toFixed(1)}px`;
+  letterRibbon(text);
 }
 
 /**
