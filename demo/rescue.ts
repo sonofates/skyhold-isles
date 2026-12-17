@@ -8,6 +8,7 @@ import type { RescueSnapshot } from '../src/sim/rescue.ts';
 import type { SimReplayLog } from '../src/sim/replay.ts';
 
 import { islandOwner, publicName, shareProfile, type ShareProfile } from '../src/challenge/profile.ts';
+import { resultAction } from '../src/render2d/ui/resultAction.ts';
 
 const nameKey = 'skyhold.publicNickname';
 function nickname() {
@@ -168,23 +169,29 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     hint.append(element('span', '', loss.caption));
     report.append(element('p', 'leak', leaked), hint);
   }
-  const retry = button(tr ? 'Tekrar dene' : 'Retry', () => location.reload(), 'plank');
-  const islands = button(tr ? 'Adalar' : 'Islands', () => location.assign('/2d.html'), 'plank map');
-  islands.prepend(painting('', 'ui/icon-map.webp'));
-  const primary = won && next ? button(tr ? 'Sonraki ada' : 'Next island', () => location.assign(next), 'plank') : retry;
+  const retry = resultAction('button', tr ? 'Tekrar dene' : 'Retry', 'retry');
+  retry.onclick = () => location.reload();
+  const islands = resultAction('button', tr ? 'Adalar' : 'Islands', 'map');
+  islands.classList.add('map');
+  islands.onclick = () => location.assign('/2d.html');
+  let primary = retry;
+  if (won && next) {
+    primary = resultAction('button', tr ? 'Sonraki ada' : 'Next island', 'next');
+    primary.onclick = () => location.assign(next);
+  }
   primary.classList.add('main');
   primary.autofocus = true;
   actions.append(islands, primary);
   if (primary !== retry) actions.append(retry);
   // Replace the search URL with the app URL once the store page is public.
-  const wishlist = element('a', 'back wishlist', tr ? 'Steam’de devam et' : 'Continue on Steam');
+  const wishlist = element('a', 'wishlist', tr ? 'Steam’de devam et' : 'Continue on Steam');
   wishlist.href = 'https://store.steampowered.com/search/?term=Skyhold%20Isles';
   wishlist.target = '_blank';
   wishlist.rel = 'noopener noreferrer';
   wishlist.title = tr ? 'İstek listesi yakında · Steam’de ara' : 'Wishlist coming soon · Search Steam';
   const footer = element('footer', '');
   footer.append(state);
-  if (openCard) footer.append(button(tr ? 'Kaptan kartı' : 'Captain’s card', openCard, 'back postcard'));
+  if (openCard) footer.append(button(tr ? 'Kaptan kartı' : 'Captain’s card', openCard, 'postcard'));
   footer.append(wishlist);
   const invite = element('div', 'invite');
   invite.append(copyLead, controls);
@@ -215,7 +222,8 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     input.enterKeyHint = 'done';
     input.placeholder = tr ? 'İsteğe bağlı' : 'Optional';
     input.value = nickname();
-    const save = element('button', 'apply', tr ? 'Tamam' : 'Save');
+    const save = resultAction('button', tr ? 'Tamam' : 'Save', 'ok');
+    save.classList.add('apply');
     save.type = 'submit';
     save.hidden = true;
     editor.append(label, input, save);
@@ -297,36 +305,37 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
     link.readOnly = true;
     link.setAttribute('aria-label', tr ? 'Davet bağlantısı' : 'Invite link');
     link.onfocus = () => link.select();
-    const copy = button(
-      tr ? 'Bağlantıyı kopyala' : 'Copy link',
-      async () => {
+    const copy = resultAction('button', tr ? 'Kopyala' : 'Copy link', 'copy');
+    copy.classList.add('copy-link');
+    if (tr) copy.setAttribute('aria-label', 'Bağlantıyı kopyala');
+    const selectLink = () => {
+      link.hidden = false;
+      link.focus();
+      link.select();
+      state.textContent = tr ? 'Bağlantıyı seçip kopyala.' : 'Select and copy the link.';
+    };
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        state.textContent = tr ? 'Bağlantı kopyalandı.' : 'Link copied.';
+      } catch {
+        selectLink();
+      }
+    };
+    if (typeof navigator.share === 'function') {
+      const share = resultAction('button', tr ? 'Paylaş' : 'Share', 'share');
+      share.onclick = async () => {
         try {
-          await navigator.clipboard.writeText(url);
-          state.textContent = tr ? 'Bağlantı kopyalandı.' : 'Link copied.';
-        } catch {
-          link.hidden = false;
-          link.focus();
-          link.select();
-          state.textContent = tr ? 'Bağlantıyı seçip kopyala.' : 'Select and copy the link.';
+          await navigator.share({ title: headline, text, url });
+        } catch (e) {
+          if (!(e instanceof DOMException && e.name === 'AbortError')) selectLink();
         }
-      },
-      'back copy-link',
-    );
-    if (typeof navigator.share === 'function')
-      controls.append(
-        button(tr ? 'Paylaş' : 'Share', async () => {
-          try {
-            await navigator.share({ title: headline, text, url });
-          } catch (e) {
-            if (!(e instanceof DOMException && e.name === 'AbortError')) {
-              link.hidden = false;
-              link.select();
-            }
-          }
-        }),
-      );
+      };
+      controls.append(share);
+    }
     link.hidden = true;
-    const whatsapp = element('a', 'whatsapp', 'WhatsApp');
+    const whatsapp = resultAction('a', 'WhatsApp', 'whatsapp');
+    whatsapp.classList.add('whatsapp');
     whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
     whatsapp.target = '_blank';
     whatsapp.rel = 'noopener noreferrer';
@@ -365,7 +374,11 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
         : tr
         ? 'Sonuç kaydedilemedi.'
         : 'Could not save this result.';
-      if (!failed) controls.append(button(tr ? 'Yeniden gönder' : 'Submit again', verify, 'back'));
+      if (!failed) {
+        const submit = resultAction('button', tr ? 'Yeniden gönder' : 'Submit again', 'retry');
+        submit.onclick = verify;
+        controls.append(submit);
+      }
     }
   };
   void verify();

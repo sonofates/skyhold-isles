@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts';
 import { HUD_FONT, loadHudFonts } from './hudFont.ts';
 import { el, showDialog } from './ui/dom.ts';
+import { resultAction } from './ui/resultAction.ts';
 import './captainCard.css';
 
 /** A keepsake of the displayed result. No player identity, score, seed or invitation. */
@@ -117,7 +118,8 @@ export function showCaptainCard(r: CaptainResult) {
   const alt = [r.name, result, title, detail, r.won ? t('common.starsOf3', { n: r.stars }) : ''].filter(Boolean).join(' · ');
   const dialog = el('dialog', 'captain-card', { 'aria-label': t('end.cardTitle') });
   const image = el('img', '', { alt, width: 1200, height: 660 });
-  const close = el('button', '', { type: 'button', autofocus: true }, t('common.close'));
+  const close = resultAction('button', t('common.close'), 'close');
+  close.autofocus = true;
   const status = el('div', '', { role: 'status' }, title);
   const actions = el('div', 'captain-actions', {}, close);
   dialog.append(status, actions);
@@ -134,12 +136,15 @@ export function showCaptainCard(r: CaptainResult) {
     dialog.prepend(image);
     status.textContent = '';
     const filename = 'skyhold-isles-' + r.island + (blob.type === 'image/jpeg' ? '.jpg' : '.png');
-    actions.append(el('a', '', { href: image.src, download: filename }, t('end.saveCard')));
+    const save = resultAction('a', t('end.saveCard'), 'download');
+    save.href = image.src;
+    save.download = filename;
+    actions.append(save);
     // Encode before the tap. Web Share needs an unspent user activation.
     if (!navigator.canShare || !navigator.share) return;
     const files = [new File([blob], filename, { type: blob.type })];
     if (!navigator.canShare({ files })) return;
-    const share = el('button', '', { type: 'button' }, t('end.shareCard'));
+    const share = resultAction('button', t('end.shareCard'), 'share');
     share.onclick = async () => {
       try {
         await navigator.share({ files, title: 'Skyhold Isles · ' + title });

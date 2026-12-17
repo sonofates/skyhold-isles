@@ -104,6 +104,24 @@ async function checkTurkishFont(page, selector) {
   });
   assert.deepEqual(results, [], 'Turkish font fallback in ' + selector);
 }
+// Compare the actual controls, including anchors, rather than just their classes.
+async function checkResultActions(page) {
+  const actions = await page.locator('.battle-result .parchment :is(button,a):visible').evaluateAll((els) =>
+    els.map((el) => {
+      const s = globalThis.getComputedStyle(el);
+      return {
+        label: el.textContent,
+        style: [s.fontFamily, s.fontWeight, s.fontSize, s.color, s.backgroundImage, s.borderRadius, s.height],
+        fits: el.scrollWidth <= el.clientWidth + 1,
+      };
+    }),
+  );
+  assert.ok(actions.length >= 4);
+  for (const action of actions) {
+    assert.deepEqual(action.style, actions[0].style, 'Mismatched result action ' + action.label);
+    assert.ok(action.fits, 'Clipped result action ' + action.label);
+  }
+}
 let player, friend;
 async function receipt(page) {
   const r = await page.waitForResponse((r) => r.url().includes('?op=score&'), { timeout: 210000 });
@@ -160,6 +178,7 @@ try {
     'Emre',
   );
   assert.notEqual(named.code, result.code);
+  await checkResultActions(player);
   await shot(player, 'loss');
   await player.locator('.sharing button').filter({ hasText: 'Copy link' }).click();
   const url = await player.evaluate(() => globalThis.navigator.clipboard.readText());
@@ -209,10 +228,12 @@ try {
   assert.notEqual(newResult.code, result.code);
   assert.equal(newResult.result.stateHash, result.result.stateHash);
   await checkTurkishFont(friend, 'dialog .story');
+  await checkResultActions(friend);
   await shot(friend, 'loss-mobile');
   assert.ok((await friend.locator('.story').innerText()).includes('Kalen düştü.'));
   const field = friend.getByLabel('Adın?', { exact: true });
   await field.fill('Çağrı');
+  await checkResultActions(friend);
   await shot(friend, 'editing');
   assert.equal(await friend.locator('.sharing').evaluate((e) => e.inert), true);
   await field.press('Enter');

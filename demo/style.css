@@ -376,53 +376,6 @@ section.rescue-card .islet {
     margin-top: 0.1em;
   }
 }
-.nickname {
-  display: flex;
-  align-items: center;
-  width: min(100%, 364px);
-  margin: 0 auto;
-  padding: 4px 5px 4px 14px;
-  gap: 8px;
-  background: #0b293e;
-  border: 1px solid #e6bd71;
-  border-radius: 26px;
-  font-size: 16px;
-  font-weight: 540;
-}
-.nickname label {
-  flex: none;
-  color: #ffdf96;
-}
-.nickname input {
-  flex: 1;
-  min-width: 0;
-  width: 0;
-  min-height: 38px;
-  font: inherit;
-  color: #162f43;
-  background: #fff1cd;
-  border: 0;
-  padding: 6px 12px;
-  border-radius: 20px;
-}
-.nickname input::placeholder {
-  color: #715642;
-}
-.nickname .apply {
-  cursor: pointer;
-  background: #ffd472;
-  color: #321f26;
-  border: 0;
-  border-radius: 22px;
-  font: inherit;
-  min-height: 40px;
-  padding: 0 12px;
-  font-weight: 650;
-}
-.nickname .apply:disabled,
-.sharing.editing {
-  opacity: 0.52;
-}
 #totals:not([hidden]) {
   display: flex;
   gap: 1em;
@@ -436,50 +389,6 @@ section.rescue-card .islet {
   color: #ffe5a5;
   overflow-wrap: anywhere;
 }
-.sharing:not(:empty) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.rescue-card .whatsapp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  cursor: pointer;
-  border-radius: 28px;
-  padding: 0.55em 1em;
-  min-height: 48px;
-  background: linear-gradient(#41d988, #169660);
-  color: #052d25;
-  font-weight: 650;
-  border: 3px solid #103b33;
-  box-shadow: inset 0 2px #aeffcf, 0 4px #072d24;
-  margin: 4px;
-}
-.rescue-card .whatsapp:hover {
-  filter: brightness(1.12);
-}
-.rescue-card .copy-link {
-  font-size: 0.9em;
-  min-height: 44px;
-}
-@media (max-width: 540px) {
-  .nickname {
-    font-size: 16px;
-    padding-left: 12px;
-  }
-  .sharing .copy-link {
-    flex-basis: 100%;
-    margin-bottom: 0;
-  }
-  .rescue-card .actions {
-    margin-top: 0;
-  }
-}
-
 .pu-rotate {display:none}
 @media (orientation: portrait) and (max-width: 599px) {
   .pu-rotate {

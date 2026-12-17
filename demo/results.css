@@ -4,6 +4,9 @@ dialog.battle-result {
   --unit: clamp(.34px, min(.085vw, .142dvh), .83px);
   --result-ink: #4a2717;
   --subtitle: #8b301c;
+  --action-size: clamp(16px, 4.2dvh, 21px);
+  --action-height: clamp(44px, 10.8dvh, 55px);
+  --action-gap: clamp(8px, 1.3vw, 14px);
   width: min(98vw, 1060 * var(--unit));
   max-height: 99dvh;
   background: none;
@@ -110,7 +113,7 @@ dialog.battle-result::backdrop {
   justify-content: center;
   gap: .42em;
   margin: .3em auto 0;
-  font-weight: 550;
+  font-weight: 500;
   text-align: left;
   text-wrap: balance;
 }
@@ -125,66 +128,33 @@ dialog.battle-result::backdrop {
   align-items: center;
   justify-content: center;
   gap: .28em;
-  font-weight: 620;
+  font-weight: 600;
 }
 .battle-result .result-stars { margin: .6em 0 .4em }
 .battle-result .result-stars img { width: 2.3em }
 .battle-result .result-stars img:nth-child(2) { width: 2.8em; transform: translateY(-12%) }
 .battle-result .spoils img { width: 1.34em; height: 1.34em; object-fit: contain }
 .battle-result .spoils img + img { margin-left: .6em }
-.battle-result .actions {
-  grid-column: 1 / -1;
+.battle-result .actions, .battle-result .sharing {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: .6em;
-  flex-wrap: wrap;
+  gap: var(--action-gap);
   margin: 0;
 }
-.battle-result .plank {
-  background: transparent;
-  min-height: max(44px, 84 * var(--unit));
-  border: 0;
-  padding: .35em 1em;
-  border-image: url('/art2d/ui-plaque.webp') 50 68 fill / .85em 1.15em;
-  color: #fff0c5;
-  font-size: 1em;
-  line-height: 1.1;
-  font-weight: 650;
-  paint-order: stroke fill;
-  -webkit-text-stroke: .14em #431f14;
-  text-shadow: 0 .12em #431f14;
-  filter: drop-shadow(0 3px 1px #5d351855);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .32em;
-}
-.battle-result .plank img { width: 1.5em; height: 1.44em; object-fit: contain }
-.battle-result .plank.main {
-  min-width: 6.2em;
-  min-height: max(48px, 94 * var(--unit));
-  color: #fffad6;
-  font-size: 1.17em;
-  -webkit-text-stroke-color: #173522;
-  text-shadow: 0 .1em #173522;
-  border-image-source: url('/art2d/ui/button-go.webp');
-}
-.battle-result .plank:hover { filter: brightness(1.13) drop-shadow(0 3px 1px #5d351855) }
-.battle-result .plank:active { transform: translateY(2px) }
-.battle-result .parchment :focus-visible { outline: 3px solid #612910; outline-offset: 2px; border-radius: 9px }
+.battle-result .actions { grid-column: 1 / -1 }
+.battle-result .actions > * { min-width: 8.6em; padding-inline: .6em }
 .battle-result footer {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  column-gap: 1.25em;
-  margin: .12em auto 0;
-  font-size: max(14px, .78em);
-  color: #fff4db;
-  text-shadow: 0 1px 3px #0c0907, 0 1px 5px #0c0907;
+  gap: 0 1.4em;
+  margin: .15em auto 0;
+  font-size: clamp(14px, 3.6dvh, 18px);
+  color: #fff1d2;
+  text-shadow: 0 1px 4px #0c0907;
 }
-.battle-result .status, .battle-result .wishlist {
+.battle-result .status {
   font-size: inherit;
   color: inherit;
   min-height: 0;
@@ -192,29 +162,104 @@ dialog.battle-result::backdrop {
   max-width: none;
   overflow-wrap: anywhere;
 }
-.battle-result .wishlist { color: #ffdf94; min-height: 36px; padding: .2em }
-.battle-result .postcard {
-  margin: 0;
+.battle-result footer :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 36px;
-  font-weight: 630;
-  padding: .2em;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
   text-shadow: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #ffe3a885;
+  text-underline-offset: 4px;
 }
+.battle-result footer :is(button,a):hover { text-decoration-color: currentColor }
+.battle-result .invite:has(.link:not([hidden])) .invite-lead,
 .battle-result .invite-lead:empty { display: none }
-.battle-result .invite-lead { font-size: .93em; margin: 0 auto .35em; font-weight: 530; text-wrap: balance }
-.battle-result .sharing .back { color: #442510; text-decoration-color: currentColor }
-.battle-result .nickname { background: #613a23; color: #ffefcc }
-.battle-result .nickname input { min-width: 0 }
-.battle-result .sharing > * { margin: 0; font-size: max(14px, .88em); padding: .4em .7em; min-height: 40px }
-.battle-result.verified-rescue .parchment { grid-template-columns: 36% 1fr; gap: 1em 4%; }
-.battle-result.verified-rescue .recap { display: block; grid-area: 1 / 1 / 3 / 2; }
-.battle-result.verified-rescue .result-scene { width: 72%; margin: 0 auto .5em }
-.battle-result.verified-rescue h2 { font-size: 1.19em }
+.battle-result .invite-lead { margin: 0 auto 1em; font-weight: 500; text-wrap: balance }
+.battle-result .nickname {
+  display: flex;
+  align-items: center;
+  gap: var(--action-gap);
+  margin: 0;
+}
+.battle-result .nickname label { font-weight: 600; white-space: nowrap }
+.battle-result .nickname input, .battle-result .sharing .link {
+  font: 500 max(16px, var(--action-size)) 'Fredoka Variable', 'Fredoka TR', sans-serif;
+  min-width: 0;
+  min-height: var(--action-height);
+  flex: 1;
+  color: var(--result-ink);
+  border: 1.5px solid #a46a32;
+  border-radius: .5em;
+  padding: 0 .75em;
+  background: #fff2d3;
+  box-shadow: inset 0 2px 3px #6f310e1a;
+}
+.battle-result .nickname input::placeholder { color: #7e5e43 }
+.battle-result .parchment input:focus-visible { outline: 2px solid #613218; outline-offset: 1px }
+.battle-result .sharing.editing { opacity: .52 }
+.battle-result .sharing .link { flex-basis: 100% }
+/* Keep the two rows aligned even when native sharing is not supported. */
+dialog.battle-result.verified-rescue {
+  width: min(98vw, 152dvh + 210px, 1000px);
+  font-size: clamp(14px, 4.12dvh, 20px);
+}
+.battle-result.verified-rescue .parchment {
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+  gap: var(--action-gap) 5%;
+}
+.battle-result.verified-rescue .recap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  grid-area: 1 / 1 / 3 / 2;
+}
+/* Let extra lines of translated text borrow space from the illustration. */
+.battle-result.verified-rescue .result-scene {
+  flex: 1 0 0;
+  aspect-ratio: 1.35;
+  min-height: min(14dvh, 105px);
+  max-height: min(26dvh, 150px);
+  max-width: 80%;
+  margin: 0 auto .7em;
+}
+.battle-result.verified-rescue h2 { font-size: 1.22em }
 .battle-result.verified-rescue .counter { text-align: center }
 .battle-result.verified-rescue .counter img { display: none }
-.battle-result.verified-rescue .invite { grid-area: 1 / 2; align-self: end }
-.battle-result.verified-rescue .sharing { margin-top: .55em; gap: .45em }
-.battle-result.verified-rescue .actions { grid-area: 2 / 2; align-self: start; gap: .4em; font-size: .92em }
+.battle-result.verified-rescue .invite {
+  grid-area: 1 / 2;
+  align-self: end;
+  container-type: inline-size;
+}
+.battle-result.verified-rescue .parchment::after {
+  content: "";
+  position: absolute;
+  left: 41.5%;
+  height: 100%;
+  width: 1px;
+  background: linear-gradient(transparent, #ae642c85 30%, #ae642c85 70%, transparent);
+}
+.battle-result.verified-rescue .sharing { margin-top: var(--action-gap); flex-wrap: wrap }
+.battle-result.verified-rescue .actions { grid-area: 2 / 2; align-self: start }
+.battle-result.verified-rescue .result-action {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: .3em .1em;
+  gap: .3em;
+}
+.battle-result.verified-rescue .apply { flex: none; padding-inline: .65em }
+.battle-result.verified-rescue .whatsapp { flex-grow: 1.2 }
+@container (width < 21em) {
+  .battle-result .invite .result-action svg { display: none }
+}
 @media (max-height: 520px) and (orientation: landscape) {
   dialog.battle-result {
     --unit: clamp(.34px, min(.09vw, .131dvh), .70px);
@@ -223,39 +268,29 @@ dialog.battle-result::backdrop {
   }
   .battle-result .result-scene { aspect-ratio: 1.39 }
   .battle-result .counter img { width: 2em; height: 2.35em }
-  .battle-result .plank { padding: .3em .9em }
   .battle-result .result-stars { margin: .35em 0 }
+  .battle-result.verified-rescue .invite-lead { margin-bottom: .6em }
+  .battle-result.verified-rescue h2 { font-size: 1.1em }
 }
 @media (max-height: 790px) and (orientation: landscape) {
-  dialog.battle-result.verified-rescue {
-    width: min(98vw, 152dvh + 210px, 960px);
-    --unit: clamp(.34px, .116dvh, .74px);
-    font-size: clamp(15px, 4.1dvh, 21px);
-  }
-  .battle-result.verified-rescue .parchment { gap: 13px 14px }
-  .battle-result.verified-rescue .result-scene { height: 24dvh; width: 32dvh }
-  .battle-result.verified-rescue h2 { font-size: 1.1em }
-  .battle-result.verified-rescue .sharing { gap: 6px }
-  .battle-result.verified-rescue .sharing > * { padding: .35em .5em }
-  .battle-result.verified-rescue .status { font-size: 14px }
+  dialog.battle-result.verified-rescue { --unit: clamp(.34px, .116dvh, .74px) }
 }
 @media (max-height: 350px) and (orientation: landscape) {
-  dialog.battle-result { --unit: .365px; width: 98vw; font-size: 15px }
+  dialog.battle-result {
+    --unit: .365px;
+    --action-height: 38px;
+    --action-size: 14px;
+    --action-gap: 6px;
+    width: 98vw;
+    font-size: 15px;
+  }
   .battle-result .result-scene { aspect-ratio: 1.55; max-width: 185px; width: 100% }
   .battle-result .counter img { height: 2em }
-  .battle-result .plank { min-height: 40px; font-size: 14px }
-  .battle-result .plank.main { min-height: 42px; font-size: 16px }
-  .battle-result.verified-rescue .result-scene { height: 18dvh; width: 25dvh }
-  .battle-result.verified-rescue .parchment { gap: 10px 8px; border-width: 67px 50px 32px }
-  .battle-result.verified-rescue .nickname { padding: 2px 3px 2px 9px }
-  .battle-result.verified-rescue .nickname input { min-height: 30px; height: 30px }
+  .battle-result.verified-rescue .result-scene { width: auto; max-height: 20dvh }
+  .battle-result.verified-rescue .parchment { border-width: 67px 50px 32px }
   .battle-result.verified-rescue .wave::before, .battle-result.verified-rescue .wave::after { width: 1em }
-  .battle-result.verified-rescue .sharing > * { padding: .22em; min-height: 35px }
-  .battle-result.verified-rescue .sharing { gap: 4px; margin-top: 5px }
-  .battle-result.verified-rescue .invite-lead { margin-top: 0 }
-  .battle-result.verified-rescue .actions { gap: 3px }
-  .battle-result .wishlist, .battle-result .postcard { min-height: 26px }
-  .battle-result footer { column-gap: .65em }
+  .battle-result footer :is(button,a) { min-height: 28px }
+  .battle-result footer { column-gap: .8em }
 }
 @media (prefers-reduced-motion: no-preference) {
   .battle-result .parchment { animation: unfurl .24s ease-out }

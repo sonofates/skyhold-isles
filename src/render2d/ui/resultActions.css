@@ -1,0 +1,44 @@
+/* One control for navigation, native sharing, links and downloads. */
+dialog .result-action {
+  box-sizing: border-box;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: var(--action-height, 46px);
+  margin: 0;
+  padding: .4em 1em;
+  border: 2px solid #4b2315;
+  border-radius: .52em;
+  background: linear-gradient(#874524, #62321b);
+  box-shadow: inset 0 0 0 1.5px #ca8951, 0 2px #442013;
+  font: 600 var(--action-size, 1em)/1.15 'Fredoka Variable', 'Fredoka TR', sans-serif;
+  color: #fff3d3;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+dialog .result-action svg {
+  width: 1.14em;
+  height: 1.14em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+dialog .result-action:focus-visible {
+  outline: 2px solid #ffdf89;
+  outline-offset: -3px;
+  border-radius: .52em;
+}
+@media (hover: hover) {
+  dialog .result-action:hover { filter: brightness(1.14) }
+}
+dialog .result-action:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 1.5px #ca8951;
+}
+dialog .result-action:disabled { opacity: .55; cursor: default }
