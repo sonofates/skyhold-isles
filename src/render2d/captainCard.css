@@ -1,0 +1,50 @@
+dialog.captain-card {
+  border: 0;
+  padding: 8px;
+  background: transparent;
+  text-align: center;
+  color: #fff1c1;
+  font: 600 clamp(16px, 2.2vw, 21px) 'Fredoka Variable', 'Fredoka TR', sans-serif;
+  max-width: 98vw;
+  max-height: 98dvh;
+}
+dialog.captain-card::backdrop {
+  background: #0a131ede;
+  backdrop-filter: blur(5px);
+}
+.captain-card img {
+  display: block;
+  width: min(900px, 92vw, calc((100dvh - 98px) * 1.818));
+  height: auto;
+  margin: auto;
+  border-radius: 7px;
+  box-shadow: 0 7px 14px #0006;
+  -webkit-touch-callout: default;
+}
+.captain-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.captain-actions > * {
+  box-sizing: border-box;
+  display: inline-grid;
+  align-items: center;
+  min-height: 46px;
+  padding: .5em 1.15em;
+  border: 0;
+  background: transparent;
+  border-image: url('/art2d/ui-plaque.webp') 50 68 fill / .85em 1.15em;
+  font: inherit;
+  color: #fff6d2;
+  text-decoration: none;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .14em #361b0b;
+  cursor: pointer;
+}
+.captain-actions > :last-child { border-image-source: url('/art2d/ui/button-go.webp') }
+.captain-actions > :hover { filter: brightness(1.16) }
+.captain-actions > :focus-visible { outline: 3px solid #ffdb83; outline-offset: 2px }

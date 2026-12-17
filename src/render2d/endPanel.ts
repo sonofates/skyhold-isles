@@ -17,9 +17,9 @@ function reducedMotion(): boolean {
 export { endStars } from './uiLayout.ts';
 
 /** `menu` = back to the world map; `replay` = watch the run just played. */
-export type EndAction = 'retry' | 'replay' | 'next' | 'menu';
+export type EndAction = 'retry' | 'replay' | 'next' | 'card' | 'menu';
 
-const END_LABELS: Readonly<Record<EndAction, MsgKey>> = { retry: 'end.retry', replay: 'end.replay', next: 'end.next', menu: 'end.menu' };
+const END_LABELS: Readonly<Record<EndAction, MsgKey>> = { retry: 'end.retry', replay: 'end.replay', next: 'end.next', card: 'end.card', menu: 'end.menu' };
 
 /** Everything the board shows, to put it back after a replay. */
 export interface EndSnapshot {
@@ -227,7 +227,7 @@ export class EndPanel {
     }
     this.btnTex = kit(art, 'buttonRound', art.ui.button);
     this.btnHiTex = kit(art, 'medallionHi', art.ui.button);
-    for (const action of ['retry', 'replay', 'next', 'menu'] as const) {
+    for (const action of ['retry', 'replay', 'next', 'card', 'menu'] as const) {
       const root = new Container();
       const bg = new Sprite(this.btnTex);
       bg.anchor.set(0.5);
@@ -486,8 +486,8 @@ export class EndPanel {
     const voyage = this.note?.voyage;
     const shown = this.buttons.filter((b) => (b.action !== 'next' || hasNext) && (b.action !== 'replay' || hasReplay)
       && !(voyage && won && b.action === 'retry'));
-    // Four buttons: a little smaller and closer so they stay on the parchment.
-    const step = shown.length >= 4 ? 3.05 : 3.4;
+    // Reserve a margin inside the painted rails even on a five-button board.
+    const step = shown.length === 5 ? 2.83 : shown.length === 4 ? 3.05 : 3.4;
     const r = endButtonR(L, shown.length);
     const labelFs = Math.round(Math.max(13, r * 0.42));
     // Label height at full size (the row shares one scale): the buttons may sink until their
@@ -733,6 +733,9 @@ export class EndPanel {
     } else if (b.action === 'next') {
       g.moveTo(-r * 0.22, -r * 0.34).lineTo(r * 0.36, 0).lineTo(-r * 0.22, r * 0.34).closePath();
       g.fill({ color: 0xfff4dc }).stroke(line);
+    } else if (b.action === 'card') {
+      g.roundRect(-r * .52, -r * .39, r * 1.04, r * .78, r * .08).fill(0xffefca).stroke(line);
+      g.star(0, 0, 5, r * .32, r * .17).fill(0xffbd28).stroke({ color: 0x873e19, width: r * .045 });
     } else if (b.action === 'replay') {
       // Watch: a little picture frame on a stand with a play triangle in it.
       g.roundRect(-r * 0.42, -r * 0.32, r * 0.84, r * 0.58, r * 0.09).fill({ color: 0xfff4dc }).stroke(line);

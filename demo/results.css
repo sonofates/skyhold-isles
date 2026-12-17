@@ -193,6 +193,13 @@ dialog.battle-result::backdrop {
   overflow-wrap: anywhere;
 }
 .battle-result .wishlist { color: #ffdf94; min-height: 36px; padding: .2em }
+.battle-result .postcard {
+  margin: 0;
+  min-height: 36px;
+  font-weight: 630;
+  padding: .2em;
+  text-shadow: inherit;
+}
 .battle-result .invite-lead:empty { display: none }
 .battle-result .invite-lead { font-size: .93em; margin: 0 auto .35em; font-weight: 530; text-wrap: balance }
 .battle-result .sharing .back { color: #442510; text-decoration-color: currentColor }
@@ -247,7 +254,8 @@ dialog.battle-result::backdrop {
   .battle-result.verified-rescue .sharing { gap: 4px; margin-top: 5px }
   .battle-result.verified-rescue .invite-lead { margin-top: 0 }
   .battle-result.verified-rescue .actions { gap: 3px }
-  .battle-result .wishlist { min-height: 26px }
+  .battle-result .wishlist, .battle-result .postcard { min-height: 26px }
+  .battle-result footer { column-gap: .65em }
 }
 @media (prefers-reduced-motion: no-preference) {
   .battle-result .parchment { animation: unfurl .24s ease-out }

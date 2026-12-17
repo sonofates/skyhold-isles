@@ -97,6 +97,8 @@ for (const path of [
   'market/skyCrystal-large.webp',
   'ui/icon-play.webp',
   'ui/icon-map.webp',
+  'ui/sea@0.5x.webp',
+  'ui/ship.webp',
   'ui/pip-empty.webp',
   'ui/pip-filled.webp',
 ])

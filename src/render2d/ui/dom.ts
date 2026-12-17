@@ -117,9 +117,19 @@ export interface Sheet {
   close(): void;
 }
 
-let openSheets = 0;
 /** Open sheets, oldest first (Back closes the top one: `closeTopSheet`). */
 const sheetStack: { close(): void; modal: boolean }[] = [];
+
+/** A native dialog already owns focus and Escape. Include it in gamepad / Back routing. */
+export function showDialog(dialog: HTMLDialogElement): void {
+  dialog.showModal();
+  const entry = { close: () => dialog.close(), modal: false };
+  sheetStack.push(entry);
+  dialog.addEventListener('close', () => {
+    const at = sheetStack.indexOf(entry);
+    if (at >= 0) sheetStack.splice(at, 1);
+  }, { once: true });
+}
 
 /**
  * Back (browser / Android) while a board is up: closes the top sheet like Escape would. A modal
@@ -151,7 +161,6 @@ export function openSheet(
     if (closed) return;
     closed = true;
     disposeScrollEdges();
-    openSheets--;
     const at = sheetStack.indexOf(entry);
     if (at >= 0) sheetStack.splice(at, 1);
     window.removeEventListener('keydown', onKey);
@@ -181,7 +190,6 @@ export function openSheet(
   });
   window.addEventListener('keydown', onKey);
   document.body.append(overlay);
-  openSheets++;
   const entry = { close, modal: !!opts.modal };
   sheetStack.push(entry);
   const disposeScrollEdges = watchScrollEdges(body);
@@ -230,7 +238,7 @@ export function watchScrollEdges(box: HTMLElement): () => void {
 }
 
 export function anySheetOpen(): boolean {
-  return openSheets > 0;
+  return sheetStack.length > 0;
 }
 
 /** Painted toggle seal (role=switch): the full `toggle-on` / `toggle-off` paintings, swapped by state. */

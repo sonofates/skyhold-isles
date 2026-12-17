@@ -51,6 +51,8 @@ import { starHonors } from './starHonors.ts';
 import { IslandHonors } from './islandHonors.ts';
 import { DamageNumbers2D } from './damageNumbers2d.ts';
 import { EndPanel, endStars } from './endPanel.ts';
+import { showCaptainCard } from './captainCard.ts';
+import { islandName } from '../i18n/data.ts';
 import { starsAwarded, type DifficultyId } from '../data/difficulty.ts';
 import { EnemyLayer } from './enemyLayer.ts';
 import { FxLayer, fxPrefsNow } from './fxLayer.ts';
@@ -2091,6 +2093,20 @@ export class Game2D {
     return defeatTip(this.leaks, type => !this.world.isTowerBanned(type) && !this.world.isTowerLocked(type));
   }
 
+  /** Use the live result even if the player returned early from watching a replay. */
+  openCaptainCard(): void {
+    const w = this.liveEndWorld;
+    const s = this.end.snapshot()?.summary;
+    if (!w || !s) return;
+    showCaptainCard({
+      island: this.level.id, name: islandName(this.level),
+      won: s.won, stars: s.stars, lives: s.lives, gold: s.gold, wave: s.wave, waves: s.totalWaves,
+      lost: Math.max(0, s.startLives - s.lives + w.itemSystem.restoredLives),
+      stopped: w.enemiesKilledTotal, streak: this.lastCleanBest,
+      rescue: !!this.hooks.resumeWorld, endless: w.waveSystem.isEndless,
+    });
+  }
+
   confirmBuild(): void {
     const type = this.ring.selectedBuild;
     if (type && !this.stepper.paused) this.doRing({ kind: 'build', type });
@@ -2141,6 +2157,7 @@ export class Game2D {
       const a = this.end.hit(x, y);
       if (a === 'retry') this.newRun();
       else if (a === 'replay') this.startReplay();
+      else if (a === 'card') this.openCaptainCard();
       else if (a === 'next') this.hooks.onNext?.();
       else if (a === 'menu') this.hooks.onMenu?.();
       return;

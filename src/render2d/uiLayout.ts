@@ -793,8 +793,9 @@ export function endTextStack(s: EndStackInput): EndStack {
 /** Star sizes tried, in order, when the rule line does not fit under full-size stars. */
 export const END_STAR_SQUEEZE = [0.82, 0.74] as const;
 
-/** Button radius on the end board: four buttons are a little smaller so they stay on the parchment. */
+/** Keep the outer labels inside the frame when all five actions are available. */
 export function endButtonR(L: EndLayout, count: number): number {
+  if (count === 5) return Math.min(L.buttonR * 0.9, L.panel.w * 0.054);
   return count >= 4 ? L.buttonR * 0.9 : L.buttonR;
 }
 

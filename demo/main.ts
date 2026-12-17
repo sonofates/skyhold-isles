@@ -116,7 +116,7 @@ async function play(id: DemoIsland, run: Attempt | null) {
       hero?.setVisible(!shown);
       if (shown)
         results(tr, run, game.world.exportReplay(), islandName(level), game.lossAdvice(),
-          next ? entry(next) : undefined, art.manifest, level.waves.length);
+          next ? entry(next) : undefined, art.manifest, level.waves.length, () => game.openCaptainCard());
     },
   });
   const desktop = matchMedia('(hover:hover) and (pointer:fine)').matches;

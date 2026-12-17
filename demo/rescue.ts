@@ -120,7 +120,7 @@ function painting(cls: string, path: string) {
 }
 
 export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, name: string,
-  loss?: ReturnType<typeof defeatTip>, next?: string, art?: ArtManifest, waves?: number) {
+  loss?: ReturnType<typeof defeatTip>, next?: string, art?: ArtManifest, waves?: number, openCard?: () => void) {
   const panel = modal();
   const won = log.summary.outcome === 'won';
   panel.classList.add('battle-result', won ? 'victory' : 'defeat');
@@ -183,7 +183,9 @@ export function results(tr: boolean, run: Attempt | null, log: SimReplayLog, nam
   wishlist.rel = 'noopener noreferrer';
   wishlist.title = tr ? 'İstek listesi yakında · Steam’de ara' : 'Wishlist coming soon · Search Steam';
   const footer = element('footer', '');
-  footer.append(state, wishlist);
+  footer.append(state);
+  if (openCard) footer.append(button(tr ? 'Kaptan kartı' : 'Captain’s card', openCard, 'back postcard'));
+  footer.append(wishlist);
   const invite = element('div', 'invite');
   invite.append(copyLead, controls);
   const recap = element('div', 'recap');

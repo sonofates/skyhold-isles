@@ -50,6 +50,9 @@ const VARIANTS = [
   { name: 'victory + note (no rule)', won: true, hero: false, buttons: 4, rule: false, victoryBoard: false },
   { name: 'defeat', won: false, hero: false, buttons: 3, rule: false, victoryBoard: false },
   { name: 'endless note', won: false, hero: false, buttons: 3, rule: false, victoryBoard: true },
+  { name: 'victory with card', won: true, hero: false, buttons: 5, rule: true, victoryBoard: false },
+  { name: 'victory with card + hero', won: true, hero: true, buttons: 5, rule: true, victoryBoard: false },
+  { name: 'defeat with card', won: false, hero: true, buttons: 4, rule: false, victoryBoard: false },
 ] as const;
 
 describe('end board text vs buttons', () => {
