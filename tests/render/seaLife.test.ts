@@ -146,12 +146,12 @@ describe('sea: life stays in open water', () => {
     const view = { x0: 1000, x1: 2920, top: 130, bottom: 1000 };
     for (let k = 0; k < 50; k++) {
       const f = gullFlight(rand, view, 24);
-      expect(f.vx > 0 ? f.x < view.x0 : f.x > view.x1).toBe(true);
-      expect(f.y).toBeGreaterThanOrEqual(view.top);
-      expect(f.y).toBeLessThanOrEqual(view.bottom);
-      expect(Math.abs(f.vy)).toBeLessThan(Math.abs(f.vx) * 0.1);
-      expect(f.count).toBeGreaterThanOrEqual(1);
-      expect(f.count).toBeLessThanOrEqual(3);
+      expect(f.vx > 0 ? f.entryX < view.x0 : f.entryX > view.x1).toBe(true);
+      for (let age = 0; age < 25; age += .5) {
+        const p = gullPose(f, age);
+        expect(p.y).toBeGreaterThanOrEqual(view.top);
+        expect(p.y).toBeLessThanOrEqual(view.bottom);
+      }
     }
   });
 
@@ -250,9 +250,18 @@ describe('sea: painted sprites from the manifest', () => {
   });
 });
 
-it('gulls separate in depth, bank and coast on independent wing cycles', () => {
-  const flock = Array.from({ length: 120 }, (_, i) => [0, 1, 2].map(b => gullPose(i / 20, 0.75, b)));
-  expect(flock.every(([a,b,c]) => b.trail - a.trail > 1.5 && c.trail - b.trail > 1.5)).toBe(true);
-  expect(flock.some(([a,b]) => a.flap === 0 && b.flap > 0)).toBe(true);
-  expect(flock.some(([a,b]) => a.bank * b.bank < 0 && Math.abs(a.rise - b.rise) > 1)).toBe(true);
+it('aims the north-facing gull along its actual flight path on both crossings', () => {
+  for (const r of [.25, .75]) {
+    const f = gullFlight(() => r, { x0: 0, x1: 960, top: 60, bottom: 500 }, 38);
+    const poses = Array.from({ length: 180 }, (_, i) => gullPose(f, i / 20));
+    for (let i = 1; i < poses.length - 1; i++) {
+      const dx = poses[i + 1].x - poses[i - 1].x;
+      const dy = poses[i + 1].y - poses[i - 1].y;
+      const { rotation } = poses[i];
+      expect((Math.sin(rotation) * dx - Math.cos(rotation) * dy) / Math.hypot(dx, dy)).toBeGreaterThan(.999);
+    }
+    expect(poses.some(p => p.flap > .5)).toBe(true);
+    expect(poses.some(p => p.flap === 0)).toBe(true);
+    expect(Math.max(...poses.map(p => p.y)) - Math.min(...poses.map(p => p.y))).toBeGreaterThan(f.span);
+  }
 });

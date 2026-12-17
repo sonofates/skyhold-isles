@@ -79,7 +79,7 @@ export function seaConfig(i: SeaInputs, tierOverride?: QualityTier): SeaConfig {
     lifeMaxScale: tier === 'high' ? 2 : tier === 'med' ? 1.5 : 1,
     minFrameMs,
     density,
-    amp: tier === 'low' ? 1.8 : 2.4,
+    amp: tier === 'low' ? 8 : 10.5,
     clouds: i.reducedMotion ? Math.min(2, Math.round(3 * density)) : Math.max(1, Math.round(3 * density)),
     gulls: !i.reducedMotion,
     whale: !i.reducedMotion,
@@ -171,28 +171,47 @@ export function whaleSpot(rand: () => number, view: SeaView, nodes: readonly Pt[
   return null;
 }
 
+/** One gull on a meandering course. Distances are in map pixels. */
 export interface GullFlight {
-  readonly x: number;
-  readonly y: number;
-  /** css px / s */
+  readonly entryX: number;
+  readonly midY: number;
+  readonly amplitude: number;
   readonly vx: number;
-  readonly vy: number;
-  /** 1–3 birds in a loose line. */
-  readonly count: number;
+  readonly span: number;
+  readonly phase: number;
 }
 
-/** A gull flight across the view: enters at one side, leaves at the other, gently climbing or sinking. */
 export function gullFlight(rand: () => number, view: SeaView, span: number): GullFlight {
-  const leftToRight = rand() < 0.62; // the wind on the chart blows east
-  const speed = span * (1.6 + rand() * 0.9);
-  const y = view.top + span + rand() * Math.max(1, view.bottom - view.top - span * 2);
-  const r = rand();
+  const dir = rand() < 0.62 ? 1 : -1;
+  const travel = Math.max(0, view.bottom - view.top - span * 1.6);
+  const amplitude = Math.min(travel * .24, span * (1.05 + rand() * .85));
+  // The lanes above and below the island chain give the bird room to bank.
+  const lane = rand() < .5 ? .07 : .93;
   return {
-    x: leftToRight ? view.x0 - span * 2 : view.x1 + span * 2,
-    y,
-    vx: leftToRight ? speed : -speed,
-    vy: (rand() - 0.5) * speed * 0.18,
-    count: r < 0.45 ? 1 : r < 0.85 ? 2 : 3,
+    entryX: dir > 0 ? view.x0 - span : view.x1 + span,
+    midY: (view.top + view.bottom) / 2 + (lane - .5) * (travel - 2 * amplitude),
+    amplitude,
+    span,
+    vx: dir * span * (2.3 + rand() * .8),
+    phase: rand() * Math.PI * 2,
+  };
+}
+
+/** The art points north. Turn the beak along the tangent to the path,
+ * including the crosswind drift. Fold the wings in a turn, then glide. */
+export function gullPose(f: GullFlight, age: number) {
+  const rate = Math.abs(f.vx) / (f.span * 3.45);
+  const t = age * rate + f.phase;
+  const u = t * 1.87 + f.phase;
+  const vy = f.amplitude * rate * (.74 * Math.cos(t) + .26 * 1.87 * Math.cos(u));
+  const bend = .74 * Math.sin(t) + .26 * 1.87 * 1.87 * Math.sin(u);
+  const beat = (age + f.phase) % 3.9;
+  return {
+    x: f.entryX + f.vx * age,
+    y: f.midY + f.amplitude * (.74 * Math.sin(t) + .26 * Math.sin(u)),
+    rotation: Math.atan2(f.vx, -vy),
+    span: f.span * (1 - .095 * Math.abs(bend)),
+    flap: beat < 1.35 ? ((beat / 1.35) * 3) % 1 : 0,
   };
 }
 
@@ -209,22 +228,5 @@ export function seaRng(seed: number): () => number {
     s ^= s >>> 17;
     s ^= s << 5;
     return (s >>> 0) / 4294967296;
-  };
-}
-
-/** Local wing timing, lift and depth for each member of a loose group.
- * An integer number of beats leaves the wings open at both ends of the glide. */
-export function gullPose(time: number, seed: number, index: number) {
-  const phase = seed * 2.7 + index * 2.4;
-  const offset = time * (0.75 + index * 0.085) + phase;
-  const beatTime = (time / (3.65 + 0.37 * Math.sin(phase)) + seed + index * 0.38) % 1;
-  const beats = index === 1 ? 4 : 3;
-  const bank = Math.cos(offset) * 0.16 + Math.sin(offset * 0.51) * 0.045;
-  return {
-    trail: index * 2.95 + 0.54 * Math.sin(phase + time * 0.53),
-    rise: (index === 0 ? 0 : index === 1 ? 1.35 : -1.05) + Math.sin(offset) * 0.67 + Math.cos(offset * 0.53) * 0.55,
-    scale: 1 - index * 0.105 + 0.055 * Math.sin(offset),
-    flap: beatTime < 0.4 ? ((beatTime / 0.4) * beats) % 1 : 0,
-    bank,
   };
 }

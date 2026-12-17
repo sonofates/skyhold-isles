@@ -31,6 +31,7 @@ import {
   frameWindowSlow,
   gullFlight,
   gullPose,
+  type GullFlight,
   nextGap,
   SEA_PERIOD,
   seaConfig,
@@ -81,16 +82,6 @@ export interface SeaHandle {
   ship(): HTMLElement;
   /** Tints the water (the world map chapter's sea: rgb multipliers + saturation). */
   setGrade(g: readonly [number, number, number, number]): void;
-}
-
-interface Flight {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  count: number;
-  span: number;
-  seed: number;
 }
 
 interface Whale {
@@ -198,9 +189,10 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
   // ---- time / life state
   let clock = 0;
   let life = 0;
-  let gullTimer = 2.5 + rand() * 3;
+  let gullTimer = 0.4 + rand() * 1.2;
   let whaleTimer = qaWhale ? 2 : 22 + rand() * 20;
-  const flights: Flight[] = [];
+  let flight: GullFlight | null = null;
+  let flightAge = 0;
   let whale: Whale | null = null;
   const clouds: Cloud[] = [];
   const twinkles: Twinkle[] = [];
@@ -383,8 +375,35 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       g.restore();
     } else g.drawImage(s.img, sx, sy, sw, sh, cx - ax, cy - ay, w, h);
     g.globalAlpha = 1;
-    if (roll) markDirty(cx - w, cy - w, w * 2, w * 2);
-    else markDirty(cx - Math.max(ax, w - ax), cy - Math.max(ay, h - ay), Math.max(ax, w - ax) * 2, Math.max(ay, h - ay) * 2);
+    const rx = Math.max(ax, w - ax);
+    const ry = Math.max(ay, h - ay);
+    const cos = Math.abs(Math.cos(roll));
+    const sin = Math.abs(Math.sin(roll));
+    const dx = rx * cos + ry * sin;
+    const dy = ry * cos + rx * sin;
+    markDirty(cx - dx, cy - dy, dx * 2, dy * 2);
+  };
+
+  // When WebGL is unavailable or the governor steps it down, the 2D
+  // layer still paints moving wave faces underneath the strips of spray.
+  const waveFace = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, alpha: number): void => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    const light = ctx.createLinearGradient(0, -.13, 0, .17);
+    light.addColorStop(0, 'rgba(166,248,233,0)');
+    light.addColorStop(.40, 'rgba(166,248,233,.35)');
+    light.addColorStop(.54, 'rgba(4,69,105,.28)');
+    light.addColorStop(1, 'rgba(4,69,105,0)');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.moveTo(-.65, .04);
+    ctx.bezierCurveTo(-.19, .02, .17, -.30, .65, 0);
+    ctx.bezierCurveTo(.36, -.04, -.07, .36, -.65, .04);
+    ctx.fill();
+    ctx.restore();
+    markDirty(x - size * .66, y - size * .32, size * 1.32, size * .7);
   };
 
   // ---- life update + draw (world coordinates)
@@ -392,22 +411,19 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     if (!L || cfg.still) return;
     const v = view();
     const d = L.nodeD;
-    // gulls
-    gullTimer -= dt;
-    if (cfg.gulls && gullTimer <= 0 && flights.length < 3) {
-      const span = Math.max(14, Math.min(34 * windowGrowth(), d * 0.2));
-      const f = gullFlight(rand, v, span);
-      flights.push({ ...f, span, seed: rand() * 10 });
+    // A lone gull passes through, then leave a quiet interval before the next one.
+    if (flight) {
+      flightAge += dt;
+      const { entryX, vx, span } = flight;
+      const x = entryX + vx * flightAge;
+      if (vx > 0 ? x > v.x1 + span : x < v.x0 - span) {
+        flight = null;
+        gullTimer = nextGap(rand, 2.5, 6, cfg.density);
+      }
+    } else if (cfg.gulls && (gullTimer -= dt) <= 0) {
+      flight = gullFlight(rand, v, Math.max(28, Math.min(49 * windowGrowth(), d * .27)));
+      flightAge = 0;
       st.gulls++;
-      gullTimer = nextGap(rand, 7, 18, cfg.density);
-    }
-    for (let i = flights.length - 1; i >= 0; i--) {
-      const f = flights[i];
-      f.x += f.vx * dt;
-      f.y += f.vy * dt;
-      const tail = f.span * 8;
-      const gone = f.vx > 0 ? f.x - tail > v.x1 + 40 : f.x + tail < v.x0 - 40;
-      if (gone || f.x < anchor - cw || f.x > anchor + cw * 2) flights.splice(i, 1);
     }
     // whale
     whaleTimer -= dt;
@@ -428,18 +444,23 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       whale.age += dt;
       if (whale.age > WHALE_LIFE) whale = null;
     }
-    // painted foam / sparkles (the water draws its own until they exist)
+    // Surface spray shares the water's direction. It also runs on the 2D fallback.
     const foam = sprites.foam;
     const sparkle = sprites.sparkle;
     if (foam || sparkle) {
       twinkleTimer -= dt;
-      const want = Math.round(((foam ? 6 : 0) + (sparkle ? 10 : 0)) * cfg.density);
+      const simpleWater = !wantWater() || !water.ready;
+      const want = Math.round(((foam ? 13 : 0) + (sparkle ? 10 : 0)) * cfg.density);
       if (twinkleTimer <= 0 && twinkles.length < want) {
-        twinkleTimer = 0.18;
+        twinkleTimer = simpleWater ? .065 : .12;
         const p = { x: v.x0 + rand() * (v.x1 - v.x0), y: v.top + rand() * Math.max(1, v.bottom - v.top) };
-        if (distToNodes(p, nodesPt) > d * 0.85) {
-          const isFoam = !!foam && (!sparkle || rand() < 0.4);
-          twinkles.push({ x: p.x, y: p.y, age: 0, life: isFoam ? 3.5 + rand() * 1.5 : 1.1 + rand() * 0.6, size: isFoam ? d * (0.25 + rand() * 0.2) : d * (0.08 + rand() * 0.05), variant: isFoam ? 0 : 1 });
+        if (distToNodes(p, nodesPt) > d * 0.8) {
+          const isFoam = !!foam && (!sparkle || rand() < (simpleWater ? .76 : .48));
+          twinkles.push({
+            x: p.x, y: p.y, age: 0, life: isFoam ? 2.8 + rand() * 2 : 1.1 + rand() * 0.6,
+            size: isFoam ? d * (0.52 + rand() * 0.52) : d * (0.08 + rand() * 0.05),
+            variant: isFoam ? Math.floor(rand() * foam.length) : -1,
+          });
         }
       }
       for (let i = twinkles.length - 1; i >= 0; i--) {
@@ -458,11 +479,18 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
 
     // painted foam / sparkles
     for (const t of twinkles) {
-      const s = (t.variant === 0 ? sprites.foam : sprites.sparkle)?.[0];
+      const spray = t.variant >= 0;
+      const s = spray ? sprites.foam?.[t.variant] : sprites.sparkle?.[0];
       if (!s) continue;
       const p = t.age / t.life;
       const a = Math.sin(Math.PI * p);
-      drawSprite(s, p * s.info.count, t.x, t.y, t.size, a * (t.variant === 0 ? 0.8 : 1), false);
+      if (spray) {
+        const x = t.x + t.size * (.5 - p) * .32;
+        const y = t.y + t.size * (p - .5) * .53;
+        const size = t.size * (.48 + p * .72);
+        if (!wantWater() || !water.ready) waveFace(g, x, y, size * 1.45, a * a);
+        drawSprite(s, 0, x, y, size, a * a * .82, false, .13 * (p - .5));
+      } else drawSprite(s, p * s.info.count, t.x, t.y, t.size, a, false);
     }
     // cloud shadows lie on the water (under the whale and the gulls): they pan with the chart,
     // the clouds a little faster, so a shadow slides under its cloud
@@ -531,29 +559,25 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       }
       markDirty(w.x - ringR, w.y - ringR * 0.45, ringR * 2, ringR * 0.9);
     }
-    // gulls: shadows first, then the birds
-    const painted = sprites.gull;
-    for (let pass = 0; pass < 2; pass++) {
-      for (const f of flights) {
-        const dir = f.vx > 0 ? 1 : -1;
-        for (let b = 0; b < f.count; b++) {
-          const { trail, rise, scale, bank, flap } = gullPose(life, f.seed, b);
-          const x = f.x - dir * trail * f.span;
-          const y = f.y + rise * f.span;
-          const span = f.span * scale;
-          if (pass === 0) {
-            if (!painted) {
-              drawGullShadow(g, x + f.span * 0.6, y + f.span * 1.5, span * 0.9, flap);
-              markDirty(x + f.span * 0.1, y + f.span * 1.1, f.span * 1.1, f.span * 0.8);
-            }
-          } else if (painted) {
-            const s = painted[b % painted.length];
-            drawSprite(s, flap * s.info.count, x, y, span * 1.15, 1, dir < 0, dir * bank);
-          } else {
-            drawGull(g, x, y, span, flap, dir as 1 | -1);
-            markDirty(x - f.span * 0.6, y - f.span * 0.4, f.span * 1.2, f.span * 0.8);
-          }
-        }
+    if (flight) {
+      const { x, y, rotation, span, flap } = gullPose(flight, flightAge);
+      const sprite = sprites.gull?.[0];
+      const sx = x + span * .44;
+      const sy = y + span * .83;
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(rotation);
+      drawGullShadow(g, 0, 0, span * .9, flap);
+      g.restore();
+      markDirty(sx - span, sy - span, span * 2, span * 2);
+      if (sprite) drawSprite(sprite, flap * sprite.info.count, x, y, span * 1.15, 1, false, rotation);
+      else {
+        g.save();
+        g.translate(x, y);
+        g.rotate(rotation);
+        drawGull(g, 0, 0, span, flap, 1);
+        g.restore();
+        markDirty(x - span, y - span, span * 2, span * 2);
       }
     }
     // clouds, parallax: a little faster than the chart
@@ -619,8 +643,8 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     wf.tileW = viewH * seaAspect;
     wf.phase = clock / SEA_PERIOD;
     wf.amp = cfg.amp;
-    wf.foam = sprites.foam ? 0 : 1;
-    wf.glint = sprites.sparkle ? 0 : cfg.density;
+    wf.foam = cfg.still ? 0 : Math.min(1, cfg.density + .18);
+    wf.glint = sprites.sparkle ? cfg.density * .45 : cfg.density;
     wf.shadow = sprites.cloudShadow ? 0 : 1;
     const sl = frameSl;
     wf.hint[0] = hintScreen[0] + sl;
@@ -727,7 +751,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     if (before.tier !== cfg.tier) sizeCanvases();
     if (cfg.still) {
       stop();
-      flights.length = 0;
+      flight = null;
       whale = null;
       twinkles.length = 0;
       requestStill();
@@ -870,7 +894,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       sizeCanvases();
       buildCalm();
       buildClouds();
-      flights.length = 0;
+      flight = null;
       twinkles.length = 0;
       whale = null;
       // the life layer runs at once; the water fades in over the CSS painting when it is ready

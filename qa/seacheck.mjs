@@ -21,7 +21,7 @@ async function open(name, { w = 1920, h = 1080, dpr = 1, touch = false, query = 
   page.on('console', (m) => {
     if (m.type() === 'error') problems.push(`${name}: console ${m.text()}`);
   });
-  await page.goto(`${BASE}/2d.html?lang=en&desktop=${touch ? 0 : 1}${query}`);
+  await page.goto(`${BASE}/2d.html?map=1&lang=en&desktop=${touch ? 0 : 1}${query}`);
   await page.waitForFunction(() => !!window.__sea && !document.getElementById('boot'), null, { timeout: 60000 });
   await sleep(2000);
   return { ctx, page };
@@ -33,6 +33,24 @@ const framesOver = async (page, ms) => {
   await sleep(ms);
   return (await stats(page)).frames - a;
 };
+// Painted strips replace the CSS pennant and ripple. Sample actual displayed
+// frames so loading a frozen texture cannot make the motion check pass.
+async function stripFrames(page) {
+  return page.evaluate(async () => {
+    const count = (target) => new Set(target).size;
+    const strips = ['.pu-ship-strip', '.pu-node-ripple.strip > i'].map(sel => document.querySelector(sel));
+    const samples = strips.map(() => []);
+    for (let i = 0; i < 9; i++) {
+      strips.forEach((el, j) => {
+        if (el?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) {
+          samples[j].push(getComputedStyle(el).backgroundPosition);
+        }
+      });
+      await new Promise(resolve => setTimeout(resolve, 105));
+    }
+    return samples.map((frames, i) => strips[i] ? count(frames) : null);
+  });
+}
 const motionAnims = (page) =>
   page.evaluate(() =>
     document
@@ -53,7 +71,10 @@ function expect(name, ok, detail) {
   const anims = await motionAnims(page);
   expect('high: WebGL water live', s.gl && (await page.evaluate(() => document.querySelector('.pu-map').classList.contains('sea-live'))), JSON.stringify(s.waterPx));
   expect('high: sea loop draws', n > 20, `${n} frames / 2 s`);
-  expect('high: islands bob, ship rocks, ripple ring', ['pu-medal-bob', 'pu-ship-bob', 'pu-pennant', 'pu-ripple'].every((k) => anims.includes(k)), [...new Set(anims)].join(','));
+  const [sail, ripple] = await stripFrames(page);
+  expect('high: islands bob, ship rocks', ['pu-medal-bob', 'pu-ship-bob'].every((k) => anims.includes(k)), [...new Set(anims)].join(','));
+  expect('high: sail animates', sail === null ? anims.includes('pu-pennant') : sail > 1, sail === null ? 'CSS' : sail + ' frames');
+  expect('high: ripple animates', ripple === null ? anims.includes('pu-ripple') : ripple > 1, ripple === null ? 'CSS' : ripple + ' frames');
   // hidden tab
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
@@ -92,6 +113,8 @@ function expect(name, ok, detail) {
   const anims = await motionAnims(page);
   expect('reduced motion: still', s.still && s.frames >= 1 && n <= 1, `frames ${s.frames}, +${n} in 2 s`);
   expect('reduced motion: no bob / ship / ripple animation', anims.length === 0, anims.join(','));
+  const frames = await stripFrames(page);
+  expect('reduced motion: painted strips stay still', frames.every(n => n === null || n <= 1), JSON.stringify(frames));
   // panning a still sea still covers the view
   await page.evaluate(() => (document.querySelector('.pu-map-scroll').scrollLeft = 1e6));
   await sleep(500);
@@ -136,7 +159,7 @@ function expect(name, ok, detail) {
   await ctx.close();
 }
 
-// 5. Auto on a software rasteriser (this headless SwiftShader): the water stays the still painting,
+// 5. Auto on a software rasteriser (this headless SwiftShader): the 2D canvas animates over the painting,
 //    the clouds / gulls / islands still move
 {
   const { ctx, page } = await open('auto software', { query: '' });
@@ -146,7 +169,7 @@ function expect(name, ok, detail) {
     display: getComputedStyle(document.querySelector('.pu-sea-water')).display,
     live: document.querySelector('.pu-map').classList.contains('sea-live'),
   }));
-  expect('auto + software: water off, painting stays', !s.gl && water.display === 'none' && !water.live, JSON.stringify(water));
+  expect('auto + software: GL off, painting stays', !s.gl && water.display === 'none' && !water.live, JSON.stringify(water));
   expect('auto + software: life still moves', n > 20, `${n} frames / 2 s`);
   await ctx.close();
 }

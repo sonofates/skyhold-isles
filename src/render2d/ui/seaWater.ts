@@ -1,8 +1,8 @@
 /**
  * The world map's water: one WebGL pass over the painted sea texture (ui/sea.webp, tiled east).
- * Per pixel: a slow two-layer noise displacement of the painting (never more than ~2.5 css px), a
- * soft swell light, drifting cloud shadows, foam that swells and fades on the crests, and sun glints
- * twinkling in open water. Everything is in world coordinates, so the water stays glued to the chart
+ * Two crossing swells displace the painted surf. Their slopes light the wave faces and
+ * break the crests into moving foam. Cloud shadows and sun glints drift
+ * across open water. Everything is in world coordinates, so the water stays glued to the chart
  * while it pans; every periodic term completes whole cycles per `SEA_PERIOD`, so the loop is seamless.
  * A calm mask (white = open sea) keeps foam and glints away from the islands, their labels, the title
  * band and the hint. One draw call, no allocations per frame.
@@ -43,28 +43,45 @@ void main() {
   float calm = texture2D(uCalm, w * uCalmXf).r;
   vec2 hin = smoothstep(uHint.xy - 28.0, uHint.xy, w) * (1.0 - smoothstep(uHint.zw, uHint.zw + 28.0, w));
   calm *= (1.0 - hin.x * hin.y) * smoothstep(uTop * 0.75, uTop, w.y);
-  vec4 f = texture2D(uNoise, w / 120.0 + vec2(6.0, -4.0) * uPh + 0.71);
-  // Swell travels across the painted surf. Both wave trains close at the loop seam.
-  float lift = sin(dot(w, vec2(0.012, 0.042)) + TAU * (uPh * 26.0 + a.r * 0.28));
-  float chop = sin(dot(w, vec2(-0.021, 0.075)) + TAU * (uPh * 39.0 + b.g * 0.4));
-  vec2 d = (a.rg - 0.5) * 0.65 + (b.gr - 0.5) * 0.46 + (f.gr - 0.5) * 0.24;
-  d += vec2(0.09 * lift - 0.05 * chop, 0.26 * lift + 0.09 * chop) * calm;
-  vec2 uv = (w + d * uFx.x * (0.5 + 0.5 * calm)) / uTile;
+  // The camera looks down on the swells at an angle. Shorter waves propagate
+  // more slowly. Phase offsets are integer cycles across the whole loop.
+  float unit = clamp(uTile.y / 640.0, 0.72, 1.75);
+  vec2 p = w / unit;
+  vec4 f = texture2D(uNoise, p / vec2(250.0, 85.0) - vec2(11.0, 23.0) * uPh);
+  float roll = dot(p, vec2(-0.009, 0.048)) - TAU * (uPh * 46.0 + a.r * 0.52);
+  float ripple = dot(p, vec2(0.022, 0.091)) - TAU * (uPh * 63.0 + b.g * 0.34);
+  float lift = sin(roll);
+  float chop = sin(ripple);
+  float face = cos(roll);
+  float crossFace = cos(ripple);
+  // Rotate the displacement through each crest. The artwork rises, leans
+  // forward and falls back in the trough instead of sliding as a single tile.
+  vec2 drift = vec2(0.48 * face - 0.29 * crossFace, 0.85 * lift + 0.24 * chop);
+  drift += (a.rg - 0.5) * 0.78 + (b.gr - 0.5) * 0.35 + (f.rg - 0.5) * 0.13;
+  drift.y *= smoothstep(0.0, 22.0 * unit, min(w.y, uTile.y - w.y));
+  vec2 uv = (w + drift * unit * uFx.x) / uTile;
   uv.y = clamp(uv.y, 0.001, 0.999);
   vec3 col = texture2D(uSea, uv).rgb;
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
-  float swell = (a.b - 0.5) * 0.6 + (b.b - 0.5) * 0.5;
-  col *= 1.0 + swell * 0.04 + (lift * 0.021 + chop * 0.008) * calm;
+  float swell = (a.b - 0.5) * 0.6 + (b.b - 0.5) * 0.4;
+  float light = 0.10 * face + 0.055 * crossFace + 0.09 * swell;
+  col *= 1.0 + light * (0.52 + 0.48 * calm);
   if (uFx.w > 0.0) {
     float c = texture2D(uNoise, w / 1900.0 + vec2(2.0, 1.0) * uPh + 0.61).a;
     col *= 1.0 - smoothstep(0.52, 0.72, c) * 0.1 * uFx.w;
   }
   if (uFx.y > 0.0) {
-    float crest = smoothstep(0.52, 0.72, lum + (a.r - 0.5) * 0.2);
-    float fleck = texture2D(uNoise, w / 90.0 + vec2(-7.0, 4.0) * uPh).r;
-    float pulse = smoothstep(-0.2, 0.95, lift * 0.77 + chop * 0.32);
-    float foam = crest * smoothstep(0.5, 0.78, fleck) * pulse;
-    col = mix(col, vec3(0.95, 0.98, 0.93), foam * 0.5 * calm * uFx.y);
+    // Broken, brush-like streaks appear where two waves meet. Short spray
+    // rides the advancing ridge. Preserve the shadows under the map pieces.
+    vec4 fleck = texture2D(uNoise, p / vec2(107.0, 31.0) - vec2(19.0, 95.0) * uPh);
+    float ridge = lift * 0.67 + chop * 0.33;
+    float fold = smoothstep(0.58, 0.95, ridge + (f.b - 0.5) * 0.37);
+    float streak = smoothstep(0.42, 0.75, fleck.g * 0.74 + f.r * 0.26);
+    float lip = 1.0 - smoothstep(0.03, 0.19, abs(face + 0.25 * crossFace + 0.34 * (fleck.r - 0.5)));
+    float surf = smoothstep(0.61, 0.88, lum) * smoothstep(-0.32, 0.86, face);
+    float foam = fold * (0.065 + streak * 0.23 + lip * (0.22 + 0.48 * streak)) + surf * streak * 0.60;
+    col *= 1.0 - 0.085 * fold * smoothstep(-0.15, 0.4, face) * calm;
+    col = mix(col, vec3(0.89, 1.0, 0.96), min(0.86, foam) * calm * uFx.y);
   }
   if (uFx.z > 0.0) {
     vec2 cell = floor(w / 34.0);
