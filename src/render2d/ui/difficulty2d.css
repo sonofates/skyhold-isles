@@ -133,30 +133,20 @@
   color: #3f6e2c;
 }
 
-/*
- * Short screens (landscape phones): the selector does not get a row of its own: the planks sit on
- * the left with their rule line (off Normal) under them, Play on the right, centred on both.
- */
+/* On short screens Play and the difficulty buttons share a line and stretch to the same
+   height. Keep the optional rule on its own line so it never shifts Play off that axis. */
 @media (max-height: 480px) {
   .pu-brief-actions:has(> .pu-diff) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'row play'
-      'desc play';
-    align-items: center;
+    flex-flow: row wrap;
+    align-items: stretch;
     column-gap: calc(var(--s) * 1.6);
     row-gap: calc(var(--s) * 0.2);
     margin-top: calc(var(--s) * 0.3);
-    padding-top: calc(var(--s) * 0.6);
+    padding-top: calc(var(--s) * 0.2);
   }
 
   .pu-brief-actions > .pu-diff {
     display: contents;
-  }
-
-  .pu-brief-actions > .pu-plank {
-    grid-area: play;
   }
 
   .pu-plank.primary.pu-brief-play {
@@ -164,15 +154,11 @@
     min-width: calc(var(--s) * 17);
   }
 
-  .pu-diff-row {
-    grid-area: row;
-    justify-self: center;
-  }
-
   .pu-diff-desc {
-    grid-area: desc;
-    justify-self: center;
+    order: 1;
+    flex-basis: 100%;
     font-size: calc(var(--s) * 1.15);
+    text-wrap: balance;
   }
 
   .pu-diff-opt {
@@ -200,8 +186,25 @@
     gap: calc(var(--s) * 1.1);
   }
 
-  .pu-brief-actions:has(> .pu-diff) {
-    padding-top: calc(var(--s) * 0.2);
+  /* Keep the action label on the same baseline as the choices. Long locked-island
+     instructions still use the regular two-line button. */
+  .pu-brief-play:enabled .pu-plank-sub {
+    display: inline-block;
+    margin: 0 0 0 0.7em;
+    padding-left: 0.7em;
+    border-left: 1px solid rgb(255 249 230 / 55%);
+    vertical-align: 0.08em;
+  }
+}
+
+/* On the wide replay sheet, reserve one line even on Normal so changing difficulty
+   doesn't move the touch targets under the player's finger. */
+@media (min-width: 741px) and (max-height: 480px) {
+  html.pu-phone .pu-brief.has-modes .pu-brief-actions:has(.pu-diff-desc[hidden])::after {
+    content: '';
+    flex-basis: 100%;
+    font-size: var(--ui-font-caption);
+    height: 1.2em;
   }
 }
 
@@ -347,10 +350,8 @@ html.pu-phone .pu-diff-badge {
 }
 
 @media (max-width: 740px) {
-  html.pu-phone .pu-brief-actions:has(> .pu-diff) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  html.pu-phone .pu-brief-actions:has(> .pu-diff),
+  html.pu-phone .pu-diff-row {
     gap: 8px;
   }
 
@@ -364,12 +365,7 @@ html.pu-phone .pu-diff-badge {
    Keep the chosen text size, the records, and at least 44px targets; trim only vertical chrome. */
 @media (max-width: 740px) and (max-height: 400px) {
   html.pu-phone .pu-brief-actions:has(> .pu-diff) {
-    gap: 4px;
     padding-top: 4px;
-  }
-
-  html.pu-phone .pu-diff-row {
-    gap: 8px;
   }
 
   html.pu-phone .pu-diff-opt,

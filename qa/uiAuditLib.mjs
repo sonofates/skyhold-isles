@@ -11,6 +11,7 @@
 //  - cramped:   a CSS-drawn card (background / border, no art) whose text comes closer than the
 //               minimum padding to its edge.
 //  - covered:   a badge / close button / check / ribbon overlay lying over text.
+//  - alignment: the Play button is offset from difficulty buttons on the same line.
 //  - font:      a glyph that is not drawn with Fredoka (falls back to another font).
 //
 // `auditPage(opts)` returns { problems: [{kind, text, detail}], stats }.
@@ -265,6 +266,24 @@ export function auditPage(opts) {
       const host = ov.parentElement;
       if (!host || !host.contains(pe)) continue;
       if (hit(orr, tr)) add('covered', pe, n.nodeValue, `under ${label(ov)}`);
+    }
+  }
+  // A rule below the difficulty options must not move Play down by half a line.
+  // When Play wraps below the selector, the two rows have independent heights.
+  for (const root of roots) {
+    for (const play of root.querySelectorAll('.pu-brief-play')) {
+      if (!visible(play)) continue;
+      const p = play.getBoundingClientRect();
+      const opts = [...play.parentElement.querySelectorAll('.pu-diff-opt')].filter(visible).map(e => e.getBoundingClientRect());
+      if (!opts.length || p.top >= opts[0].bottom || opts[0].top >= p.bottom) continue;
+      if (opts.some(r => Math.abs(p.top - r.top) > 1 || Math.abs(p.bottom - r.bottom) > 1)) {
+        add('alignment', play, play.textContent, `Play [${p.top}, ${p.bottom}] vs difficulty [${opts[0].top}, ${opts[0].bottom}]`);
+      }
+      if (document.documentElement.classList.contains('pu-phone')) {
+        const row = [...opts, p];
+        const gaps = opts.map((r, i) => row[i + 1].left - r.right);
+        if (Math.max(...gaps) - Math.min(...gaps) > 1) add('alignment', play, play.textContent, `uneven gaps: ${gaps.join(', ')}`);
+      }
     }
   }
   // Buttons cut by the screen or by their board's scroll box (the main action must be reachable

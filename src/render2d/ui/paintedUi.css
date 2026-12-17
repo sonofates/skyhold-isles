@@ -3268,19 +3268,6 @@ html.pu-phone .pu-plank.primary.pu-brief-play {
   }
 }
 
-/* The narrow layout normally stacks Play. Use any spare width on first visits and wrap
-   naturally when enlarged text or safe insets need it. */
-@media (max-width: 740px) and (max-height: 440px) {
-  html.pu-phone .pu-brief:has(.pu-brief-tactic) .pu-brief-actions:has(> .pu-diff) {
-    flex-flow: row wrap;
-    justify-content: center;
-  }
-
-  html.pu-phone .pu-brief:has(.pu-brief-tactic) .pu-diff-desc {
-    order: 1;
-  }
-}
-
 /* Short phones (844x390, 667x375): tighter info rows keep the loadout in view above the fold; at
    667 the briefing stacks and scrolls, so the medal shrinks too and the modes follow under the fade
    and the chevron (audit #7). */
