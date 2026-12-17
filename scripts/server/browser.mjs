@@ -111,14 +111,21 @@ async function checkResultActions(page) {
       const s = globalThis.getComputedStyle(el);
       return {
         label: el.textContent,
-        style: [s.fontFamily, s.fontWeight, s.fontSize, s.color, s.backgroundImage, s.borderRadius, s.height],
+        primary: el.matches('.actions .main'),
+        style: [s.fontFamily, s.fontWeight, s.fontSize, s.borderRadius, s.height],
+        face: [s.color, s.backgroundImage],
         fits: el.scrollWidth <= el.clientWidth + 1,
       };
     }),
   );
   assert.ok(actions.length >= 4);
+  const primary = actions.filter((a) => a.primary);
+  assert.equal(primary.length, 1, 'Expected a single main action');
+  const secondary = actions.find((a) => !a.primary);
+  assert.notEqual(primary[0].face[1], secondary.face[1], 'Main action must stand out');
   for (const action of actions) {
     assert.deepEqual(action.style, actions[0].style, 'Mismatched result action ' + action.label);
+    if (!action.primary) assert.deepEqual(action.face, secondary.face, 'Mismatched secondary ' + action.label);
     assert.ok(action.fits, 'Clipped result action ' + action.label);
   }
   // With no native Share sheet, the remaining two buttons line up with the navigation pair.

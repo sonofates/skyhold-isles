@@ -189,7 +189,6 @@ dialog.rescue-card {
 .rescue-card p { margin: .65em auto; max-width: 28ch; text-wrap: balance }
 .rescue-card .status { color: #793618; font-size: .9em; min-height: 1.25em }
 .rescue-card .demo-action { margin: 5px; --action-size: clamp(16px, 2vw, 20px); padding-inline: .85em }
-.rescue-card .demo-action.gold { box-shadow: inset 0 0 0 2px #ffce77, 0 2px var(--action-edge) }
 .counts, #totals:not([hidden]) {
   display: flex;
   justify-content: center;

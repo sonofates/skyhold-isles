@@ -521,15 +521,16 @@ export class EndPanel {
     this.layoutHero(Lb, f, r);
     this.layoutDiffTag(Lb, fitted.diffSpot);
     for (const b of this.buttons) b.root.visible = shown.includes(b);
-    const main = primaryEndAction(this.summary?.won ?? false);
+    const main = this.primaryAction();
     shown.forEach((b, i) => {
       const k = i - (shown.length - 1) / 2;
       b.r = r;
       b.root.position.set(L.summary.x + k * r * step, S.btnY);
-      // Retain the circular touch target and the same gold inset as the selected menu command.
+      // Mirror the play/resume buttons without changing the circular touch target.
+      const primary = b.action === main;
       b.bg.clear().circle(0, 0, r).fill(0x4b2315)
-        .circle(0, -r * .035, r * .89).fill(b.action === main ? 0xffce77 : 0xca8951)
-        .circle(0, -r * .035, r * .82).fill(0x71391f);
+        .circle(0, -r * .035, r * .89).fill(primary ? 0xffda83 : 0xca8951)
+        .circle(0, -r * .035, r * .82).fill(primary ? 0x0b6740 : 0x71391f);
       b.glyph.scale.set(r / 19);
       b.glyph.y = -r * .035;
       fitWidth(b.label, r * (step - 0.12));
