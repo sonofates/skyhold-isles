@@ -44,13 +44,17 @@ void main() {
   vec2 hin = smoothstep(uHint.xy - 28.0, uHint.xy, w) * (1.0 - smoothstep(uHint.zw, uHint.zw + 28.0, w));
   calm *= (1.0 - hin.x * hin.y) * smoothstep(uTop * 0.75, uTop, w.y);
   vec4 f = texture2D(uNoise, w / 120.0 + vec2(6.0, -4.0) * uPh + 0.71);
-  vec2 d = (a.rg - 0.5) + (b.gr - 0.5) * 0.8 + (f.gr - 0.5) * 0.55;
+  // Swell travels across the painted surf. Both wave trains close at the loop seam.
+  float lift = sin(dot(w, vec2(0.012, 0.042)) + TAU * (uPh * 26.0 + a.r * 0.28));
+  float chop = sin(dot(w, vec2(-0.021, 0.075)) + TAU * (uPh * 39.0 + b.g * 0.4));
+  vec2 d = (a.rg - 0.5) * 0.65 + (b.gr - 0.5) * 0.46 + (f.gr - 0.5) * 0.24;
+  d += vec2(0.09 * lift - 0.05 * chop, 0.26 * lift + 0.09 * chop) * calm;
   vec2 uv = (w + d * uFx.x * (0.5 + 0.5 * calm)) / uTile;
   uv.y = clamp(uv.y, 0.001, 0.999);
   vec3 col = texture2D(uSea, uv).rgb;
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
   float swell = (a.b - 0.5) * 0.6 + (b.b - 0.5) * 0.5;
-  col *= 1.0 + swell * 0.05;
+  col *= 1.0 + swell * 0.04 + (lift * 0.021 + chop * 0.008) * calm;
   if (uFx.w > 0.0) {
     float c = texture2D(uNoise, w / 1900.0 + vec2(2.0, 1.0) * uPh + 0.61).a;
     col *= 1.0 - smoothstep(0.52, 0.72, c) * 0.1 * uFx.w;
@@ -58,7 +62,7 @@ void main() {
   if (uFx.y > 0.0) {
     float crest = smoothstep(0.52, 0.72, lum + (a.r - 0.5) * 0.2);
     float fleck = texture2D(uNoise, w / 90.0 + vec2(-7.0, 4.0) * uPh).r;
-    float pulse = 0.5 + 0.5 * sin(TAU * (uPh * 48.0 + b.b * 2.0));
+    float pulse = smoothstep(-0.2, 0.95, lift * 0.77 + chop * 0.32);
     float foam = crest * smoothstep(0.5, 0.78, fleck) * pulse;
     col = mix(col, vec3(0.95, 0.98, 0.93), foam * 0.5 * calm * uFx.y);
   }

@@ -211,3 +211,20 @@ export function seaRng(seed: number): () => number {
     return (s >>> 0) / 4294967296;
   };
 }
+
+/** Local wing timing, lift and depth for each member of a loose group.
+ * An integer number of beats leaves the wings open at both ends of the glide. */
+export function gullPose(time: number, seed: number, index: number) {
+  const phase = seed * 2.7 + index * 2.4;
+  const offset = time * (0.75 + index * 0.085) + phase;
+  const beatTime = (time / (3.65 + 0.37 * Math.sin(phase)) + seed + index * 0.38) % 1;
+  const beats = index === 1 ? 4 : 3;
+  const bank = Math.cos(offset) * 0.16 + Math.sin(offset * 0.51) * 0.045;
+  return {
+    trail: index * 2.95 + 0.54 * Math.sin(phase + time * 0.53),
+    rise: (index === 0 ? 0 : index === 1 ? 1.35 : -1.05) + Math.sin(offset) * 0.67 + Math.cos(offset * 0.53) * 0.55,
+    scale: 1 - index * 0.105 + 0.055 * Math.sin(offset),
+    flap: beatTime < 0.4 ? ((beatTime / 0.4) * beats) % 1 : 0,
+    bank,
+  };
+}

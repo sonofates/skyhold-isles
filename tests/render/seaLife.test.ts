@@ -6,6 +6,7 @@ import {
   distToRoute,
   frameWindowSlow,
   gullFlight,
+  gullPose,
   nextGap,
   SEA_PERIOD,
   seaConfig,
@@ -247,4 +248,11 @@ describe('sea: painted sprites from the manifest', () => {
     expect(parseStrip(null, 384, 64, 8, true).count).toBe(1);
     expect(parseStrip(null, 300, 140, 1)).toMatchObject({ count: 1, frameW: 300, frameH: 140 });
   });
+});
+
+it('gulls separate in depth, bank and coast on independent wing cycles', () => {
+  const flock = Array.from({ length: 120 }, (_, i) => [0, 1, 2].map(b => gullPose(i / 20, 0.75, b)));
+  expect(flock.every(([a,b,c]) => b.trail - a.trail > 1.5 && c.trail - b.trail > 1.5)).toBe(true);
+  expect(flock.some(([a,b]) => a.flap === 0 && b.flap > 0)).toBe(true);
+  expect(flock.some(([a,b]) => a.bank * b.bank < 0 && Math.abs(a.rise - b.rise) > 1)).toBe(true);
 });

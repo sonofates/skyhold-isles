@@ -30,6 +30,7 @@ import {
   distToNodes,
   frameWindowSlow,
   gullFlight,
+  gullPose,
   nextGap,
   SEA_PERIOD,
   seaConfig,
@@ -366,22 +367,24 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
     dirtyNext.push(x - 2, y - 2, w + 4, h + 4);
   };
 
-  const drawSprite = (s: SeaSprite, frame: number, cx: number, cy: number, w: number, alpha: number, flip: boolean): void => {
+  const drawSprite = (s: SeaSprite, frame: number, cx: number, cy: number, w: number, alpha: number, flip: boolean, roll = 0): void => {
     if (!g) return;
     const [sx, sy, sw, sh] = frameRect(s.info, frame);
     const h = (w * sh) / sw;
     const ax = s.info.anchor ? (s.info.anchor[0] / sw) * w : w / 2;
     const ay = s.info.anchor ? (s.info.anchor[1] / sh) * h : h / 2;
     g.globalAlpha = alpha;
-    if (flip) {
+    if (flip || roll) {
       g.save();
       g.translate(cx, cy);
-      g.scale(-1, 1);
+      if (roll) g.rotate(roll);
+      if (flip) g.scale(-1, 1);
       g.drawImage(s.img, sx, sy, sw, sh, -ax, -ay, w, h);
       g.restore();
     } else g.drawImage(s.img, sx, sy, sw, sh, cx - ax, cy - ay, w, h);
     g.globalAlpha = 1;
-    markDirty(cx - Math.max(ax, w - ax), cy - Math.max(ay, h - ay), Math.max(ax, w - ax) * 2, Math.max(ay, h - ay) * 2);
+    if (roll) markDirty(cx - w, cy - w, w * 2, w * 2);
+    else markDirty(cx - Math.max(ax, w - ax), cy - Math.max(ay, h - ay), Math.max(ax, w - ax) * 2, Math.max(ay, h - ay) * 2);
   };
 
   // ---- life update + draw (world coordinates)
@@ -402,7 +405,7 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       const f = flights[i];
       f.x += f.vx * dt;
       f.y += f.vy * dt;
-      const tail = f.span * 5;
+      const tail = f.span * 8;
       const gone = f.vx > 0 ? f.x - tail > v.x1 + 40 : f.x + tail < v.x0 - 40;
       if (gone || f.x < anchor - cw || f.x > anchor + cw * 2) flights.splice(i, 1);
     }
@@ -534,21 +537,20 @@ export function mountSea(root: HTMLElement, world: HTMLElement, scroll: HTMLElem
       for (const f of flights) {
         const dir = f.vx > 0 ? 1 : -1;
         for (let b = 0; b < f.count; b++) {
-          const x = f.x - dir * b * f.span * 1.35;
-          const y = f.y + (b % 2 ? 1 : -1) * b * f.span * 0.45;
-          // a few beats, then a glide
-          const cyc = (life * 0.55 + f.seed + b * 0.21) % 1;
-          const flap = cyc < 0.45 ? ((life * 2.6 + b * 0.3) % 1) : 0;
+          const { trail, rise, scale, bank, flap } = gullPose(life, f.seed, b);
+          const x = f.x - dir * trail * f.span;
+          const y = f.y + rise * f.span;
+          const span = f.span * scale;
           if (pass === 0) {
             if (!painted) {
-              drawGullShadow(g, x + f.span * 0.6, y + f.span * 1.5, f.span * 0.9, flap);
+              drawGullShadow(g, x + f.span * 0.6, y + f.span * 1.5, span * 0.9, flap);
               markDirty(x + f.span * 0.1, y + f.span * 1.1, f.span * 1.1, f.span * 0.8);
             }
           } else if (painted) {
             const s = painted[b % painted.length];
-            drawSprite(s, flap * s.info.count, x, y, f.span * 1.15, 1, dir < 0);
+            drawSprite(s, flap * s.info.count, x, y, span * 1.15, 1, dir < 0, dir * bank);
           } else {
-            drawGull(g, x, y, f.span, flap, dir as 1 | -1);
+            drawGull(g, x, y, span, flap, dir as 1 | -1);
             markDirty(x - f.span * 0.6, y - f.span * 0.4, f.span * 1.2, f.span * 0.8);
           }
         }
