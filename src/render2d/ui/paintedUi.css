@@ -1017,15 +1017,12 @@
 }
 
 .pu-tally small {
-  font-size: .94em;
+  font-size: inherit;
   font-weight: 600;
 }
 .pu-topbar-right .pu-tally {
   font-variant-numeric: tabular-nums;
   gap: .22em;
-}
-.pu-topbar-right:not(.tight):has(.pu-round-label) .pu-tally {
-  margin-top: calc(var(--s) * 1.05);
 }
 
 .pu-map-scroll.dragging {
@@ -2899,10 +2896,6 @@ html.pu-phone .pu-tally {
   --ph: var(--ui-tap);
   min-height: var(--ui-tap);
   font-size: var(--ui-font-btn);
-}
-
-html.pu-phone .pu-tally small {
-  font-size: .96em;
 }
 
 html.pu-phone .pu-tabs {

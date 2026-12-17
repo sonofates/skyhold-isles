@@ -9,10 +9,12 @@ const BASE = arg('base') ?? 'http://127.0.0.1:4381';
 const OUT = arg('out') ?? '/tmp/n2opus-capgap';
 mkdirSync(OUT, { recursive: true });
 const SIZES = [
+  [2313, 1261, false],
   [2000, 991, false],
   [1366, 768, false],
   [1024, 768, false],
   [932, 430, true],
+  [915, 412, true],
   [844, 390, true],
   [667, 375, true],
 ];
@@ -32,22 +34,32 @@ for (const lang of ['en', 'tr']) {
         [scale, lang],
       );
       const page = await ctx.newPage();
-      await page.goto(`${BASE}/2d.html?lang=${lang}${touch ? '' : '&desktop=1'}`);
+      await page.goto(`${BASE}/2d.html?map=1&lang=${lang}${touch ? '' : '&desktop=1'}`);
       await page.waitForSelector('[data-testid="map2d-logbook"]');
-      await page.waitForTimeout(2200);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const r = await page.evaluate(() => {
         const row = document.querySelector('.pu-topbar-right');
-        const caps = [...row.querySelectorAll(':scope > * > .pu-round-label')].map((l) => {
+        const caps = [...row.querySelectorAll(':scope > * > .pu-round-label')].filter(l => l.getClientRects().length).map((l) => {
           const b = l.getBoundingClientRect();
           return { t: l.textContent, l: Math.round(b.left), r: Math.round(b.right) };
         });
         const gaps = caps.slice(1).map((c, i) => c.l - caps[i].r);
         const banner = document.querySelector('.pu-title-banner')?.getBoundingClientRect();
-        const tally = document.querySelector('.pu-tally')?.getBoundingClientRect();
-        return { caps, gaps, right: caps.at(-1)?.r ?? 0, bannerRight: Math.round(banner?.right ?? 0), tallyLeft: Math.round(tally?.left ?? 0), margins: [...row.children].map((c) => c.style.marginLeft || '0') };
+        const plaque = row.querySelector('.pu-tally');
+        const tally = plaque.getBoundingClientRect();
+        const center = (box) => box.top + box.height / 2;
+        const offsets = [...row.querySelectorAll(':scope > .pu-round')].filter(b => b.getClientRects().length)
+          .map(b => Math.abs(center(b.getBoundingClientRect()) - center(tally)));
+        const sizes = ['b', 'small'].map(sel => getComputedStyle(plaque.querySelector(sel)).fontSize);
+        return { offsets, sizes, gaps, right: caps.at(-1)?.r ?? 0, bannerRight: Math.round(banner?.right ?? 0), tallyLeft: Math.round(tally.left), margins: [...row.children].map((c) => c.style.marginLeft || '0') };
       });
       const tag = `${lang} ${W}x${H} ui${scale}`;
       const probs = [];
+      if (!r.offsets.length || r.offsets.some(d => d > 0.5)) probs.push(`tally offset ${r.offsets.join(',')}`);
+      if (r.sizes[0] !== r.sizes[1]) probs.push(`tally fonts ${r.sizes.join('/')}`);
       if (r.gaps.some((g) => g < 5)) probs.push(`gap ${Math.min(...r.gaps)}`);
       if (r.right > W) probs.push(`caption off screen (${r.right} > ${W})`);
       if (r.tallyLeft < r.bannerRight) probs.push(`tally ${r.tallyLeft} under banner ${r.bannerRight}`);
