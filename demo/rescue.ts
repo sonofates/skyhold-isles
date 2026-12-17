@@ -74,7 +74,7 @@ function element<K extends keyof HTMLElementTagNameMap>(kind: K, cls: string, te
   e.textContent = text;
   return e;
 }
-function button(label: string, fn: () => void, cls = 'gold') {
+function button(label: string, fn: () => void, cls: string) {
   const b = element('button', cls, label);
   b.onclick = fn;
   return b;
@@ -105,8 +105,8 @@ export function ready(tr: boolean, name: string, lives: number, gold: number, be
       panel.close();
       panel.remove();
       begin();
-    }),
-    button(tr ? 'Adalara dön' : 'All islands', () => location.assign('/2d.html'), 'back'),
+    }, 'demo-action gold'),
+    button(tr ? 'Adalara dön' : 'All islands', () => location.assign('/2d.html'), 'demo-action back'),
   );
   panel.showModal();
 }

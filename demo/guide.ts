@@ -6,7 +6,7 @@ export function buildGuide(tr: boolean) {
   const marker = document.createElement('div');
   marker.className = 'build-focus';
   const confirm = document.createElement('button');
-  confirm.className = 'gold build-confirm';
+  confirm.className = 'demo-action gold build-confirm';
   marker.hidden = confirm.hidden = true;
   document.body.append(marker, confirm);
   const waveTip = mountWaveTip();
@@ -22,14 +22,14 @@ export function buildGuide(tr: boolean) {
       const heading = document.createElement('h1');
       heading.textContent = tr ? 'Henüz savunman yok. Önce kule kuralım mı?' : 'No defense yet, build first?';
       const back = document.createElement('button');
-      back.className = 'gold';
+      back.className = 'demo-action gold';
       back.textContent = tr ? 'Geri dön' : 'Go back';
       back.onclick = () => {
         active = false;
         panel.close();
       };
       const start = document.createElement('button');
-      start.className = 'back';
+      start.className = 'demo-action back';
       start.textContent = tr ? 'Yine de başla' : 'Start anyway';
       start.onclick = () => panel.close('start');
       panel.append(heading, back, start);

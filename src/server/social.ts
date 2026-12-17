@@ -70,7 +70,7 @@ export function landing(info: Invite, origin: string, sample = false) {
 <p>${sample ? timer : message}</p>
 ${
   sample
-    ? `<a class="gold" href="/2d.html?lang=${info.locale}">${tr ? 'Demoyu oyna' : 'Play the demo'}</a>`
+    ? `<a class="gold demo-action" href="/2d.html?lang=${info.locale}">${tr ? 'Demoyu oyna' : 'Play the demo'}</a>`
     : `
 <div class="counts" data-code="${code}" data-threshold="${SHOW_TOTALS_AT}" aria-live="polite">
 <span id="first" ${attempts >= SHOW_TOTALS_AT || wins > 0 ? 'hidden' : ''}>${first}</span>
@@ -83,8 +83,8 @@ ${
         tr ? ' zafer' : ''
       }</span>
 </span></div>
-<a class="gold" href="/2d.html?rescue=${code}">${tr ? 'Savunmayı devral' : 'Take command'}</a>
-<a class="back" href="/2d.html">${tr ? 'Tüm adalar' : 'All islands'}</a>`
+<a class="gold demo-action" href="/2d.html?rescue=${code}">${tr ? 'Savunmayı devral' : 'Take command'}</a>
+<a class="back demo-action" href="/2d.html">${tr ? 'Tüm adalar' : 'All islands'}</a>`
 }
 </div></section></main>${sample ? '' : '<script type="module" src="/counts.js"></script>'}</body>
 </html>`;

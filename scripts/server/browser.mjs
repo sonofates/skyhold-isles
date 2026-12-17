@@ -286,6 +286,25 @@ try {
   await friend.waitForSelector('.nickname .apply', { state: 'hidden' });
   assert.equal(await friend.locator('.status').innerText(), 'Kaptan’ın adası');
   assert.equal(await friend.evaluate(() => globalThis.localStorage.getItem('skyhold.publicNickname')), null);
+  // A pressed button must stay under the pointer, including the floating build action.
+  const tutorial = await open(844, 390);
+  await tutorial.goto(origin + '/2d.html?lang=en&level=i01');
+  await tutorial.waitForSelector('#stage[data-ready]');
+  const marker = tutorial.locator('.build-focus');
+  await marker.waitFor({ state: 'visible' });
+  const plot = await marker.boundingBox();
+  await tutorial.mouse.click(plot.x + plot.width / 2, plot.y + plot.height / 2);
+  await tutorial.waitForFunction((prev) => {
+    const box = globalThis.document.querySelector('.build-focus')?.getBoundingClientRect();
+    return box?.width && (box.x !== prev.x || box.y !== prev.y);
+  }, plot);
+  const archer = await marker.boundingBox();
+  await tutorial.mouse.click(archer.x + archer.width / 2, archer.y + archer.height / 2);
+  const build = tutorial.getByRole('button', { name: 'Build · 50' });
+  await build.click({ timeout: 8000 });
+  await build.waitFor({ state: 'hidden' });
+  await marker.waitFor({ state: 'hidden' });
+  await tutorial.close();
   assert.deepEqual([...issues], []);
 } finally {
   log('browser issues', [...issues].slice(0, 6));

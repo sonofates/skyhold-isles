@@ -51,7 +51,8 @@ function menu() {
     label.textContent = islandName(level);
     const number = document.createElement('b');
     number.textContent = String(index + 1);
-    link.append(icon, number, label);
+    label.prepend(number, ' ');
+    link.append(icon, label);
     list.append(link);
   }
 }
@@ -61,6 +62,7 @@ function fail(text: string) {
   const message = document.createElement('p');
   message.textContent = text;
   const back = document.createElement('button');
+  back.className = 'demo-action';
   back.textContent = tr ? 'Adalara dön' : 'Back to islands';
   back.onclick = home;
   root.replaceChildren(message, back);
