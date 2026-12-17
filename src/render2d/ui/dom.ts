@@ -1,8 +1,6 @@
-/**
- * Small DOM builders for the painted UI (see paintedUi.css). Every visible surface comes from the
- * painted kit; these only assemble the pieces.
- */
+/** Shared builders for the game's painted boards and controls. */
 import './paintedUi.css';
+import { actionIcon, type ActionIcon } from './resultAction.ts';
 import { t } from '../../i18n/index.ts';
 import { ICONS, type IconName } from './paintedIcons.ts';
 
@@ -73,15 +71,15 @@ export function img(src: string, alt = '', cls = ''): HTMLImageElement {
 /** Round wooden kit button with a glyph (and an optional lettered caption under it). */
 export function roundButton(icon: IconName, aria: string, testid: string, caption?: string): HTMLButtonElement {
   const b = el('button', 'pu-round', { type: 'button', 'aria-label': aria, 'data-testid': testid, title: aria });
-  b.append(glyph(icon));
+  b.append(icon === 'close' ? actionIcon('close') : glyph(icon));
   if (caption) b.append(el('span', 'pu-round-label pu-letter', {}, caption));
   return b;
 }
 
-/** Wood plank button with lettering (and an optional glyph in front). */
-export function plank(label: string, opts: { icon?: IconName; kind?: 'primary' | 'small'; testid?: string; sub?: string } = {}): HTMLButtonElement {
-  const b = el('button', `pu-plank pu-letter${opts.kind ? ` ${opts.kind}` : ''}`, { type: 'button', 'data-testid': opts.testid });
-  if (opts.icon) b.append(glyph(opts.icon));
+/** A labelled action. Keep the label last so the briefing can update its mode. */
+export function plank(label: string, opts: { icon?: ActionIcon | 'islands' | 'restart'; kind?: 'primary' | 'small'; testid?: string; sub?: string } = {}): HTMLButtonElement {
+  const b = el('button', `pu-plank${opts.kind ? ` ${opts.kind}` : ''}`, { type: 'button', 'data-testid': opts.testid });
+  if (opts.icon) b.append(actionIcon(opts.icon === 'islands' ? 'map' : opts.icon === 'restart' ? 'retry' : opts.icon));
   const text = el('span', '', {}, label);
   if (opts.sub) text.append(el('span', 'pu-plank-sub', {}, opts.sub));
   b.append(text);

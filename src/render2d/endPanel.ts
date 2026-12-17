@@ -1,8 +1,9 @@
-import { Assets, Container, Graphics, Sprite, Texture, type Text } from 'pixi.js';
+import { actionPaths } from './ui/resultAction.ts';
+import { Assets, Container, Graphics, GraphicsPath, Sprite, Texture, type Text } from 'pixi.js';
 import { t, type MsgKey } from '../i18n/index.ts';
 import { tryTexture, type LoadedArt } from './assets2d.ts';
 import { paintedText, setFontSize, setText } from './hudText.ts';
-import { easeOutBack, easeOutCubic, fitWidth, INK_SOFT, inkText, kit, paintedUiTexture, setInkSize } from './uiKit.ts';
+import { easeOutBack, easeOutCubic, fitWidth, INK_SOFT, inkText, kit, setInkSize } from './uiKit.ts';
 import { END_FRAME, endBoardFit, endButtonR, endHeroRoom, endLayout, NO_INSETS, type EndDiffSpot, type EndLayout, type Insets, type Rect } from './uiLayout.ts';
 import type { EndModeNote } from './ui/modeBits.ts';
 import type { DifficultyId } from '../data/difficulty.ts';
@@ -95,11 +96,6 @@ function diffSealTexture(id: DifficultyId): Promise<Texture | null> {
   return p;
 }
 
-/**
- * Painted action icons (manifest `paintedUi`). Retry has no painted icon in the kit yet and keeps
- * its Graphics glyph; so does any button whose painting has not loaded (or failed to).
- */
-/** The end board's main action (drawn on the glowing medallion). */
 /** The win board's caption: "Flawless" only when no life was lost (audit #13). Pure, tested. */
 export function winCaptionKey(stars: number, livesLost: number): MsgKey {
   if (stars >= 3) return livesLost <= 0 ? 'end.flawless' : 'end.threeStars';
@@ -110,14 +106,16 @@ export function primaryEndAction(won: boolean): EndAction {
   return won ? 'next' : 'retry';
 }
 
-const PAINTED_ICON: Partial<Readonly<Record<EndAction, string>>> = { next: 'icon-play', menu: 'icon-map' };
+// One set of paths for the native canvas result row and the HTML demo.
+const END_ICON = {
+  next: actionPaths.next, menu: actionPaths.map, retry: actionPaths.retry,
+  replay: actionPaths.replay, card: actionPaths.card,
+} satisfies Record<EndAction, string>;
 
 interface Btn {
   readonly root: Container;
-  readonly bg: Sprite;
+  readonly bg: Graphics;
   readonly glyph: Graphics;
-  /** Texture-backed glyph (painted icon); invisible until its texture has loaded. */
-  readonly icon: Sprite;
   readonly label: Text;
   readonly action: EndAction;
   r: number;
@@ -171,8 +169,6 @@ export class EndPanel {
   private readonly diffSeal = new Sprite(Texture.EMPTY);
   private readonly diffText = inkText(18, 'left', '#4a2a12', '700');
   private readonly buttons: Btn[] = [];
-  private readonly btnTex: Texture;
-  private readonly btnHiTex: Texture;
   private readonly art: LoadedArt;
   private lay: EndLayout | null = null;
   private summary: EndSummary | null = null;
@@ -225,20 +221,16 @@ export class EndPanel {
       this.stars.push({ empty, full });
       this.board.addChild(empty, full);
     }
-    this.btnTex = kit(art, 'buttonRound', art.ui.button);
-    this.btnHiTex = kit(art, 'medallionHi', art.ui.button);
     for (const action of ['retry', 'replay', 'next', 'card', 'menu'] as const) {
       const root = new Container();
-      const bg = new Sprite(this.btnTex);
-      bg.anchor.set(0.5);
+      const bg = new Graphics();
       const glyph = new Graphics();
-      const icon = new Sprite(Texture.EMPTY);
-      icon.anchor.set(0.5);
-      icon.visible = false;
+      glyph.path(new GraphicsPath(END_ICON[action])).stroke({ color: 0xfff3d3, width: 2.2, join: 'round', cap: 'round' });
+      glyph.pivot.set(12, 12);
       const label = inkText(18, 'center');
-      root.addChild(bg, glyph, icon, label);
+      root.addChild(bg, glyph, label);
       this.board.addChild(root);
-      this.buttons.push({ root, bg, glyph, icon, label, action, r: 30 });
+      this.buttons.push({ root, bg, glyph, label, action, r: 30 });
     }
     this.heroPort.anchor.set(0.5);
     this.heroText.anchor.set(0, 0.5);
@@ -250,24 +242,6 @@ export class EndPanel {
     this.board.addChild(this.heroRow, this.victorySeal);
     this.root.addChild(this.dim, this.board);
     this.root.visible = false;
-    this.loadPaintedIcons();
-  }
-
-  /**
-   * Loads the painted play / map icons in the background (small 224 px paintings, mipmapped so
-   * they stay crisp when drawn at phone sizes). The board is built long before a run can end, so
-   * the textures are normally in place when it first shows; until then the Graphics glyph stands in.
-   */
-  private loadPaintedIcons(): void {
-    for (const b of this.buttons) {
-      const key = PAINTED_ICON[b.action];
-      if (!key) continue;
-      void paintedUiTexture(this.art, key).then((tex) => {
-        if (!tex) return;
-        b.icon.texture = tex;
-        this.drawGlyph(b);
-      });
-    }
   }
 
   get visible(): boolean {
@@ -547,18 +521,19 @@ export class EndPanel {
     this.layoutHero(Lb, f, r);
     this.layoutDiffTag(Lb, fitted.diffSpot);
     for (const b of this.buttons) b.root.visible = shown.includes(b);
-    // The glowing medallion marks the way on: Next isle after a win, Retry after a defeat.
     const main = primaryEndAction(this.summary?.won ?? false);
-    for (const b of shown) b.bg.texture = b.action === main ? this.btnHiTex : this.btnTex;
     shown.forEach((b, i) => {
       const k = i - (shown.length - 1) / 2;
       b.r = r;
       b.root.position.set(L.summary.x + k * r * step, S.btnY);
-      b.bg.width = r * 2;
-      b.bg.height = r * 2;
+      // Retain the circular touch target and the same gold inset as the selected menu command.
+      b.bg.clear().circle(0, 0, r).fill(0x4b2315)
+        .circle(0, -r * .035, r * .89).fill(b.action === main ? 0xffce77 : 0xca8951)
+        .circle(0, -r * .035, r * .82).fill(0x71391f);
+      b.glyph.scale.set(r / 19);
+      b.glyph.y = -r * .035;
       fitWidth(b.label, r * (step - 0.12));
       b.label.position.set(0, r * 1.38);
-      this.drawGlyph(b);
     });
     // One size for the row: a long label ("Sonraki Ada") no longer reads smaller than its neighbours.
     const minScale = Math.min(1, ...shown.map((b) => b.label.scale.x));
@@ -706,60 +681,6 @@ export class EndPanel {
     g.roundRect(0, 0, Math.max(0, w * Math.min(1, frac)), bh * 0.4, bh / 4).fill({ color: 0xffffff, alpha: 0.3 });
   }
 
-  private drawGlyph(b: Btn): void {
-    const g = b.glyph;
-    const r = b.r;
-    const line = { color: 0x3a2412, width: Math.max(2, r * 0.09) };
-    g.clear();
-    const tex = b.icon.texture;
-    b.icon.visible = tex !== Texture.EMPTY;
-    if (b.icon.visible) {
-      // Same proportion as the DOM round buttons (glyph at 56 % of the medallion), nudged right
-      // for the play triangle so it looks centred.
-      const d = r * 1.12;
-      b.icon.scale.set(d / Math.max(1, Math.max(tex.width, tex.height)));
-      b.icon.position.set(b.action === 'next' ? r * 0.05 : 0, 0);
-      return;
-    }
-    if (b.action === 'retry') {
-      // Cream on wood; gold on the glowing (pale blue) medallion after a defeat, like Next's play icon.
-      const ink = b.bg.texture === this.btnHiTex ? 0xffc93c : 0xfff4dc;
-      g.arc(0, 0, r * 0.34, -Math.PI * 0.15, Math.PI * 1.45).stroke({ color: 0x3a2412, width: r * 0.22, cap: 'round' });
-      g.arc(0, 0, r * 0.34, -Math.PI * 0.15, Math.PI * 1.45).stroke({ color: ink, width: r * 0.12, cap: 'round' });
-      const ax = Math.cos(-Math.PI * 0.15) * r * 0.34;
-      const ay = Math.sin(-Math.PI * 0.15) * r * 0.34;
-      g.moveTo(ax - r * 0.2, ay - r * 0.04).lineTo(ax + r * 0.15, ay - r * 0.06).lineTo(ax + r * 0.02, ay + r * 0.26).closePath();
-      g.fill({ color: ink }).stroke(line);
-    } else if (b.action === 'next') {
-      g.moveTo(-r * 0.22, -r * 0.34).lineTo(r * 0.36, 0).lineTo(-r * 0.22, r * 0.34).closePath();
-      g.fill({ color: 0xfff4dc }).stroke(line);
-    } else if (b.action === 'card') {
-      g.roundRect(-r * .52, -r * .39, r * 1.04, r * .78, r * .08).fill(0xffefca).stroke(line);
-      g.star(0, 0, 5, r * .32, r * .17).fill(0xffbd28).stroke({ color: 0x873e19, width: r * .045 });
-    } else if (b.action === 'replay') {
-      // Watch: a little picture frame on a stand with a play triangle in it.
-      g.roundRect(-r * 0.42, -r * 0.32, r * 0.84, r * 0.58, r * 0.09).fill({ color: 0xfff4dc }).stroke(line);
-      g.moveTo(-r * 0.14, r * 0.26).lineTo(-r * 0.22, r * 0.42).moveTo(r * 0.14, r * 0.26).lineTo(r * 0.22, r * 0.42);
-      g.stroke({ color: 0x3a2412, width: Math.max(2, r * 0.08), cap: 'round' });
-      g.moveTo(-r * 0.1, -r * 0.17).lineTo(r * 0.17, -r * 0.03).lineTo(-r * 0.1, r * 0.11).closePath();
-      g.fill({ color: 0xc8341f }).stroke({ color: 0x3a2412, width: Math.max(1.5, r * 0.05) });
-    } else {
-      // World map: a folded chart (three panels) with a dotted red route.
-      const x0 = -r * 0.4;
-      const pw = r * 0.27;
-      const top = [-r * 0.26, -r * 0.34, -r * 0.26, -r * 0.34];
-      const bot = [r * 0.34, r * 0.26, r * 0.34, r * 0.26];
-      g.moveTo(x0, top[0]);
-      for (let i = 1; i < 4; i++) g.lineTo(x0 + pw * i, top[i]);
-      for (let i = 3; i >= 0; i--) g.lineTo(x0 + pw * i, bot[i]);
-      g.closePath().fill({ color: 0xfff4dc }).stroke(line);
-      for (let i = 1; i < 3; i++) g.moveTo(x0 + pw * i, top[i]).lineTo(x0 + pw * i, bot[i]);
-      g.stroke({ color: 0x3a2412, width: Math.max(1.5, r * 0.05) });
-      for (let i = 0; i < 4; i++) g.circle(x0 + pw * (0.5 + i * 0.7), r * (0.14 - i * 0.1), Math.max(1.2, r * 0.04));
-      g.fill({ color: 0xc8341f });
-    }
-  }
-
   update(dt: number): void {
     if (!this.root.visible || !this.lay) return;
     this.t += dt;
@@ -828,8 +749,8 @@ export class EndPanel {
     seal: boolean;
     tip?: EndSummary['tip'];
     note: { title: string; line1: string; caption: string } | null;
-    /** Buttons drawn with their painted icon (texture loaded), the rest use the Graphics glyph. */
-    painted: EndAction[];
+    /** Action glyphs with visible vector geometry, for the browser sweep. */
+    drawnIcons: EndAction[];
     /** Screen boxes of the shown board texts (QA: nothing may overlap the button circles / labels). */
     boxes: { name: string; x: number; y: number; w: number; h: number }[];
   } | null {
@@ -841,7 +762,7 @@ export class EndPanel {
       seal: this.victorySeal.visible,
       tip: this.summary?.tip,
       note: this.note ? { title: this.title.text, line1: this.line1.text, caption: this.caption.text } : null,
-      painted: this.buttons.filter((b) => b.root.visible && b.icon.visible).map((b) => b.action),
+      drawnIcons: this.buttons.filter((b) => b.root.visible && b.glyph.visible && b.glyph.width > 0 && b.glyph.height > 0).map((b) => b.action),
       boxes: (
         [
           ['line1', this.line1],

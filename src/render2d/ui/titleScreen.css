@@ -371,6 +371,7 @@
 }
 
 .pu-title-tap {
+  min-height: 48px;
   font-size: clamp(18px, min(2.6vw, 4.2vh), calc(38 * var(--ux)));
   padding: 0.4em 1em;
   animation: pu-title-pulse 2s ease-in-out infinite;
@@ -391,14 +392,14 @@
 .pu-title-menu {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: calc(var(--s) * 0.9);
 }
 
 .pu-title-menu .pu-plank.primary {
   --ph: calc(var(--s) * 6);
   min-width: calc(var(--s) * 20);
-  font-size: calc(var(--s) * 2.5);
+  font-size: calc(var(--s) * 2);
 }
 
 .pu-title-menu .pu-plank:not(.primary):not(.small) {
@@ -407,8 +408,12 @@
 }
 
 .pu-title-note {
-  margin-top: calc(var(--s) * -0.4);
-  font-size: calc(var(--s) * 1.25);
+  font-size: max(13px, calc(var(--s) * 1.22));
+  color: #ffdfa8;
+}
+.pu-title-note[role='alert'] {
+  max-width: 20em;
+  white-space: normal;
 }
 
 .pu-title-row {
@@ -417,6 +422,7 @@
 }
 
 .pu-title-row .pu-plank {
+  flex: 1;
   min-width: calc(var(--s) * 13);
 }
 
@@ -510,8 +516,7 @@ html.pu-phone .pu-title-menu .pu-plank:not(.primary):not(.small) {
 }
 
 html.pu-phone .pu-title-note {
-  margin-top: 0;
-  font-size: var(--ui-font-body);
+  font-size: max(12px, var(--ui-font-btn-sm));
 }
 
 html.pu-phone .pu-title-row {
@@ -528,10 +533,6 @@ html.pu-phone .pu-title-row .pu-plank {
 @media (max-height: 480px) {
   html.pu-phone .pu-title-logo-art {
     max-height: 23vh;
-  }
-
-  html.pu-phone .pu-title-tagline {
-    padding-block: calc(0.3em + 4px);
   }
 
   html.pu-phone .pu-title-menu {

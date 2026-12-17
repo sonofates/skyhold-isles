@@ -1,26 +1,42 @@
-/* One control for navigation, native sharing, links and downloads. */
-dialog .result-action {
+/* The same chestnut face and lettering for game commands, links and downloads.
+   Each layout owns the hit area. Selected options keep their contrast without a glow. */
+:root {
+  --action-face: linear-gradient(#874524, #62321b);
+  --action-edge: #4b2315;
+  --action-bevel: inset 0 0 0 1.5px #ca8951, 0 2px #442013;
+  --action-ink: #fff3d3;
+  --action-font: 'Fredoka Variable', 'Fredoka TR', sans-serif;
+}
+
+:is(dialog .result-action, .pu .pu-plank, .pu .pu-diff-opt, .demo-action) {
   box-sizing: border-box;
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .4em;
-  min-height: var(--action-height, 46px);
-  margin: 0;
-  padding: .4em 1em;
-  border: 2px solid #4b2315;
+  font-family: var(--action-font);
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: none;
+  border: 2px solid var(--action-edge);
   border-radius: .52em;
-  background: linear-gradient(#874524, #62321b);
-  box-shadow: inset 0 0 0 1.5px #ca8951, 0 2px #442013;
-  font: 600 var(--action-size, 1em)/1.15 'Fredoka Variable', 'Fredoka TR', sans-serif;
-  color: #fff3d3;
+  background: var(--action-face);
+  box-shadow: var(--action-bevel);
+  color: var(--action-ink);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-dialog .result-action svg {
+dialog .result-action, .demo-action {
+  min-height: var(--action-height, 46px);
+  margin: 0;
+  padding: .4em 1em;
+  font-size: var(--action-size, 1em);
+}
+:is(dialog .result-action, .pu .pu-plank, .demo-action) > svg {
+  flex: none;
   width: 1.14em;
   height: 1.14em;
   fill: none;
@@ -29,16 +45,33 @@ dialog .result-action svg {
   stroke-linejoin: round;
   stroke-width: 2.4;
 }
-dialog .result-action:focus-visible {
+:is(dialog .result-action, .pu .pu-plank, .pu .pu-diff-opt, .demo-action):focus-visible {
   outline: 2px solid #ffdf89;
   outline-offset: -3px;
   border-radius: .52em;
 }
 @media (hover: hover) {
-  dialog .result-action:hover { filter: brightness(1.14) }
+  :is(dialog .result-action, .pu .pu-plank, .pu .pu-diff-opt, .demo-action):hover:not(:disabled) { filter: brightness(1.14) }
 }
-dialog .result-action:active {
+:is(dialog .result-action, .pu .pu-plank, .pu .pu-diff-opt, .demo-action):active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: inset 0 0 0 1.5px #ca8951;
 }
-dialog .result-action:disabled { opacity: .55; cursor: default }
+:is(dialog .result-action, .pu .pu-plank, .demo-action):disabled {
+  filter: saturate(.35);
+  opacity: .66;
+  cursor: default;
+}
+
+.pu .pu-plank:is(.primary, .pu-pause-resume, .pu-confirm-no) {
+  box-shadow: inset 0 0 0 2px #ffce77, 0 2px var(--action-edge);
+}
+.pu .pu-plank[aria-selected='false'], .pu .pu-diff-opt[aria-checked='false'] {
+  color: var(--ink);
+  border-color: #ad7139;
+  background: #ffeac0;
+  box-shadow: 0 2px #a76a3880;
+}
+.pu :is(.pu-plank[aria-selected='false'], .pu-diff-opt[aria-checked='false']):focus-visible {
+  outline-color: #632d18;
+}

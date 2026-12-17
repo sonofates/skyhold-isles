@@ -287,11 +287,12 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
     if (sum.any) {
       const cont = plank(t('title.continue'), { kind: 'primary', icon: 'play', testid: 'title2d-continue' });
       cont.addEventListener('click', () => void leave(false));
-      const note = el('div', 'pu-title-note pu-letter', {}, t('title.progress', { n: sum.cleared, stars: sum.stars }));
-      const fresh = plank(t('title.newGame'), { testid: 'title2d-new' });
+      const note = el('span', 'pu-title-note pu-plank-sub', {}, t('title.progress', { n: sum.cleared, stars: sum.stars }));
+      cont.lastElementChild?.append(note);
+      const fresh = plank(t('title.newGame'), { icon: 'retry', testid: 'title2d-new' });
       fresh.addEventListener('click', () => void leave(true));
       buttons.push(cont, fresh);
-      menu.append(cont, note, fresh);
+      menu.append(cont, fresh);
     } else {
       const play = plank(t('title.play'), { kind: 'primary', icon: 'play', testid: 'title2d-new' });
       play.addEventListener('click', () => void leave(true));
@@ -299,7 +300,7 @@ export function runTitle(q: URLSearchParams, h: TitleHandlers): { screen: TitleS
       menu.append(play);
     }
     const settings = plank(t('title.settings'), { kind: 'small', icon: 'settings', testid: 'title2d-settings' });
-    const credits = plank(t('title.credits'), { kind: 'small', testid: 'title2d-credits' });
+    const credits = plank(t('title.credits'), { kind: 'small', icon: 'book', testid: 'title2d-credits' });
     settings.addEventListener('click', () => {
       if (performance.now() - menuAt >= 350) h.openSettings(() => backToMenu('title2d-settings'));
     });

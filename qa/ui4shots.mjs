@@ -3,7 +3,7 @@
 //  - briefing (difficulty jewel, painted challenge + Endless seals), Workshop (rank pips),
 //  - Logbook (islands: challenge seals; feats: feat seals), Daily (rule seals), Settings (toggles),
 //  - story: l1c intro (3 paintings, Pell portrait), i05 generic intro, i12 generic outro,
-//  - end panel won / lost (painted play / map icons), the store card (price tag), Codex tower notes,
+//  - end panel won / lost (all vector action icons), the store card (price tag), Codex tower notes,
 //  - the build ring's tooltip (painted stat pips),
 // in English and Turkish at 844x390 (phone, DPR 2), 1600x900 and 2560x1080.
 // Writes JPEGs to docs/ui4-shots/ and prints layout problems + painted-art checks.
@@ -218,8 +218,8 @@ for (const lang of LANGS) {
       if (/^end-/.test(name) || /outro/.test(name)) {
         const icons = await page.evaluate(() => window.__p0?.state().end ?? null);
         if (/^end-/.test(name) && !icons) problems.push(`${key}: end panel not shown`);
-        else if (/^end-/.test(name) && !(icons.painted?.includes('menu') && (icons.buttons.every((b) => b.action !== 'next') || icons.painted.includes('next'))))
-          problems.push(`${key}: end panel icons not painted (${JSON.stringify(icons.painted)})`);
+        else if (/^end-/.test(name) && !icons.buttons.every((b) => icons.drawnIcons?.includes(b.action)))
+          problems.push(`${key}: end panel icons missing (${JSON.stringify(icons.drawnIcons)})`);
       }
       if (/^story-/.test(name)) {
         const st = await page.evaluate(() => ({

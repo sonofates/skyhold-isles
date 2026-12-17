@@ -1,9 +1,4 @@
-/*
- * Difficulty in the painted DOM UI (difficulty2d.ts): the round wax seals with their emblems,
- * the briefing's three-way selector (wood planks, the chosen one gold-framed and glowing), and
- * the Hard ribbon pinned on an island medallion. Same kit as paintedUi.css: the wood plank
- * (ui-plaque) and the gold go-button frame, cream lettering with the dark outline.
- */
+/* Match the other selectors. The seals and earned stars carry the difficulty colours. */
 
 /* ---- wax seal with an emblem ---------------------------------------------------------------- */
 
@@ -77,11 +72,11 @@
   opacity: 0.55;
 }
 
-/* A segmented row: three planks, nearly touching, each as wide as its name (and best stars). */
+/* A segmented row: three options, each as wide as its name (and best stars). */
 .pu-diff-row {
   display: grid;
   grid-template-columns: repeat(3, auto);
-  gap: calc(var(--s) * 0.25);
+  gap: calc(var(--s) * 0.6);
   transition: opacity 0.15s;
 }
 
@@ -94,32 +89,9 @@
   gap: 0.35em;
   min-height: max(40px, var(--ph));
   min-width: calc(var(--s) * 10);
-  border-style: solid;
-  border-width: calc(var(--ph) * 0.28) calc(var(--ph) * 0.42);
-  border-image-source: url('/art2d/ui-plaque.webp');
-  border-image-slice: 50 68 fill;
-  border-image-width: calc(var(--ph) * 0.355) calc(var(--ph) * 0.482);
-  border-image-repeat: stretch;
-  padding: 0 calc(var(--s) * 0.5);
+  padding: 0 calc(var(--s) * .85);
   font-size: calc(var(--s) * 1.35);
-  line-height: 1;
-  white-space: nowrap;
-  filter: saturate(0.6) brightness(0.86) drop-shadow(0 2px 1px rgba(30, 16, 4, 0.35));
-  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.4), filter 0.12s;
-}
-
-.pu-diff-opt:hover {
-  filter: saturate(0.8) brightness(0.96) drop-shadow(0 2px 1px rgba(30, 16, 4, 0.35));
-}
-
-.pu-diff-opt[aria-checked='true'] {
-  border-image-source: url('/art2d/ui/button-go.webp');
-  transform: translateY(-2px) scale(1.04);
-  filter: drop-shadow(0 0 calc(var(--s) * 0.45) rgba(255, 205, 90, 0.95)) drop-shadow(0 3px 2px rgba(30, 16, 4, 0.45));
-}
-
-.pu-diff-opt:active {
-  transform: translateY(1px) scale(0.98);
+  transition: transform .08s ease-out, filter .12s;
 }
 
 .pu-diff-opt .pu-dseal {
@@ -404,9 +376,6 @@ html.pu-phone .pu-diff-badge {
   html.pu-phone .pu-plank.primary.pu-brief-play {
     --ph: 44px;
     min-height: 44px;
-    border-top-width: calc(var(--ph) * 0.2);
-    border-bottom-width: calc(var(--ph) * 0.2);
-    border-image-width: calc(var(--ph) * 0.25) calc(var(--ph) * 0.482);
   }
 
   html.pu-phone .pu-diff-opt .pu-dseal {

@@ -520,11 +520,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.1em;
-  padding: 0.08em 0.38em 0.08em 0.16em;
+  padding: 0.23em 0.42em 0.23em 0.2em;
   border-radius: 999px;
   font-size: max(11px, calc(var(--s) * 1.05));
   line-height: 1.15;
-  background: linear-gradient(#5a8fc0, #2f5f8e);
+  background: #234b67;
+  text-shadow: none;
   box-shadow: 0 0 0 2px var(--outline), inset 0 1px 0 rgba(220, 240, 255, 0.5);
   pointer-events: none;
 }

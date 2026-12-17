@@ -94,7 +94,7 @@ function difficultyOption(id: DifficultyId, best: number, hardHp?: number): HTML
       ? el('span', 'pu-diff-best', {}, img(KIT.confirm, '', 'pu-diff-check'))
       : el('span', 'pu-diff-best', {}, starsRow(best, 'pu-stars pu-diff-stars'))
     : null;
-  b.append(difficultySeal(id), el('span', 'pu-diff-name pu-letter', {}, name));
+  b.append(difficultySeal(id), el('span', 'pu-diff-name', {}, name));
   if (mark) b.append(mark);
   b.title = `${difficultyRuleText(id, hardHp)}${t('common.sep')}${won ? t('diff.best', { d: name }) : t('diff.notWon', { d: name })}`;
   return b;
